@@ -1004,6 +1004,49 @@ rule means choosing your own key when you create a resource, and deleting every
 copy before you schedule the key's deletion.
 ```
 
+### Regulated data on Bedrock: HIPAA, GDPR, and card payments
+
+The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
+
+```{image} ../_static/figures/bk_ai_scribe.*
+:alt: An AI scribe on Amazon Bedrock across Germany and the United States. Steps 1 to 3 show the data flow, from a recorded consultation, to a scribe built on Bedrock that transcribes the audio and drafts the note, to a physician who reviews and signs it. Steps 4 to 7 show four controls. Step 4 assesses before go-live with a GDPR DPIA and a HIPAA risk analysis. Step 5 signs the contracts, namely the AWS BAA through AWS Artifact and the AWS GDPR Data Processing Addendum with standard contractual clauses, with AWS also certified under the EU-US Data Privacy Framework. Step 6 minimizes the model input. Step 7 keeps card data out of the audio with DTMF masking or pause-and-resume. Step 8 lists measures that are not enough on their own, namely HIPAA compliance, an ISO 27001 certificate, and encryption with EU hosting.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### HIPAA on AWS
+
+Under HIPAA, a cloud provider that handles protected health information (PHI) for a covered entity is a business associate, so the hospital needs a business associate agreement (BAA) with AWS before PHI reaches the cloud. You review and accept the AWS Business Associate Addendum in AWS Artifact, for one account or for every account in an organization, and you may process PHI only in the services that the addendum lists as HIPAA eligible. AWS also notes that no HIPAA certification exists for a cloud provider ([AWS](https://aws.amazon.com/compliance/hipaa-compliance)). Amazon Bedrock and Amazon Bedrock AgentCore are on the list of HIPAA-eligible services ([AWS](https://aws.amazon.com/compliance/services-in-scope/HIPAA_BAA/)). Eligible is not the same as compliant: the BAA covers only the accounts where you accepted it and only the eligible services, and your configuration, from logging to retention, remains your responsibility ([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/deploy-ai-in-a-hipaa-eligible-environment-with-amazon-quick/)). If you build the scribe as software for many hospitals, you sign the BAA with AWS, and each hospital signs a BAA only with you ([AWS](https://aws.amazon.com/compliance/hipaa-compliance)).
+
+The HIPAA Security Rule also requires an accurate and thorough risk analysis of every system that holds electronic PHI. For a Bedrock application, that scope includes the audio and transcript buckets, model invocation logs, knowledge bases, guardrail traces, and the data retention mode described above. AWS offers a ready-made option for US clinics, AWS HealthScribe, a HIPAA-eligible service that combines Amazon Transcribe Medical, Amazon Comprehend Medical, and Bedrock's large language models to draft clinical notes. It runs only in the US East (N. Virginia) Region and supports only US English, so it does not fit the German clinics ([AWS](https://aws.amazon.com/healthscribe/faqs/), [AWS documentation](https://docs.aws.amazon.com/transcribe/latest/dg/health-scribe.html)).
+
+#### GDPR on AWS
+
+For the German patients, the hospital is the controller and AWS is a processor. The AWS GDPR Data Processing Addendum, which includes the 2021 standard contractual clauses, is part of the AWS Service Terms and applies automatically ([AWS Security Blog](https://aws.amazon.com/blogs/security/new-standard-contractual-clauses-now-part-of-the-aws-gdpr-data-processing-addendum-for-customers)), and AWS is certified under the EU-US Data Privacy Framework ([AWS](https://aws.amazon.com/compliance/eu-us-privacy-shield-faq/)). The contract does not do the controller's work, though. The hospital still needs a data protection impact assessment (DPIA), because GDPR Article 35 requires one for large-scale processing of health data, and a condition for processing health data under Article 9.
+
+Where inference runs is a design choice. Calling a model in an EU Region, or through an EU geographic cross-Region inference profile, keeps prompts and outputs within EU Regions; a global cross-Region inference profile can route requests to any commercial AWS Region, so organizations with residency requirements should evaluate or block it ([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/geographic-cross-region-inference.html), [AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/global-cross-region-inference.html)). Keeping data in the EU helps, but it is not the whole answer: the European Data Protection Board treats remote access from outside the EU as a transfer, so the contracts and the transfer basis still matter.
+
+#### Card data in the recording
+
+PCI DSS forbids storing a card's security code after authorization, even if it is encrypted, and recordings that contain card numbers bring the recording systems into scope ([PCI Security Standards Council](https://listings.pcisecuritystandards.org/documents/Protecting_Telephone_Based_Payment_Card_Data_v3-0_nov_2018.pdf)). If a patient reads a card number aloud, it lands in the audio, the transcript, the prompt, and every log of them. The fix belongs upstream, in the phone system: mask the keypad tones or pause the recording while the card is taken. A Bedrock guardrail can add a backstop, since its sensitive information filters detect card numbers, card verification codes, and expiry dates and can block or mask them ([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-sensitive-filters.html)). The detection is probabilistic, though, and it cannot remove the number from audio already stored, so it supplements the upstream control rather than replacing it.
+
+The companion textbook explains business associate agreements, the HIPAA risk analysis, and how a DPIA differs from it, and works through the same scribe without reference to a cloud provider ([Case Study: An AI Scribe Across Germany and the United States](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html#case-study-an-ai-scribe-across-germany-and-the-united-states)).
+
+#### Check your understanding: regulated data on Bedrock
+
+Try this question before you open the answer. A US startup sells an AI scribe, built on Amazon Bedrock, to hospitals that are HIPAA covered entities. Which arrangement does HIPAA require?
+
+- **A.** No agreement is needed, because Bedrock does not use prompts to train models
+- **B.** Each hospital signs a BAA directly with AWS, and the startup needs none
+- **C.** The startup accepts the AWS BAA in AWS Artifact for the accounts that hold PHI, uses only HIPAA-eligible services for PHI, and signs a BAA with each hospital
+- **D.** Choosing HIPAA-eligible services makes the application compliant, so no further assessment is needed
+
+```{admonition} Answer
+:class: dropdown
+**C.** The startup is the hospitals' business associate, and AWS is the startup's subcontractor, so the chain needs a BAA at each link: AWS with the startup, and the startup with each hospital. A confuses training policy with HIPAA's contract requirement, and B reverses the chain. D confuses eligibility with compliance: the startup still owes a Security Rule risk analysis and a correct configuration.
+```
+
 ### Bounding AI inside security systems
 
 When AI becomes part of a security system, its own account of what it did is
@@ -1062,6 +1105,10 @@ The points below summarize the attacks and defenses in this chapter.
   on your side of shared responsibility.
 - A **SOC 2 report** and ISO/IEC 42001 certification cover the vendor's
   controls and AI management, not model behavior; evaluate the model yourself.
+- **Regulated data** needs contracts and assessments, not only encryption: accept
+  the AWS BAA and keep PHI in HIPAA-eligible services, run a HIPAA risk analysis
+  and a GDPR DPIA, keep EU inference in EU Regions, and keep card data out of the
+  audio before it reaches a model.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.
