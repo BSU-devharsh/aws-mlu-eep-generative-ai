@@ -655,6 +655,82 @@ Try this question before you open the answer. A role that has only ever called o
 **B.** This is behavior analytics on model invocations: the identity departs from its own baseline in models, Region, and token volume, which matches the AnomalousModelInvocation and CostHarvesting findings. The grounding check (A) scores one response against a source, the sensitive information filter (C\) looks for personal data in text, and a model card (D) documents a model; none of them watches how an identity behaves over time.
 ```
 
+### Keeping a Bedrock application's setup in code
+
+The controls in this chapter protect production only if they are switched on in production: the guardrail attached, model invocation logging enabled, and an alarm watching for trouble. Declaring them as **infrastructure as code** makes each one reviewable, repeatable, and hard to lose quietly, because the next plan shows any setting that someone changed by hand. Three tools usually share the work. Terraform declares the cloud resources, Docker Compose runs a few containers on one host, such as a development copy of your API service and a vector store, and Prometheus collects metrics from the services you run yourself. Each layer has its own way to fail.
+
+```{image} ../_static/figures/bk_iac_stack.*
+:alt: Step 1, Terraform plans and applies main.tf, declaring a guardrail and IAM roles, the invocation logging setting, and a CloudWatch alarm on InvocationThrottles. Step 2, Docker Compose starts your API service, which calls Bedrock with the instance role, a vector store, and Prometheus on one host. Step 3, Prometheus scrapes your service's metrics endpoint, while Bedrock's own metrics stay in CloudWatch in the AWS/Bedrock namespace. Step 4 names the risk at each layer, namely API keys and passwords stored in Terraform state, published container ports that bypass the host firewall, and monitoring endpoints exposed without a login.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The Terraform sketch below keeps state in S3 with S3-native locking, declares a guardrail with a prompt attack filter, and alarms when Bedrock throttles a model's invocations. The resource and argument names come from the Terraform AWS provider's documentation ([aws_bedrock_guardrail](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/bedrock_guardrail), [aws_cloudwatch_metric_alarm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm)).
+
+```hcl
+terraform {
+  backend "s3" {
+    bucket       = "<state bucket>"
+    key          = "support-assistant/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true   # S3-native state locking; the DynamoDB lock table is deprecated
+  }
+}
+
+resource "aws_bedrock_guardrail" "assistant" {
+  name                      = "support-assistant"
+  blocked_input_messaging   = "Sorry, I can't help with that request."
+  blocked_outputs_messaging = "Sorry, I can't share that answer."
+
+  content_policy_config {
+    filters_config {
+      type            = "PROMPT_ATTACK"
+      input_strength  = "HIGH"
+      output_strength = "NONE"   # prompt attacks are checked on input only
+    }
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "throttles" {
+  alarm_name          = "support-assistant-bedrock-throttles"
+  namespace           = "AWS/Bedrock"
+  metric_name         = "InvocationThrottles"
+  dimensions          = { ModelId = "<model or inference profile ID>" }
+  statistic           = "Sum"
+  period              = 60
+  evaluation_periods  = 5
+  threshold           = 10
+  comparison_operator = "GreaterThanThreshold"
+}
+```
+
+Model invocation logging has its own resource, `aws_bedrock_model_invocation_logging_configuration`. It is one setting per Region, so the provider documentation warns against defining it in more than one configuration, where each would overwrite the other ([provider documentation](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/bedrock_model_invocation_logging_configuration)). Keep it in a single, shared configuration that only the platform team changes, and if someone turns logging off by hand, the next `terraform plan` shows the drift, alongside the GuardDuty finding described earlier.
+
+Four habits keep the three layers from becoming the exposure.
+
+1. **Keep secrets out of Terraform state.** State and plan files store resource attributes in plain text, including passwords and API tokens, and marking a variable `sensitive` only hides it in command output. Pass secrets through write-only arguments, available since Terraform 1.11, and treat read access to the state bucket as access to every secret in it ([HashiCorp](https://developer.hashicorp.com/terraform/language/state/sensitive-data)).
+2. **Use roles, not access keys, for the service that calls Bedrock.** On EC2, Amazon ECS, or AWS Lambda, the SDK picks up temporary credentials from the instance, task, or function role. An access key in a Compose environment variable is the kind of leaked key that tops the exposure register above.
+3. **Publish only what must be public.** On Linux, Docker's rules divert traffic to a published container port before the host firewall's ufw rules see it ([Docker documentation](https://docs.docker.com/engine/network/packet-filtering-firewalls/)), so bind the vector store and Prometheus to `127.0.0.1`, and give secrets to containers as files under `/run/secrets` with Compose's `secrets` element ([Docker documentation](https://docs.docker.com/compose/how-tos/use-secrets/)).
+4. **Put monitoring behind a login.** Prometheus assumes that anyone who reaches it may read every metric it holds ([Prometheus](https://prometheus.io/docs/operating/security/)), and researchers counted about 336,000 Prometheus servers and exporters open to the internet in December 2024 ([Aqua Security](https://www.aquasec.com/blog/300000-prometheus-servers-and-exporters-exposed-to-dos-attacks/)). Bedrock's own metrics need no exporter; they stay in CloudWatch, where IAM controls who reads them.
+
+The companion textbook explains the three tools in more depth and checks a Compose file and a state file for these mistakes in code ([Infrastructure as Code, Containers, and Monitoring](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#infrastructure-as-code-containers-and-monitoring-terraform-docker-compose-and-prometheus)).
+
+#### Check your understanding: infrastructure as code
+
+Try this question before you open the answer. A team declares its guardrail, invocation logging, and alarms in Terraform. The same configuration creates the admin password for the vector store, and the state file sits on a shared build server. Which change matters most?
+
+- **A.** Mark the password variable `sensitive = true`
+- **B.** Move state to an encrypted S3 bucket with `use_lockfile = true`, limit who can read it, and pass the password through a write-only argument
+- **C.** Commit the state file to Git so that every change is reviewed
+- **D.** Run `terraform apply` more often so that drift never builds up
+
+```{admonition} Answer
+:class: dropdown
+**B.** The password is in the state file in plain text, so the fix is to keep it out of state and to protect the state that remains. A only hides the value in command output, C copies the secret into every clone of the repository, and D does nothing about who can read the file.
+```
+
 ### Secure development practices: NIST SP 800-218A
 
 Threat modeling finds what could go wrong; a secure development framework sets the
@@ -1242,6 +1318,10 @@ The points below summarize the attacks and defenses in this chapter.
   asset leads to decide what to fix first, and some of the worst exposures, such as a
   leaked key, have no CVE. **Watch identities** too: GuardDuty AI Protection baselines
   model invocations and flags anomalies and cost harvesting.
+- Keep the guardrail, invocation logging, and alarms in **infrastructure as code**,
+  and protect the **Terraform state**, which can hold secrets in plain text; run the
+  calling service under a role, publish only the ports that must be public, and put
+  Prometheus behind a login.
 - **De-identify** health data the model does not need in identifiable form: Safe Harbor
   suppresses names, generalizes dates, ages, and ZIP codes, and still needs NER plus
   human review for free text.
