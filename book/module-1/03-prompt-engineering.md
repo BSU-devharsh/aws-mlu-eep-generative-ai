@@ -631,6 +631,91 @@ Retry only calls that are safe to repeat. A model call that only reads is safe;
 an agent's tool call that sends a payment is not, and Module 3's
 {doc}`../module-3/04-agents` shows how an idempotency key lets a downstream service ignore a duplicate.
 
+#### Reading a 429 from Bedrock: what the quota counts
+
+Retries handle a 429 that comes and goes. When throttling comes back at every peak, the fix is in what you send. HTTP defines 429 Too Many Requests for a client that has sent too many requests in a given amount of time, with an optional `Retry-After` header that says how long to wait {cite}`rfc6585`. On Bedrock a 429 means the request was not admitted, and the error type says why. A `ThrottlingException` means an account quota or a service rate limit, and `ModelNotReadyException` also uses 429. A 503 means the Region is short of capacity, not that you exceeded a quota, and some model APIs return 529 `overloaded_error` for a transient overload {cite}`aws2026bedrockscaling`.
+
+```{image} ../_static/figures/bk_bedrock_429.*
+:alt: Step 1, a Converse request carries 3,000 input tokens, 1,000 tokens written to the prompt cache, and max_tokens of 32,000. Step 2, Bedrock admits it only if the model's tokens-per-minute quota can hold a reservation of input plus cache write plus max_tokens, which is 36,000 tokens, or 5,250 with max_tokens of 1,250. Step 3, an admitted request that generates 1,000 output tokens finally counts 3,000 plus 1,000 plus 1,000 times a burndown rate of 5, or 9,000, and the rest of the reservation returns to the quota; a request that does not fit gets HTTP 429 with ThrottlingException. Step 4, read the error type, since ThrottlingException is a quota, ModelNotReadyException also uses 429, 503 is capacity, and some APIs return 529 for overload. Step 5 lists six fixes, from setting max_tokens close to the expected answer to requesting a quota increase.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+On the `bedrock-runtime` endpoint, each model has quotas per Region on tokens per minute (TPM) and tokens per day, and some models also have a requests-per-minute quota. Tokens count at two moments {cite}`aws2026tokenburndown`:
+
+1. **At admission**, Bedrock deducts the request's input tokens plus `max_tokens`, and throttles the request if that reservation does not fit.
+2. **At the end**, it recounts the request as input tokens, plus tokens written to the prompt cache, plus output tokens times the model's **burndown rate**, and returns the unused part of the reservation to the quota.
+
+Tokens read from the prompt cache do not count against the quota, and the burndown rate affects only the quota, not the bill, which counts the tokens actually used. As of November 2026 the burndown rate is 1 for most models and ranges up to 15 for some Anthropic Claude models; rates change as models launch, so check the page for the model you call. The `bedrock-mantle` endpoint counts differently: it has separate input and output token quotas and no requests-per-minute quota, but it still adds `max_tokens` to the input check {cite}`aws2026bedrockscaling`.
+
+The reservation explains throttling that the token metrics do not. The code below uses the worked scenario from the AWS documentation, a model with a 5x burndown rate, and an example quota of 200,000 TPM. It treats the quota as one fresh minute, which simplifies how Bedrock adjusts reservations during and after each request.
+
+```python
+# Admission versus final count for one request, in a simplified model of a tokens-per-minute quota.
+# No API calls. Token figures follow the AWS documentation's scenario for a model with a 5x output burndown rate.
+QUOTA_TPM = 200_000           # an example; read your account's value in the Service Quotas console
+BURNDOWN = 5                  # output burndown rate of the model in this example
+input_tokens, cache_write, output_tokens = 3_000, 1_000, 1_000
+
+final = input_tokens + cache_write + output_tokens * BURNDOWN
+for max_tokens in (32_000, 1_250):
+    reserved = input_tokens + cache_write + max_tokens
+    print(f"max_tokens {max_tokens:>6,}: reserves {reserved:>6,}  admitted at once: {QUOTA_TPM // reserved:>2}  "
+          f"final count each: {final:,}  completed per minute: about {QUOTA_TPM // final}")
+```
+
+```text
+max_tokens 32,000: reserves 36,000  admitted at once:  5  final count each: 9,000  completed per minute: about 22
+max_tokens  1,250: reserves  5,250  admitted at once: 38  final count each: 9,000  completed per minute: about 22
+```
+
+With `max_tokens` at 32,000, the minute admits only 5 such requests at once, even though each finally counts 9,000 tokens; at 1,250 it admits 38. Either way the minute covers about 22 completed requests, so a smaller `max_tokens` buys concurrency at peak, not more total work. Two CloudWatch metrics in the `AWS/Bedrock` namespace help here. `InvocationThrottles` counts throttled invocations, which are left out of `Invocations` and the error metrics, and the number you see depends on your SDK's retry settings. `EstimatedTPMQuotaUsage` estimates the quota each request finally consumes, but AWS warns that it does not reflect the upfront reservation that drives throttling, so it cannot explain throttles on its own {cite}`aws2026bedrockmetrics`.
+
+When the SDK's retries give up, log the error type, the status, and any `Retry-After` header, because they tell you which fix applies. The snippet uses the `client` configured above.
+
+```python
+from botocore.exceptions import ClientError
+
+try:
+    response = client.converse(
+        modelId="<model or inference profile ID>",
+        messages=[{"role": "user", "content": [{"text": "Summarize this support ticket in two sentences."}]}],
+        inferenceConfig={"maxTokens": 300},   # reserve what the answer needs, not the model's maximum
+    )
+except ClientError as err:
+    error_type = err.response["Error"]["Code"]                     # ThrottlingException, ServiceUnavailableException, ...
+    status = err.response["ResponseMetadata"]["HTTPStatusCode"]    # 429, 503, ...
+    retry_after = err.response["ResponseMetadata"].get("HTTPHeaders", {}).get("retry-after")
+    print(status, error_type, "Retry-After:", retry_after)
+    raise
+```
+
+The fixes, roughly in the order to try them {cite}`aws2026bedrockscaling`:
+
+1. **Set `maxTokens` close to the longest answer you expect**, using the `InputTokenCount` and `OutputTokenCount` metrics to choose it.
+2. **Limit by tokens and concurrency, not requests alone.** Bound how many calls run at once and queue the rest; a limiter that counts only requests misses a change in request size.
+3. **Retry within a budget**, honoring `Retry-After` when a response carries one. More retries add load; they do not add quota.
+4. **Move work that can wait** to batch inference, or to the Flex service tier for supported requests that tolerate variable latency.
+5. **Spread across Regions** with cross-Region inference when your data residency rules allow it, as Module 2's {doc}`../module-2/04-improving-security-and-safety` discusses under concentration risk.
+6. **For steady, predictable load**, request a quota increase or evaluate Provisioned Throughput.
+
+The same logic protects your own service. When your application fronts Bedrock, give each user or API key its own budget, counted in tokens, and answer with your own 429 and `Retry-After` before one user drains the account's quota for everyone. The cybersecurity textbook explains how servers count requests and why the key a limiter counts decides which attacks it stops ([Rate Limiting and HTTP 429](https://book.com.puter.tips/chapters/10_web_security/chapter10.html#rate-limiting-and-http-429-too-many-requests)).
+
+#### Check your understanding: Bedrock throttling
+
+Try this question before you open the answer. A team's Converse calls send about 2,000 input tokens and get about 400 output tokens back, but the team set `maxTokens` to 32,000 to be safe. At peak they see frequent `ThrottlingException` errors, although the tokens they actually use stay well below the model's TPM quota. What is the most likely cause, and the first fix?
+
+- **A.** The Region is short of capacity, so they should switch Regions at once
+- **B.** Bedrock reserves the input tokens plus `maxTokens` when it admits each call, so each call holds about 34,000 tokens of quota; lower `maxTokens` to fit the expected answer
+- **C.** Output tokens are billed at the burndown rate, so the account ran out of budget
+- **D.** The SDK retries too slowly, so `total_max_attempts` should be raised to 50
+
+```{admonition} Answer
+:class: dropdown
+**B.** Admission counts the reservation, not the tokens finally used, so a large `maxTokens` throttles calls that would fit easily. A describes a 503, which signals capacity rather than a quota. C confuses the quota with the bill: the burndown rate affects only the quota, and billing counts actual tokens. D adds load without adding quota, and each extra attempt can be throttled again.
+```
+
 ## Best practices in prompt engineering
 
 A handful of practices reliably improve results across models and tasks:
@@ -793,6 +878,10 @@ The points below are the core habits of good prompting.
   question; **epistemic** uncertainty yields to retrieval or tools.
   **Intermittent** failures such as throttling come and go, and retries with
   exponential backoff and jitter handle them.
+- A Bedrock 429 means a request was not admitted. Read the error type, since
+  `ThrottlingException` is a quota and 503 is capacity, and remember that
+  admission reserves the input tokens plus `max_tokens`, so set `max_tokens`
+  close to the answer you expect.
 - Follow best practices: be clear, specific, positive, and structured, and expect
   to iterate. Respect each model's required prompt format.
 - **In-context learning**, zero-, one-, and few-shot, adapts the model purely
