@@ -236,6 +236,33 @@ Give the import role read access only to the verified bucket, so that nobody can
 :class: anim-fig
 ```
 
+### Why model files can run code: pickle and safetensors
+
+Custom Model Import's insistence on safetensors is a security property, not only a convenience. Many open models are still published as PyTorch `.bin` or `.pt` files, which are Python **pickle** streams, and a pickle can name any Python function to call while it loads. Loading an untrusted pickle therefore means running untrusted code in your build environment, with whatever credentials that environment holds. **Safetensors** stores only tensors and a small header of metadata, so loading a file cannot run code ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization-import-model.html)).
+
+```{image} ../_static/figures/bk_pickle_scan.*
+:alt: Step 1, a pickle model file arrives from a public hub. Step 2, a scanner reads its opcodes without running them and finds a GLOBAL that imports posix.system and a REDUCE that would call it. Step 3, a denylist that names only os.system passes the file, while an allowlist of tensor-rebuild calls blocks it. Step 4 lists four 2025 evasions, namely a broken or 7z-compressed file, a renamed extension, a checksum error in the ZIP archive, and a submodule import. Step 5, Custom Model Import accepts only safetensors weights, so convert and verify before the import job.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+Model hubs scan pickle files for dangerous imports, but scanners have repeatedly been evaded. In 2025 alone, attackers hid payloads in deliberately broken or 7z-compressed files ([ReversingLabs](https://www.reversinglabs.com/blog/rl-identifies-malware-ml-model-hosted-on-hugging-face)), and researchers bypassed the widely used PickleScan with renamed extensions, corrupted ZIP checksums, and imports of submodules of blocked packages ([JFrog](https://jfrog.com/blog/unveiling-3-zero-day-vulnerabilities-in-picklescan/)). PyTorch 2.6 made `torch.load` default to `weights_only=True`, which refuses arbitrary imports ([PyTorch](https://pytorch.org/blog/pytorch2-6/)), and even that mode had a code-execution flaw in earlier versions ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2025-32434)). So if a model you want exists only as a pickle, convert it to safetensors once, inside an isolated build with no network access and no credentials, using a current PyTorch with `weights_only=True`; record the hashes of the result; and import only the converted files. The companion textbook shows how scanners read pickle opcodes and why an allowlist catches what a denylist misses ([Pickle Scanning](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#pickle-scanning-how-scanners-work-and-how-they-are-evaded)).
+
+#### Check your understanding: pickle model files
+
+Try this question before you open the answer. A team wants to import an open model into Bedrock, but the only published weights are a PyTorch `pytorch_model.bin` file, and the hub's scanner reports no issues. What should the team do?
+
+- **A.** Load the file on a developer laptop to check it works, then upload it to S3 for import
+- **B.** Rename the file to `.safetensors` so that Custom Model Import accepts it
+- **C.** Convert it to safetensors in an isolated build with no network or credentials, using a current PyTorch with `weights_only=True`, record the hashes, and import only the converted files
+- **D.** Trust the scan result, since hub scanners detect all malicious pickles
+
+```{admonition} Answer
+:class: dropdown
+**C.** Converting once in an isolated environment confines any payload to a disposable sandbox, and the output format cannot carry code. A runs untrusted code on a machine with credentials and network access. B changes the name, not the format, and the import would fail. D overstates scanners, which have been bypassed several times.
+```
+
 ### Recording how a model was built: in-toto and SLSA provenance
 
 Step 3 above writes a provenance record, and step 4 signs the result. They answer different questions. A signature on the final files proves who signed them and that they have not changed since. A provenance record says how the files were built: from which inputs, with which tool and settings, and by which system. The standard format for that record is an **in-toto attestation** carrying **SLSA provenance** {cite}`torresarias2019intoto,slsa2025spec`. The cybersecurity textbook covers the format, the SLSA Build levels, and the attacks that provenance does and does not stop ([build provenance with in-toto and SLSA](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#build-provenance-with-in-toto-and-slsa)).
@@ -541,6 +568,9 @@ The points below summarize how foundation models are built, run, and trusted.
   weights; PTQ compresses a trained model, QAT trains for low precision, and
   small groups keep outliers from ruining accuracy. Derive quantized copies
   from a verified original in your own pipeline and sign them.
+- **Pickle** model files can run code when loaded, and scanners have been evaded;
+  Custom Model Import takes only **safetensors**, so convert once in an isolated
+  build and import only the converted files.
 - A signature says who vouches for a model's files; **SLSA provenance** in an
   **in-toto** attestation says how they were built. Sign it outside the build
   job and check it before the model runs anywhere.

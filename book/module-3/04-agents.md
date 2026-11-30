@@ -454,6 +454,40 @@ Try this question before you open the answer. Your team hosts an MCP tool server
 **C.** A Pod with no seccomp setting runs Unconfined unless the kubelet's seccomp-default setting is on, so A is wrong for Kubernetes even though Docker on its own applies a default profile. CPU limits and timeouts in B change how much the process consumes, not which system calls it can make, and logging in D records activity without removing a single call.
 ```
 
+### A second kernel for code you do not trust
+
+Seccomp narrows what a container can ask the kernel, but every container on a node still shares that kernel. For code no one has reviewed, such as code an agent writes or a converter that parses files from the internet, the stronger choice is to put a second kernel between the code and the host.
+
+```{image} ../_static/figures/bk_sandbox_layers.*
+:alt: Four columns compare where agent and tool code can run on AWS. Step 1, an EKS pod on EC2 with runc, where the code reaches the node kernel shared by pods through a seccomp RuntimeDefault filter that you set. Step 2, an EKS pod with gVisor, where the code talks to the Sentry, a user-space kernel, and only a few calls reach the node kernel, but you install runsc yourself. Step 3, an EKS Nitro Sandbox, where a pod with the isolated-sandbox runtime class gets its own guest kernel behind the Nitro hypervisor. Step 4, an AgentCore session, where the agent or Code Interpreter gets a guest kernel per session in a Firecracker microVM that AWS runs and wipes. Step 5 lists the trade-offs, namely start-up time and overhead, compatibility with Linux, and GPU access.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+There are two ways to add that kernel. **gVisor** gives the container a kernel written in Go that runs in user space: its Sentry handles the application's system calls itself, and only a small, seccomp-filtered set of calls reaches the host. It ships as the `runsc` runtime, at the cost of some compatibility and extra overhead on every system call ([gVisor](https://gvisor.dev/docs)). A **microVM** gives the workload a real guest kernel inside a lightweight virtual machine, as Kata Containers does per pod. On AWS you rarely need to build either yourself:
+
+- **AgentCore Runtime and Code Interpreter** already run each session in its own microVM, as the section above describes. AgentCore does not tie sessions to your users, so your backend must give each user a unique session ID ([AWS documentation](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-security-best-practices.html)).
+- **EKS on Fargate** gives each pod its own compute boundary that does not share a kernel with other pods ([AWS documentation](https://docs.aws.amazon.com/eks/latest/userguide/fargate.html)).
+- **Nitro Sandboxes**, announced on November 9, 2026, run any EKS pod that sets `runtimeClassName: isolated-sandbox` in its own hardware-isolated virtual machine on an EC2 node, on Kubernetes 1.36 or later; `confidential-sandbox` additionally treats the node itself as untrusted and releases keys only to attested sandboxes ([AWS documentation](https://docs.aws.amazon.com/eks/latest/userguide/sandboxing.html), [AWS Compute Blog](https://aws.amazon.com/blogs/compute/nitro-sandboxes-hardware-isolation-for-every-eks-pod-ecs-task-and-ec2-workload/)).
+- **gVisor on EKS** is possible on EC2 nodes you configure yourself, selected with a RuntimeClass, but AWS does not install it for you.
+
+Two cautions apply to all of them. Sandboxed pods often cannot use GPUs, so a self-hosted model server may need a different boundary from the tools around it. And a second kernel protects the host, not the data the code can already reach: an agent in a microVM can still misuse the credentials and network access you give it. The companion textbook compares the four stacks in detail ([gVisor, Kata Containers, and MicroVMs](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#gvisor-kata-containers-and-microvms-a-second-kernel-between-the-workload-and-the-host)).
+
+#### Check your understanding: sandbox runtimes
+
+Try this question before you open the answer. Which sandboxing technology adds a user-space kernel between containers and the host kernel?
+
+- **A.** Seccomp
+- **B.** gVisor
+- **C.** AppArmor
+- **D.** Control groups (cgroups)
+
+```{admonition} Answer
+:class: dropdown
+**B.** gVisor's Sentry is a kernel written in Go that runs in user space and handles the container's system calls itself. Seccomp (A) filters which system calls reach the shared kernel but adds no second kernel. AppArmor (C\) restricts which files and capabilities a program may use. Control groups (D) limit and account for CPU, memory, and other resources.
+```
+
 ## Identity posture for agents: ISPM on AWS
 
 Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). The figure shows the loop as it applies to a Bedrock account.
@@ -569,6 +603,9 @@ The points below summarize what agents add and how to keep them safe and reliabl
 - **Seccomp** profiles limit the system calls a model or tool server can make;
   Kubernetes runs Pods Unconfined unless you set `RuntimeDefault` or enable
   seccomp-default, while AgentCore sessions run in their own microVMs.
+- For code no one reviewed, add a **second kernel**: gVisor in user space, or a
+  microVM such as an AgentCore session, an EKS Fargate pod, or a Nitro Sandbox
+  selected with `runtimeClassName: isolated-sandbox`.
 - **Identity posture** decays: give each agent its own identity and owner, keep
   its tokens in a vault, find unused access with IAM Access Analyzer, and fix
   first what reaches sensitive data.

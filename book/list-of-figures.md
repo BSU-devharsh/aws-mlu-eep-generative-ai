@@ -56,6 +56,9 @@ The Module 1 figures show how models are reached, prompted, and built, along wit
     before deployment.
 * - {doc}`module-1/02-foundation-models-and-llms`
   - Recording how a model was built with in-toto and SLSA provenance.
+* - {doc}`module-1/02-foundation-models-and-llms`
+  - Why Custom Model Import takes safetensors: how a pickle scanner reads a model
+    file, how scanners were evaded, and the safer path.
 * - {doc}`module-1/03-prompt-engineering`
   - The four parts of a prompt and the inference parameters that shape the
     response.
@@ -177,6 +180,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
 * - {doc}`module-3/04-agents`
   - The identity security posture management loop for a Bedrock account, and
     where ISPM fits beside IGA, ITDR, and AI-SPM.
+* - {doc}`module-3/04-agents`
+  - Four places agent and tool code can run on AWS, and the kernel an attacker
+    must break in each.
 * - {doc}`module-3/05-multimodal-applications`
   - A multimodal agent that looks at a photo, retrieves the manual, and walks
     the user through a fix.

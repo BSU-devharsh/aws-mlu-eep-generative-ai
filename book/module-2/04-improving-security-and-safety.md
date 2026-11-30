@@ -569,6 +569,34 @@ Keep the table with the code. When you add a tool, a data source, or a model, up
 :class: anim-fig
 ```
 
+#### Placing a Bedrock agent on the MAESTRO layers
+
+The table uses one MAESTRO layer; the framework has seven. The Cloud Security Alliance published **MAESTRO** (Multi-Agent Environment, Security, Threat, Risk, and Outcome) in February 2025 as a threat modeling framework for agentic AI ([Cloud Security Alliance](https://cloudsecurityalliance.org/blog/2025/02/06/agentic-ai-threat-modeling-framework-maestro)). Mapped onto a Bedrock agent, the layers are:
+
+1. **Foundation models**: the Bedrock model the agent calls, or a model brought in with Custom Model Import.
+2. **Data operations**: knowledge bases, the S3 buckets and vector stores behind them, and agent memory such as AgentCore Memory.
+3. **Agent frameworks**: the agent's orchestration and tool calls, whether Bedrock Agents, an open-source framework, or code on AgentCore Runtime.
+4. **Deployment and infrastructure**: the AgentCore microVMs, Lambda functions, containers, networks, and secrets that run the agent and its tools.
+5. **Evaluation and observability**: model invocation logs, CloudTrail, traces, and evaluations.
+6. **Security and compliance**: identity, guardrails, policies, and audit, which cut across every other layer.
+7. **Agent ecosystem**: the external tools, MCP servers, and other agents the agent talks to.
+
+The value is in the paths between layers: a poisoned document in layer 2 becomes an injected instruction in layer 3 and a harmful tool call through layer 7, and it goes unseen if layer 5 does not log tool calls. The CSA's official repository on GitHub holds a MAESTRO Threat Analyzer tool ([GitHub](https://github.com/CloudSecurityAlliance/MAESTRO)).
+
+#### Check your understanding: MAESTRO layers
+
+Try this question before you open the answer. In a MAESTRO threat model of a Bedrock agent, where do the AgentCore microVMs, the Lambda functions behind its action groups, and its secrets store belong?
+
+- **A.** Layer 1, foundation models
+- **B.** Layer 3, agent frameworks
+- **C.** Layer 4, deployment and infrastructure
+- **D.** Layer 7, agent ecosystem
+
+```{admonition} Answer
+:class: dropdown
+**C.** Compute, networks, containers, and secrets that run the agent are layer 4. The model is layer 1 (A), the orchestration logic that decides which tool to call is layer 3 (B), and the external tools and agents it talks to are layer 7 (D). Placing the runtime in layer 4 makes it easy to see that a container escape or a leaked secret there undermines every layer above it.
+```
+
 ### Finding and watching exposures in a running Bedrock application
 
 A threat model is drawn before you build. Once the application runs, two questions repeat every day: which weaknesses can an attacker actually reach, and is anyone using the application's identities in a way they never have before? The first is the job of an exposure register, the second of behavior analytics.
