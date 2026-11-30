@@ -101,6 +101,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
     stays legal but regulated.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
   - The eight dimensions of responsible AI.
+* - {doc}`module-2/03-dimensions-of-responsible-ai`
+  - Screening a Bedrock hiring assistant with the four-fifths rule, and what a
+    flag triggers.
 * - {doc}`module-2/04-improving-security-and-safety`
   - Guardrails on the way into and out of a model.
 * - {doc}`module-2/04-improving-security-and-safety`

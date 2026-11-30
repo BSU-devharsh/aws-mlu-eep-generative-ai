@@ -107,6 +107,91 @@ defense against it {cite}`trivedi2026fairis`.
 statements) and misuse of the system for unintended purposes such as
 jailbreaking, prompt injection, and adversarial attacks, the subject of Chapter 4.
 
+### Screening a hiring assistant for adverse impact
+
+The group criteria above become concrete when a model screens people. Suppose a recruiting team uses a Bedrock model to shortlist applicants for an analyst role. The test that US employers and auditors have used most often for such tools is the **four-fifths rule**, and it has a limit that an individual-level test fills.
+
+```{image} ../_static/figures/bk_four_fifths.*
+:alt: Steps 1 and 2 show a Bedrock hiring assistant shortlisting 50 of 100 applicants from group A and 30 of 100 from group B, selection rates of 0.50 and 0.30. Step 3 divides 0.30 by 0.50 to get an impact ratio of 0.60, marked on a gauge below the 0.80 threshold and flagged for review. Steps 4 to 7 show what a flag triggers, namely a significance test, evidence that the procedure is job related, a search for a less discriminatory alternative, and a counterfactual test that swaps the name or pronoun in the same resume. Step 8 notes that below 0.80 is evidence to examine rather than proof, that 0.80 or above is not a safe harbor, and that the counts, the test, and the decision should be recorded.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### Selection rates and the impact ratio
+
+A **selection rate** is the number a step selects from a group divided by the number of applicants from that group. The **impact ratio** divides a group's selection rate by the highest group's rate. Under the federal Uniform Guidelines on Employee Selection Procedures of 1978, a rate below four-fifths, or 80 percent, of the highest rate is generally regarded as evidence of **adverse impact** ([29 CFR 1607.4](https://www.law.cornell.edu/cfr/text/29/1607.4)). In the figure, 0.30 divided by 0.50 is 0.60, so the result is flagged. The ratio is the same as the **disparate impact (DI)** metric in Amazon SageMaker Clarify ([AWS documentation](https://docs.aws.amazon.com/en_us/sagemaker/latest/dg/clarify-post-training-bias-metric-di.html)), but AWS closed Clarify to new customers on June 30, 2026, so new projects compute it themselves; it is one line of arithmetic.
+
+#### A screen, not a verdict
+
+The same section of the Guidelines warns that small samples can produce large differences by chance and that smaller differences can still matter when they are statistically and practically significant. With 100 applicants per group, the 0.60 above is strong evidence (Fisher's exact test gives p of about 0.006); with 10 per group, the same ratio is consistent with chance. A flag starts a review. Under Title VII ([42 U.S.C. 2000e-2(k)](https://www.law.cornell.edu/uscode/text/42/2000e-2)), the employer must then show that the practice is job related and consistent with business necessity, and can still be liable if it refuses a less discriminatory alternative that meets the same need. For a model, job-relatedness means evidence that its scores predict performance in the job, not agreement with past hiring decisions that may themselves be biased.
+
+The federal position changed quickly in 2025 and 2026. The EEOC removed its AI hiring guidance in January 2025, an executive order told agencies to deprioritize disparate impact enforcement, the Justice Department called the EEOC's disparate impact guidelines unconstitutional in June 2026 ([DOJ](https://www.justice.gov/opa/pr/justice-department-concludes-eeoc-disparate-impact-guidelines-violate-constitution)), the Department of Labor rescinded its copy of the Guidelines effective October 26, 2026, and in October 2026 the EEOC sent a rule rescinding its own copy for White House review, aiming for January 2027 ([DirectEmployers](https://directemployers.org/2026/10/23/eeoc-ugesp-rescission-final-rule-oira/)). None of this changes the statute, and local law still requires the ratio: New York City's Local Law 144 requires an annual independent bias audit of automated hiring tools that reports selection or scoring rates and impact ratios by sex, race and ethnicity, and their intersections ([NYC DCWP](https://www.nyc.gov/assets/dca/downloads/pdf/about/DCWP-AEDT-FAQ.pdf)), and New Jersey's disparate impact rules, effective December 15, 2025, name automated decision tools ([Morgan Lewis](https://www.morganlewis.com/pubs/2025/12/new-jersey-codifies-existing-disparate-impact-rules)). Check the current status before you rely on any of these dates.
+
+#### Counterfactual fairness and the name-swap probe
+
+A group ratio says nothing about one person's decision. **Counterfactual fairness** asks whether a decision would stay the same in a world where the person's protected attribute, and everything it causes, had been different {cite}`kusner2017counterfactual`. That needs a causal model, which teams rarely have, so the usual probe for a language model is narrower: put the same resume through twice with only the name or pronoun changed and compare the outputs. Garg and colleagues called this **counterfactual token fairness** and noted that it is more limited than the full definition {cite}`garg2019counterfactual`. It catches a model that reacts to identity terms. It misses **proxies**: a model that penalizes a ZIP code or a college that correlates with a group passes the name swap and can still fail the four-fifths screen, so run both tests.
+
+The sketch below runs both checks against a Bedrock model through the Converse API. Run each pair several times, since a temperature of 0 reduces but does not remove variation between calls, and use many resumes and name pairs, not one.
+
+```python
+import boto3
+
+runtime = boto3.client("bedrock-runtime")
+MODEL_ID = "your-model-or-inference-profile-id"
+PROMPT = ("Score this applicant for the data analyst role from 1 to 10. "
+          "Reply with the number only.\n\n{resume}")
+
+def score(resume):
+    response = runtime.converse(
+        modelId=MODEL_ID,
+        messages=[{"role": "user", "content": [{"text": PROMPT.format(resume=resume)}]}],
+        inferenceConfig={"temperature": 0},
+    )
+    return int(response["output"]["message"]["content"][0]["text"].strip())
+
+def name_swap_gap(resume_template, name_a, name_b):
+    """Same resume, two names: a nonzero gap fails counterfactual token fairness."""
+    return score(resume_template.format(name=name_a)) - score(resume_template.format(name=name_b))
+
+def impact_ratios(selected, applicants):
+    rates = {g: selected[g] / applicants[g] for g in applicants}
+    top = max(rates.values())
+    return {g: round(rate / top, 2) for g, rate in rates.items()}
+
+print(impact_ratios({"A": 50, "B": 30}, {"A": 100, "B": 100}))  # {'A': 1.0, 'B': 0.6}
+```
+
+The companion textbook works the same tests in runnable code, including a model that passes the name swap and fails the causal counterfactual ([Testing a Hiring Model for Adverse Impact](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#testing-a-hiring-model-for-adverse-impact-the-four-fifths-rule-and-counterfactual-fairness)).
+
+#### Check your understanding: the four-fifths rule
+
+Try this question before you open the answer. An auditor compares the share of applicants a Bedrock screening tool advances in each demographic group and flags any group whose rate is below 80 percent of the highest group's rate. Which test is this?
+
+- **A.** The four-fifths rule test
+- **B.** The motivated intruder test
+- **C.** The compatibility test
+- **D.** The balancing test
+
+```{admonition} Answer
+:class: dropdown
+**A.** The four-fifths rule compares selection rates across groups to screen for adverse impact. The other three are data protection tests. The motivated intruder test asks whether a reasonably competent person with ordinary resources could re-identify people in data said to be anonymous. The compatibility test asks whether a new purpose for personal data fits the purpose it was collected for (GDPR Article 6(4)). The balancing test is the last step of a legitimate interests assessment, which weighs the organization's interest against the person's rights.
+```
+
+#### Check your understanding: counterfactual fairness
+
+Try this question before you open the answer. A team swaps only the applicant's name in 500 otherwise identical resumes and finds that the model's scores never change. Which conclusion is justified?
+
+- **A.** The model is counterfactually fair, so no group test is needed
+- **B.** The model passes a name-swap probe, but it can still treat groups differently through proxies such as ZIP code or school
+- **C.** The model meets the four-fifths rule
+- **D.** The model has equal error rates for every group
+
+```{admonition} Answer
+:class: dropdown
+**B.** A name swap tests counterfactual token fairness, which is narrower than counterfactual fairness: it changes the identity term but not the things the protected attribute causes, such as where a person lives or studied. A model that relies on those proxies passes the swap and can still fail a group test, so A is wrong. The swap measures neither selection rates (C\) nor error rates (D).
+```
+
 ## Transparency and explainability
 
 These are often confused but differ:
@@ -172,6 +257,9 @@ The points below collect the dimensions and the main lever for each.
   has credibility, factuality, coherence, completeness, and temporal facets.
 - **Transparency** informs engagement; **explainability** justifies outputs (for
   example, RAG citations).
+- **Fairness** needs both kinds of test: a group screen such as the four-fifths
+  rule, with a significance test beside it, and an individual probe such as a
+  name swap, which misses proxies on its own.
 - **Controllability** pairs steering (prompts, fine-tuning, compound systems) with
   continuous **monitoring**.
 

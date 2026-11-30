@@ -189,9 +189,9 @@ described:
 
 ## Hallucinations, grounding, and knowing when not to answer
 
-A **hallucination** is fluent output that is not supported by the facts. When the model was given source material, as in summarization or retrieval-augmented generation, researchers distinguish two kinds {cite}`ji2023survey`. An **intrinsic** hallucination contradicts the source: the document says the fee is 2 percent and the answer says 3. An **extrinsic** hallucination adds claims the source cannot support: the answer cites a fee waiver the document never mentions. Extrinsic content is sometimes true, but it is unverifiable from the source, so a grounded application should treat it as an error.
+A **hallucination** is fluent output that is not supported by the facts. When the model was given source material, as in summarization or retrieval-augmented generation, researchers distinguish two kinds {cite}`ji2023survey`. An **intrinsic** hallucination contradicts the source: the document says the fee is 2 percent and the answer says 3. An **extrinsic** hallucination adds claims the source cannot support: the answer cites a fee waiver the document never mentions. Extrinsic content is sometimes true: in the summarization study that introduced the two terms, human raters judged part of the extrinsic content factual even though the source did not support it {cite}`maynez2020faithfulness`. It is still unverifiable from the source, so a grounded application should treat it as an error.
 
-**Faithfulness**, also called **groundedness**, measures how much of an answer is supported by its source. Amazon Bedrock Guardrails can check it at run time: its contextual grounding check takes the grounding source, the user's query, and the model's response, scores the response for grounding and for relevance, and blocks it when either score falls below a threshold you set between 0 and 0.99 ([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html)).
+**Faithfulness**, also called **groundedness**, measures how much of an answer is supported by its source. Amazon Bedrock Guardrails can check it at run time: its contextual grounding check takes the grounding source, the user's query, and the model's response, scores the response for grounding and for relevance, and blocks it when either score falls below a threshold you set between 0 and 0.99 ([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html)). The check comes in two tiers. The Classic tier grades strictly: any information not stated in the source lowers the grounding score, including reasonable inferences and conversational phrasing, and it supports only English, French, and Spanish. The Standard tier accepts responses that reason or converse and gives more consistent scores to answers worded differently with the same meaning. The check takes at most 100,000 characters of source, 1,000 of query, and 5,000 of response, so a long answer needs to be checked in parts.
 
 The safest answer is sometimes no answer. **Abstention** means the system declines, says it does not know, or hands off to a person when it lacks reliable information. Deciding when to abstain depends on the kind of uncertainty {cite}`kendall2017uncertainties`. **Aleatoric uncertainty** comes from noise or ambiguity in the data itself, such as a question with two reasonable readings; more data does not remove it, but a clarifying question can. **Epistemic uncertainty** comes from gaps in what the model knows, such as an event after its training cutoff; better data, retrieval, or a tool call can remove it. Evaluate abstention like any other behavior: a system that never abstains will hallucinate on hard questions, and one that abstains too often is useless.
 
@@ -207,6 +207,20 @@ The figure below puts grounding and abstention together for the fee example abov
 ```{admonition} Security view
 :class: warning
 Hallucinations can be weaponized. Code assistants sometimes suggest packages that do not exist. A USENIX Security 2025 study generated 576,000 code samples with 16 LLMs and found that 19.7 percent of the packages they recommended were hallucinated, with 205,474 unique made-up names {cite}`spracklen2025package`. An attacker who registers one of those names on a public registry, a technique now called **slopsquatting**, gets malware installed by every developer who trusts the suggestion. Check that a suggested package exists, is the one you expect, and comes from an approved source before installing it. The companion textbook covers this with the other supply chain attacks ([Supply Chain Attacks](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#supply-chain-attacks)).
+```
+
+### Check your understanding: kinds of hallucination
+
+Try this question before you open the answer. A Bedrock model summarizing a policy document adds a fee waiver that the document neither states nor contradicts. Which failure is this?
+
+- **A.** Intrinsic hallucination
+- **B.** Aleatoric uncertainty
+- **C.** Model collapse
+- **D.** Extrinsic hallucination
+
+```{admonition} Answer
+:class: dropdown
+**D.** The claim adds information the source cannot support, which is an extrinsic hallucination, and a strict contextual grounding check would score it as ungrounded even if the waiver happened to exist. An intrinsic hallucination (A) would contradict or distort the source, such as changing the fee from 2 to 3 percent. Aleatoric uncertainty (B) is ambiguity or noise in the data itself. Model collapse (C\) is the degradation of models trained, generation after generation, on the output of earlier models; it describes training, not one summary.
 ```
 
 ## Measuring a classifier when one class is rare
