@@ -115,6 +115,12 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Threat modeling a Bedrock application, with one threat and one control per
     component.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - A vulnerability register sorted by CVSS versus an exposure register ranked by
+    reachable risk, for a Bedrock application.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Behavior analytics for Bedrock identities, from CloudTrail data events to
+    GuardDuty AI Protection findings.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Model card versus system card for a Bedrock application.
 * - {doc}`module-2/04-improving-security-and-safety`
   - Crypto-shredding Bedrock data with a customer managed key, and how it fails.

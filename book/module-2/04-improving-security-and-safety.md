@@ -569,6 +569,64 @@ Keep the table with the code. When you add a tool, a data source, or a model, up
 :class: anim-fig
 ```
 
+### Finding and watching exposures in a running Bedrock application
+
+A threat model is drawn before you build. Once the application runs, two questions repeat every day: which weaknesses can an attacker actually reach, and is anyone using the application's identities in a way they never have before? The first is the job of an exposure register, the second of behavior analytics.
+
+#### From a vulnerability list to an exposure register
+
+A **vulnerability register** lists known flaws by CVE and sorts them by CVSS severity. Amazon Inspector produces one for the Lambda functions, container images, and instances around a Bedrock application. An **exposure register** ranks what an attacker could reach and use, and it includes exposures that have no CVE. Neither term comes from a standard, but the difference matters, because CVSS measures severity, not risk ([NVD](https://nvd.nist.gov/vuln-metrics/cvss)). A medium flaw in an internet-facing front end that is being exploited, for example one listed in CISA's Known Exploited Vulnerabilities catalog or with a high Exploit Prediction Scoring System probability, outranks a critical flaw in a batch job that nothing outside can reach.
+
+```{image} ../_static/figures/bk_exposure_register.*
+:alt: Step 1 shows a vulnerability register for a Bedrock application sorted by CVSS, with a 9.8 in a batch job's library first and a 6.1 in the internet-facing chat front end third. Steps 2 and 3 add context, namely reachability, exploitation in the wild, whether the asset reaches customer data or the agent, and exposures with no CVE. Step 4 shows the exposure register, with the chat front end CVE first, a leaked access key that can invoke models second, a knowledge base bucket that a broad role can read third, and the internal CVEs last. Step 5 validates each path and step 6 mobilizes the fix, namely patching the front end, revoking the key, narrowing the role, and then patching the batch library.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+Several of the worst exposures in a Bedrock application have no CVE: an access key with permission to invoke every model, committed to a public repository; a knowledge base bucket that an over-broad role can read; an agent action group whose Lambda role can write to production data; a guardrail that is not attached to the production call; or model invocation logging switched off. AWS Security Hub builds this kind of record for you. Generally available since December 2025, it correlates findings from Amazon Inspector, Security Hub CSPM, Amazon Macie, and Amazon GuardDuty into **exposure findings**, with traits such as internet reachability, vulnerabilities, sensitive data, misconfiguration, and roles that can be assumed ([AWS documentation](https://docs.aws.amazon.com/securityhub/latest/userguide/exposure-findings.html)). In July 2026 AWS added an impact analysis that shows what an attacker could reach from an exposure ([AWS](https://aws.amazon.com/about-aws/whats-new/2026/07/impact-analysis-aws-security-hub/)) and network scanning that probes resources from the internet to confirm actual reachability ([AWS](https://aws.amazon.com/about-aws/whats-new/2026/07/aws-security-hub-network-scanning/)). The companion textbook works through the ranking in code ([Vulnerability Register versus Exposure Register](https://book.com.puter.tips/chapters/08_scanning/chapter08.html#vulnerability-register-versus-exposure-register)).
+
+#### Behavior analytics for model invocations
+
+The second question needs a baseline. **User and entity behavior analytics (UEBA)** learns what normal looks like for each identity and flags departures from it. For a Bedrock application the identities are mostly roles and access keys, and normal means which models they call, in which Regions, at what hours, and with how many tokens. A stolen key used for **LLMjacking**, running someone else's workload on your bill, shows up as a new model, a new Region, or a token volume far above the baseline.
+
+```{image} ../_static/figures/bk_ueba.*
+:alt: Five steps in a row. Step 1 collects CloudTrail data events for InvokeModel and guardrail results. Step 2 baselines each IAM identity by models, token volume, Regions, and hours. Step 3 scores anomalies such as a new model or Region, a token spike, and blocked prompt attacks. Step 4 raises GuardDuty AI Protection findings for anomalous invocation and cost harvesting. Step 5 hands off to Security Hub, where responders revoke keys, cap quotas, and investigate. Step 6 lists the limits, namely that a new app or launch looks like an attack, that a slow ramp can drift the baseline, and that invocation logs hold prompts, so access to them should be limited.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+Amazon GuardDuty does this for Bedrock. Its **AI Protection** feature, announced in July 2026, analyzes CloudTrail management and data events from Amazon Bedrock and Amazon SageMaker AI and raises three findings: `Impact:IAMUser/AnomalousModelInvocation` when an identity invokes a model in a way that departs from the baseline for that identity or account, `Impact:IAMUser/CostHarvesting` for anomalous token volumes that suggest someone is burning your capacity, and `Impact:IAMUser/PromptInjection.Direct` when a Bedrock guardrail with a prompt attack filter blocks a direct prompt injection ([AWS documentation](https://docs.aws.amazon.com/guardduty/latest/ug/findings-ai-protection.html), [AWS](https://aws.amazon.com/about-aws/whats-new/2026/07/amazon-guardduty-ai-protection-aws/)). Foundational GuardDuty also flags an attempt to hide activity, such as `DefenseEvasion:IAMUser/BedrockLoggingDisabled` when someone turns off model invocation logging ([AWS documentation](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-iam.html)). The findings flow into Security Hub, where they join the exposure findings above. Behavior analytics has the usual limits: a product launch or a new feature looks like an attack until the baseline catches up, an attacker who ramps up slowly can drift it, and model invocation logs contain prompts, so keep access to them narrow. The companion textbook explains the general method, with peer groups and a decaying risk score ([User and Entity Behavior Analytics](https://book.com.puter.tips/chapters/12_idps/chapter12.html#user-and-entity-behavior-analytics)).
+
+#### Check your understanding: ranking exposures
+
+Try this question before you open the answer. Amazon Inspector reports a CVSS 9.8 flaw in a library used by a batch job with no route from the internet, and a CVSS 6.1 flaw in the chat front end that is internet facing and listed in CISA's Known Exploited Vulnerabilities catalog. A developer's access key with `bedrock:InvokeModel` on all models is also found in a public repository. What should come first?
+
+- **A.** The 9.8 flaw, because the highest CVSS score always goes first
+- **B.** The front end flaw and the leaked key, because both are reachable and likely to be used now; the 9.8 flaw is patched on schedule
+- **C.** Nothing, because the key has no CVE and the front end flaw is only medium severity
+- **D.** The leaked key only, because CVEs are the vendor's responsibility
+
+```{admonition} Answer
+:class: dropdown
+**B.** An exposure register ranks by reachability, evidence of exploitation, and what the asset leads to. The front end flaw is reachable and exploited in the wild, and the key is valid and public, so both come first: patch the front end, and revoke and replace the key. The 9.8 is real but unreachable today, so it is patched on the normal schedule. A ranks by severity alone, C ignores exposures without a CVE, and D is wrong because patching your own functions and images is your responsibility under the shared responsibility model.
+```
+
+#### Check your understanding: behavior analytics
+
+Try this question before you open the answer. A role that has only ever called one model in us-east-1 starts calling three models in a Region the team never uses, at 40 times its usual token volume. Which control is designed to flag this?
+
+- **A.** A Bedrock Guardrails contextual grounding check
+- **B.** GuardDuty AI Protection, which baselines model invocations per identity and flags anomalous invocations and cost harvesting
+- **C.** A Bedrock Guardrails sensitive information filter
+- **D.** A model card
+
+```{admonition} Answer
+:class: dropdown
+**B.** This is behavior analytics on model invocations: the identity departs from its own baseline in models, Region, and token volume, which matches the AnomalousModelInvocation and CostHarvesting findings. The grounding check (A) scores one response against a source, the sensitive information filter (C\) looks for personal data in text, and a model card (D) documents a model; none of them watches how an identity behaves over time.
+```
+
 ### Secure development practices: NIST SP 800-218A
 
 Threat modeling finds what could go wrong; a secure development framework sets the
@@ -1105,6 +1163,10 @@ The points below summarize the attacks and defenses in this chapter.
   on your side of shared responsibility.
 - A **SOC 2 report** and ISO/IEC 42001 certification cover the vendor's
   controls and AI management, not model behavior; evaluate the model yourself.
+- **Rank exposures, not just CVEs**: reachability, exploitation evidence, and what an
+  asset leads to decide what to fix first, and some of the worst exposures, such as a
+  leaked key, have no CVE. **Watch identities** too: GuardDuty AI Protection baselines
+  model invocations and flags anomalies and cost harvesting.
 - **Regulated data** needs contracts and assessments, not only encryption: accept
   the AWS BAA and keep PHI in HIPAA-eligible services, run a HIPAA risk analysis
   and a GDPR DPIA, keep EU inference in EU Regions, and keep card data out of the
