@@ -1089,6 +1089,53 @@ Where inference runs is a design choice. Calling a model in an EU Region, or thr
 
 PCI DSS forbids storing a card's security code after authorization, even if it is encrypted, and recordings that contain card numbers bring the recording systems into scope ([PCI Security Standards Council](https://listings.pcisecuritystandards.org/documents/Protecting_Telephone_Based_Payment_Card_Data_v3-0_nov_2018.pdf)). If a patient reads a card number aloud, it lands in the audio, the transcript, the prompt, and every log of them. The fix belongs upstream, in the phone system: mask the keypad tones or pause the recording while the card is taken. A Bedrock guardrail can add a backstop, since its sensitive information filters detect card numbers, card verification codes, and expiry dates and can block or mask them ([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-sensitive-filters.html)). The detection is probabilistic, though, and it cannot remove the number from audio already stored, so it supplements the upstream control rather than replacing it.
 
+#### De-identifying records before they reach the model
+
+The scribe needs identifiable data, because the note goes into the patient's chart. Many other health uses of Bedrock do not: summarizing trends across clinics, drafting quality reports, or testing prompts on realistic notes. For those, de-identify the records first, so that the data is no longer PHI under HIPAA. HIPAA's **Safe Harbor method** requires removing 18 kinds of identifiers of the patient and of relatives, employers, and household members, with no actual knowledge that the rest could identify the person; the other route, **Expert Determination**, has a qualified expert certify and document that the risk is very small ([45 CFR 164.514](https://www.law.cornell.edu/cfr/text/45/164.514)).
+
+```{image} ../_static/figures/bk_safe_harbor.*
+:alt: Step 1 shows a patient record with a name, a birth date for a 92-year-old, an admission date, a five-digit ZIP code, a medical record number, and a free-text note. Step 2 suppresses the name. Step 3 generalizes the birth date to age 90 or older, the admission date to its year, and the ZIP code to 000 because its prefix 059 covers 20,000 or fewer people. Step 4 replaces the medical record number with a random study code. Step 5 runs Comprehend Medical DetectPHI over the note and has a person review it, removing that the patient is a retired town mayor. Step 6 checks actual knowledge and notes that the remaining risk is not zero.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+Most of the work is mechanical. Names are **suppressed**; dates are **generalized** to the year, ages over 89 to a single 90-or-older category, and ZIP codes to their first three digits, or to 000 for the 17 three-digit prefixes that HHS lists as covering 20,000 or fewer people. A random study code may replace the record number, but HHS does not allow a code derived from the identifier, such as a hash, or partial identifiers such as initials or the last four digits of a Social Security number ([HHS guidance](https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html)).
+
+Free text is the hard part, because identifiers hide in clinical notes and Safe Harbor applies wherever they appear. Amazon Comprehend Medical's `DetectPHI` operation uses named entity recognition to find names, ages, addresses, professions, and other PHI in clinical text, with a confidence score and character offsets for each entity. AWS notes that its entities do not map one to one onto the Safe Harbor list, that it reads English only, and that compliance uses call for human review; it also advises a low confidence threshold when the goal is to find as much PHI as possible ([AWS documentation](https://docs.aws.amazon.com/comprehend-medical/latest/dev/textanalysis-phi.html)). A Bedrock guardrail's sensitive information filter can mask names, addresses, and similar entities on the way into the model as a second layer, and it is probabilistic in the same way. The self-hosted alternative is Presidio, an open-source framework that began at Microsoft and moved to the independent Data Privacy Stack organization in June 2026 ([GitHub](https://github.com/data-privacy-stack/presidio)). Whichever tool you use, measure its recall on your own notes and keep a person in the loop for anything rare or public, such as a note that the patient is the town's former mayor.
+
+A sketch of the redaction step, replacing each detected span with its type before the text goes into a prompt:
+
+```python
+import boto3
+
+cm = boto3.client("comprehendmedical")
+
+def redact_phi(note, min_score=0.3):
+    """Replace PHI spans with their entity type, working right to left so offsets stay valid."""
+    entities = cm.detect_phi(Text=note)["Entities"]
+    for e in sorted(entities, key=lambda e: e["BeginOffset"], reverse=True):
+        if e["Score"] >= min_score:
+            note = note[:e["BeginOffset"]] + f"[{e['Type']}]" + note[e["EndOffset"]:]
+    return note
+```
+
+Redaction is not the whole of Safe Harbor: dates still need generalizing rather than deleting if the analysis needs the year, and a reviewer still has to check what the model missed. The companion textbook works the full method on one record, including why a keyword match on field names fails ([HIPAA Safe Harbor De-identification](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html#hipaa-safe-harbor-de-identification)).
+
+#### Check your understanding: de-identification techniques
+
+Try this question before you open the answer. Before sending clinic data to a Bedrock model, a team keeps only the first three digits of each ZIP code and puts every patient older than 89 into a single 90-or-older category. Which de-identification technique is this?
+
+- **A.** Perturbation
+- **B.** Pseudonymization
+- **C.** Suppression
+- **D.** Generalization
+
+```{admonition} Answer
+:class: dropdown
+**D.** Generalization replaces a precise value with a broader one, which is what Safe Harbor does to ZIP codes, dates, and ages over 89. Suppression (C\) removes a value outright, as Safe Harbor does with names. Pseudonymization (B) replaces an identifier with a code, which Safe Harbor allows only for a random code not derived from the person's data. Perturbation (A) adds noise or swaps values; it is not part of Safe Harbor, though an expert may use it under Expert Determination.
+```
+
 The companion textbook explains business associate agreements, the HIPAA risk analysis, and how a DPIA differs from it, and works through the same scribe without reference to a cloud provider ([Case Study: An AI Scribe Across Germany and the United States](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html#case-study-an-ai-scribe-across-germany-and-the-united-states)).
 
 #### Check your understanding: regulated data on Bedrock
@@ -1167,6 +1214,9 @@ The points below summarize the attacks and defenses in this chapter.
   asset leads to decide what to fix first, and some of the worst exposures, such as a
   leaked key, have no CVE. **Watch identities** too: GuardDuty AI Protection baselines
   model invocations and flags anomalies and cost harvesting.
+- **De-identify** health data the model does not need in identifiable form: Safe Harbor
+  suppresses names, generalizes dates, ages, and ZIP codes, and still needs NER plus
+  human review for free text.
 - **Regulated data** needs contracts and assessments, not only encryption: accept
   the AWS BAA and keep PHI in HIPAA-eligible services, run a HIPAA risk analysis
   and a GDPR DPIA, keep EU inference in EU Regions, and keep card data out of the

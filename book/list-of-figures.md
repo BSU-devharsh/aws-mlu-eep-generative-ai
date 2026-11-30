@@ -128,6 +128,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - De-identifying a clinical record with HIPAA Safe Harbor before it reaches a
+    Bedrock model.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Concentration risk: four processes on one model, and the same processes behind
     the Converse API with a tested fallback.
 * - {doc}`module-2/04-improving-security-and-safety`
