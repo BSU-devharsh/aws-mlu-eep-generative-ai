@@ -158,7 +158,7 @@ ICONS["robot"] = SHADOW + """
 ICONS["bank"] = SHADOW + """
 <path d="M12 34 L50 12 L88 34 Z" fill="url(#g-silver)" stroke="#5b6570" stroke-width="1.2"/>
 <rect x="14" y="34" width="72" height="6" fill="#cfd5dc" stroke="#5b6570" stroke-width="1"/>
-""" + "".join(f'<rect x="{20+i*16}" y="42" width="9" height="38" fill="url(#g-silver-side)" stroke="#5b6570" stroke-width=".8"/>' for i in range(5)) + """
+""" + "".join(f'<rect x="{18+i*14}" y="42" width="8" height="38" fill="url(#g-silver-side)" stroke="#5b6570" stroke-width=".8"/>' for i in range(5)) + """
 <rect x="10" y="80" width="80" height="8" fill="#b9c0c9" stroke="#5b6570" stroke-width="1"/>
 <circle cx="50" cy="25" r="4.5" fill="url(#g-gold)" stroke="#a5760e"/>
 """
