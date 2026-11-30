@@ -488,6 +488,38 @@ Try this question before you open the answer. Which sandboxing technology adds a
 **B.** gVisor's Sentry is a kernel written in Go that runs in user space and handles the container's system calls itself. Seccomp (A) filters which system calls reach the shared kernel but adds no second kernel. AppArmor (C\) restricts which files and capabilities a program may use. Control groups (D) limit and account for CPU, memory, and other resources.
 ```
 
+### Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM
+
+Bedrock runs and patches the hosts behind its models, but the tool servers, vector stores, and self-hosted models around an agent often run on EC2 instances that you own, and those start from firmware like any PC. A boot loader that has been tampered with runs before every control in this chapter, so check how your instances boot. The companion textbook explains legacy BIOS, UEFI, and Secure Boot from the ground up ([From BIOS to UEFI](https://book.com.puter.tips/chapters/01_intro/chapter01.html#from-bios-to-uefi-how-a-pc-starts)).
+
+```{image} ../_static/figures/bk_ec2_boot.*
+:alt: Step 1, an AMI's boot mode parameter is uefi, legacy-bios, or uefi-preferred, and with no value Graviton instance types boot UEFI while Intel and AMD instance types boot legacy BIOS. Step 2, UEFI Secure Boot checks each boot binary against keys in the instance's UEFI variable store. Step 3, NitroTPM, a virtual TPM 2.0, records boot stages in its PCRs. Step 4, the instance can prove its boot state to a verifier and seal keys to known PCR values. Step 5 lists what the defaults leave out, namely that an Intel or AMD AMI with no boot mode boots legacy BIOS with no Secure Boot or NitroTPM, Amazon Linux 2023 supports Secure Boot from release 2023.1 but does not enable it in its default AMIs, Linux AMIs for NitroTPM must be built by you, and bare metal instance types do not support UEFI Secure Boot.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+EC2 supports both boot modes, and an AMI says which one it needs with a boot mode parameter of `uefi`, `legacy-bios`, or `uefi-preferred`. When the AMI sets none, Graviton instance types boot UEFI and Intel and AMD instance types boot legacy BIOS ([AWS documentation](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-boot.html)). The difference matters because the two protections below exist only on a UEFI boot.
+
+- **UEFI Secure Boot** makes the instance boot only binaries signed with keys in its UEFI variable store. Amazon Linux 2023 supports it from release 2023.1, but its default AMIs do not turn it on, so you build an AMI with Secure Boot enabled; bare metal instance types do not support it ([AWS documentation](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/launch-instance-with-uefi-sb.html)). On Linux, `mokutil --sb-state` reports `SecureBoot enabled` when it is on.
+- **NitroTPM** is a virtual TPM 2.0 provided by the Nitro System. It records each boot stage in its platform configuration registers (PCRs), so the instance can prove its boot state to a remote verifier and can seal a secret, such as a disk key, so that it opens only after a known-good boot. It requires an AMI in UEFI boot mode, AWS publishes no preconfigured Linux AMIs for it, and it costs nothing extra ([AWS documentation](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/nitrotpm.html)). Its supported instance types include GPU and accelerator families such as G6, P5, Inf2, and Trn2 ([AWS documentation](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/enable-nitrotpm-prerequisites.html)).
+
+Set `uefi` explicitly in the AMIs you build for these servers, rather than `uefi-preferred`, so that a launch on a type without UEFI fails instead of falling back to legacy BIOS without telling anyone.
+
+#### Check your understanding: booting EC2 servers
+
+Try this question before you open the answer. A team runs a self-hosted embedding model on Intel-based EC2 instances launched from an AMI with no boot mode parameter, and an auditor asks for UEFI Secure Boot and NitroTPM. What must change first?
+
+- **A.** Nothing, because every EC2 instance boots UEFI
+- **B.** Build an AMI with the boot mode set to `uefi`, Secure Boot keys enrolled, and NitroTPM enabled, because Intel and AMD instance types boot legacy BIOS when the AMI sets no boot mode
+- **C.** Move to a bare metal instance type, which gives direct access to the firmware
+- **D.** Attach a Bedrock guardrail to the embedding calls
+
+```{admonition} Answer
+:class: dropdown
+**B.** Without a boot mode, Intel and AMD instance types boot legacy BIOS, and both UEFI Secure Boot and NitroTPM need a UEFI boot. A is true only of Graviton defaults, C is wrong because bare metal types do not support UEFI Secure Boot, and D filters prompts and responses, not the boot chain.
+```
+
 ## Identity posture for agents: ISPM on AWS
 
 Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). The figure shows the loop as it applies to a Bedrock account.
@@ -606,6 +638,9 @@ The points below summarize what agents add and how to keep them safe and reliabl
 - For code no one reviewed, add a **second kernel**: gVisor in user space, or a
   microVM such as an AgentCore session, an EKS Fargate pod, or a Nitro Sandbox
   selected with `runtimeClassName: isolated-sandbox`.
+- EC2 servers you run beside Bedrock get **UEFI Secure Boot** and **NitroTPM** only
+  on a UEFI boot, and Intel and AMD instance types boot legacy BIOS unless the AMI
+  sets the boot mode to `uefi`.
 - **Identity posture** decays: give each agent its own identity and owner, keep
   its tokens in a vault, find unused access with IAM Access Analyzer, and fix
   first what reaches sensitive data.

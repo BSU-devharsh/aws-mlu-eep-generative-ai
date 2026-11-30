@@ -189,6 +189,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
 * - {doc}`module-3/04-agents`
   - Four places agent and tool code can run on AWS, and the kernel an attacker
     must break in each.
+* - {doc}`module-3/04-agents`
+  - How EC2 servers beside Bedrock boot under UEFI with Secure Boot and NitroTPM,
+    and what the legacy BIOS default leaves out.
 * - {doc}`module-3/05-multimodal-applications`
   - A multimodal agent that looks at a photo, retrieves the manual, and walks
     the user through a fix.
