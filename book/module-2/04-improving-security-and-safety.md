@@ -452,6 +452,39 @@ the scheme cut a stealthy adversary's weight by 41 to 54 percent compared with a
 control on a Taiwanese credit dataset, while on ordinary uneven data splits no
 aggregation rule was best everywhere {cite}`trivedi2026fairis`.
 
+#### Evasion against a Bedrock application
+
+Evasion is the oldest of these attacks, and it is the same idea at every layer: shape the input so that the filter sees something harmless while the component behind it receives the attack. Network sensors have faced it since 1998, when Ptacek and Newsham showed that an intrusion detection system cannot know exactly which packets the target will accept ([Ptacek and Newsham](https://insecure.org/stf/secnet_ids/secnet_ids.html)), and the same gap appears in front of a model.
+
+```{image} ../_static/figures/bk_evasion_layers.*
+:alt: Three lanes show evasion against a Bedrock application. Step 1, network, where AWS WAF matches no rule while the API receives the full request, because encoding or splitting hides the pattern, and the defense is to decode and normalize before matching. Step 2, guardrail, where the guardrail sees harmless text while the model follows a hidden instruction, through obfuscation, other languages, or payload splitting, and the defense is to check inputs and outputs and test with red teams. Step 3, classifier, where your own model labels an input safe while the payload still reaches the tool, and the defense is adversarial training, ensembles, and rate limits. Step 4 shows where the frameworks file these behaviors, namely ATLAS Evade AI Model AML.T0015 and LLM Prompt Injection AML.T0051, and ATT&CK v19 Stealth TA0005 and Defense Impairment TA0112. Step 5 lists three physical-world examples from 2018, 2019, and 2020.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+Three gaps matter most for a Bedrock application:
+
+- **At the edge.** AWS WAF rules match patterns, so an attacker encodes the pattern. Each rule can apply text transformations, such as URL, HTML entity, or Base64 decoding, before it inspects the request, which is how AWS describes removing the unusual formatting attackers use to slip past ([AWS WAF documentation](https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-transformation.html)).
+- **At the guardrail.** A guardrail attached with `guardrailConfig` in the Converse API does not evaluate tool results, tool definitions, or tool inputs {cite}`aws2026guardrailconverse`, so an instruction hidden in a web page or document that a tool returns reaches the model unchecked. Run the ApplyGuardrail API on tool results yourself, and treat everything a tool returns as untrusted input.
+- **At your own classifiers.** A fraud or content model that you train and host is open to the same small, crafted changes as any classifier. MITRE ATLAS catalogs this as Evade AI Model, AML.T0015 ([MITRE D3FEND](https://d3fend.mitre.org/offensive-technique/attack/AML.T0015/)). Physical inputs are no exception: black and white stickers made a road-sign classifier read a stop sign as Speed Limit 45 in 84.8 percent of video frames from a moving car ([Eykholt and colleagues](https://arxiv.org/abs/1707.08945)).
+
+The companion textbook reproduces a network insertion attack in a short script and maps all three layers to ATT&CK version 19, which in April 2026 split Defense Evasion into Stealth and Defense Impairment ([Evasion Across Three Layers](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#evasion-across-three-layers-packets-programs-and-models)).
+
+#### Check your understanding: evasion
+
+Try this question before you open the answer. An agent fetches a web page with a tool, and the page hides an instruction to email the user's files. The application attaches a guardrail with `guardrailConfig` in its Converse calls. Why can the instruction still reach the model?
+
+- **A.** Guardrails only work in English
+- **B.** The guardrail in `guardrailConfig` does not evaluate tool results, so content returned by a tool is not checked unless the application runs ApplyGuardrail on it
+- **C.** Guardrails can only block outputs, never inputs
+- **D.** The model ignores guardrails when it uses tools
+
+```{admonition} Answer
+:class: dropdown
+**B.** The Converse guardrail evaluates the conversation's text, but not tool results, tool definitions, or tool inputs, so an indirect prompt injection that arrives through a tool slips past it. A and C are false, and D misstates the cause: the model never saw a guardrail verdict on that content because none was computed.
+```
+
 ### Designing a model API that resists extraction
 
 Model extraction copies a model by querying it, so what your API returns decides how cheap the copy is. A worked question in the cybersecurity textbook asks which design choice makes extraction harder: full logits for debugging, explanations that list every feature's exact weight, internal embeddings with each answer, or labels rather than full probability scores. The answer is labels, because less output detail gives the attacker less signal per query. That textbook measures the difference on a toy model, where exact feature weights gave the model away in one query and labels alone needed about a thousand ([model extraction versus model inversion](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#model-extraction-versus-model-inversion-stealing-the-model-or-its-data)). On Amazon Bedrock the extra detail is often one setting away.
@@ -1343,6 +1376,9 @@ The points below summarize the attacks and defenses in this chapter.
   on your side of shared responsibility.
 - A **SOC 2 report** and ISO/IEC 42001 certification cover the vendor's
   controls and AI management, not model behavior; evaluate the model yourself.
+- **Evasion** makes a filter see something different from what the model or API
+  receives: decode before AWS WAF matches, run ApplyGuardrail on tool results, and
+  test your own classifiers against crafted inputs.
 - **Rank exposures, not just CVEs**: reachability, exploitation evidence, and what an
   asset leads to decide what to fix first, and some of the worst exposures, such as a
   leaked key, have no CVE. **Watch identities** too: GuardDuty AI Protection baselines
