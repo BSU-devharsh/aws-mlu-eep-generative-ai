@@ -185,6 +185,12 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Triple DES next to a Bedrock application: the EDE structure and keying options, meet-in-the-middle,
     and where Triple DES still runs, such as AWS Payment Cryptography keys.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Where each kind of primitive appears around one Bedrock call: encoding, hash, PRF, PRP, encryption
+    scheme, and trapdoor permutation.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Four tests behind a Bedrock call: the PRF game, repeated blocks, Base64 bodies, and the SigV4
+    canonical form.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`

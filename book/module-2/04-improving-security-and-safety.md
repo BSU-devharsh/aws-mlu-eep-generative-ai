@@ -2428,6 +2428,103 @@ with your Bedrock agent, because 168 key bits are more than the 128 of AES-128. 
 **B.** Meet-in-the-middle cuts three-key Triple DES to about 112 bits, and the 64-bit block, not the key, is why NIST stopped approving it for encryption. A ignores the attack, C is wrong because two-key Triple DES is rated at only 80 bits and was disallowed for encryption after 2015, and D is wrong because three encryptions in a row face the same meet-in-the-middle attack.
 ```
 
+### Encoding, hash, PRF, PRP, and encryption scheme in one Bedrock call
+
+Five kinds of function touch every Bedrock request, and mixing them up causes real mistakes: treating Base64 as
+protection, or a plain SHA-256 hash as proof that no one changed a value. Two questions sort them. Does the function
+take a secret key? And who can run it backward: anyone, only the key holder, or no one? The companion textbook
+explains the theory, including why an unkeyed hash fails the pseudorandom function (PRF) game and why a
+pseudorandom permutation (PRP) such as AES is not yet an encryption scheme
+([Keyed or Not, Invertible or Not](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#keyed-or-not-invertible-or-not-hashes-prfs-prps-encryption-schemes-and-encodings)).
+This section maps each kind to the place it appears around a Bedrock call.
+
+```{image} ../_static/figures/bk_keyed_map.*
+:alt: A two by two map with rows no key and secret key and columns can be inverted and not inverted. Step 1, encoding, which anyone inverts, holds Converse image bytes in Base64, the SigV4 canonical request, and the hex signature. Step 2, hash, which no one inverts, holds the SHA-256 of the request body and of the canonical request inside every SigV4 signature. Step 3, PRP or block cipher, which the key inverts, holds AES inside the KMS hardware security modules and inside TLS. Step 4, PRF, keyed and never run backward, holds the four HMAC-SHA256 steps of SigV4 and HKDF in the AWS Encryption SDK. Step 5, an encryption scheme built from a PRP or PRF with a mode, a nonce, and a tag, holds the TLS suites on every call and AES-256-GCM for KMS keys and the Encryption SDK. Step 6, a trapdoor permutation, holds RSA KMS keys with OAEP and PSS
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### Where each one appears
+
+Start with encodings. The Converse API carries images, documents, and video as raw bytes encoded in Base64 inside the JSON
+body, and an AWS SDK does the encoding for you
+([Using the Converse API](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-call.html)).
+The SigV4 canonical request and the hexadecimal signature are encodings too. None of them hides anything: whoever
+can read a stored request body can decode the images in it. Only TLS protects them on the wire.
+
+Hashes come next. SigV4 hashes the request body with SHA-256, places that hash in the canonical request, and then hashes the
+canonical request, as the SigV4 section earlier in this chapter shows. A hash proves nothing about who made
+it, because anyone can compute it.
+
+PRFs do the keyed work. The four HMAC-SHA256 steps that turn the secret access key into a signing key, and the final HMAC that
+produces the signature, use HMAC as a keyed PRF. The AWS Encryption SDK uses HKDF, also built on HMAC, to derive
+the key that encrypts each message from its data key.
+
+AES is the PRP inside the KMS hardware security modules and inside TLS, but neither
+uses it alone. TLS wraps it in a scheme such as AES-GCM, and KMS encrypts with AES-256 in Galois/Counter Mode, as
+the AES section explains. RSA KMS keys, the trapdoor permutations of the RSA section, add OAEP or PSS before the RSA
+step.
+
+```{image} ../_static/figures/bk_keyed_tests.*
+:alt: Four panels. Step 1, the PRF game against plain SHA-256, where the adversary computes SHA-256 of its query itself and wins every time, advantage 1.00, against 0.00 for HMAC-SHA256 with a secret key. Step 2, four equal plaintext blocks stay equal under AES alone in ECB mode but become four different blocks under AES-GCM with a fresh nonce. Step 3, password=hunter2 becomes cGFzc3dvcmQ9aHVudGVyMg== in Base64 and back with no key, and Converse image bytes travel as Base64 that only TLS hides. Steps 4 and 5, two field lists that concatenate to the same bytes share one HMAC tag, and SigV4 avoids this by signing one canonical encoding of each request
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### Proving that an agent's tool call was not changed
+
+Suppose an agent sends a refund request to a tool, and the tool must reject arguments that changed on the way. A
+SHA-256 hash sent with the arguments does not help, because whoever changes the arguments can recompute the hash.
+Use a keyed PRF instead: an HMAC KMS key, with `GenerateMac` on the agent's side and `VerifyMac` on the tool's side.
+KMS computes the standard HMAC of RFC 2104 with HMAC_SHA_224, HMAC_SHA_256, HMAC_SHA_384, or HMAC_SHA_512 over a
+message of up to 4,096 bytes ([GenerateMac](https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateMac.html)),
+and `VerifyMac` fails with `KMSInvalidMacException` when the message, the key, or the algorithm differs from the
+ones that produced the tag ([VerifyMac](https://docs.aws.amazon.com/kms/latest/APIReference/API_VerifyMac.html)).
+
+The tag is only as unique as the bytes under it, so encode the arguments canonically first:
+
+```python
+import json, boto3
+
+kms = boto3.client("kms")
+KEY = "alias/agent-tool-hmac"                      # an HMAC_256 KMS key
+
+def canonical(record):                             # sorted keys, no spaces: one byte string per record
+    return json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+
+args = {"tool": "issue_refund", "order": "A-1042", "amount": 25}
+tag = kms.generate_mac(KeyId=KEY, Message=canonical(args), MacAlgorithm="HMAC_SHA_256")["Mac"]
+
+# In the tool: raises KMSInvalidMacException if any argument changed
+kms.verify_mac(KeyId=KEY, Message=canonical(args), MacAlgorithm="HMAC_SHA_256", Mac=tag)
+```
+
+Before printing this snippet, its encoding step was run with a local HMAC in place of KMS. Plain `json.dumps` gave
+different bytes for the same record with its keys in another order, which would make honest calls fail, while the
+canonical form gave the same bytes. Concatenating the values gave the same tag for the order A-1042 with amount 25
+and the order A-104 with amount 225, while the canonical form kept their tags apart. Sorted keys and compact
+separators are enough for records of strings and integers; for floating-point numbers or arbitrary Unicode, use an
+implementation of the JSON Canonicalization Scheme, RFC 8785
+([RFC 8785](https://www.rfc-editor.org/rfc/rfc8785)).
+
+#### Check your understanding: hash, MAC, or encoding
+
+Try this question before you open the answer. A teammate proposes sending each tool call's arguments to a Lambda
+function together with their Base64 encoding and their SHA-256 hash, so the function can detect tampering. What is
+the best response?
+
+- **A.** It works, because Base64 and SHA-256 together make tampering detectable
+- **B.** It works if the hash is computed twice
+- **C.** It fails, because anyone who changes the arguments can recompute both the Base64 encoding and the SHA-256 hash; a keyed PRF such as an HMAC from a KMS HMAC key, over a canonical encoding, is needed
+- **D.** It fails only because Base64 is too long
+
+```{admonition} Answer
+:class: dropdown
+**C.** Neither an encoding nor an unkeyed hash involves a secret, so an attacker who changes the arguments recomputes both. An HMAC needs the key, which stays in KMS, and the canonical encoding makes sure each set of arguments has exactly one tag. A and B mistake public functions for proof, and D names a size issue, not the security flaw.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -2635,6 +2732,9 @@ The points below summarize the attacks and defenses in this chapter.
   NIST disallowed it for new encryption after 2023. It survives in card payments, where AWS Payment
   Cryptography still offers TDES keys; create new keys with AES, and scan code for Triple DES before a model
   rewrites it.
+- **Encoding, hash, PRF, PRP**: Base64 and other encodings hide nothing, a plain SHA-256 hash proves nothing
+  about who made it, and AES needs a mode with a nonce to become encryption. To prove a tool call was not
+  changed, use an HMAC from a KMS HMAC key over a canonical encoding of the arguments.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 772" width="1180" height="772" role="img" aria-labelledby="t d"><title id="t">Four tests behind a Bedrock call: the PRF game, repeated blocks, Base64 bodies, and SigV4&#x27;s canonical form</title><desc id="d">Four panels. Top left, the PRF game played against plain SHA-256. Top right, four equal plaintext blocks under a block cipher alone and under an encryption scheme. Bottom left, Base64 and OAEP decoded with no key. Bottom right, two field lists that concatenate to the same bytes, and the fix.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f2933" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f2933"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-attacker" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M16 94 C16 64 30 54 50 54 C70 54 84 64 84 94 Z" fill="url(#g-hood)" stroke="#000" stroke-width="1"/>
+<path d="M28 52 C26 22 40 10 50 10 C60 10 74 22 72 52 C66 60 34 60 28 52 Z" fill="url(#g-hood)" stroke="#000" stroke-width="1"/>
+<ellipse cx="50" cy="40" rx="15" ry="16" fill="#0a0c0f"/>
+<path d="M40 38 l7 2.5 -7 2 Z M60 38 l-7 2.5 7 2 Z" fill="#ff3b30"/>
+<path d="M30 74 L70 74 L74 92 L26 92 Z" fill="#3a414b" stroke="#000" stroke-width=".8"/>
+<rect x="33" y="77" width="34" height="12" fill="#b71c1c" opacity=".85"/>
+<path d="M46 80 a4 4 0 0 1 8 0 v1 h-8 Z M45 81 h10 v6 h-10 Z" fill="#ffcdd2"/>
+</symbol>
+<symbol id="i-document" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M26 8 H62 L76 22 V90 H26 Z" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.2"/>
+<path d="M62 8 V22 H76" fill="#d5dbe2" stroke="#6b7785" stroke-width="1.2"/>
+<g stroke="#9aa6b3" stroke-width="2.4" stroke-linecap="round"><line x1="34" y1="34" x2="68" y2="34"/><line x1="34" y1="44" x2="68" y2="44"/><line x1="34" y1="54" x2="60" y2="54"/><line x1="34" y1="64" x2="66" y2="64"/></g>
+</symbol>
+<symbol id="i-check" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="url(#g-green)" stroke="#1b5e20" stroke-width="2"/>
+<path d="M32 51 L45 64 L69 38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs>
+<rect width="1180" height="772" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Four tests behind a Bedrock call: the PRF game, repeated blocks, Base64 bodies, and SigV4&#x27;s canonical form</text>
+<rect x="18.0" y="52.0" width="572.0" height="352.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">A plain hash fails the PRF game</text>
+<g class="st s1"><use href="#i-attacker" x="53.0" y="123.0" width="54" height="54"/></g>
+<g class="st s1"><rect x="270.0" y="116.0" width="290" height="64" rx="6" fill="#fff8e1" stroke="#d9a400" stroke-width="1.6" filter="url(#f-drop)"/><text x="415.0" y="144.6" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">oracle: SHA-256, or a</text><text x="415.0" y="160.1" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">random function?</text></g>
+<g class="st s1"><path d="M118.0 132.0 L266.0 132.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/><text x="192.0" y="124.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">query x</text></g>
+<g class="st s1"><path d="M266.0 164.0 L118.0 164.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/><text x="192.0" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">answer y</text></g>
+<g class="st s1"><rect x="40.0" y="214.0" width="520" height="40" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.6" filter="url(#f-drop)"/><text x="300.0" y="238.4" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">the adversary computes SHA-256(x) itself: equal to y means SHA-256</text></g>
+<g class="st s1"><text x="36.0" y="296.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Demo, 1,000 games in each world: advantage 1.00 against plain</text></g>
+<g class="st s1"><text x="36.0" y="314.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">SHA-256, 0.00 against HMAC-SHA256 with a secret key.</text></g>
+<g class="st s1"><text x="36.0" y="350.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">A PRF needs a key the attacker does not have.</text></g>
+<rect x="608.0" y="52.0" width="554.0" height="352.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="626.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">A block cipher alone repeats; a scheme does not</text>
+<g class="st s2"><text x="630.0" y="118.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">4 equal plaintext blocks</text></g>
+<g class="st s2"><text x="630.0" y="186.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">AES alone (ECB)</text></g>
+<g class="st s2"><text x="630.0" y="254.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">AES-GCM, fresh nonce</text></g>
+<g class="st s2"><rect x="826.0" y="100.0" width="62.0" height="28.0" rx="4" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.5"/></g>
+<g class="st s2"><rect x="826.0" y="168.0" width="62.0" height="28.0" rx="4" fill="#6a3d9a" fill-opacity="1" stroke="#52606d" stroke-width="1.5"/></g>
+<g class="st s2"><rect x="826.0" y="236.0" width="62.0" height="28.0" rx="4" fill="#c0392b" fill-opacity="1" stroke="#52606d" stroke-width="1.5"/></g>
+<g class="st s2"><rect x="900.0" y="100.0" width="62.0" height="28.0" rx="4" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.5"/></g>
+<g class="st s2"><rect x="900.0" y="168.0" width="62.0" height="28.0" rx="4" fill="#6a3d9a" fill-opacity="1" stroke="#52606d" stroke-width="1.5"/></g>
+<g class="st s2"><rect x="900.0" y="236.0" width="62.0" height="28.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#52606d" stroke-width="1.5"/></g>
+<g class="st s2"><rect x="974.0" y="100.0" width="62.0" height="28.0" rx="4" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.5"/></g>
+<g class="st s2"><rect x="974.0" y="168.0" width="62.0" height="28.0" rx="4" fill="#6a3d9a" fill-opacity="1" stroke="#52606d" stroke-width="1.5"/></g>
+<g class="st s2"><rect x="974.0" y="236.0" width="62.0" height="28.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#52606d" stroke-width="1.5"/></g>
+<g class="st s2"><rect x="1048.0" y="100.0" width="62.0" height="28.0" rx="4" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.5"/></g>
+<g class="st s2"><rect x="1048.0" y="168.0" width="62.0" height="28.0" rx="4" fill="#6a3d9a" fill-opacity="1" stroke="#52606d" stroke-width="1.5"/></g>
+<g class="st s2"><rect x="1048.0" y="236.0" width="62.0" height="28.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#52606d" stroke-width="1.5"/></g>
+<g class="st s2"><text x="1114.0" y="214.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="end">1 distinct block</text></g>
+<g class="st s2"><text x="1114.0" y="282.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="end">4 distinct blocks</text></g>
+<g class="st s2"><text x="626.0" y="324.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Two GCM encryptions of the same message also differ. CTR and</text></g>
+<g class="st s2"><text x="626.0" y="342.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">GCM never run AES backward, so a PRF is enough for them.</text></g>
+<rect x="18.0" y="420.0" width="572.0" height="334.0" rx="12" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="36.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">An encoding decodes with no key</text>
+<g class="st s3"><rect x="40.0" y="470.0" width="210" height="40" rx="6" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.6" filter="url(#f-drop)"/><text x="145.0" y="494.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">password=hunter2</text></g>
+<g class="st s3"><rect x="320.0" y="470.0" width="250" height="40" rx="6" fill="#fff8e1" stroke="#d9a400" stroke-width="1.6" filter="url(#f-drop)"/><text x="445.0" y="494.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">cGFzc3dvcmQ9aHVudGVyMg==</text></g>
+<g class="st s3"><path d="M252.0 482.0 L316.0 482.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s3"><path d="M316.0 500.0 L252.0 500.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s3"><text x="284.0" y="540.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">Base64 both ways, no key</text></g>
+<g class="st s3"><text x="36.0" y="584.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Base64 makes 16 bytes into 24 characters, a third longer, and</text></g>
+<g class="st s3"><text x="36.0" y="602.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">hides nothing: anyone who sees it reads the password.</text></g>
+<g class="st s3"><use href="#i-document" x="40.0" y="644.0" width="40" height="40"/></g>
+<g class="st s3"><text x="92.0" y="652.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Converse sends image and document bytes as Base64 in the</text></g>
+<g class="st s3"><text x="92.0" y="670.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">JSON body. TLS hides them on the wire; Base64 does not,</text></g>
+<g class="st s3"><text x="92.0" y="688.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">so logs that store bodies store the images too.</text></g>
+<rect x="608.0" y="420.0" width="554.0" height="334.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="626.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">SigV4 signs one canonical encoding of the request</text>
+<g class="st s4"><rect x="630.0" y="470.0" width="250" height="52" rx="6" fill="url(#g-box)" stroke="#4a6fa5" stroke-width="1.6" filter="url(#f-drop)"/><text x="755.0" y="492.6" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">user=al</text><text x="755.0" y="508.1" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">ice;role=guest</text></g>
+<g class="st s4"><rect x="630.0" y="540.0" width="250" height="52" rx="6" fill="url(#g-box)" stroke="#4a6fa5" stroke-width="1.6" filter="url(#f-drop)"/><text x="755.0" y="562.6" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">user=alice;role=</text><text x="755.0" y="578.1" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">guest</text></g>
+<g class="st s4"><rect x="930.0" y="500.0" width="210" height="56" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.6" filter="url(#f-drop)"/><text x="1035.0" y="524.6" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">same bytes, so</text><text x="1035.0" y="540.1" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">the same HMAC tag</text></g>
+<g class="st s4"><path d="M882.0 496.0 L906.0 496.0 L906.0 520.0 L926.0 520.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s4"><path d="M882.0 566.0 L906.0 566.0 L906.0 536.0 L926.0 536.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s5"><use href="#i-check" x="635.0" y="635.0" width="30" height="30"/></g>
+<g class="st s5"><text x="680.0" y="646.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">SigV4 fixes the order, case, and escaping of every part,</text></g>
+<g class="st s5"><text x="680.0" y="664.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">so one request has exactly one byte string to sign.</text></g>
+<g class="st s5"><text x="626.0" y="730.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">A tag is only as unique as the encoding under it.</text></g>
+<g class="st s1"><circle cx="560" cy="80" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="560.0" y="84.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="1146" cy="80" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1146.0" y="84.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="560" cy="448" r="12" fill="#52606d" stroke="#fff" stroke-width="2"/><text x="560.0" y="452.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1146" cy="448" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1146.0" y="452.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="1146" cy="640" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1146.0" y="644.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+</svg>
