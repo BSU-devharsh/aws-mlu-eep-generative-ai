@@ -51,16 +51,20 @@ class Fig:
         s = f'<use href="#i-{name}" x="{x - size/2:.1f}" y="{y - size/2:.1f}" width="{size}" height="{size}"/>'
         ty = y + size/2 + 15
         if label:
-            s += self._text(x, ty, label, label_size, label_color, "bold")
-            self.elems.append(("text", x, ty, label_size, "middle", label, "bold", label_color))
-            ty += label_size + 2
+            # a label may wrap over lines with \n; every line stays bold, so one phrase keeps one style
+            for line in str(label).split("\n"):
+                s += self._text(x, ty, line, label_size, label_color, "bold")
+                self.elems.append(("text", x, ty, label_size, "middle", line, "bold", label_color))
+                ty += label_size + 2
         if sub:
             for line in sub.split("\n"):
                 s += self._text(x, ty, line, 12, MUTED); self.elems.append(("text", x, ty, 12, "middle", line, "normal", MUTED)); ty += 14
         self._add(s, step)
 
-    def _text(self, x, y, t, size=13, color=INK, weight="normal", anchor="middle", italic=False):
+    def _text(self, x, y, t, size=13, color=INK, weight="normal", anchor="middle", italic=False, halo=False):
         st = ' font-style="italic"' if italic else ""
+        # a white halo keeps a label readable where it sits on or near a line
+        if halo: st += ' stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"'
         return (f'<text x="{x:.1f}" y="{y:.1f}" font-family="{FONT}" font-size="{size}" fill="{color}" '
                 f'font-weight="{weight}" text-anchor="{anchor}"{st}>{esc(t)}</text>')
 
@@ -69,7 +73,9 @@ class Fig:
         self._anchor(step, "text", x, y, size, anchor, max(lines, key=len), weight, color)
         self._add("".join(self._text(x, y + i*(size+3), l, size, color, weight, anchor, italic) for i, l in enumerate(lines)), step)
 
-    def box(self, x, y, w, h, text, step=None, kind="process", size=14, color=INK):
+    def box(self, x, y, w, h, text, step=None, kind="process", size=14, color=INK, style="title"):
+        """style "title": first line bold, the rest regular (a title over a separate detail).
+        style "bold" or "normal": every line the same, for one phrase wrapped over lines."""
         fills = {"process": ("url(#g-box)", "#4a6fa5"), "note": ("#fff8e1", "#d9a400"),
                  "danger": ("#fdecea", RED), "ok": ("#e8f5e9", GREEN), "plain": ("#ffffff", "#9aa5b1")}
         f, stroke = fills[kind]
@@ -78,7 +84,8 @@ class Fig:
         lines = str(text).split("\n")
         y0 = y + h/2 - (len(lines)-1)*(size+3)/2 + size*0.35
         for i, l in enumerate(lines):
-            s += self._text(x + w/2, y0 + i*(size+3), l, size, color, "bold" if i == 0 else "normal")
+            wt = ("bold" if i == 0 else "normal") if style == "title" else style
+            s += self._text(x + w/2, y0 + i*(size+3), l, size, color, wt)
         self._add(s, step)
 
     def zone(self, x, y, w, h, label, color="#5b9bd5", fill="#eef5fc", step=None, dash=False):
@@ -89,7 +96,7 @@ class Fig:
         self._add(s, step)
 
     def arrow(self, pts, label=None, color=INK, step=None, dash=False, width=2.2, label_at=0.5, label_dy=-8,
-              label_color=None, both=False, size=13, label_anchor="middle"):
+              label_color=None, both=False, size=13, label_anchor="middle", label_dx=0):
         self.colors.add(color)
         self.arrows.append({"pts": [list(p) for p in pts], "both": both, "label": label, "step": step})
         segs0 = list(zip(pts, pts[1:])); L0 = [math.dist(a, b) for a, b in segs0]; half, acc0 = sum(L0) / 2, 0
@@ -115,9 +122,10 @@ class Fig:
                     break
                 acc += L
             lc = label_color or color
+            lx += label_dx
             self._anchor(step, "text", lx, ly + label_dy, size, label_anchor, max(str(label).split("\n"), key=len), "bold", lc)
             for i, line in enumerate(str(label).split("\n")):
-                s += self._text(lx, ly + label_dy + i*(size+2), line, size, lc, "bold", label_anchor)
+                s += self._text(lx, ly + label_dy + i*(size+2), line, size, lc, "bold", label_anchor, halo=True)
         self._add(s, step)
 
     def badge(self, n, x, y, step=None, color=BLUE):
@@ -278,3 +286,14 @@ def _bars(self, x0, y0, w, h, labels, values, ymax, tick, ylabel=None, colors=No
         for i, line in enumerate(str(lab).split("\n")):
             self.text(cx, y0 + 20 + i * 16, line, label_size, INK, "bold" if i == 0 else "normal", step=st)
 Fig.bars = _bars
+
+
+def _decision(self, x, y, w, h, question, step=None, size=14, fill="#f4f6f8", stroke="#52606d"):
+    """A flowchart decision: a diamond centered on (x, y) with the whole question in one style.
+    Pass the question with \n where it should wrap; every line is bold and the same size."""
+    self.poly([(x, y - h / 2), (x + w / 2, y), (x, y + h / 2), (x - w / 2, y)], fill, stroke, 2, step=step)
+    lines = str(question).split("\n")
+    y0 = y - (len(lines) - 1) * (size + 4) / 2 + size * 0.35
+    for i, l in enumerate(lines):
+        self.text(x, y0 + i * (size + 4), l, size, INK, "bold", step=step)
+Fig.decision = _decision

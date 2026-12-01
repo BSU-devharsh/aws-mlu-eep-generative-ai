@@ -22,7 +22,7 @@ def card(p, x, w, color, fill, icon, lines, n, step):
     p.icon(icon, x + w / 2, 100, 52, step=step)
     y = 152
     for i, t in enumerate(lines):
-        p.text(x + w / 2, y + i * 20, t, 14 if i == 0 else 12.5, INK if i == 0 else MUTED,
+        p.text(x + w / 2, y + i * 20, t, 14 if i == 0 else 12.5, INK,
                "bold" if i == 0 else "normal", step=step)
     p.badge(n, x + w - 20, 72, step=step, color=color)
 
@@ -38,22 +38,22 @@ def draw(name):
             "limits decisions based solely on it.")
     W, G, X0 = 262, 30, 18
     xs = [X0 + i * (W + G) for i in range(4)]
-    card(p, xs[0], W, BLUE, "#eef5fc", "group", ["Scores people over time", "from social behavior or", "personal or personality traits"], 1, 1)
-    card(p, xs[1], W, BLUE, "#eef5fc", "warning", ["Leads to worse treatment", "detrimental or unfavorable", "for the person or group"], 2, 2)
+    card(p, xs[0], W, BLUE, "#eef5fc", "group", ["Social score", "people scored over time on social", "behavior or personal traits"], 1, 1)
+    card(p, xs[1], W, BLUE, "#eef5fc", "warning", ["Worse treatment", "detrimental or unfavorable", "for the person or the group"], 2, 2)
     # 3: the two alternative tests
     x = xs[2]
     p.rect(x, 52, W, 214, "#fff4e8", ORANGE, 2, rx=14, step=3)
     p.text(x + W / 2, 82, "Either test is enough", 14, ORANGE, "bold", step=3)
     p.rect(x + 14, 96, W - 28, 74, "#ffffff", ORANGE, 1.5, rx=8, step=3)
     p.text(x + W / 2, 122, "A. Unrelated context", 13.5, INK, "bold", step=3)
-    p.text(x + W / 2, 142, "data from one setting used", 12.5, MUTED, step=3)
-    p.text(x + W / 2, 158, "against the person in another", 12.5, MUTED, step=3)
+    p.text(x + W / 2, 142, "data from one setting used", 12.5, INK, step=3)
+    p.text(x + W / 2, 158, "against the person in another", 12.5, INK, step=3)
     p.rect(x + 14, 180, W - 28, 74, "#ffffff", ORANGE, 1.5, rx=8, step=3)
     p.text(x + W / 2, 206, "B. Out of proportion", 13.5, INK, "bold", step=3)
-    p.text(x + W / 2, 226, "unjustified or too harsh", 12.5, MUTED, step=3)
-    p.text(x + W / 2, 242, "for the behavior or its gravity", 12.5, MUTED, step=3)
+    p.text(x + W / 2, 226, "unjustified or too harsh", 12.5, INK, step=3)
+    p.text(x + W / 2, 242, "for the behavior or its gravity", 12.5, INK, step=3)
     p.badge(3, x + W - 20, 72, step=3, color=ORANGE)
-    card(p, xs[3], W, RED, "#fdeeee", "cross", ["Prohibited: Art. 5(1)(c)", "since February 2, 2025,", "for public and private actors"], 4, 4)
+    card(p, xs[3], W, RED, "#fdeeee", "cross", ["Prohibited", "Art. 5(1)(c), since February 2, 2025,", "for public and private actors"], 4, 4)
     for i in range(3):
         p.arrow([(xs[i] + W + 3, 159), (xs[i + 1] - 3, 159)], color=INK, step=i + 2, width=2.2)
     p.text(xs[3] - 15, 150, "yes", 12, RED, "bold", step=4)
@@ -62,11 +62,11 @@ def draw(name):
     p.text(xs[2] + W / 2 + 8, 290, "neither", 12, GREEN, "bold", anchor="start", step=5)
     p.zone(18, 318, 560, 184, "Not banned, still regulated", color=GREEN, fill="#edf7ee", step=5)
     p.icon("bank", 64, 384, 44, step=5)
-    p.text(98, 378, "Credit scoring is high-risk (Annex III),", 13.5, INK, "bold", anchor="start", step=5)
-    p.text(98, 396, "with duties from December 2, 2027", 12.5, MUTED, anchor="start", step=5)
+    p.text(98, 378, "Credit scoring is high-risk (Annex III)", 13.5, INK, "bold", anchor="start", step=5)
+    p.text(98, 396, "its duties apply from December 2, 2027", 12.5, INK, anchor="start", step=5)
     p.icon("document", 64, 452, 44, step=5)
-    p.text(98, 446, "GDPR Article 22 limits decisions", 13.5, INK, "bold", anchor="start", step=5)
-    p.text(98, 464, "based solely on an automated score", 12.5, MUTED, anchor="start", step=5)
+    p.text(98, 446, "GDPR Article 22", 13.5, INK, "bold", anchor="start", step=5)
+    p.text(98, 464, "limits decisions based solely on an automated score", 12.5, INK, anchor="start", step=5)
     p.badge(5, 558, 338, step=5, color=GREEN)
     # 6: two examples side by side
     p.zone(602, 318, 560, 184, "Two scores, two outcomes", color=INK, fill="#f6f7f9", step=6)

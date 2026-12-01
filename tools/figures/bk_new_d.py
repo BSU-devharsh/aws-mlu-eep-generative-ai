@@ -59,7 +59,7 @@ def art50_vs_art15(name, gen_label="Generator", gen_icon="gear", mark_sub="water
            13, MUTED, anchor="start")
     cy = 478 + O
     # 5 accuracy declared
-    p.icon("checklist", 96, cy, 58, "Instructions", "for use", step=5, label_size=14)
+    p.icon("checklist", 96, cy, 58, "Instructions for use", step=5, label_size=14)
     p.rect(150, cy - 30, 130, 58, "#ffffff", PURPLE, 1.5, rx=6, step=5)
     p.text(215, cy - 8, "accuracy level", 12.5, INK, step=5)
     p.text(215, cy + 14, "metric used", 12.5, INK, step=5)

@@ -11,14 +11,14 @@ LABELS = {
         "title": "An AI scribe across Germany and the United States: four controls together",
         "flow": [("videocall", "Consultation recorded", ["clinics in Germany", "and the United States"]),
                  ("robot", "US vendor's AI scribe", ["transcribes the audio and", "drafts the clinical note"]),
-                 ("user", "Physician reviews", ["the draft is preliminary", "until a clinician signs it"])],
+                 ("user", "Physician review", ["the draft stays preliminary", "until a clinician signs it"])],
         "contracts": ["BAA for US patients' PHI", "Art. 28 contract, plus DPF", "or SCCs with a TIA"],
     },
     "bk_ai_scribe": {
         "title": "An AI scribe on Amazon Bedrock across Germany and the United States",
         "flow": [("videocall", "Consultation recorded", ["clinics in Germany", "and the United States"]),
                  ("robot", "Scribe built on Bedrock", ["transcribes the audio and", "drafts the clinical note"]),
-                 ("user", "Physician reviews", ["the draft is preliminary", "until a clinician signs it"])],
+                 ("user", "Physician review", ["the draft stays preliminary", "until a clinician signs it"])],
         "contracts": ["AWS BAA via AWS Artifact;", "AWS GDPR DPA with SCCs;", "AWS is DPF-certified"],
     },
 }

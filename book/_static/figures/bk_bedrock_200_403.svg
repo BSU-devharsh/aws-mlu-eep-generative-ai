@@ -80,7 +80,7 @@
 <g class="st s1"><rect x="18.0" y="56.0" width="210.0" height="200.0" rx="14" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
 <g class="st s1"><use href="#i-code" x="93.0" y="90.0" width="60" height="60"/></g>
 <g class="st s1"><text x="123.0" y="184.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">client.converse(...)</text></g>
-<g class="st s1"><text x="123.0" y="206.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">with a guardrail</text></g>
+<g class="st s1"><text x="123.0" y="206.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">guardrailConfig set</text></g>
 <g class="st s1"><text x="123.0" y="224.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">and maxTokens</text></g>
 <g class="st s2"><path d="M230.0 126.0 L262.0 126.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
 <g class="st s3"><path d="M230.0 206.0 L262.0 386.0" fill="none" stroke="#c0392b" stroke-width="2.2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>

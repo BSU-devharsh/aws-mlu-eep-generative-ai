@@ -21,7 +21,7 @@ def draw(name="bk_bedrock_200_403"):
     p.badge(1, 208, Y0 + 20, step=1, color=BLUE)
     p.icon("code", 123, Y0 + 64, 60, step=1)
     p.text(123, Y0 + 128, "client.converse(...)", 13, INK, "bold", step=1)
-    p.text(123, Y0 + 150, "with a guardrail", 12, MUTED, step=1)
+    p.text(123, Y0 + 150, "guardrailConfig set", 12, MUTED, step=1)
     p.text(123, Y0 + 168, "and maxTokens", 12, MUTED, step=1)
     p.arrow([(230, Y0 + 70), (262, Y0 + 70)], color=GREEN, step=2, width=2.2)
     p.arrow([(230, Y0 + 150), (262, Y0 + 330)], color=RED, step=3, width=2.2)

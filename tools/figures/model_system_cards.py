@@ -9,14 +9,14 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 LABELS = {
     "ch17_model_system_cards": {
         "title": "Model card versus system card",
-        "pipe": [("user", "User", "input"), ("shield", "Input", "filter"), ("search", "Retrieval", "and tools"),
-                 ("nodes", "Model", ""), ("shield", "Output", "filter"), ("browser", "Response", "")],
+        "pipe": [("user", "User", ""), ("shield", "Input\nfilter", ""), ("search", "Retrieval\nand tools", ""),
+                 ("nodes", "Model", ""), ("shield", "Output\nfilter", ""), ("browser", "Response", "")],
         "measured": ("Measured in use", "jailbreak rate, refusals, red-team findings, incidents"),
         "writer": "Written by whoever runs the system"},
     "bk_model_system_cards": {
         "title": "Model card versus system card for a Bedrock application",
-        "pipe": [("user", "User", "input"), ("shield", "Guardrail", "input check"), ("search", "Knowledge", "base, tools"),
-                 ("nodes", "Bedrock", "model"), ("shield", "Guardrail", "output check"), ("browser", "Response", "")],
+        "pipe": [("user", "User", ""), ("shield", "Input\nguardrail", ""), ("search", "Knowledge base\nand tools", ""),
+                 ("nodes", "Bedrock\nmodel", ""), ("shield", "Output\nguardrail", ""), ("browser", "Response", "")],
         "measured": ("You own this card", "your prompts, guardrails, data, tools, and logs"),
         "writer": "Written by you, for your application"},
 }
@@ -56,14 +56,14 @@ def draw(name):
     p.rect(xs[3] - 44, 86, 88, 120, "none", GREEN, 2, rx=10, step=2, dash=True)
     p.badge(2, 1144, 70, step=2, color=GREEN)
     # 3: what surrounds the model in use
-    ctrls = [("eye", "Monitoring", "and logs"), ("user", "Human", "oversight"),
-             ("document", "Policies and", "guardrails"), ("warning", "Deployment", "risks")]
+    ctrls = [("eye", "Monitoring\nand logs", ""), ("user", "Human\noversight", ""),
+             ("document", "Policies and\nguardrails", ""), ("warning", "Deployment\nrisks", "")]
     cx = [560 + i * 162 for i in range(4)]
     p.raw(f'<line x1="{cx[0]}" y1="252" x2="{cx[-1]}" y2="252" stroke="{GREEN}" stroke-width="2" stroke-dasharray="6 5"/>', step=3)
     p.raw(f'<line x1="{xs[3]}" y1="206" x2="{xs[3]}" y2="252" stroke="{GREEN}" stroke-width="2" stroke-dasharray="6 5"/>', step=3)
     for x, (ic, a, b) in zip(cx, ctrls):
         p.raw(f'<line x1="{x}" y1="252" x2="{x}" y2="276" stroke="{GREEN}" stroke-width="2" stroke-dasharray="6 5"/>', step=3)
-        p.icon(ic, x, 306, 44, label=a, sub=b, step=3, label_size=13)
+        p.icon(ic, x, 306, 44, label=a, sub=b or None, step=3, label_size=13)
     p.badge(3, 1144, 262, step=3, color=GREEN)
     # 4: measured in use, and who writes it
     p.rect(490, 418, 652, 62, "#ffffff", GREEN, 1.5, rx=8, step=4)

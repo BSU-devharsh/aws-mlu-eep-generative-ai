@@ -32,7 +32,7 @@ def draw(name):
     p.rect(18, Y0, 250, 200, "#eef5fc", BLUE, 2, rx=14, step=1)
     p.icon("document", 143, Y0 + 70, 70, step=1)
     p.text(143, Y0 + 136, "model.bin (pickle)", 14.5, INK, "bold", step=1)
-    p.text(143, Y0 + 160, "from a public model hub", 12.5, MUTED, step=1)
+    p.text(143, Y0 + 160, "downloaded from a public hub", 12.5, MUTED, step=1)
     p.badge(1, 248, Y0 + 20, step=1, color=BLUE)
     p.arrow([(270, Y0 + 100), (300, Y0 + 100)], color=INK, step=2, width=2.2)
     # 2 opcodes
