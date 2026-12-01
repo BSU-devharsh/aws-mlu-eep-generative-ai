@@ -2684,6 +2684,86 @@ not tampered with by comparing their S3 ETags with the values from last week. Wh
 **B.** An ETag is neither always an MD5 nor protected from whoever can write the object, and MD5 offers no collision resistance. A signed manifest of SHA-256 digests moves the reference value out of the attacker's reach. A misstates what an ETag is, C replaces one non-cryptographic check with another, and D confuses ingestion with an integrity check: a sync reads whatever the bucket holds.
 ```
 
+### Private scoring with CKKS next to a Bedrock agent: what homomorphic encryption can and cannot do
+
+Some data should never reach a model or a tool in the clear, such as a customer's financial features in a risk check.
+Homomorphic encryption lets a server compute on ciphertext and return an encrypted answer that only the data owner can
+read. CKKS is the scheme built for approximate arithmetic on real numbers, the arithmetic of scoring and machine
+learning. The companion textbook follows one computation through CKKS, from encoding to relinearization, rescaling,
+and bootstrapping, with a toy implementation
+([Inside CKKS](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-ckks-encode-encrypt-multiply-relinearize-rescale-and-bootstrap)).
+
+```{image} ../_static/figures/bk_ckks_inside.*
+:alt: Four panels. Step 1, numbers are encoded as the values of one polynomial at roots of X^N + 1, scaled by DELTA and rounded. Step 2, Ring-LWE encryption with a small secret key and decryption that returns the message plus a small error. Steps 3 and 4, a product of two ciphertexts has three parts, relinearization folds it back to two, and rescaling divides by DELTA and drops one modulus from 2^100 to 2^70 to 2^40. Steps 5 to 7, a private scoring flow in which the client encrypts its features and keeps the secret key, a Bedrock agent passes an S3 pointer to the ciphertext to a Lambda tool that computes w . x + b with TenSEAL, and only the client decrypts the score, 2.814001 for an exact 2.814
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### Where CKKS fits, and where it does not
+
+A Bedrock model cannot read ciphertext, so CKKS does not hide a prompt from the model that answers it. What it can do
+is keep a sensitive input away from every component that only needs to compute with it. In the flow in the figure, a
+client encrypts its features and keeps the secret key. The Bedrock agent never handles the numbers: it passes a
+pointer to the ciphertext in S3 to a Lambda tool, the tool computes a linear score on the ciphertext, and the client
+decrypts the result. The agent can still decide when to call the tool and what to say about the decrypted score once
+the client chooses to share it.
+
+The following code uses TenSEAL, an open-source Python library built on Microsoft SEAL
+([TenSEAL](https://arxiv.org/abs/2104.03152)), with a ring dimension of 8192 and a 200-bit modulus chain, inside the
+218-bit limit that the Homomorphic Encryption Standard sets for 128-bit security at that dimension:
+
+```python
+import tenseal as ts
+
+# Client: create keys, keep the secret key, send only ciphertext and public keys
+ctx = ts.context(ts.SCHEME_TYPE.CKKS, poly_modulus_degree=8192, coeff_mod_bit_sizes=[60, 40, 40, 60])
+ctx.global_scale = 2 ** 40
+ctx.generate_galois_keys()                                   # needed to sum the slots in a dot product
+features = [0.82, 0.10, 3.5, 1.0]                            # e.g., a customer's private risk features
+enc = ts.ckks_vector(ctx, features)
+public_ctx = ctx.serialize(save_secret_key=False)
+payload = enc.serialize()
+
+# Server (for example, a Lambda tool the agent calls): computes on ciphertext, never sees the features
+srv_ctx = ts.context_from(public_ctx)
+x = ts.ckks_vector_from(srv_ctx, payload)
+weights, bias = [1.2, -0.7, 0.4, 2.0], -1.5
+score_ct = (x.dot(weights) + bias).serialize()
+
+# Client: decrypt the score
+score = ts.ckks_vector_from(ctx, score_ct).decrypt()[0]
+```
+
+Run with TenSEAL 0.3.18, the client decrypted 2.814001 where the exact score is 2.814, and the serialized public
+context reported no secret key. The sizes matter: the encrypted vector of four features took about 331 KB, and the
+public context with the Galois keys needed for the dot product took about 35 MB, which the client sends once. Data
+that size belongs in S3, with the agent passing its location, rather than inside a prompt or a tool's text arguments.
+
+#### Three cautions
+
+First, CKKS decryption returns the answer plus a small error that depends on the secret key, so a client that sends
+decrypted scores back to the server can leak information about the key over many queries; such designs need noise
+flooding before any decrypted value is shared. Second, CKKS gives confidentiality, not integrity: a dishonest or
+buggy tool can return the encryption of a wrong score, so the client should check results it can check, such as
+ranges. Third, the parameters must follow the Homomorphic Encryption Standard tables, as the security strength
+section above shows, and a deeper computation needs a longer modulus chain and therefore a larger ring dimension.
+
+#### Check your understanding: CKKS next to a Bedrock agent
+
+Try this question before you open the answer. A team wants to use CKKS so that its Bedrock agent never sees
+customers' account balances. Which design delivers that?
+
+- **A.** Encrypt each balance with CKKS and put the ciphertext in the prompt, so the model reasons over encrypted numbers
+- **B.** Have the client encrypt the balances, let the agent pass an S3 pointer to the ciphertext to a tool that computes on it, and let only the client decrypt the result
+- **C.** Encrypt the balances with CKKS and give the secret key to the Lambda tool so it can check its work
+- **D.** Use CKKS to guarantee that the tool's result is correct
+
+```{admonition} Answer
+:class: dropdown
+**B.** The agent coordinates without ever holding plaintext or the secret key, the tool computes on ciphertext, and only the key holder decrypts. A fails because a model cannot reason over ciphertext, C defeats the purpose by handing the tool the key, and D confuses confidentiality with integrity.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -2900,6 +2980,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **MD5 and SHA-256**: SigV4 uses SHA-256 and HMAC-SHA256, which length extension cannot touch, while S3 ETags
   and CRCs only catch accidents. Protect knowledge base and fine-tuning files with SHA-256 digests in a manifest
   signed with KMS.
+- **CKKS** lets a tool compute on encrypted numbers while only the data owner decrypts, but a model cannot read
+  ciphertext. Pass large ciphertexts through S3, choose parameters from the HE Standard, flood noise before
+  sharing decrypted values, and check results, because CKKS gives confidentiality, not integrity.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.
