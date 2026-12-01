@@ -1228,6 +1228,60 @@ rule means choosing your own key when you create a resource, and deleting every
 copy before you schedule the key's deletion.
 ```
 
+### Randomness in a Bedrock application: seeds you can log, secrets no one can guess
+
+A Bedrock application uses random numbers for two jobs that need opposite treatment, and mixing them up is a quiet,
+common bug. The first job is variety that you can repeat. Stability AI's Stable Diffusion 3.5 Large on Bedrock takes
+a `seed` that controls the randomness of a generation: any value from 1 to 4,294,967,294 fixes the starting noise,
+and 0, the default, asks the model for a random seed
+([Stable Diffusion 3.5 Large](https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-diffusion-3-5-large.html)).
+A seed is not a secret. Store it with the prompt and the other settings so you can rerun a request, and log it
+freely.
+
+The second job is a value that no one may guess: a session ID that selects a user's stored conversation, an API
+token, a nonce for AES-GCM, or a data key. Those values must come from a cryptographically secure generator, such as
+Python's `secrets` module, Java's `SecureRandom`, or the AWS KMS `GenerateRandom` API, which returns a
+cryptographically secure byte string of 1 to 1,024 bytes per call
+([GenerateRandom](https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateRandom)). Inside KMS, the hardware
+security modules run NIST's CTR_DRBG with AES-256, seeded with 384 bits of entropy
+([AWS KMS cryptography essentials](https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html)). An
+unguessable ID is necessary but not sufficient: your code must still check that the caller owns the session that
+the ID names.
+
+```{image} ../_static/figures/bk_seed_vs_secret.*
+:alt: Three lanes. Step 1, reproducible randomness, where your app sends seed 731, a value from 1 to 4,294,967,294 with 0 meaning random, to Stable Diffusion 3.5 Large, whose starting noise comes from the seed, and the seed is not a secret, so you store it with the prompt to rerun the request. Step 2, secret randomness, where your code draws from a cryptographically secure generator, namely Python secrets, Java SecureRandom, or KMS GenerateRandom with up to 1,024 bytes, to make session IDs, API tokens, and nonces and data keys; inside KMS this is CTR_DRBG with AES-256 in HSMs. Step 3, a warning never to use Math.random(), java.util.Random, or Python's random module for secrets, because two java.util.Random outputs reveal its 48-bit state, and Libbitcoin Explorer's bx seed had only 32 bits of entropy, so attackers drained wallets in 2023.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The danger is a general-purpose generator in the second job. Java's `java.util.Random` is a linear congruential
+generator with a 48-bit state, and its documentation says that it is not cryptographically secure
+([java.util.Random](https://developer.android.com/reference/java/util/Random)). Each `nextInt()` call reveals the top
+32 bits of the state, so two consecutive outputs leave only 16 unknown bits, and an attacker who sees them can
+compute every value that follows. The same mistake cost real money in 2023, when attackers drained cryptocurrency
+wallets whose keys came from the `bx seed` command of Libbitcoin Explorer, which seeded a Mersenne Twister with only
+32 bits ([CVE-2023-39910](https://nvd.nist.gov/vuln/detail/CVE-2023-39910)). The companion textbook defines
+pseudorandom generators and functions as games, recovers the `java.util.Random` state in code, and traces how the
+same ideas build stream and block ciphers
+([Pseudorandom Generators and Pseudorandom Functions](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#pseudorandom-generators-and-pseudorandom-functions-the-definitions-behind-stream-and-block-ciphers)).
+
+#### Check your understanding: seeds and secrets
+
+Try this question before you open the answer. A Bedrock chat application stores each user's conversation under a
+session ID, and a developer generates the IDs with `java.util.Random` because the image feature already uses
+random seeds. What is wrong, and what is the fix?
+
+- **A.** Nothing, because any random number is unpredictable enough for an ID
+- **B.** The IDs are predictable from a couple of observed values, so generate them with `SecureRandom` or `secrets`, and still check that the caller owns the session
+- **C.** The image seeds must be secret too, so encrypt every seed with KMS
+- **D.** Session IDs should reuse the image seed so that both can be logged together
+
+```{admonition} Answer
+:class: dropdown
+**B.** `java.util.Random` is a linear congruential generator, so two consecutive outputs reveal its state and every later ID. A secure generator makes IDs unguessable, and the ownership check stops a leaked ID from opening another user's session. A is the mistake itself, C protects a value that is meant to be logged, and D ties a secret to a value that is not one.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -1397,6 +1451,9 @@ The points below summarize the attacks and defenses in this chapter.
   the AWS BAA and keep PHI in HIPAA-eligible services, run a HIPAA risk analysis
   and a GDPR DPIA, keep EU inference in EU Regions, and keep card data out of the
   audio before it reaches a model.
+- Randomness has two jobs. An image model's **seed** may be logged so you can rerun a request;
+  **session IDs, tokens, nonces, and keys** must come from a cryptographically secure generator
+  such as `secrets`, `SecureRandom`, or KMS `GenerateRandom`, never from `java.util.Random`.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.

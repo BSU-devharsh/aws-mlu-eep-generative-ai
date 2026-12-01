@@ -184,9 +184,11 @@ repeatedly:
 - **Amazon Nova** is Amazon's current family of generative models. Nova Micro,
   Nova Lite, Nova Pro, and Nova 2 Lite handle text and, except for Micro, images
   and documents too; the labs in this book use them for summarization, text
-  generation, chat, question answering, and information extraction. Nova Canvas
-  and Nova Reel generate images and video, and Nova 2 Sonic and Nova 2.5 Sonic
-  handle speech.
+  generation, chat, question answering, and information extraction. Nova 2 Sonic
+  and Nova 2.5 Sonic handle speech. The image and video models Nova Canvas and Nova
+  Reel reached end of life on Bedrock on September 30, 2026, as the
+  {doc}`../primer/ai-concepts-assistants-effort` explains; for images, Bedrock
+  offers Stability AI models such as Stable Diffusion 3.5 Large.
 - **Embeddings** translate text, and in multimodal models images too, into
   numerical vectors, *embeddings*, that capture meaning. On Bedrock, Amazon's
   embedding models are the earlier **Titan** family, such as Titan Text Embeddings
