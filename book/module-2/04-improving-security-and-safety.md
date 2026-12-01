@@ -3160,6 +3160,126 @@ that your AIBOM lists. What should the AIBOM show?
 **C.** The weights never leave the provider, so no honest hash exists; the identifiers and lifecycle that Bedrock reports pin down which model the application calls, and marking the rest as unknown follows the 2026 minimum elements. A hash of the ID string proves nothing about the model, leaving the model out hides the most important dependency, and the Lambda SBOM describes different components.
 ```
 
+### OAuth and OpenID Connect around a Bedrock agent: inbound JWTs, session binding, and on-behalf-of tokens
+
+Users reach a Bedrock agent through a sign-in, and the agent reaches other systems with tokens. Both sides run on
+OAuth 2.0 and OpenID Connect. The companion textbook walks through the authorization code flow with Proof Key for
+Code Exchange (PKCE), validates an ID token and six forged copies, and lists the rules of RFC 9700, the OAuth 2.0
+security best current practice of January 2025
+([Inside OAuth 2.0 and OpenID Connect](https://book.com.puter.tips/chapters/11_network_defense/chapter11.html#inside-oauth-2-0-and-openid-connect-pkce-id-tokens-and-the-rules-of-rfc-9700),
+[RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html)). The sign-in page of the application in front of the agent
+is where those rules apply first: the authorization code flow with PKCE, redirect URIs registered and matched exactly,
+and no implicit or password grant.
+
+```{image} ../_static/figures/bk_oauth_inside.*
+:alt: Four panels. Steps 1 to 5, the authorization code flow with PKCE between a client app, an OpenID provider, and an API. Step 6, an RS256 ID token with its header, payload, and signature, and the six checks on signature, algorithm, issuer, audience, expiry, and nonce. Step 7, six rules of RFC 9700. Step 8, OAuth around a Bedrock agent in AgentCore, an inbound JWT authorizer that checks the issuer through the discovery URL and the client ID and audience against allowed lists, a workload access token that binds the agent to the signed-in user, consent with session binding, and on-behalf-of exchange in which sub stays the user, act names the agent, and aud names one API
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### Inbound: who may call the agent
+
+An AgentCore Runtime accepts either IAM SigV4 signatures or JWT bearer tokens, not both on the same runtime version
+([Inbound and outbound auth](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html)). With a
+custom JWT authorizer, the runtime or gateway uses the discovery URL to fetch the provider's public keys and
+endpoints and validates every incoming token
+([Configure inbound JWT authorizer](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/inbound-jwt-authorizer.html)).
+The discovery URL must point to the issuer named in the token's iss claim, allowedClients is compared with the
+client_id claim, and allowedAudience with the aud claim; when both lists are set, both are checked, and allowed scopes
+and required custom claims can be added. These are the issuer and audience checks of the textbook, done by the
+platform before the agent sees the request.
+
+#### Outbound: the tokens the agent uses
+
+AgentCore Identity holds OAuth credential providers for services such as Google, GitHub, Slack, Salesforce, Microsoft,
+and Okta, or for any custom provider, and keeps the tokens it obtains in a token vault. An agent asks for a token in
+one of three flows: machine to machine, with the client credentials grant; user federation, which is the
+authorization code flow and is also called three-legged OAuth; and on-behalf-of token exchange
+([Obtain OAuth 2.0 access token](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity-authentication.html)).
+
+In user federation, AgentCore Identity returns an authorization URL for the user to open and approve. Without a check,
+that link could be forwarded to someone else, and that person's consent would land in the session of whoever started
+the flow. Session binding closes the gap. An HTTPS endpoint that you run confirms the user's own browser session and
+calls CompleteResourceTokenAuth with that user's identity and the session URI, and AgentCore Identity stores the
+token only when that user is the one who started the request
+([Session binding](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/oauth2-authorization-url-session-binding.html)).
+AgentCore Identity also issues a unique callback URL for each credential provider, which protects the code exchange
+against cross-provider replay and CSRF-style attacks
+([AgentCore Identity with FusionAuth](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity-idp-fusionauth.html)),
+and a managed consent portal can host the binding step for AgentCore Gateway
+([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/manage-end-user-oauth-consent-for-ai-agents-with-amazon-bedrock-agentcore)).
+
+Since April 30, 2026, AgentCore Identity also supports on-behalf-of token exchange
+([What's New](https://aws.amazon.com/about-aws/whats-new/2026/04/amazon-bedrock-agentcore)), using OAuth 2.0 Token
+Exchange (RFC 8693) or the JWT authorization grant (RFC 7523), depending on the identity provider
+([On-behalf-of token exchange](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/on-behalf-of-token-exchange.html)).
+The exchanged token keeps the user in the sub claim, names the agent in an actor claim, act in RFC 8693, and is issued
+for one downstream audience. AWS advises basing authorization decisions on sub and audit logs and rate limits on the
+actor ([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/implement-on-behalf-of-token-exchange-for-multi-tenant-agents-with-amazon-bedrock-agentcore-gateway/)).
+The exchange starts from a workload access token that binds the agent's workload identity to the signed-in user.
+AgentCore Runtime obtains it and passes it to the agent code; an agent hosted elsewhere calls
+GetWorkloadAccessTokenForJWT with the user's token
+([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/govern-ai-agent-access-with-okta-cross-app-access-and-amazon-bedrock-agentcore-part-1/)).
+
+The code sets up the inbound authorizer for a Cognito user pool, exchanges a user's token for a ledger token, and
+shows the decision the ledger API makes once its JWT library has verified the token.
+
+```python
+import boto3
+
+control = boto3.client("bedrock-agentcore-control")
+identity = boto3.client("bedrock-agentcore")
+ISSUER = "https://cognito-idp.us-east-1.amazonaws.com/<user pool ID>"    # must equal the iss of the users' tokens
+LEDGER = "https://ledger.example.com"
+
+# 1. Inbound: the runtime accepts only JWTs from this issuer, minted for this app client
+control.create_agent_runtime(
+    agentRuntimeName="refund_agent",
+    agentRuntimeArtifact={"containerConfiguration": {"containerUri": "<ECR image URI>"}},
+    roleArn="<runtime execution role ARN>",
+    authorizerConfiguration={"customJWTAuthorizer": {
+        "discoveryUrl": f"{ISSUER}/.well-known/openid-configuration",
+        "allowedClients": ["<app client ID>"]}})                      # compared with the client_id claim
+
+# 2. Outbound: trade the user's token for one that names the user, the agent, and one API
+def ledger_token(user_jwt):
+    workload = identity.get_workload_access_token_for_jwt(            # AgentCore Runtime does this step itself
+        workloadName="refund-agent", userToken=user_jwt)["workloadAccessToken"]
+    return identity.get_resource_oauth2_token(
+        workloadIdentityToken=workload, resourceCredentialProviderName="ledger-obo",
+        oauth2Flow="ON_BEHALF_OF_TOKEN_EXCHANGE", scopes=["ledger:refund"], audiences=[LEDGER])["accessToken"]
+
+# 3. The ledger API, after its JWT library has verified the signature, iss, and exp
+def decide(claims, order_owner):
+    if claims.get("aud") != LEDGER or "ledger:refund" not in claims.get("scope", "").split():
+        return "deny: token not issued for this API and action"
+    if claims["sub"] != order_owner:
+        return "deny: the signed-in user does not own this order"             # authorize on sub
+    return f"allow; audit actor={claims.get('act', {}).get('sub')} user={claims['sub']}"   # audit on the actor
+```
+
+The test replaced both AgentCore clients with stubs that check every request against the botocore models of
+CreateAgentRuntime, GetWorkloadAccessTokenForJWT, and GetResourceOauth2Token, and had the stub sign the exchanged token
+with a test key. The ledger allowed the user's own order and logged refund-agent as the actor, and it refused another
+user's order, a token issued for a billing API, and a token that carried only a read scope.
+
+#### Check your understanding: OAuth around a Bedrock agent
+
+Try this question before you open the answer. An attacker starts a user federation flow for your agent's Google Drive
+tool and emails the resulting authorization URL to a colleague, who signs in and approves. Session binding is
+configured. What happens?
+
+- **A.** The token is stored for the attacker's session, because consent was granted
+- **B.** The binding endpoint calls CompleteResourceTokenAuth for the colleague, who is not the user who started the flow, so AgentCore Identity does not store the token
+- **C.** Google rejects the consent because the URL was forwarded
+- **D.** The agent receives the colleague's password
+
+```{admonition} Answer
+:class: dropdown
+**B.** Session binding ties completion of the consent flow to the user who started it. The colleague's browser session identifies the colleague, the identities do not match, and no token reaches the vault. A is the outcome session binding prevents, C is not how the provider behaves, since the consent page cannot tell a forwarded link from a direct one, and D never happens in OAuth, where the password goes only to the provider.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -3394,6 +3514,10 @@ The points below summarize the attacks and defenses in this chapter.
 - An **AI bill of materials** for a Bedrock application lists the model by ARN, provider, and lifecycle status
   from GetFoundationModel, marks its weights and training data as unknown, hashes the knowledge base files, and
   links the Amazon Inspector SBOM of each Lambda tool. A LEGACY status is a dated migration task.
+- **OAuth around a Bedrock agent**: let the AgentCore JWT authorizer check the issuer, client, audience, and
+  scopes of every inbound call; use session binding so that only the user who started a consent flow can
+  finish it; and use on-behalf-of exchange so a downstream token carries the user in sub, the agent in act,
+  and a single API in aud.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.

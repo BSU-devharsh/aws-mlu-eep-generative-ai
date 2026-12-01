@@ -212,6 +212,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - An AI bill of materials for a Bedrock application: CycloneDX with an ML-BOM and VEX, SPDX 3, the 2026
     minimum elements, and what GetFoundationModel and Amazon Inspector contribute.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - OAuth 2.0 and OpenID Connect around a Bedrock agent: PKCE, ID token checks, RFC 9700, and AgentCore inbound
+    JWT authorization, session binding, and on-behalf-of exchange.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`
