@@ -1998,6 +1998,115 @@ Bedrock bill climbs. Which control addresses it?
 **B.** The requests are complete and valid, so they pass Shield Standard, which defends the network and transport layers, and they pass SYN cookies, which stop only half-open connections. The random suffix defeats the response cache, so every request becomes a billed model call. A budget counted in tokens per key stops the spending, the miss-rate alarm shows the pattern, and a WAF rule keyed on the API key header caps the request rate. D raises the ceiling on the bill.
 ```
 
+### Checks that hold in a Bedrock application: tool calls, stale plans, retried actions, and inference
+
+The companion textbook shows four ways a correct-looking check fails: it is skipped, it is stale by the time the
+operation runs, the update it guards stops halfway, or the answers it allows add up to the answer it refuses
+([Checks that hold](https://book.com.puter.tips/chapters/10_web_security/chapter10.html#checks-that-hold-complete-mediation-toctou-two-phase-updates-and-inference)).
+An agent on Bedrock meets all four, because it calls tools on a user's behalf, acts on plans it made earlier,
+retries failed calls, and can answer questions from a database.
+
+```{image} ../_static/figures/bk_mediation_inference.*
+:alt: Four panels. Top left, steps 1 and 2, a signed-in user's agent session was checked at sign-in, the agent calls get_salary for employee 42 on an HR tool, a session check alone returns the salary, and a check on each call with the user's identity denies it. Top right, step 3, a check finds the user may refund, the role is revoked at 10:05, and the refund runs at 10:20; step 4, two agents read seat 12C as free and the second booking overwrites the first, fixed by a conditional write. Bottom left, steps 5 and 6, a refund records request r-81 as its intent, writes a commit flag, then applies the refund once and marks r-81 done, so a retry after a timeout pays 50 dollars once instead of 100. Bottom right, steps 7 and 8, a knowledge base on payroll data refuses the total pay for Research over 10 years, one row, but answers 413,000 for Research and 323,000 for Research with 10 years or less, and the difference of 90,000 is one person's pay
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### Mediate every tool call, at the moment it runs
+
+An agent that checked the user once at sign-in and then calls tools with its own role has incomplete mediation:
+every tool call after sign-in reaches data without a check for that user. Module 3's
+{doc}`../module-3/04-agents` sets the rule that the harness, not the model, supplies the caller's identity. The
+tool then checks that identity against its own data on every call. The check must also be current. A plan the
+agent made at 10:00 rests on permissions that someone may revoke at 10:05, so a refund that runs at 10:20 needs a
+new check at 10:20, which is the time-of-check to time-of-use (TOCTOU) problem in agent form. State that other
+clients can change needs the same care. Two agents that each read that seat 12C is free and then each write a
+booking double-book the seat, unless the write itself carries the condition.
+
+```python
+import boto3
+
+table = boto3.resource("dynamodb").Table("seats")
+
+def book_seat(user, seat, may_book):
+    # user comes from the harness, never from the model's tool input;
+    # may_book is your authorization check, run now rather than when the plan was made
+    if not may_book(user, seat):
+        return {"status": "denied"}
+    try:
+        table.update_item(
+            Key={"seat": seat},
+            UpdateExpression="SET holder = :u",
+            ConditionExpression="attribute_not_exists(holder)",   # the check and the write are one step
+            ExpressionAttributeValues={":u": user},
+        )
+        return {"status": "booked"}
+    except table.meta.client.exceptions.ConditionalCheckFailedException:
+        return {"status": "taken"}
+```
+
+DynamoDB evaluates the `ConditionExpression` and applies the update as one operation, so exactly one of two
+competing agents books the seat and the other learns that it is taken.
+
+#### Retried actions need a record of intent
+
+Agents and SDKs retry calls that time out or are throttled, and Module 3 shows how an idempotency key lets a tool
+ignore a duplicate. The textbook's two-phase update explains why that works. The tool first records the request ID
+and the intended effect, which is the intent phase. It then applies the effect and marks the ID done, which is the
+write phase. A retry that finds the ID already done returns the stored result instead of paying a refund twice, and
+a retry that finds the intent but no completion can finish the same write safely.
+
+#### Inference through a knowledge base on structured data
+
+Amazon Bedrock Knowledge Bases can answer questions from structured data. It uses Amazon Redshift as the query
+engine to turn a question in natural language into SQL
+([Knowledge Bases structured data retrieval, December 4, 2024](https://aws.amazon.com/about-aws/whats-new/2024/12/amazon-bedrock-knowledge-bases-structured-data-retrieval)),
+and its `GenerateQuery` operation returns the SQL without running it
+([Generate a query for structured data](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-generate-query.html)).
+That makes a statistical database out of any table the knowledge base can read, with the inference problem that
+comes with one. Suppose a user may see only totals for groups of at least three people. A question about total pay
+in Research for staff with over 10 years covers one person and is refused, but the totals for all of Research and
+for Research with 10 years or less are both allowed, and their difference is that one person's pay. This is
+Denning's tracker, asked in plain English.
+
+Enforce the rule in the data the knowledge base can reach, not in the prompt. Grant the database user behind the
+knowledge base access only to views that publish groups above the threshold:
+
+```sql
+CREATE VIEW pay_by_dept_and_tenure AS
+SELECT dept,
+       CASE WHEN years > 10 THEN 'over 10' ELSE '10 or less' END AS tenure,
+       COUNT(*) AS staff,
+       SUM(salary) AS total_pay
+FROM payroll
+GROUP BY 1, 2
+HAVING COUNT(*) >= 3;
+```
+
+This view alone is not enough if another view publishes department totals, because a department total minus the
+published tenure rows returns the suppressed row. Suppress the complementary cells as well, round or add noise to
+totals, and log the SQL that the knowledge base generates for each user, so that a review can spot pairs of queries
+whose difference isolates a few people. Guardrails' sensitive information filters look for patterns such as names
+and account numbers in text; they do not see that two allowed totals subtract to a salary.
+
+#### Check your understanding: inference through a Bedrock knowledge base
+
+Try this question before you open the answer. A payroll knowledge base on Redshift may read two views. One gives
+total pay per department, and the other gives total pay per department and tenure band, with every group of fewer
+than three people removed. A user asks for the Research total and for the Research total for staff with 10 years or
+less. What follows?
+
+- **A.** Nothing sensitive, because each view shows only groups of three or more
+- **B.** The difference can reveal the pay of the one Research employee with over 10 years, so suppress complementary cells, add noise, or audit queries across a user's history
+- **C.** Guardrails' sensitive information filters block the second answer
+- **D.** Redshift refuses to run two queries on the same table for one user
+
+```{admonition} Answer
+:class: dropdown
+**B.** Each answer passes the group-size rule, but the department total minus the published tenure row is the suppressed row, which here holds one person. That is a tracker. A ignores the difference between answers, C misreads what Guardrails inspects, and D describes no Redshift feature.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -2189,6 +2298,9 @@ The points below summarize the attacks and defenses in this chapter.
   CloudFront absorb network floods, **AWS WAF rate-based rules** count requests, and only your own **token budget
   per API key**, size caps, and step limits stop denial of wallet, which OWASP ranks as LLM06:2026 Unbounded
   Consumption.
+- **Mediate every tool call** with the user's identity at the moment it runs, make writes conditional so a stale
+  plan cannot double-book, record intent before a retried action, and remember that two allowed totals from a
+  **structured knowledge base** can subtract to one person's value.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.
