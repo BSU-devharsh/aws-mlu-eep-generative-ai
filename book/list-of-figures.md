@@ -68,6 +68,9 @@ The Module 1 figures show how models are reached, prompted, and built, along wit
 * - {doc}`module-1/03-prompt-engineering`
   - What a 429 from Amazon Bedrock counts: the tokens a request reserves at
     admission, how the error types differ, and the fixes to try.
+* - {doc}`module-1/03-prompt-engineering`
+  - Why an HTTP 200 from Converse is not always an answer, and where an HTTP 403
+    AccessDeniedException comes from.
 * - {doc}`module-1/04-advanced-prompting-techniques`
   - Chain-of-thought, self-consistency, and tree-of-thought on one question.
 * - {doc}`module-1/05-multimodal-prompting`

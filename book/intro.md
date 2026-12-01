@@ -104,7 +104,8 @@ Every chapter follows the same rhythm so you always know where you are:
 
 The lab notebooks are designed to run where you have Jupyter configured with AWS
 credentials, ideally on Amazon SageMaker using the `conda_python3` kernel, with
-Amazon Bedrock model access enabled. Because the labs call live Bedrock
+an IAM role that may invoke the Bedrock models the labs use (Bedrock no longer
+needs a per-model access request). Because the labs call live Bedrock
 endpoints, they are rendered in this book for reading but are not executed during
 the book build. To run them yourself, open the corresponding notebook from the
 source repository in your own AWS environment.

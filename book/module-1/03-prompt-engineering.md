@@ -716,6 +716,62 @@ Try this question before you open the answer. A team's Converse calls send about
 **B.** Admission counts the reservation, not the tokens finally used, so a large `maxTokens` throttles calls that would fit easily. A describes a 503, which signals capacity rather than a quota. C confuses the quota with the bill: the burndown rate affects only the quota, and billing counts actual tokens. D adds load without adding quota, and each extra attempt can be throttled again.
 ```
 
+#### A 200 is not always an answer, and a 403 is about policy
+
+Two other status codes deserve the same care as a 429. Bedrock reports errors with the usual HTTP meanings: `AccessDeniedException` is 403, `ValidationException` is 400, `ResourceNotFoundException` is 404, and `ThrottlingException` is 429 {cite}`aws2026bedrockerrors`. The surprises sit at both ends of that list.
+
+```{image} ../_static/figures/bk_bedrock_200_403.*
+:alt: Step 1, an application calls Converse with a guardrail and maxTokens. Step 2, an HTTP 200 response carries a stopReason, where end_turn is a finished answer, tool_use asks the application to run a tool, max_tokens means the answer was cut off, guardrail_intervened means a guardrail blocked content or masked it with ANONYMIZE, and content_filtered or model_context_window_exceeded mean no usable answer. Step 3, an HTTP 403 AccessDeniedException means a policy refused the call, from an identity policy without bedrock:InvokeModel, a service control policy that limits Regions, missing AWS Marketplace permissions or payment method on the first call to a third-party model, or a form or condition not met. Step 4 notes that the Model access page was retired on October 15, 2025.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+**An HTTP 200 only means Bedrock produced a response.** What the response is, you learn from its `stopReason`. Besides `end_turn` for a finished answer and `tool_use` for a tool request, the values include `max_tokens` for an answer that was cut off, `content_filtered`, `model_context_window_exceeded`, and `guardrail_intervened` {cite}`aws2026conversestop`. When a guardrail blocks a request, the call still succeeds: `stopReason` is `guardrail_intervened`, the output holds the blocked message you configured, and the usage shows zero tokens. A sensitive-information filter set to `ANONYMIZE` reports the same `guardrail_intervened` while returning a usable answer with each detected value replaced by a placeholder such as `{EMAIL}`, so `stopReason` alone cannot tell masking from blocking; only the guardrail trace can, and that trace carries the unmasked values, so treat it as sensitive and keep it out of ordinary logs {cite}`aws2026guardrailconverse`. The same page warns that a guardrail passed in `guardrailConfig` does not evaluate tool results, tool definitions, or the arguments of tool calls, which matters for the agents in Module 3. An application that shows `output` without checking `stopReason` will present truncated answers as complete and refusals as answers, and its success rate will look perfect while users see refusals.
+
+```python
+from collections import Counter
+
+metrics = Counter()
+
+def answer_text(response):
+    """Return the text to show, or raise if the 200 response is not a usable answer."""
+    reason = response["stopReason"]
+    text = "".join(block.get("text", "") for block in response["output"]["message"]["content"])
+    if reason == "end_turn":
+        return text
+    if reason == "guardrail_intervened":
+        # Blocked (configured message) or masked (placeholders); count it, and read the trace if you must tell them apart
+        metrics["guardrail_intervened"] += 1
+        return text
+    if reason == "max_tokens":
+        raise RuntimeError("answer was cut off; raise maxTokens or ask for a shorter answer")
+    raise RuntimeError(f"no usable answer: stopReason={reason}")   # tool_use is handled by the agent loop instead
+```
+
+**An HTTP 403 means a policy said no**, and the fix depends on which one. Since October 15, 2025, Bedrock enables serverless foundation models by default in commercial Regions and has retired the console's Model access page, so access is governed with IAM policies and service control policies (SCPs) instead {cite}`aws2025modelaccess`. Four sources of a 403 cover most cases {cite}`aws2026modelaccessdoc`:
+
+1. **The identity policy.** The caller needs `bedrock:InvokeModel` on the model or inference profile; Converse is authorized by the same action, so denying `InvokeModel` blocks Converse too. A cross-Region inference profile needs permission on the profile and on the model in each destination Region.
+2. **A service control policy.** An SCP that limits Bedrock to one Region breaks a cross-Region inference profile whose requests can land in other Regions; allow every destination Region of the profiles you use.
+3. **The first call to a third-party model.** For models sold through AWS Marketplace, the first invocation in an account starts a subscription, which needs `aws-marketplace:Subscribe`, `aws-marketplace:ViewSubscriptions`, and `aws-marketplace:Unsubscribe`, plus a valid payment method; while the subscription is processing, which can take up to 15 minutes, calls can return 403.
+4. **A form or a condition.** Anthropic models earlier than Claude Opus 4.7 need a one-time use case form, and a policy that restricts `bedrock:InvokeModel` with condition keys such as `aws:SourceIp` must be satisfied by the call that starts the subscription.
+
+Read the error message before changing permissions. It names the action and the resource, has named the type of policy that refused since 2021, and since January 2026 names the ARN of the policy behind an explicit deny in the same account or organization {cite}`aws2026accessdeniedarn`. Widening a role to `bedrock:*` to make a 403 go away fixes the symptom and breaks least privilege.
+
+#### Check your understanding: 200 and 403 from Bedrock
+
+Try this question before you open the answer. A support assistant shows users the `output` text of every Converse response that returns HTTP 200. Its dashboards report a 100 percent success rate, yet users keep seeing the sentence Sorry, I can't help with that request. What is the most likely explanation?
+
+- **A.** Bedrock returned 403 AccessDeniedException, which the SDK converts to 200
+- **B.** The guardrail blocked those requests; the calls succeeded with `stopReason` set to `guardrail_intervened` and the configured blocked message in `output`, which the application never checked
+- **C.** The model ran out of `maxTokens` before it could answer
+- **D.** The model access page has not been enabled for the account
+
+```{admonition} Answer
+:class: dropdown
+**B.** A guardrail intervention is a successful call that returns the blocked message you configured, so an application that ignores `stopReason` counts it as an answer. A is wrong because a 403 raises an exception and never becomes a 200. C would end with `stopReason` set to `max_tokens` and a truncated answer, not a fixed refusal sentence. D describes a page that was retired on October 15, 2025.
+```
+
 ## Best practices in prompt engineering
 
 A handful of practices reliably improve results across models and tasks:
@@ -882,6 +938,9 @@ The points below are the core habits of good prompting.
   `ThrottlingException` is a quota and 503 is capacity, and remember that
   admission reserves the input tokens plus `max_tokens`, so set `max_tokens`
   close to the answer you expect.
+- An HTTP 200 from Converse is not always an answer: check `stopReason`, since
+  `guardrail_intervened` and `max_tokens` also arrive as 200. A 403 means a policy
+  refused the call, so read which one before widening any permission.
 - Follow best practices: be clear, specific, positive, and structured, and expect
   to iterate. Respect each model's required prompt format.
 - **In-context learning**, zero-, one-, and few-shot, adapts the model purely

@@ -28,7 +28,7 @@ Bedrock. Read each chapter first, then work the lab.
   - Ch. 4: debiasing model outputs.
 ```
 
-```{admonition} Expected error: "AccessDeniedException" (model access not enabled)
+```{admonition} Expected error: AccessDeniedException (a policy refused the call)
 :class: warning
 Some lab cells may display an error like:
 
@@ -38,13 +38,21 @@ Some lab cells may display an error like:
     (aws-marketplace:ViewSubscriptions, aws-marketplace:Subscribe) to enable
     access to this model.
 
-This is **not a bug in the lab code**. It means your AWS account or IAM role has
-not enabled access to that specific foundation model in Amazon Bedrock. To fix it:
-go to the **Amazon Bedrock console -> Model access**, request or enable the model,
-make sure your role has the `aws-marketplace:ViewSubscriptions` and
-`aws-marketplace:Subscribe` permissions, and re-run the cell after a few minutes.
-Model availability and the exact permissions required vary by AWS Region and
-account, so consult the Amazon Bedrock documentation for your setup.
+This is **not a bug in the lab code**. Since October 15, 2025, Amazon Bedrock
+enables serverless foundation models by default in commercial AWS Regions and has
+retired the console's **Model access** page, so there is no access request to
+submit there. The error means a prerequisite for the call is missing. Your role
+needs `bedrock:InvokeModel` for the model or inference profile. For a
+third-party model sold through AWS Marketplace, the first call in an account
+starts a subscription, which needs the `aws-marketplace:Subscribe`,
+`aws-marketplace:ViewSubscriptions`, and `aws-marketplace:Unsubscribe`
+permissions and a valid payment method; the subscription can take up to 15
+minutes. Anthropic models earlier than Claude Opus 4.7 also need a one-time use
+case form, which you reach by opening the model from the **Model catalog** in
+the Bedrock console. A service control policy in your organization can also deny
+the call, and the error message says which kind of policy refused it. Fix the
+cause and re-run the cell. The exact requirements vary by model, Region, and
+account, so see [Request access to models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html).
 ```
 
 ```{admonition} Running the labs
