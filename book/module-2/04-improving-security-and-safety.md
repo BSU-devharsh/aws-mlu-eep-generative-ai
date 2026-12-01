@@ -2970,6 +2970,135 @@ response?
 **D.** A predictable or repeated ECDSA nonce reveals the private key from public signatures, as the PlayStation 3 key showed in 2010. KMS chooses the nonce inside the service, and RFC 6979 derives it from the key and the message. A is wrong because the nonce must stay secret, and B and C change nothing about the repeated nonce.
 ```
 
+### Envelope encryption around a Bedrock application: data keys, encryption context, and the HSMs behind KMS
+
+Bedrock encrypts what it stores, and earlier sections showed how to choose your own KMS key for custom models,
+agents, and knowledge bases. The application around the model stores data of its own: conversation transcripts, tool
+results, evaluation sets, and exports. The companion textbook opens envelope encryption from the inside, from
+GenerateDataKey and the encryption context to the key hierarchy in the KMS hardware security modules (HSMs) and the
+FIPS 140-3 levels, with a local stand-in that refuses a swapped row
+([Inside Envelope Encryption](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-envelope-encryption-data-keys-encryption-context-the-kms-key-hierarchy-and-hsms)).
+This section applies it to the transcripts of a multi-tenant chat application.
+
+```{image} ../_static/figures/bk_envelope_inside.*
+:alt: Four panels. Steps 1 to 4, an application calls GenerateDataKey with a key and an encryption context, receives a plaintext data key and a wrapped copy from a KMS hardware security module, encrypts the record locally with AES-256-GCM using the context as additional authenticated data, and stores the wrapped key, IV, ciphertext, and context while dropping the plaintext key. Steps 5 and 6, Decrypt with the wrapped key and the context returns the key only if the context matches and the key policy allows it, so a row moved to another tenant fails, and CloudTrail logs the context in plain text. Step 7, the key hierarchy inside KMS, from a domain key held only in HSM memory to HSM backing keys and a key derived for each request. Step 8, envelopes around a Bedrock application, with one data key per chat session and a context of tenant, session, and purpose, one KMS key per tenant for crypto-shredding, the risk that data key caching adds, and the shared request quota
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### One data key per transcript, bound to its context
+
+GenerateDataKey returns a data key in plaintext and wrapped under a KMS key, as an AES-256 or AES-128 key or up to
+1,024 random bytes, while Encrypt accepts at most 4,096 bytes of plaintext, so anything larger than a short secret
+needs a data key ([GenerateDataKey](https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKey.html)).
+KMS binds the encryption context to the wrapped key as additional authenticated data, so Decrypt needs the same
+context, an exact, case-sensitive match. The context is not secret: CloudTrail logs it in plain text, and a key
+policy can use the condition key kms:EncryptionContext:purpose to allow only calls that name a given purpose
+([Encryption context](https://docs.aws.amazon.com/kms/latest/developerguide/encrypt_context.html)).
+
+The snippet stores each chat session's Converse messages under a data key of its own, with a context of tenant,
+session, and purpose, and uses one KMS key per tenant, so deleting that key crypto-shreds one tenant's transcripts
+and no other's. It rebuilds the context from the authenticated request, never from the stored row, and feeds the
+same bytes to AES-GCM as associated data. It also passes KeyId to Decrypt, which AWS recommends as a best practice
+so that KMS uses the key you intend; a wrapped key from a different KMS key fails with IncorrectKeyException
+([Decrypt](https://docs.aws.amazon.com/kms/latest/APIReference/API_Decrypt.html)).
+
+```python
+import json, os
+import boto3
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+kms = boto3.client("kms")
+KEYS = {"tenant-a": "alias/transcripts-tenant-a", "tenant-b": "alias/transcripts-tenant-b"}  # one key per tenant
+
+
+def context(tenant, session):
+    """Rebuilt from the authenticated request every time, never read back from storage."""
+    return {"tenant": tenant, "session": session, "purpose": "chat-transcript"}
+
+
+def aad(ctx):
+    return json.dumps(ctx, sort_keys=True, separators=(",", ":")).encode()
+
+
+def seal(tenant, session, messages):
+    ctx = context(tenant, session)
+    dk = kms.generate_data_key(KeyId=KEYS[tenant], KeySpec="AES_256", EncryptionContext=ctx)
+    iv = os.urandom(12)
+    body = AESGCM(dk["Plaintext"]).encrypt(iv, json.dumps(messages).encode(), aad(ctx))
+    return {"wrapped_key": dk["CiphertextBlob"], "iv": iv, "body": body}  # store this, never the plaintext key
+
+
+def unseal(tenant, session, envelope):
+    ctx = context(tenant, session)
+    key = kms.decrypt(CiphertextBlob=envelope["wrapped_key"], KeyId=KEYS[tenant], EncryptionContext=ctx)["Plaintext"]
+    return json.loads(AESGCM(key).decrypt(envelope["iv"], envelope["body"], aad(ctx)))
+
+
+# The messages list that the Converse API takes and returns, stored only as an envelope
+transcript = [{"role": "user", "content": [{"text": "Where is my refund for order A-1042?"}]},
+              {"role": "assistant", "content": [{"text": "It was approved today."}]}]
+envelope = seal("tenant-a", "s-1042", transcript)
+print(unseal("tenant-a", "s-1042", envelope)[1]["content"][0]["text"])
+```
+
+A key policy statement on each tenant's key lets the application role use it only for transcripts:
+
+```json
+{
+  "Sid": "ChatAppUsesTranscriptKey",
+  "Effect": "Allow",
+  "Principal": {"AWS": "arn:aws:iam::111122223333:role/ChatApp"},
+  "Action": ["kms:GenerateDataKey", "kms:Decrypt"],
+  "Resource": "*",
+  "Condition": {"StringEquals": {"kms:EncryptionContext:purpose": "chat-transcript"}}
+}
+```
+
+The test replaced the KMS client with a stub that checks each request against the botocore model of GenerateDataKey
+and Decrypt and wraps data keys with AES-GCM, binding the context as KMS does. The transcript opened for its own
+tenant and session. The same envelope copied into another session's row failed with InvalidCiphertextException,
+because the context differed, and opened under another tenant's key it failed with IncorrectKeyException. The stored
+row held only the wrapped key, the IV, and the ciphertext.
+
+#### The HSMs behind KMS, and when to bring your own
+
+All key material for KMS keys stays inside HSMs that AWS states are validated at FIPS 140-3 Security Level 3, and
+plaintext key material exists only in their volatile memory while in use; the HSMs in the China Regions are
+certified by China's Office of State Commercial Cryptography Administration (OSCCA) instead
+([Data protection in AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/data-protection.html)). For each
+GenerateDataKey call, an HSM derives a fresh 256-bit key from the KMS key's backing key and a nonce and wraps the data
+key under it with AES-GCM, using the encryption context as associated data
+([Generating data keys](https://docs.aws.amazon.com/kms/latest/cryptographic-details/generating-data-keys.html)).
+Teams that must hold keys in a single-tenant HSM they control can create a custom key store backed by an AWS
+CloudHSM cluster or an external key manager, but AWS notes that the default key store meets most users'
+requirements ([Key stores](https://docs.aws.amazon.com/kms/latest/developerguide/key-store-overview.html)).
+
+Every transcript costs one GenerateDataKey call to write and one Decrypt call to read, and those calls count toward a
+shared per-Region quota for symmetric cryptographic operations
+([Request quotas](https://docs.aws.amazon.com/kms/latest/developerguide/requests-per-second.html)). Data key caching
+in the AWS Encryption SDK trades fewer calls for more data under each key, and AWS advises using it cautiously and
+only as much as performance requires
+([Data key caching](https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/data-key-caching.html)).
+
+#### Check your understanding: envelope encryption for transcripts
+
+Try this question before you open the answer. A chat application stores each transcript as an envelope and keeps
+the encryption context in the same row so that it can pass the context to Decrypt later. An insider copies tenant
+A's envelope, together with its stored context, into a row that tenant B's support agent can open. What stops the
+leak?
+
+- **A.** Nothing in the envelope, because the copied row carries the context that the wrapped key expects; the application must rebuild the context from the authenticated request, and use one KMS key per tenant
+- **B.** AES-GCM, because the ciphertext was moved to a different row
+- **C.** CloudTrail, because it blocks calls whose context looks unusual
+- **D.** Key rotation, because the copied row is older than the current key version
+
+```{admonition} Answer
+:class: dropdown
+**A.** The context protects only when the application derives it from who is asking and what they asked for. Read from the row, it travels with the stolen envelope and matches. Rebuilt from tenant B's request, it no longer matches, and with one KMS key per tenant the KeyId check fails as well. AES-GCM does not know which row it sits in, CloudTrail records calls but does not block them, and rotation keeps old versions able to decrypt.
+```
+
 ### KEM/DEM around a Bedrock application: ML-KEM keys in KMS and post-quantum TLS
 
 Modern hybrid encryption has two parts. A key encapsulation mechanism (KEM) turns a recipient's public key into a
@@ -3742,6 +3871,9 @@ The points below summarize the attacks and defenses in this chapter.
   both. KMS chooses ECDSA nonces itself; code that signs locally must use RFC 6979 or a sound random source.
   Load a partner's public key with a library that rejects points off the curve, and pass the raw ECDH secret
   through a key derivation function such as HKDF before using it.
+- **Envelope encryption** for what a Bedrock application stores: one data key per object from GenerateDataKey,
+  an encryption context rebuilt from the authenticated request and never read from the row, KeyId on every
+  Decrypt, and one KMS key per tenant so that deleting it crypto-shreds that tenant alone.
 - **KEM/DEM**: an ML_KEM_768 key in KMS gives a 32-byte secret through Encapsulate and Decapsulate; derive an
   AES key with HKDF and let the AES-GCM tag confirm both sides hold the same secret, since Decapsulate returns
   a pseudo-random value for an altered encapsulation. CloudTrail tlsDetails.keyExchange shows whether a call
