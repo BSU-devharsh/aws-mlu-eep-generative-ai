@@ -2257,6 +2257,99 @@ calls to Bedrock. Which answer is best supported?
 **B.** CloudTrail records the negotiated version and suite, and TLS 1.3 offers only authenticated suites built on AES or ChaCha20. A names a cipher that NIST retired, C is false because the handshake result is logged, and D confuses KMS keys, which protect stored data, with the TLS session that protects data in transit.
 ```
 
+### RSA keys in AWS KMS for a Bedrock application: OAEP, PSS, and the retirement dates
+
+A Bedrock application needs a public-key algorithm when someone must check its work without holding its secret: an
+auditor verifying a signed record of what an agent did, or a partner encrypting a short secret that only the
+application can open. RSA is the most widely deployed choice, and AWS KMS offers it. The companion textbook builds
+RSA's pieces from the standards, including key generation under FIPS 186-5, decryption with the Chinese Remainder
+Theorem (CRT), the Optimal Asymmetric Encryption Padding (OAEP) and Probabilistic Signature Scheme (PSS)
+encodings, and the fault attack on CRT signing
+([Inside RSA](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-rsa-key-generation-crt-decryption-oaep-pss-and-faults)).
+This section maps those pieces to the KMS options and dates you will choose between.
+
+```{image} ../_static/figures/bk_rsa_inside.*
+:alt: Four panels. Step 1, a KMS key spec RSA_2048, RSA_3072, or RSA_4096, with n equal to pq, e usually 65537, and d the inverse of e modulo lcm(p minus 1, q minus 1). Step 2, CRT decryption reduces the ciphertext modulo p and modulo q and recombines the halves, and the private key never leaves KMS unencrypted. Step 3, RSAES_OAEP_SHA_256 masks a data block and a 32-byte seed with MGF1, with an empty label and at most 190 bytes per call for RSA_2048. Step 4, RSASSA_PSS_SHA_256 hashes the message with a salt and masks it with MGF1, with a 256-bit salt; KMS prefers PSS and keeps PKCS #1 v1.5 signatures for compatibility. Steps 5 and 6, NIST IR 8547 final in October 2026 deprecates RSA after 2030 and disallows it after 2035 at every key size, and KMS also offers the ML-DSA key specs ML_DSA_44, ML_DSA_65, and ML_DSA_87
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### Choosing a key spec and an algorithm
+
+KMS supports three RSA key specs, RSA_2048, RSA_3072, and RSA_4096, and one RSA key does either encryption or
+signing, never both. Its private key is created inside KMS and never leaves KMS unencrypted
+([Asymmetric keys in AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/symmetric-asymmetric.html)).
+For encryption, KMS offers RSAES_OAEP_SHA_1 and RSAES_OAEP_SHA_256, which use the same hash for the message and for
+MGF1 and always use an empty label. OAEP leaves little room for data: with RSA_2048 and SHA-256, one call encrypts at
+most (2048 / 8) - (2 x 32) - 2 = 190 bytes, against 4096 bytes for a symmetric KMS key. So RSA in KMS wraps a key,
+and a separate AES-GCM key encrypts the data, the digital envelope of the companion textbook. For signing, AWS states
+that RSASSA-PSS algorithms are preferred and that the PKCS #1 v1.5 algorithms are included for compatibility with
+existing applications; RSASSA_PSS_SHA_256 uses SHA-256 for the digest and MGF1 with a 256-bit salt
+([KMS key spec reference](https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html)).
+A key policy can pin these choices with the `kms:EncryptionAlgorithm` and `kms:SigningAlgorithm` condition keys, so
+that no caller falls back to a weaker option.
+
+#### Signing an agent's action record with KMS and checking it anywhere
+
+Suppose an agent issues a refund after a human approves it. The application can hash a canonical form of the action
+record, have KMS sign the digest, and store the signature beside the record. The private key does the signing
+inside KMS; anyone with the public key, including an auditor with no AWS access, can check the record later.
+
+```python
+import hashlib, json, boto3
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding, utils
+
+kms = boto3.client("kms")
+KEY = "alias/agent-action-signing"            # an RSA_3072 key with key usage SIGN_VERIFY
+
+record = {"agent": "refund-agent", "tool": "issue_refund", "order": "A-1042", "amount": 25, "approved_by": "j.doe"}
+digest = hashlib.sha256(json.dumps(record, sort_keys=True, separators=(",", ":")).encode()).digest()
+signature = kms.sign(KeyId=KEY, Message=digest, MessageType="DIGEST",
+                     SigningAlgorithm="RSASSA_PSS_SHA_256")["Signature"]
+
+# Later, anywhere: verify with the public key alone
+public_key = serialization.load_der_public_key(kms.get_public_key(KeyId=KEY)["PublicKey"])
+public_key.verify(signature, digest,
+                  padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=32),
+                  utils.Prehashed(hashes.SHA256()))   # raises InvalidSignature if the record changed
+```
+
+Three details matter. `MessageType="DIGEST"` tells KMS that the message is already hashed, so it skips its own
+hashing step; sending a digest without it hashes twice and breaks verification elsewhere. The salt length of 32
+bytes matches the 256-bit salt that KMS documents. And AWS advises recording the KMS key and the signing algorithm
+with each signature, because a verifier needs both
+([Sign API](https://docs.aws.amazon.com/kms/latest/APIReference/API_Sign.html)). Before printing this snippet, the
+verification half was run against a local key that signs the same way: the original record verified, and a copy with
+the amount changed to 2500 raised `InvalidSignature`.
+
+#### Planning for RSA's retirement
+
+NIST IR 8547, final on October 27, 2026, lists RSA signatures at 112 bits of classical security strength or more as
+deprecated after 2030 and disallowed after 2035, and states that NIST will deprecate all quantum-vulnerable digital
+signature algorithms after 2030; the same rule covers quantum-vulnerable key establishment
+([NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final)). The dates do not depend on key size, so moving from
+RSA_2048 to RSA_4096 does not buy time. For records that must stay verifiable for years, such as signed agent
+actions, plan the move to a post-quantum signature now: KMS offers the ML-DSA key specs ML_DSA_44, ML_DSA_65, and
+ML_DSA_87 with the ML_DSA_SHAKE_256 signing algorithm, standardized in FIPS 204, with the same private-key guarantee
+([KMS key spec reference](https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html)).
+
+#### Check your understanding: RSA keys in KMS
+
+Try this question before you open the answer. Your Bedrock agent must let a partner encrypt a 2 KB customer file
+that only your application can read, using an RSA_2048 KMS key with RSAES_OAEP_SHA_256. What should the design be?
+
+- **A.** Encrypt the whole file with the RSA key in one call, since OAEP is randomized
+- **B.** Have the partner encrypt the file with a fresh AES-GCM key and encrypt only that key with the RSA public key, because one OAEP call carries at most 190 bytes
+- **C.** Switch to RSA_4096, which raises the limit to 2 KB
+- **D.** Use PKCS #1 v1.5 encryption, which has no size limit
+
+```{admonition} Answer
+:class: dropdown
+**B.** OAEP with SHA-256 and a 2048-bit key fits at most 190 bytes, so RSA wraps a symmetric key and AES-GCM encrypts the data. A fails on the size limit, C is wrong because RSA_4096 allows only 446 bytes, and D is wrong because KMS offers only OAEP for RSA encryption and PKCS #1 v1.5 encryption padding has a long record of padding-oracle attacks.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -2457,6 +2550,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **AES protects every Bedrock call**: AWS endpoints require TLS 1.2 or later, CloudTrail's `tlsDetails` record
   each call's TLS version and cipher suite, KMS and the AWS Encryption SDK use AES-GCM, and a known-answer test
   from FIPS 197 checks any AES code you write.
+- **RSA in AWS KMS** wraps keys and signs records: OAEP carries at most 190 bytes per call with RSA_2048 and
+  SHA-256, KMS prefers PSS for signatures, a signed digest can be checked anywhere with the public key, and NIST
+  deprecates RSA after 2030 and disallows it after 2035 at every key size, so plan a move to ML-DSA.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.

@@ -179,6 +179,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - AES in a Bedrock application: one round on the FIPS 197 example, the TLS cipher suite that
     CloudTrail records for each call, and AES-GCM in KMS and the AWS Encryption SDK.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - RSA keys in AWS KMS: key generation and CRT decryption, OAEP and PSS as KMS offers them, and the
+    NIST IR 8547 retirement dates with the ML-DSA key specs.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`
