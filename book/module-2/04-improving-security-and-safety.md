@@ -3034,6 +3034,132 @@ what is the fix?
 **B.** Implicit rejection means Decapsulate raises an error only for an encapsulation of the wrong length; an altered one yields an unrelated 32-byte value. An AEAD tag, or another key confirmation step, shows whether both sides hold the same secret. A misreads the behavior, C is false because the attacker never sees the value, and D gives up post-quantum protection without removing the need to authenticate the exchange.
 ```
 
+### An AI bill of materials for a Bedrock application: CycloneDX, SPDX, and a model you do not host
+
+A software bill of materials (SBOM) is a machine-readable list of the components in a piece of software, with their
+versions, producers, hashes, licenses, and dependencies. The two common formats are CycloneDX, standardized by Ecma
+International as ECMA-424, and SPDX, the Linux Foundation's System Package Data Exchange. Both now describe models and
+datasets as well as code. The companion textbook writes a CycloneDX 1.7 document that lists a model and its training
+data, validates it, checks it against the 2026 minimum elements, and adds VEX statements that mark vulnerabilities that
+do not apply
+([Inside a bill of materials](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#inside-a-bill-of-materials-cyclonedx-and-spdx)).
+A Bedrock application adds parts that no package manager installs: a foundation model that runs inside AWS and whose
+weights you never receive, the documents behind a knowledge base, and the guardrail and prompt versions it pins. An
+AI bill of materials (AIBOM) records those next to the code.
+
+```{image} ../_static/figures/bk_bom_inside.*
+:alt: Four panels. Steps 1 to 3, the parts of a CycloneDX 1.7 document, with metadata, a library component, a machine-learning model with a model card, a dataset, the dependency graph, and a VEX statement that marks a jinja2 vulnerability not affected. Step 4, the SPDX 3.0.1 graph, where an AI package is trainedOn a dataset package and both declare a license. Step 5, the 17 data fields of the 2026 SBOM minimum elements. Step 6, what the AIBOM of a Bedrock application lists, the provider, model ID, and lifecycle status from GetFoundationModel, a hash manifest of the knowledge base files, the pinned guardrail and prompt versions, and the Amazon Inspector SBOM of the Lambda tools in CycloneDX 1.4 or SPDX 2.3, with a LEGACY status flagged as a dated migration task
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### What the AIBOM can say about a hosted model
+
+For a model you host, the bill of materials records a hash of the weights. For a Bedrock foundation model no such
+hash is possible, because the weights stay with the provider. What Bedrock does report comes from GetFoundationModel:
+the model ARN and ID, the provider name, the input and output modalities, and a modelLifecycle field whose status is
+ACTIVE or LEGACY, with the times the model enters the legacy state, the public extended access period, and end of life
+([GetFoundationModel](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_GetFoundationModel.html),
+[FoundationModelLifecycle](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_FoundationModelLifecycle.html)).
+Record the Bedrock dates, not the provider's: AWS states that its lifecycle dates apply to Bedrock use and may differ
+from those the provider publishes
+([Model lifecycle](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html)). The 2026 minimum
+elements ask producers to mark unknown information as unknown instead of leaving it out
+([CISA and partners](https://www.ic3.gov/CSA/2026/260729.pdf)). In CycloneDX, a compositions entry with the aggregate
+unknown says that the contents of the model, its weights and training data, are not known to the author.
+
+#### Knowledge base documents and Lambda tools
+
+The documents behind a knowledge base are data the model reads at run time, and a poisoned document changes answers
+as surely as a poisoned dependency changes code. The pipeline that syncs them can hash every file it uploads and
+record the hash of that manifest in the AIBOM, so a later comparison shows exactly which document changed. The
+Lambda functions behind agent tools have ordinary library dependencies. Amazon Inspector exports SBOMs for the
+resources it monitors, including Lambda functions, as CycloneDX 1.4 or SPDX 2.3 compatible JSON files in an S3
+bucket you choose, encrypted with a KMS key you configure
+([Exporting SBOMs with Amazon Inspector](https://docs.aws.amazon.com/inspector/latest/user/sbom-export.html)); the
+key must be a symmetric customer managed key in the same Region as the bucket
+([AWS Security Blog](https://aws.amazon.com/blogs/security/export-a-software-bill-of-materials-using-amazon-inspector)).
+The AIBOM links to that export instead of copying it.
+
+The code builds the AIBOM in three steps. It reads the model's details and lifecycle, hashes the knowledge base
+files, and starts an Inspector export for the Lambda tool, then writes one CycloneDX 1.7 document whose generation
+context is a running deployment. Guardrail and prompt versions fit the same document as data components of type
+configuration; the code leaves them out to stay short.
+
+```python
+import hashlib, json, pathlib, time, boto3
+
+bedrock = boto3.client("bedrock")                  # the control-plane client
+inspector = boto3.client("inspector2")
+MODEL_ID = "<model ID the application calls>"
+KB_DOCS = pathlib.Path("kb-docs")                   # the folder the pipeline syncs to the knowledge base bucket
+SBOM_BUCKET, KMS_KEY = "refund-assistant-sboms", "<customer managed KMS key ARN>"   # your bucket and key
+
+# 1. The model: what Bedrock reports about it, and what stays unknown
+d = bedrock.get_foundation_model(modelIdentifier=MODEL_ID)["modelDetails"]
+life = d.get("modelLifecycle", {})
+model = {"type": "machine-learning-model", "bom-ref": "model", "name": d["modelId"],
+         "supplier": {"name": d.get("providerName", "unknown")},
+         "properties": [{"name": "aws:bedrock:modelArn", "value": d["modelArn"]},
+                        {"name": "aws:bedrock:lifecycleStatus", "value": life.get("status", "unknown")}]
+                       + [{"name": f"aws:bedrock:{k}", "value": life[k].isoformat()}
+                          for k in ("legacyTime", "publicExtendedAccessTime", "endOfLifeTime") if k in life],
+         "modelCard": {"modelParameters": {
+             "inputs": [{"format": m} for m in d.get("inputModalities", [])],
+             "outputs": [{"format": m} for m in d.get("outputModalities", [])]}}}
+if life.get("status") == "LEGACY":
+    print("migrate", d["modelId"], "before", life.get("endOfLifeTime"))
+
+# 2. The knowledge base documents: one SHA-256 per file the pipeline syncs, then a hash of that manifest
+manifest = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(KB_DOCS).as_posix()}\n"
+                   for p in sorted(KB_DOCS.rglob("*")) if p.is_file())
+data = {"type": "data", "bom-ref": "kb-data", "name": "refund-policy-documents", "version": time.strftime("%Y-%m-%d"),
+        "hashes": [{"alg": "SHA-256", "content": hashlib.sha256(manifest.encode()).hexdigest()}],
+        "data": [{"type": "dataset", "name": "refund-policy-documents", "classification": "internal"}]}
+
+# 3. The Lambda tool's libraries: Amazon Inspector writes their SBOM to S3, and the AIBOM links to it
+report = inspector.create_sbom_export(
+    reportFormat="CYCLONEDX_1_4",
+    resourceFilterCriteria={"lambdaFunctionName": [{"comparison": "EQUALS", "value": "refund-ledger-tool"}]},
+    s3Destination={"bucketName": SBOM_BUCKET, "keyPrefix": "sbom/", "kmsKeyArn": KMS_KEY})["reportId"]
+
+aibom = {"bomFormat": "CycloneDX", "specVersion": "1.7", "version": 1,
+         "metadata": {"timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                      "lifecycles": [{"phase": "operations"}],           # generation context: a running deployment
+                      "authors": [{"name": "Refund assistant team"}],
+                      "tools": {"components": [{"type": "application", "name": "aibom-builder", "version": "1.0"}]},
+                      "component": {"type": "application", "bom-ref": "app", "name": "refund-assistant",
+                                    "version": "2.4.0"}},
+         "components": [model, data],
+         "dependencies": [{"ref": "app", "dependsOn": ["model", "kb-data"]}],
+         "compositions": [{"aggregate": "unknown", "assemblies": ["model"]}],   # weights, training data undisclosed
+         "externalReferences": [{"type": "bom", "url": f"s3://{SBOM_BUCKET}/sbom/",
+                                 "comment": f"Amazon Inspector SBOM export {report} for the Lambda tool"}]}
+pathlib.Path("aibom.cdx.json").write_text(json.dumps(aibom, indent=1))
+pathlib.Path("kb-manifest.txt").write_text(manifest)
+```
+
+The test replaced both AWS clients with stubs that check every request against the botocore models of
+GetFoundationModel and CreateSbomExport. With a model in the LEGACY state the code printed the migration line with
+the end-of-life date; with an ACTIVE model it printed nothing. In both cases the document validated against the
+CycloneDX 1.7 JSON schema, and changing one sentence in one knowledge base file changed the manifest hash.
+
+#### Check your understanding: an AIBOM for Bedrock
+
+Try this question before you open the answer. An auditor asks for the SHA-256 hash of the Bedrock foundation model
+that your AIBOM lists. What should the AIBOM show?
+
+- **A.** A SHA-256 hash of the model ID string, since it identifies the model
+- **B.** Nothing about the model, since you do not host it
+- **C.** The model ARN, ID, provider, and lifecycle status from GetFoundationModel, with the weights and training data marked as unknown
+- **D.** The hash of the Amazon Inspector SBOM of the Lambda tool
+
+```{admonition} Answer
+:class: dropdown
+**C.** The weights never leave the provider, so no honest hash exists; the identifiers and lifecycle that Bedrock reports pin down which model the application calls, and marking the rest as unknown follows the 2026 minimum elements. A hash of the ID string proves nothing about the model, leaving the model out hides the most important dependency, and the Lambda SBOM describes different components.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -3265,6 +3391,9 @@ The points below summarize the attacks and defenses in this chapter.
   AES key with HKDF and let the AES-GCM tag confirm both sides hold the same secret, since Decapsulate returns
   a pseudo-random value for an altered encapsulation. CloudTrail tlsDetails.keyExchange shows whether a call
   used hybrid post-quantum TLS.
+- An **AI bill of materials** for a Bedrock application lists the model by ARN, provider, and lifecycle status
+  from GetFoundationModel, marks its weights and training data as unknown, hashes the knowledge base files, and
+  links the Amazon Inspector SBOM of each Lambda tool. A LEGACY status is a dated migration task.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.
