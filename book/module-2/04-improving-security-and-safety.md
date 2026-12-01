@@ -655,6 +655,35 @@ Try this question before you open the answer. A role that has only ever called o
 **B.** This is behavior analytics on model invocations: the identity departs from its own baseline in models, Region, and token volume, which matches the AnomalousModelInvocation and CostHarvesting findings. The grounding check (A) scores one response against a source, the sensitive information filter (C\) looks for personal data in text, and a model card (D) documents a model; none of them watches how an identity behaves over time.
 ```
 
+### When something goes wrong: five whys and a fishbone for a Bedrock incident
+
+Detection tells you that something went wrong; the post-incident analysis decides whether it happens again. Two classic tools structure that analysis. The **five whys** asks why about each answer in turn until it reaches a condition worth fixing, a habit that Taiichi Ohno made part of the Toyota Production System ([Lean Enterprise Institute](https://www.lean.org/lexicon/five-whys)). The **fishbone**, or Ishikawa, diagram puts the effect in a fish's head and groups possible causes into category bones, so the team looks at every category instead of following its first hunch ([ASQ](https://asq.org/quality-resources/fishbone)).
+
+```{image} ../_static/figures/bk_fishbone_whys.*
+:alt: A fishbone diagram for a composite Bedrock incident in which an assistant leaked another user's order. Step 1, the effect sits in the head. Step 2, the spine. Step 3, six bones for people, process, tools, data, model and prompt, and oversight, each with two contributing causes, such as an order tool that took any order ID and a retrieval index that mixed customers. Step 4, a five whys chain from the tool returning the order, through the model passing the ID and the tool trusting model input, to an API with no ownership check and a tool built as a demo. Step 5, four fixes with owners, namely an ownership check in the order API, the caller identity from the session, a metadata filter per user, and a guardrail on PII in answers.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The figure applies both tools to a composite incident built for teaching, in which a support assistant showed one customer another customer's order. The five whys chain runs from the order tool, which returned whatever order ID the model sent, to an API with no ownership check, which was built as a demo and never hardened. That chain is correct, but it is not complete. The fishbone adds what the chain skipped: a retrieval index that mixed customers with no metadata filter per user, and no guardrail on personal data in answers. AWS's current Well-Architected guidance asks for exactly this breadth: identify the multiple contributing factors behind an incident rather than a single root cause, keep asking past five whys when the chain needs it, and run the review blamelessly through a process such as Amazon's Correction of Error ([AWS Well-Architected, OPS07-BP01](https://docs.aws.amazon.com/wellarchitected/latest/framework/ops07-bp01.html)).
+
+Ground every answer in evidence. For a Bedrock application the evidence is the CloudTrail record of who called what, the model invocation logs that hold the prompts and responses, and the agent's trace of each tool call and its inputs, so turn them on before you need them. The companion textbook works the same method on a leaked cloud key ([Five Whys and Fishbone Diagrams](https://book.com.puter.tips/chapters/14_incident_response/chapter14.html#five-whys-and-fishbone-diagrams-finding-causes-not-culprits)).
+
+#### Check your understanding: root cause analysis
+
+Try this question before you open the answer. After the leak above, a team's five whys ends at the order API had no ownership check, and the team fixes only that. What did it most likely miss?
+
+- **A.** Nothing, because the five whys always finds the single root cause
+- **B.** Other contributing factors that a fishbone shows, such as the retrieval index that mixed customers and the missing guardrail on personal data
+- **C.** The need to retrain the foundation model
+- **D.** The developer who wrote the demo, who should be named in the report
+
+```{admonition} Answer
+:class: dropdown
+**B.** One chain follows one path, so causes on other bones stay unfixed, and the retrieval index could leak data with no tool call at all. A is the belief that AWS's guidance warns against, C would not stop either leak path, and D turns the review into blame, which hides information in the next incident.
+```
+
 ### Keeping a Bedrock application's setup in code
 
 The controls in this chapter protect production only if they are switched on in production: the guardrail attached, model invocation logging enabled, and an alarm watching for trouble. Declaring them as **infrastructure as code** makes each one reviewable, repeatable, and hard to lose quietly, because the next plan shows any setting that someone changed by hand. Three tools usually share the work. Terraform declares the cloud resources, Docker Compose runs a few containers on one host, such as a development copy of your API service and a vector store, and Prometheus collects metrics from the services you run yourself. Each layer has its own way to fail.
@@ -1318,6 +1347,9 @@ The points below summarize the attacks and defenses in this chapter.
   asset leads to decide what to fix first, and some of the worst exposures, such as a
   leaked key, have no CVE. **Watch identities** too: GuardDuty AI Protection baselines
   model invocations and flags anomalies and cost harvesting.
+- After an incident, use the **five whys** for depth and a **fishbone** for breadth,
+  and list every contributing factor, backed by CloudTrail, invocation logs, and
+  agent traces, rather than one root cause or one person to blame.
 - Keep the guardrail, invocation logging, and alarms in **infrastructure as code**,
   and protect the **Terraform state**, which can hold secrets in plain text; run the
   calling service under a role, publish only the ports that must be public, and put

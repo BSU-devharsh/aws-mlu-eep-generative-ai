@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760" width="1180" height="760" role="img" aria-labelledby="t d"><title id="t">Five whys and a fishbone for a Bedrock incident: depth and breadth</title><desc id="d">Step 1, the effect sits in the fish&#x27;s head. Step 2, six category bones run into the spine. Step 3, each bone holds the contributing causes the team found for that category. Step 4, a five whys chain follows one path from the effect down to a condition worth fixing. Step 5, the team fixes several conditions, each with an owner, because one chain alone misses causes that the other bones show.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-warning" viewBox="0 0 100 100">
+<path d="M50 10 L92 86 H8 Z" fill="url(#g-gold)" stroke="#a5760e" stroke-width="3" stroke-linejoin="round"/>
+<rect x="46" y="36" width="8" height="28" rx="3" fill="#3e2a00"/><circle cx="50" cy="73" r="5" fill="#3e2a00"/>
+</symbol>
+<symbol id="i-checklist" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="14" width="56" height="76" rx="4" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.4"/>
+<rect x="38" y="9" width="24" height="10" rx="3" fill="#7d8796"/>
+<path d="M30 32 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="33" x2="70" y2="33" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 48 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="49" x2="70" y2="49" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 64 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="65" x2="70" y2="65" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/>
+<line x1="30" y1="81" x2="70" y2="81" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+</defs>
+<rect width="1180" height="760" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Five whys and a fishbone for a Bedrock incident: depth and breadth</text>
+<g class="st s2"><line x1="60" y1="284" x2="930" y2="284" stroke="#52606d" stroke-width="5" stroke-linecap="round"/></g>
+<g class="st s1"><polygon points="930,204 1160,228 1160,340 930,364" fill="#fdeeee" stroke="#c0392b" stroke-width="2.5"/></g>
+<g class="st s1"><use href="#i-warning" x="944.0" y="266.0" width="36" height="36"/></g>
+<g class="st s1"><text x="1072.0" y="278.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="middle">The assistant leaked</text></g>
+<g class="st s1"><text x="1072.0" y="300.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="middle">another user&#x27;s order</text></g>
+<g class="st s3"><line x1="110" y1="124" x2="230" y2="284" stroke="#7b8794" stroke-width="3"/></g>
+<g class="st s3"><text x="110.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="middle">People</text></g>
+<g class="st s3"><line x1="142.4" y1="175.2" x2="166.4" y2="175.2" stroke="#7b8794" stroke-width="2"/></g>
+<g class="st s3"><text x="172.4" y="179.2" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">launch-week pressure</text></g>
+<g class="st s3"><line x1="185.6" y1="232.79999999999998" x2="209.6" y2="232.79999999999998" stroke="#7b8794" stroke-width="2"/></g>
+<g class="st s3"><text x="215.6" y="236.8" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">no red team before launch</text></g>
+<g class="st s3"><line x1="360" y1="124" x2="480" y2="284" stroke="#7b8794" stroke-width="3"/></g>
+<g class="st s3"><text x="360.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="middle">Process</text></g>
+<g class="st s3"><line x1="392.4" y1="175.2" x2="416.4" y2="175.2" stroke="#7b8794" stroke-width="2"/></g>
+<g class="st s3"><text x="422.4" y="179.2" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">no review of tool permissions</text></g>
+<g class="st s3"><line x1="435.6" y1="232.79999999999998" x2="459.6" y2="232.79999999999998" stroke="#7b8794" stroke-width="2"/></g>
+<g class="st s3"><text x="465.6" y="236.8" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">prompt changes shipped untested</text></g>
+<g class="st s3"><line x1="610" y1="124" x2="730" y2="284" stroke="#7b8794" stroke-width="3"/></g>
+<g class="st s3"><text x="610.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="middle">Tools</text></g>
+<g class="st s3"><line x1="642.4" y1="175.2" x2="666.4" y2="175.2" stroke="#7b8794" stroke-width="2"/></g>
+<g class="st s3"><text x="672.4" y="179.2" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">order tool took any order ID</text></g>
+<g class="st s3"><line x1="685.6" y1="232.79999999999998" x2="709.6" y2="232.79999999999998" stroke="#7b8794" stroke-width="2"/></g>
+<g class="st s3"><text x="715.6" y="236.8" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">no ownership check in the API</text></g>
+<g class="st s3"><line x1="110" y1="444" x2="230" y2="284" stroke="#7b8794" stroke-width="3"/></g>
+<g class="st s3"><text x="110.0" y="468.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="middle">Data</text></g>
+<g class="st s3"><line x1="142.4" y1="392.8" x2="166.4" y2="392.8" stroke="#7b8794" stroke-width="2"/></g>
+<g class="st s3"><text x="172.4" y="396.8" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">retrieval index mixed customers</text></g>
+<g class="st s3"><line x1="185.6" y1="335.20000000000005" x2="209.6" y2="335.20000000000005" stroke="#7b8794" stroke-width="2"/></g>
+<g class="st s3"><text x="215.6" y="339.2" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">no metadata filter per user</text></g>
+<g class="st s3"><line x1="360" y1="444" x2="480" y2="284" stroke="#7b8794" stroke-width="3"/></g>
+<g class="st s3"><text x="360.0" y="468.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="middle">Model and prompt</text></g>
+<g class="st s3"><line x1="392.4" y1="392.8" x2="416.4" y2="392.8" stroke="#7b8794" stroke-width="2"/></g>
+<g class="st s3"><text x="422.4" y="396.8" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">instructions trusted user text</text></g>
+<g class="st s3"><line x1="435.6" y1="335.20000000000005" x2="459.6" y2="335.20000000000005" stroke="#7b8794" stroke-width="2"/></g>
+<g class="st s3"><text x="465.6" y="339.2" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">no guardrail on PII output</text></g>
+<g class="st s3"><line x1="610" y1="444" x2="730" y2="284" stroke="#7b8794" stroke-width="3"/></g>
+<g class="st s3"><text x="610.0" y="468.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="middle">Oversight</text></g>
+<g class="st s3"><line x1="642.4" y1="392.8" x2="666.4" y2="392.8" stroke="#7b8794" stroke-width="2"/></g>
+<g class="st s3"><text x="672.4" y="396.8" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">no trace review of tool calls</text></g>
+<g class="st s3"><line x1="685.6" y1="335.20000000000005" x2="709.6" y2="335.20000000000005" stroke="#7b8794" stroke-width="2"/></g>
+<g class="st s3"><text x="715.6" y="339.2" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">no owner for the agent role</text></g>
+<g class="st s4"><rect x="20.0" y="516.0" width="1140.0" height="92.0" rx="12" fill="#fff7ef" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
+<g class="st s4"><text x="36.0" y="538.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#d9822b" font-weight="bold" text-anchor="start">Five whys along one path</text></g>
+<g class="st s4"><rect x="36.0" y="548.0" width="214.0" height="44.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="1.5"/></g>
+<g class="st s4"><text x="143.0" y="566.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#d9822b" font-weight="bold" text-anchor="middle">Why 1?</text></g>
+<g class="st s4"><text x="143.0" y="583.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">tool returned order 48213</text></g>
+<g class="st s4"><rect x="260.0" y="548.0" width="214.0" height="44.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="1.5"/></g>
+<g class="st s4"><text x="367.0" y="566.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#d9822b" font-weight="bold" text-anchor="middle">Why 2?</text></g>
+<g class="st s4"><text x="367.0" y="583.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">model passed the user&#x27;s ID</text></g>
+<g class="st s4"><rect x="484.0" y="548.0" width="214.0" height="44.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="1.5"/></g>
+<g class="st s4"><text x="591.0" y="566.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#d9822b" font-weight="bold" text-anchor="middle">Why 3?</text></g>
+<g class="st s4"><text x="591.0" y="583.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">tool trusted model input</text></g>
+<g class="st s4"><rect x="708.0" y="548.0" width="214.0" height="44.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="1.5"/></g>
+<g class="st s4"><text x="815.0" y="566.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#d9822b" font-weight="bold" text-anchor="middle">Why 4?</text></g>
+<g class="st s4"><text x="815.0" y="583.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">API had no ownership check</text></g>
+<g class="st s4"><rect x="932.0" y="548.0" width="214.0" height="44.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="1.5"/></g>
+<g class="st s4"><text x="1039.0" y="566.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#d9822b" font-weight="bold" text-anchor="middle">Why 5?</text></g>
+<g class="st s4"><text x="1039.0" y="583.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">tool was built as a demo</text></g>
+<g class="st s5"><rect x="20.0" y="632.0" width="1140.0" height="112.0" rx="12" fill="#e7f4e8" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s5"><text x="36.0" y="656.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#2e7d32" font-weight="bold" text-anchor="start">Fix the conditions, each with an owner</text></g>
+<g class="st s5"><use href="#i-checklist" x="35.0" y="671.0" width="22" height="22"/></g>
+<g class="st s5"><text x="64.0" y="686.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">ownership check in the order API</text></g>
+<g class="st s5"><text x="366.0" y="686.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">backend team</text></g>
+<g class="st s5"><use href="#i-checklist" x="595.0" y="671.0" width="22" height="22"/></g>
+<g class="st s5"><text x="624.0" y="686.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">caller identity from the session</text></g>
+<g class="st s5"><text x="926.0" y="686.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">agent team</text></g>
+<g class="st s5"><use href="#i-checklist" x="35.0" y="705.0" width="22" height="22"/></g>
+<g class="st s5"><text x="64.0" y="720.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">metadata filter per user</text></g>
+<g class="st s5"><text x="366.0" y="720.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">data team</text></g>
+<g class="st s5"><use href="#i-checklist" x="595.0" y="705.0" width="22" height="22"/></g>
+<g class="st s5"><text x="624.0" y="720.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">guardrail on PII in answers</text></g>
+<g class="st s5"><text x="926.0" y="720.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">security team</text></g>
+<g class="st s1"><circle cx="1160" cy="218" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1160.0" y="222.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="60" cy="258" r="12" fill="#1f2933" stroke="#fff" stroke-width="2"/><text x="60.0" y="262.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="66" cy="106" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="66.0" y="110.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1142" cy="516" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="1142.0" y="520.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="1142" cy="632" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1142.0" y="636.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+</svg>

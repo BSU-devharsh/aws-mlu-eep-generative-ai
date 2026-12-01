@@ -130,6 +130,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Behavior analytics for Bedrock identities, from CloudTrail data events to
     GuardDuty AI Protection findings.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Five whys and a fishbone for a Bedrock incident in which an assistant leaked
+    another user's order.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Terraform, Docker Compose, and Prometheus around a Bedrock application, and
     the main security risk at each layer.
 * - {doc}`module-2/04-improving-security-and-safety`
