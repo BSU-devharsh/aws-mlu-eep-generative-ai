@@ -194,6 +194,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Security strength of the keys and ciphers around a Bedrock application, why key size and strength
     differ, and what a quantum computer changes.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - MD5 and SHA-256 around a Bedrock application: inside each compression function, a real MD5 collision,
+    and which hash SigV4 and S3 use.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`

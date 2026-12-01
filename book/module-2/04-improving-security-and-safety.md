@@ -2608,6 +2608,82 @@ response?
 **B.** A longer RSA key raises classical strength only modestly, and the quantum threat ignores key length, which is why NIST schedules RSA's retirement at every size. A confuses key length with strength, C names a cipher that does not produce signatures anyone can verify with a public key, and D ignores that NIST accepts 112 bits only through 2030.
 ```
 
+### MD5 and SHA-256 around a Bedrock application: which hash proves what
+
+Hashes show up all around a Bedrock application: in every SigV4 signature, in the checksums of the S3 objects a
+knowledge base or a fine-tuning job reads, and in the ETags that S3 returns. They do not all prove the same thing. The
+companion textbook opens the MD5 and SHA-256 compression functions, traces a real MD5 collision, and forges a SHA-256
+digest with the length extension attack
+([Inside MD5 and SHA-256](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-md5-and-sha-256-rounds-a-real-collision-and-length-extension)).
+
+```{image} ../_static/figures/bk_md5_sha256.*
+:alt: Four panels. Step 1, the MD5 compression function over four 32-bit words for 64 steps, broken for collisions since 2004 and never to be used for signatures. Step 2, the SHA-256 compression function over eight 32-bit words for 64 rounds, with no practical attack. Steps 3 and 4, two 128-byte messages whose chaining values differ after the first block and match after the second, so both hash to 79054025255fb1a26e4bc422aef54eb4, with a timeline from 2004 to the Flame malware in 2012. Steps 5 and 6, SigV4 hashes with SHA-256 and signs with HMAC-SHA256, an S3 ETag is an MD5 only for single-part uploads with SSE-S3 while S3 checksums also offer SHA-256, and SHA-256 digests of knowledge base and fine-tuning files belong in a manifest signed with KMS
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### Which hash is where
+
+SigV4 hashes the request body and the canonical request with SHA-256 and computes the signature with HMAC-SHA256, as
+the SigV4 section explains. HMAC is not open to length extension, so a captured signature cannot be stretched over a
+longer request. S3 is more mixed. It can store CRC-64/NVME, its default, CRC-32, CRC-32C, SHA-1, SHA-256, or MD5
+checksums with an object, and an object's ETag is an MD5 digest only for a single-part upload with SSE-S3 encryption;
+for a multipart upload the ETag is built from the MD5 digests of the parts, not of the whole object
+([Checking object integrity for uploads](https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity-upload.html)).
+
+CRCs and MD5 detect accidents such as a corrupted transfer. They do not stop someone who can write to the bucket,
+because that person can replace a file and its checksum together. MD5 adds a second weakness: anyone who supplied a
+document in the first place can prepare a different document with the same MD5 in advance, since MD5 collisions take
+under a second. Even a SHA-256 checksum stored next to the object can be replaced along with it. What does stop that attacker is a SHA-256
+digest recorded somewhere they cannot change: a manifest signed with a KMS key, as the RSA section shows for agent
+records.
+
+#### A signed manifest for knowledge base and fine-tuning files
+
+Before a knowledge base syncs a folder of documents, or a fine-tuning job reads a dataset, record the SHA-256 digest
+of every file in a manifest, sign the manifest, and check the files against it before use:
+
+```python
+import hashlib, json, pathlib
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def build_manifest(root):
+    return {str(p): sha256_file(p) for p in sorted(pathlib.Path(root).rglob("*")) if p.is_file()}
+
+manifest = build_manifest("kb-docs")
+body = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
+# Sign hashlib.sha256(body).digest() with KMS (MessageType="DIGEST"), as in the RSA section, and store the signature
+
+# Before the next sync: verify the signature on the stored manifest, then list the files that changed
+changed = [p for p, d in manifest.items() if sha256_file(p) != d]
+```
+
+On a test folder of two policy documents, the check reported no changes until one line of the refund policy was
+edited from 30 to 300 days, and then it listed exactly that file. New files missing from the manifest need a check of
+their own: compare the current file list with the manifest's keys as well.
+
+#### Check your understanding: hashes around Bedrock
+
+Try this question before you open the answer. A team checks that the documents behind its Bedrock knowledge base were
+not tampered with by comparing their S3 ETags with the values from last week. What is the best response?
+
+- **A.** This is sound, because an ETag is a SHA-256 digest
+- **B.** It catches accidental corruption at most: an ETag is an MD5 digest only for single-part SSE-S3 uploads, anyone who can write the object changes its ETag with it, and whoever supplied a document can prepare an MD5 twin in advance; record SHA-256 digests in a manifest signed with KMS instead
+- **C.** It is sound if the team switches the bucket's checksum algorithm to CRC-64/NVME
+- **D.** It is unnecessary, because Bedrock verifies documents during ingestion
+
+```{admonition} Answer
+:class: dropdown
+**B.** An ETag is neither always an MD5 nor protected from whoever can write the object, and MD5 offers no collision resistance. A signed manifest of SHA-256 digests moves the reference value out of the attacker's reach. A misstates what an ETag is, C replaces one non-cryptographic check with another, and D confuses ingestion with an integrity check: a sync reads whatever the bucket holds.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -2821,6 +2897,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **Security strength** is not key length: RSA_2048 and three-key Triple DES rate 112 bits, AES-128 and P-256
   rate 128, and NIST accepts 112 only through 2030. For records that must outlast 2030, plan ML-DSA keys, since
   NIST deprecates RSA and ECC after 2030 at every key size.
+- **MD5 and SHA-256**: SigV4 uses SHA-256 and HMAC-SHA256, which length extension cannot touch, while S3 ETags
+  and CRCs only catch accidents. Protect knowledge base and fine-tuning files with SHA-256 digests in a manifest
+  signed with KMS.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.
