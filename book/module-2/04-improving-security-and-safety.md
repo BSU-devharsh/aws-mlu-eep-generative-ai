@@ -3405,6 +3405,116 @@ quote. Which control stops it from being shared as an indicator?
 **C.** The domain is well formed and really appears in the report, so the schema and the grounding check both pass it. A list of domains that must never be blocked catches this case, and analyst review catches planted values that are not on the list. The TLP marking controls who may receive the indicator, not whether it is true.
 ```
 
+### Vulnerability numbers around a Bedrock application: CVE records, CVSS, EPSS, KEV, and Inspector findings
+
+A Bedrock application runs code that the model provider never sees: the Lambda functions behind agent action groups
+and tools, the container images that host retrieval and orchestration, and the Python packages inside them, such as a
+template engine that renders prompts. Those packages get CVEs like any others, and each CVE arrives with several
+numbers. The companion textbook opens them: who writes a CVE record and why one record can carry a CVSS 4.0 score from
+the CVE Numbering Authority (CNA) and a CVSS 3.1 score from CISA, how the CVSS 3.1 formula and its Roundup work, what
+EPSS, KEV, and Likely Exploited Vulnerabilities (LEV) say about exploitation, and how Binding Operational Directive
+(BOD) 26-04 has set federal deadlines from exposure, KEV listing, automatability, and impact since June 2026
+([Inside the Numbers](https://book.com.puter.tips/chapters/08_scanning/chapter08.html#inside-the-numbers-cve-records-cvss-3-1-epss-kev-lev-and-bod-26-04)).
+This section applies those numbers to Amazon Inspector findings for a Bedrock application.
+
+```{image} ../_static/figures/bk_vuln_scores.*
+:alt: Four panels. Steps 1 to 3 show one CVE record, CVE-2024-56326, assigned by the GitHub CNA in December 2024, with a CNA container that lists CWE-1336 and a CVSS 4.0 score of 5.4 Medium, and a CISA ADP container with a CVSS 3.1 score of 7.8 High; step 4 notes that since April 2026 the NVD enriches KEV entries and federal software first. Step 5 lists the CVSS 3.1 formulas and works the Jinja vector, ISS 0.915, Impact 5.87, Exploitability 1.83, sum 7.71, rounded up to 7.8. Step 6 lists three signals about exploitation, EPSS from FIRST, the KEV catalog with 1,484 entries at the end of 2025, and LEV from NIST CSWP 41. Step 7 ranks Amazon Inspector findings for a Bedrock app, listing findings for the Lambda tools with CVSS by source, EPSS, exploit availability, and the Inspector score, looking up KEV dates with SearchVulnerabilities, ranking by KEV, exposure, EPSS, and then the Inspector score, and treating a function behind a public API route differently from an internal batch job
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### What Inspector reports, and what it cannot know
+
+Amazon Inspector scans Lambda functions and layers, Amazon ECR images, and EC2 instances for vulnerable packages
+([Scanning AWS Lambda functions](https://docs.aws.amazon.com/inspector/latest/user/scanning-lambda.html)). Each
+package vulnerability finding carries an EPSS score, an Inspector score, CVSS 3.1 scores from Amazon and from the
+National Vulnerability Database (NVD), and a CVSS 2.0 score where one exists
+([Severity levels for Amazon Inspector findings](https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-severity.html)).
+The Inspector score correlates the CVSS base score with network reachability and exploitability data, and Inspector
+uses CVSS 3.1 as its default score because of FedRAMP requirements, with a CVSS 4.0 score in the metadata when one
+exists ([The Amazon Inspector score](https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-score.html)).
+The SearchVulnerabilities API looks up one CVE in Inspector's vulnerability database and returns, among other
+fields, cisaData with the date CISA added the CVE to KEV and the due date it set
+([Searching the vulnerability database](https://docs.aws.amazon.com/inspector/latest/user/vulnerability-search.html)).
+
+Inspector generates network reachability findings only for EC2 instances
+([Finding types](https://docs.aws.amazon.com/inspector/latest/user/findings-types.html)), so for a Lambda tool the team
+has to supply the exposure itself: whether the function sits behind a public API route that anyone can call or runs
+an internal batch job. The snippet lists the active package findings for each tool function, follows the pages of
+results, looks up each CVE's KEV status once, and ranks the findings by KEV listing, then exposure, then EPSS, then the
+Inspector score. It prints every CVSS score with its source and version, so a reviewer can see which number drove the
+order.
+
+```python
+import functools
+import boto3
+
+inspector = boto3.client("inspector2")
+
+
+def active_findings(function_name):
+    """Active package-vulnerability findings for one Lambda function behind an agent tool."""
+    kwargs = {"maxResults": 100, "filterCriteria": {
+        "findingStatus": [{"comparison": "EQUALS", "value": "ACTIVE"}],
+        "findingType": [{"comparison": "EQUALS", "value": "PACKAGE_VULNERABILITY"}],
+        "lambdaFunctionName": [{"comparison": "EQUALS", "value": function_name}]}}
+    while True:
+        page = inspector.list_findings(**kwargs)
+        yield from page["findings"]
+        if not page.get("nextToken"):
+            return
+        kwargs["nextToken"] = page["nextToken"]
+
+
+@functools.lru_cache(maxsize=None)
+def kev_date(cve):
+    """The date CISA added the CVE to KEV, from Inspector's vulnerability database, or None."""
+    found = inspector.search_vulnerabilities(filterCriteria={"vulnerabilityIds": [cve]})["vulnerabilities"]
+    return found[0].get("cisaData", {}).get("dateAdded") if found else None
+
+
+def ranked(function_names, public):
+    """Rank by KEV, then exposure you know about, then EPSS, then the Inspector score."""
+    rows = []
+    for name in function_names:
+        for f in active_findings(name):
+            d = f["packageVulnerabilityDetails"]
+            rows.append({"cve": d["vulnerabilityId"], "function": name, "kev": kev_date(d["vulnerabilityId"]),
+                         "public": name in public, "epss": f.get("epss", {}).get("score", 0.0),
+                         "inspector": f.get("inspectorScore", 0.0), "fix": f.get("fixAvailable", "NO"),
+                         "cvss": [(c["source"], c["version"], c["baseScore"]) for c in d.get("cvss", [])]})
+    return sorted(rows, key=lambda r: (r["kev"] is not None, r["public"], r["epss"], r["inspector"]), reverse=True)
+
+
+for r in ranked(["render-tool", "report-tool"], public={"render-tool"}):
+    print(r["cve"], r["function"], "KEV" if r["kev"] else "not KEV", "public" if r["public"] else "internal",
+          f"EPSS {r['epss']:.3f}", f"Inspector {r['inspector']}", f"fix {r['fix']}", r["cvss"])
+```
+
+The test replaced the Inspector client with a stub that checks each request against the botocore model of
+ListFindings and SearchVulnerabilities, with placeholder CVE ids and made-up scores. The KEV entry on the public render
+tool came first even though its Inspector score was 5.3, and the 9.8 on the internal report tool came third, behind a
+public finding with an EPSS of 0.02. The snippet followed the second page of findings for the report tool and looked up
+each CVE once, three lookups for four findings. The order is a policy, not a law: write it down, apply it the same way
+every time, and revisit it when a function's exposure changes.
+
+#### Check your understanding: ranking Inspector findings
+
+Try this question before you open the answer. A Bedrock agent has two findings on its tools. One is a CVE in KEV with
+an Inspector score of 5.3, on a Lambda function behind a public API route. The other is a CVE not in KEV with a CVSS
+3.1 score of 9.8 and an EPSS of 0.30, on an internal reporting function. Which should the team fix first, and why?
+
+- **A.** The 9.8, because the highest CVSS score always comes first
+- **B.** The KEV finding on the public function, because it is being exploited in the wild and anyone can reach it, while the 9.8 is still fixed on schedule
+- **C.** Neither, because Lambda functions cannot be exploited
+- **D.** The 9.8, because an EPSS above 0.1 overrides a KEV listing
+
+```{admonition} Answer
+:class: dropdown
+**B.** KEV records exploitation that has already happened, and the public route lets anyone try it, so that finding comes first. CVSS measures severity, not risk, so A ranks by the wrong number. Lambda functions run vulnerable packages like any other compute, which rules out C, and EPSS predicts exploitation while KEV records it, which rules out D.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -3646,6 +3756,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **Threat intelligence with Bedrock**: extract candidate STIX indicators with a JSON schema in Converse, keep
   only values that parse and appear verbatim in the report, never block your own or partners' domains, let code
   assign ids and the source's TLP marking, and publish to TAXII only after an analyst approves.
+- **Vulnerability numbers on Bedrock**: rank Amazon Inspector findings for agent tools by KEV listing and the
+  exposure you know, then EPSS and the Inspector score, and record which CVSS version and scorer each number came
+  from, since one CVE can carry a 4.0 score from its CNA and a 3.1 score from CISA.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.
