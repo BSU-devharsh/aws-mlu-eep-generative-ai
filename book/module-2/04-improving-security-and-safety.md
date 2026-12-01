@@ -2943,6 +2943,97 @@ response?
 **D.** A predictable or repeated ECDSA nonce reveals the private key from public signatures, as the PlayStation 3 key showed in 2010. KMS chooses the nonce inside the service, and RFC 6979 derives it from the key and the message. A is wrong because the nonce must stay secret, and B and C change nothing about the repeated nonce.
 ```
 
+### KEM/DEM around a Bedrock application: ML-KEM keys in KMS and post-quantum TLS
+
+Modern hybrid encryption has two parts. A key encapsulation mechanism (KEM) turns a recipient's public key into a
+fresh shared key and an encapsulation of that key, and a data encapsulation mechanism (DEM), an AEAD cipher such as
+AES-GCM, encrypts the data under the key. The companion textbook builds an RSA-based KEM and HPKE (RFC 9180) by hand,
+measures ML-KEM, and explains the hybrid key exchange that TLS 1.3 now uses
+([Hybrid encryption the KEM/DEM way](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#hybrid-encryption-the-kem-dem-way-hpke-ml-kem-and-hybrid-key-exchange)).
+A Bedrock application meets the pattern in three places: envelope encryption with KMS data keys, which is its
+symmetric cousin, ML-KEM keys in KMS, and the TLS connections the application opens to AWS.
+
+```{image} ../_static/figures/bk_kem_dem.*
+:alt: Four panels. Steps 1 and 2, a sender runs KEM.Encap on the recipient's public key to get a key K and an encapsulation enc, a DEM encrypts the data under K, and the receiver runs KEM.Decap to recover K and open the ciphertext. Step 3, the HPKE base mode key schedule from an X25519 value to an AES-128-GCM key and nonce, with every label starting HPKE-v1. Step 4, ML-KEM-768 sizes, 1,184, 1,088, and 32 bytes, and implicit rejection of a tampered ciphertext. Step 5, a KMS ML_KEM_768 key with key usage ENCAPSULATE_DECAPSULATE, where Encapsulate returns a 32-byte secret and its 1,088-byte ciphertext, Decapsulate recovers it, and HKDF-SHA256 and AES-256-GCM form the DEM, so the GCM tag catches a wrong ciphertext. Step 6, calls to KMS over hybrid ML-KEM TLS, which CloudTrail records as X25519MLKEM768 in tlsDetails.keyExchange
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### ML-KEM keys in KMS
+
+In October 2026 KMS added the ML-KEM key specs of FIPS 203, ML-KEM-512, ML-KEM-768, and ML-KEM-1024
+([What's New](https://aws.amazon.com/about-aws/whats-new/2026/10/kms-ml-kem-post-quantum/)). Such a key has the key
+usage ENCAPSULATE_DECAPSULATE
+([Post-quantum keys in AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/pqkeys.html)). Encapsulate
+returns a 32-byte random shared secret in plaintext and its encapsulated form, which is 1,088 bytes for ML_KEM_768
+([Encapsulate](https://docs.aws.amazon.com/kms/latest/APIReference/API_Encapsulate.html)). Decapsulate recovers the
+secret, and it raises an error only when the encapsulation has the wrong length. For any other wrong or altered
+input it returns a 32-byte pseudo-random value, the implicit rejection of ML-KEM, so AWS advises confirming that both
+parties derived the same secret before using it
+([Decapsulate](https://docs.aws.amazon.com/kms/latest/APIReference/API_Decapsulate.html)).
+
+Suppose a refund agent hands its decision to a ledger tool that owns an ML_KEM_768 key. The agent's role needs only
+kms:Encapsulate, and only the tool's role can call kms:Decapsulate. The code derives an AES-256 key from the shared
+secret with HKDF-SHA256 and seals the decision with AES-GCM; the GCM tag doubles as the confirmation that both sides
+hold the same secret.
+
+```python
+import os, boto3
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+kms = boto3.client("kms")
+TOOL_KEY = "alias/ledger-tool-mlkem"         # KeySpec ML_KEM_768, KeyUsage ENCAPSULATE_DECAPSULATE
+INFO = b"refund-agent to ledger-tool v1"
+
+def dem_key(shared_secret):
+    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=INFO).derive(shared_secret)
+
+# Agent side: the KEM (kms:Encapsulate uses only the public key), then the DEM
+kem = kms.encapsulate(KeyId=TOOL_KEY, EncapsulationAlgorithm="ML_KEM")
+nonce = os.urandom(12)
+sealed = AESGCM(dem_key(kem["SharedSecret"])).encrypt(nonce, b'{"order": "A-1042", "decision": "refund"}', INFO)
+message = {"enc": kem["SharedSecretCiphertextBlob"], "nonce": nonce, "ct": sealed}
+
+# Tool side: kms:Decapsulate on its own key, then open; the GCM tag confirms both sides hold the same secret
+ss = kms.decapsulate(KeyId=TOOL_KEY, EncapsulationAlgorithm="ML_KEM",
+                     SharedSecretCiphertextBlob=message["enc"])["SharedSecret"]
+plaintext = AESGCM(dem_key(ss)).decrypt(message["nonce"], message["ct"], INFO)   # InvalidTag if anything changed
+```
+
+The test replaced KMS with a local ML-KEM-768 key behind the same calls. The tool recovered the decision from a
+1,088-byte encapsulation and a 57-byte sealed result. After one bit of the encapsulation was flipped, decapsulation
+still returned 32 bytes, a different secret, and AES-GCM refused the result with InvalidTag; a truncated
+encapsulation raised an error instead, as the Decapsulate documentation describes.
+
+#### Hybrid post-quantum TLS on the calls themselves
+
+The calls in this section, and the application's other calls to KMS, travel over TLS. KMS supports hybrid
+post-quantum key exchange, which combines elliptic-curve Diffie-Hellman with ML-KEM, and a CloudTrail entry shows
+which exchange a call used: the keyExchange field in tlsDetails names a hybrid algorithm such as X25519MLKEM768
+([Using hybrid post-quantum TLS with AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/pqtls.html)).
+The same page shows a CloudWatch metric filter that raises an alarm on calls whose keyExchange is missing or does not
+contain MLKEM, which finds clients that still need an SDK update. Envelope encryption with GenerateDataKey remains the
+right tool for bulk data at rest; ML-KEM keys are for setting up a shared key between two parties.
+
+#### Check your understanding: KEM/DEM around Bedrock
+
+Try this question before you open the answer. A tool calls kms:Decapsulate on an encapsulation that an attacker
+altered in transit, receives 32 bytes, and uses them as an AES key without further checks. What is the risk, and
+what is the fix?
+
+- **A.** No risk, because Decapsulate raises an error for any altered input
+- **B.** Decapsulate returns a pseudo-random secret for an altered encapsulation, so the tool must confirm the secret, for example by opening AES-GCM data whose tag fails on a mismatch, before trusting it
+- **C.** The risk is that the attacker learns the shared secret from the 32 bytes
+- **D.** Switch the key to ECC_NIST_P256, which needs no confirmation
+
+```{admonition} Answer
+:class: dropdown
+**B.** Implicit rejection means Decapsulate raises an error only for an encapsulation of the wrong length; an altered one yields an unrelated 32-byte value. An AEAD tag, or another key confirmation step, shows whether both sides hold the same secret. A misreads the behavior, C is false because the attacker never sees the value, and D gives up post-quantum protection without removing the need to authenticate the exchange.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -3170,6 +3261,10 @@ The points below summarize the attacks and defenses in this chapter.
   both. KMS chooses ECDSA nonces itself; code that signs locally must use RFC 6979 or a sound random source.
   Load a partner's public key with a library that rejects points off the curve, and pass the raw ECDH secret
   through a key derivation function such as HKDF before using it.
+- **KEM/DEM**: an ML_KEM_768 key in KMS gives a 32-byte secret through Encapsulate and Decapsulate; derive an
+  AES key with HKDF and let the AES-GCM tag confirm both sides hold the same secret, since Decapsulate returns
+  a pseudo-random value for an altered encapsulation. CloudTrail tlsDetails.keyExchange shows whether a call
+  used hybrid post-quantum TLS.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.

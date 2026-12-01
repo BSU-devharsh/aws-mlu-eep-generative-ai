@@ -206,6 +206,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Elliptic curves around a Bedrock application: the group law, ECDH, ECDSA, and the ECC keys that KMS
     offers for signing and key agreement.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - KEM/DEM around a Bedrock application: HPKE, ML-KEM keys in KMS with Encapsulate and Decapsulate, and
+    hybrid post-quantum TLS recorded in CloudTrail.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`
