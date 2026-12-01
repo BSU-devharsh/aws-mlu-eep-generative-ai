@@ -182,6 +182,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - RSA keys in AWS KMS: key generation and CRT decryption, OAEP and PSS as KMS offers them, and the
     NIST IR 8547 retirement dates with the ML-DSA key specs.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Triple DES next to a Bedrock application: the EDE structure and keying options, meet-in-the-middle,
+    and where Triple DES still runs, such as AWS Payment Cryptography keys.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`

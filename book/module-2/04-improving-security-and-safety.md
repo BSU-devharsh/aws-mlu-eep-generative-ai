@@ -2350,6 +2350,84 @@ that only your application can read, using an RSA_2048 KMS key with RSAES_OAEP_S
 **B.** OAEP with SHA-256 and a 2048-bit key fits at most 190 bytes, so RSA wraps a symmetric key and AES-GCM encrypts the data. A fails on the size limit, C is wrong because RSA_4096 allows only 446 bytes, and D is wrong because KMS offers only OAEP for RSA encryption and PKCS #1 v1.5 encryption padding has a long record of padding-oracle attacks.
 ```
 
+### Triple DES next to a Bedrock application: how EDE works, why it rates 112 bits, and where it still runs
+
+A Bedrock application rarely encrypts with Triple DES itself, but it can sit next to systems that do: an agent that
+helps a payments team, or an assistant that modernizes old code. The companion textbook explains the
+encrypt-decrypt-encrypt (EDE) structure, why three 56-bit keys give about 112 bits of security, and why the 64-bit
+block, not the key, retired the cipher
+([Inside Triple DES](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-triple-des-ede-keying-options-and-meet-in-the-middle)).
+This section shows where that knowledge matters around Bedrock.
+
+```{image} ../_static/figures/bk_tdes_inside.*
+:alt: Four panels. Steps 1 and 2, a 64-bit block passes through E with K1, D with K2, and E with K3, and the three keying options are three independent keys rated 112 bits, K3 equal to K1 rated 80 bits or less, and one key that is single DES. Step 3, with one key the first encryption and the middle decryption cancel, so EDE equals single DES, while three encryptions in a row are nonstandard. Steps 4 and 5, meet-in-the-middle matches encryptions from the plaintext side with decryptions from the ciphertext side, about 2 to the 57 work for double DES and 2 to the 112 for three-key EDE. Steps 6 and 7, AWS Payment Cryptography offers TDES_2KEY and TDES_3KEY keys next to AES keys because card payment systems still use Triple DES, AWS KMS offers no Triple DES key spec, Bedrock calls use TLS 1.2 or later, and new keys should use AES
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### Where Triple DES still runs
+
+Triple DES survives in card payments. AWS Payment Cryptography, the AWS service for payment keys, accepts the key
+algorithms TDES_2KEY and TDES_3KEY next to AES_128, AES_192, and AES_256 for its symmetric keys
+([KeyAttributes](https://docs.aws.amazon.com/payment-cryptography/latest/APIReference/API_KeyAttributes.html)). AWS
+KMS, which holds the keys most Bedrock applications use, offers no Triple DES key spec: its symmetric encryption keys
+use AES-256 in Galois/Counter Mode
+([KMS key spec reference](https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html)).
+The calls to Bedrock itself travel over TLS 1.2 or later, as the AES section above explains, and TLS 1.3 defines no
+Triple DES cipher suite at all ([RFC 8446](https://www.rfc-editor.org/rfc/rfc8446)).
+
+The numbers to remember are these. Three-key Triple DES stores 192 bits, uses 168, and is rated at 112 bits,
+because a meet-in-the-middle attack needs about 2^112 work; two-key Triple DES is rated at 80 bits. Its 64-bit block
+repeats after about 2^32 blocks, which the Sweet32 attack exploited, so NIST capped each key at 2^20 blocks (8 MiB)
+and disallowed Triple DES encryption after December 31, 2023, keeping it only for decrypting data protected earlier
+([NIST announcement](https://csrc.nist.gov/news/2023/nist-to-withdraw-sp-800-67-rev-2)). Create any new payment key
+with an AES key algorithm, and keep Triple DES only where a partner system still requires it.
+
+#### Finding Triple DES before a model rewrites the code
+
+When you ask a Bedrock model to move old code from Triple DES to AES, first list every place the code uses Triple DES
+with a plain scan. The list is the checklist the model's proposed change must cover, and it does not depend on the
+model noticing every call:
+
+```python
+import pathlib, re
+
+PATTERN = re.compile(r"TripleDES|DESede|des-ede3?|3DES|TDES|DES3|TDEA", re.IGNORECASE)
+
+def find_triple_des(root):
+    hits = []
+    for path in pathlib.Path(root).rglob("*"):
+        if path.is_file() and path.suffix in {".py", ".java", ".js", ".ts", ".go", ".cs", ".sh", ".tf", ".yaml", ".yml"}:
+            for n, line in enumerate(path.read_text(errors="ignore").splitlines(), 1):
+                if PATTERN.search(line):
+                    hits.append(f"{path}:{n}: {line.strip()}")
+    return hits
+
+for hit in find_triple_des("src"):
+    print(hit)
+```
+
+On a test folder with a Python file importing `TripleDES`, a Java file calling `Cipher.getInstance("DESede/CBC/PKCS5Padding")`,
+a shell script running `openssl enc -des-ede3-cbc`, and a file that already uses AES-GCM, the scan reported the
+first three and skipped the fourth. Data already encrypted with Triple DES still needs a plan: decrypt it with the
+old key and encrypt it again under AES, since NIST allows Triple DES only for processing data protected earlier.
+
+#### Check your understanding: Triple DES strength
+
+Try this question before you open the answer. A teammate says three-key Triple DES is fine for a new integration
+with your Bedrock agent, because 168 key bits are more than the 128 of AES-128. What is the best response?
+
+- **A.** Agree, because security grows with the number of key bits
+- **B.** Three-key Triple DES is rated at about 112 bits because of the meet-in-the-middle attack, its 64-bit block limits each key to 2^20 blocks, and NIST disallowed it for new encryption after 2023, so the integration should use AES
+- **C.** Switch to two-key Triple DES, which is faster and just as strong
+- **D.** Use encrypt-encrypt-encrypt instead of EDE to reach 168 bits of security
+
+```{admonition} Answer
+:class: dropdown
+**B.** Meet-in-the-middle cuts three-key Triple DES to about 112 bits, and the 64-bit block, not the key, is why NIST stopped approving it for encryption. A ignores the attack, C is wrong because two-key Triple DES is rated at only 80 bits and was disallowed for encryption after 2015, and D is wrong because three encryptions in a row face the same meet-in-the-middle attack.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -2553,6 +2631,10 @@ The points below summarize the attacks and defenses in this chapter.
 - **RSA in AWS KMS** wraps keys and signs records: OAEP carries at most 190 bytes per call with RSA_2048 and
   SHA-256, KMS prefers PSS for signatures, a signed digest can be checked anywhere with the public key, and NIST
   deprecates RSA after 2030 and disallows it after 2035 at every key size, so plan a move to ML-DSA.
+- **Triple DES** rates about 112 bits, not 168, because of meet-in-the-middle, and its 64-bit block retired it:
+  NIST disallowed it for new encryption after 2023. It survives in card payments, where AWS Payment
+  Cryptography still offers TDES keys; create new keys with AES, and scan code for Triple DES before a model
+  rewrites it.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.
