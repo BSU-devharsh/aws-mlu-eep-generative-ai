@@ -2764,6 +2764,98 @@ customers' account balances. Which design delivers that?
 **B.** The agent coordinates without ever holding plaintext or the secret key, the tool computes on ciphertext, and only the key holder decrypts. A fails because a model cannot reason over ciphertext, C defeats the purpose by handing the tool the key, and D confuses confidentiality with integrity.
 ```
 
+### SHA-3 around a Bedrock application: the sponge, Keccak-256, and SHAKE256 in ML-DSA signing
+
+SigV4 and S3 use SHA-256, as the previous section shows. SHA-3 enters a Bedrock application through the post-quantum
+keys: an ML-DSA key in AWS KMS signs with the algorithm ML_DSA_SHAKE_256, and SHAKE256 is a SHA-3 function
+([ML-DSA keys in AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/mldsa.html)). The companion textbook
+builds SHA-3 from its standard, FIPS 202, checks every SHA-3 function against Python's `hashlib`, and shows why a
+SHA-3 digest cannot be extended
+([Inside SHA-3](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-sha-3-the-sponge-keccak-f-1600-and-why-length-extension-fails)).
+
+```{image} ../_static/figures/bk_sha3_sponge.*
+:alt: Three panels. Steps 1 and 2, the sponge construction over a 1600-bit state split into a rate r and a capacity c, absorbing message blocks P0, P1, and P2 into the rate with the permutation f after each block and squeezing output blocks Z0 and Z1 from the rate, while the capacity is never XORed with input and never output; SHA3-256 and SHAKE256 use r 1088 and c 512. Step 3, Keccak-f[1600] as 25 lanes of 64 bits with the steps theta, rho, pi, chi, and iota, and the state bits that differ after rounds 1 to 6 when one input bit flips, 23, 403, 843, 797, 769, and 800. Step 4, tr equals SHAKE256 of the public key to 64 bytes, and mu equals SHAKE256 of tr, two zero bytes, and the message to 64 bytes, computed on your side. Step 5, KMS Sign with MessageType EXTERNAL_MU and ML_DSA_SHAKE_256 signs the 64-byte mu, RAW messages are limited to 4096 bytes, and the result is an ordinary ML-DSA signature that verifies with the public key alone
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### What the sponge changes
+
+SHA-3 keeps a 1600-bit state split into a rate, which takes input and gives output, and a capacity, which never
+does. SHA3-256 absorbs 136 bytes per call of its permutation and keeps 512 capacity bits hidden. Its digest therefore
+shows only part of the state, so the length extension attack that works on SHA-256 fails, and KMAC can key SHA-3 by
+absorbing the key and then the message
+([FIPS 202](https://csrc.nist.gov/pubs/fips/202/final)). One padding byte separates SHA3-256 from Keccak-256, the
+earlier Keccak padding that Ethereum uses: the two share the permutation, yet they give unrelated digests, and
+Ethereum's own JSON-RPC method `web3_sha3` returns Keccak-256, not the standardized SHA3-256
+([Ethereum JSON-RPC API](https://ethereum.org/developers/docs/apis/json-rpc/)). An application that checks Ethereum
+hashes with `hashlib.sha3_256` gets a mismatch on every value.
+
+#### Signing a large batch inference output with an ML-DSA key in KMS
+
+A batch inference job writes its results to S3 as JSONL records, each with a `recordId`, the `modelInput`, and the
+`modelOutput`, plus a `manifest.json.out` summary
+([View the results of a batch inference job](https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-results.html)).
+To prove later that nobody changed those results, sign them with a key whose private half never leaves KMS. KMS
+offers the ML-DSA key specs ML_DSA_44, ML_DSA_65, and ML_DSA_87. With `MessageType="RAW"`, the message is limited to
+4096 bytes. For a larger message, you compute the 64-byte message representative mu of FIPS 204, Section 6.2,
+yourself and send it with `MessageType="EXTERNAL_MU"`; AWS notes that this is not the pre-hash variant HashML-DSA
+([Sign](https://docs.aws.amazon.com/kms/latest/APIReference/API_Sign.html),
+[ML-DSA keys in AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/mldsa.html)). Computing mu takes two
+SHAKE256 calls: tr is SHAKE256 of the public key, 64 bytes long, and mu is SHAKE256 of tr, two zero bytes, and the
+message, also 64 bytes long. The two zero bytes mark pure ML-DSA with an empty context string, as in the KMS example
+that builds mu with OpenSSL
+([Example offline operations](https://docs.aws.amazon.com/kms/latest/developerguide/offline-operations.html)).
+
+```python
+import hashlib, boto3
+from cryptography.hazmat.primitives import serialization
+
+kms = boto3.client("kms")
+KEY = "alias/batch-output-signing"            # an ML_DSA_65 key with key usage SIGN_VERIFY
+
+def external_mu(public_key_der, path):
+    """The 64-byte mu of FIPS 204, Section 6.2, for pure ML-DSA with an empty context string."""
+    pk = serialization.load_der_public_key(public_key_der).public_bytes_raw()
+    tr = hashlib.shake_256(pk).digest(64)              # tr = H(pk, 64)
+    h = hashlib.shake_256(tr + b"\x00\x00")            # domain byte 0 (pure ML-DSA), context length 0
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.digest(64)
+
+public_der = kms.get_public_key(KeyId=KEY)["PublicKey"]
+mu = external_mu(public_der, "batch-results.jsonl.out")
+signature = kms.sign(KeyId=KEY, Message=mu, MessageType="EXTERNAL_MU",
+                     SigningAlgorithm="ML_DSA_SHAKE_256")["Signature"]
+
+# Later, anywhere: recompute mu from the file and check it with the public key alone
+public_key = serialization.load_der_public_key(public_der)
+public_key.verify_mu(signature, external_mu(public_der, "batch-results.jsonl.out"))  # raises InvalidSignature
+```
+
+The test replaced KMS with a local ML-DSA-65 key from the `cryptography` package, version 50.0.1, which has
+`verify_mu` and its own mu calculation. For a 3 MB file of 40,000 records, `external_mu` matched the package's mu,
+and the 3,309-byte signature verified both with `verify_mu` and as an ordinary ML-DSA signature over the whole file.
+Flipping one bit in the middle of the file made verification fail, and a RAW call on the same file was refused for
+exceeding 4096 bytes. The public key that an auditor needs is 1,952 bytes.
+
+#### Check your understanding: SHA-3 around Bedrock
+
+Try this question before you open the answer. A team wants to sign each 50 MB batch inference output with an
+ML_DSA_65 key in KMS. Which approach works?
+
+- **A.** Send the whole file to `kms.sign` with `MessageType="RAW"`
+- **B.** Hash the file with `hashlib.sha3_256` and send the 32-byte digest with `MessageType="EXTERNAL_MU"`
+- **C.** Compute the 64-byte mu with SHAKE256 from the public key and the file, then call `kms.sign` with `MessageType="EXTERNAL_MU"` and `ML_DSA_SHAKE_256`
+- **D.** Sign the S3 ETag of the file instead of its contents
+
+```{admonition} Answer
+:class: dropdown
+**C.** RAW messages stop at 4096 bytes, so A is refused. EXTERNAL_MU expects the 64-byte mu of FIPS 204, built from the public key and the message with SHAKE256, not a 32-byte SHA3-256 digest, so B fails. An ETag is not a reliable digest of the contents, as the previous section shows, so D proves nothing about the file.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -2983,6 +3075,10 @@ The points below summarize the attacks and defenses in this chapter.
 - **CKKS** lets a tool compute on encrypted numbers while only the data owner decrypts, but a model cannot read
   ciphertext. Pass large ciphertexts through S3, choose parameters from the HE Standard, flood noise before
   sharing decrypted values, and check results, because CKKS gives confidentiality, not integrity.
+- **SHA-3** is a sponge whose capacity never leaves the function, so it resists length extension, and SHAKE256
+  sits inside ML-DSA. To sign a large model output with an ML-DSA key in KMS, compute the 64-byte mu with
+  SHAKE256 on your side and call Sign with EXTERNAL_MU, since RAW stops at 4096 bytes. Ethereum's Keccak-256 is
+  not SHA3-256.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.

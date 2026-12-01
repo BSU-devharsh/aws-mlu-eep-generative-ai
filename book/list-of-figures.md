@@ -200,6 +200,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - CKKS next to a Bedrock agent: encoding, encryption, multiplication, relinearization, and rescaling, and
     a private scoring flow in which only the client decrypts.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - SHA-3 around a Bedrock application: the sponge, the Keccak-f[1600] round, and SHAKE256 in ML-DSA
+    signing with KMS.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`
