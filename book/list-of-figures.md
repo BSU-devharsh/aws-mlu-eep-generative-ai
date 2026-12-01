@@ -191,6 +191,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Four tests behind a Bedrock call: the PRF game, repeated blocks, Base64 bodies, and the SigV4
     canonical form.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Security strength of the keys and ciphers around a Bedrock application, why key size and strength
+    differ, and what a quantum computer changes.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`

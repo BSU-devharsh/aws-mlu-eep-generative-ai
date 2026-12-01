@@ -2525,6 +2525,89 @@ the best response?
 **C.** Neither an encoding nor an unkeyed hash involves a secret, so an attacker who changes the arguments recomputes both. An HMAC needs the key, which stays in KMS, and the canonical encoding makes sure each set of arguments has exactly one tag. A and B mistake public functions for proof, and D names a size issue, not the security flaw.
 ```
 
+### Security strength of the keys around a Bedrock application: what 112, 128, and 256 bits mean
+
+The keys a Bedrock application relies on come with very different lengths: 128 bits for a TLS session key, 256 for a
+KMS symmetric key, 2048 or more for an RSA key, 256 for an elliptic-curve key. Their lengths are not comparable,
+because NIST rates each algorithm by its security strength, the number b such that the best known attack costs about
+2^b operations. A 2048-bit RSA modulus rates 112 bits, the same as three-key Triple DES, because factoring is far
+cheaper than searching 2^2048 keys. The companion textbook works through why
+([Security Strength in Bits](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#security-strength-in-bits-why-key-length-is-not-security)).
+
+```{image} ../_static/figures/bk_sec_strength.*
+:alt: Three panels. Left, horizontal bars of security strength in bits with dashed lines at 112 and 128. Step 1, TDES_3KEY payment keys with 168 key bits at 112; step 2, TLS AES-128-GCM at 128 and the KMS symmetric key, AES-256-GCM, at 256; step 3, KMS RSA_2048 at 112, RSA_3072 at 128, ECC_NIST_P256 at 128, and ECC_NIST_P384 at 192; step 4, KMS ML_DSA_65 at NIST category 3 and CKKS with N equal to 16384 and log2 q up to 438 at 128. NIST SP 800-57 accepts 112 bits through 2030 and requires 128 after. Right, step 5, why the bits differ. Bottom, step 6, Shor breaks RSA and ECC, Grover speeds key search only quadratically, and lattice schemes are believed to hold
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### Reading the ratings
+
+NIST SP 800-57 Part 1 rates AES-128 at 128 bits and AES-256 at 256, three-key Triple DES and RSA with a 2048-bit
+modulus at 112, RSA-3072 at 128, and the elliptic curves P-256, P-384, and P-521 at 128, 192, and 256, and it accepts
+112 bits only through 2030
+([NIST SP 800-57 Part 1 Rev. 5](https://doi.org/10.6028/NIST.SP.800-57pt1r5)). RSA_4096 does not appear in that
+table; it falls between the 3072-bit rating of 128 and the 7680-bit rating of 192. Two further facts change the
+picture for data that must stay protected for years. NIST IR 8547 deprecates RSA and elliptic-curve algorithms after
+2030 at every key size, because a large quantum computer would break them, so a longer RSA key buys no time
+([NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final)). And AWS KMS already offers the post-quantum ML-DSA key
+specs ML_DSA_44, ML_DSA_65, and ML_DSA_87
+([KMS key spec reference](https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html)),
+which FIPS 204 places in NIST security categories 2, 3, and 5.
+
+If your application encrypts its own data with homomorphic encryption, for example CKKS for private scoring, the
+strength comes from its parameters, not a key length. Under the Homomorphic Encryption Standard, 128-bit security
+with N = 16384 allows a ciphertext modulus of at most 438 bits
+([Homomorphic Encryption Standard](https://eprint.iacr.org/2019/939)), and asking for a larger modulus to get more
+multiplications lowers security unless N grows too.
+
+#### Reviewing the key specs your application uses
+
+The KMS key spec of each key appears in `describe_key(KeyId=...)["KeyMetadata"]["KeySpec"]`. A short review
+function turns the specs into ratings and flags the keys that will not meet the bar for data protected past 2030:
+
+```python
+STRENGTH = {"SYMMETRIC_DEFAULT": 256, "RSA_2048": 112, "RSA_3072": 128, "ECC_NIST_P256": 128,
+            "ECC_NIST_P384": 192, "ECC_NIST_P521": 256, "ECC_SECG_P256K1": 128}
+POST_QUANTUM = {"ML_DSA_44": "NIST category 2", "ML_DSA_65": "NIST category 3", "ML_DSA_87": "NIST category 5"}
+
+def review(spec, protect_until):
+    if spec in POST_QUANTUM:
+        return f"{spec}: post-quantum, {POST_QUANTUM[spec]}"
+    bits = STRENGTH.get(spec)
+    if bits is None:
+        return f"{spec}: not in this table"
+    notes = []
+    if bits < 128 and protect_until > 2030:
+        notes.append("below 128 bits after 2030")
+    if spec.startswith(("RSA", "ECC")) and protect_until > 2030:
+        notes.append("quantum-vulnerable, deprecated by NIST after 2030")
+    return f"{spec}: {bits} bits" + ("; " + "; ".join(notes) if notes else "")
+
+for spec in ("SYMMETRIC_DEFAULT", "RSA_2048", "RSA_4096", "ECC_NIST_P256", "ML_DSA_65"):
+    print(review(spec, protect_until=2035))
+```
+
+Run with a protection date of 2035, it rates SYMMETRIC_DEFAULT at 256 bits with no flag, flags RSA_2048 as below
+128 bits after 2030 and quantum-vulnerable, reports RSA_4096 as not in the table, flags ECC_NIST_P256 as
+quantum-vulnerable, and marks ML_DSA_65 as post-quantum, NIST category 3.
+
+#### Check your understanding: security strength
+
+Try this question before you open the answer. Your Bedrock agent signs records that auditors must be able to trust
+until 2040. A teammate proposes moving the signing key from RSA_2048 to RSA_4096 to be safe. What is the best
+response?
+
+- **A.** Agree, because a key twice as long doubles the security strength
+- **B.** RSA_4096 adds classical strength, but NIST IR 8547 deprecates RSA after 2030 and disallows it after 2035 at every key size, so plan for an ML-DSA key such as ML_DSA_65 instead
+- **C.** Switch to AES-256, because it signs as well as RSA
+- **D.** Keep RSA_2048, because 112 bits is acceptable through 2040
+
+```{admonition} Answer
+:class: dropdown
+**B.** A longer RSA key raises classical strength only modestly, and the quantum threat ignores key length, which is why NIST schedules RSA's retirement at every size. A confuses key length with strength, C names a cipher that does not produce signatures anyone can verify with a public key, and D ignores that NIST accepts 112 bits only through 2030.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -2735,6 +2818,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **Encoding, hash, PRF, PRP**: Base64 and other encodings hide nothing, a plain SHA-256 hash proves nothing
   about who made it, and AES needs a mode with a nonce to become encryption. To prove a tool call was not
   changed, use an HMAC from a KMS HMAC key over a canonical encoding of the arguments.
+- **Security strength** is not key length: RSA_2048 and three-key Triple DES rate 112 bits, AES-128 and P-256
+  rate 128, and NIST accepts 112 only through 2030. For records that must outlast 2030, plan ML-DSA keys, since
+  NIST deprecates RSA and ECC after 2030 at every key size.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.
