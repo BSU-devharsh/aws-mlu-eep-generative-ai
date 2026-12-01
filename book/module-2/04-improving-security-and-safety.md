@@ -1527,6 +1527,33 @@ pseudorandom generators and functions as games, recovers the `java.util.Random` 
 same ideas build stream and block ciphers
 ([Pseudorandom Generators and Pseudorandom Functions](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#pseudorandom-generators-and-pseudorandom-functions-the-definitions-behind-stream-and-block-ciphers)).
 
+#### A PRG and a PRF, drawn
+
+The two objects behind every secure generator and cipher are easier to see than to define. The first figure draws a
+pseudorandom generator (PRG): a short seed stretched into a long output, the tiny share of all strings that those
+outputs cover, the pad construction c = m XOR G(k), and the two ways to encrypt many messages. KMS `GenerateRandom`
+returns bytes from such a generator, the CTR_DRBG described above. AES-GCM in KMS and in TLS draws its pad from AES in
+counter mode, which is why every GCM message under one key needs a fresh initialization vector (IV).
+
+```{image} ../_static/figures/bk_prg_pictures.*
+:alt: Four panels. Step 1, a short seed s of n bits enters the generator G, drawn as a widening funnel, and leaves as a longer output G(s) of l(n) bits; the generator is deterministic and efficient, so all its randomness is in s. Step 2, a small circle of 2^n seeds maps through the deterministic G into a tiny circle of outputs inside a large circle of all 2^l(n) strings; with n = 128 and l = 256 the outputs are a 2^-128 sliver, and only an algorithm that tries every seed can tell. Step 3, a key k enters the PRG to make a pad G(k), which is XORed with the plaintext m to give the ciphertext c, secure for one message. Steps 4 and 5, a synchronized mode splits one keystream G(k) into parts for messages m1, m2, and m3, and an unsynchronized mode runs G(k, IV) with a fresh IV sent with each ciphertext
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The second figure draws a pseudorandom function (PRF): a keyed box that behaves like a function chosen at random, the
+2^n keys inside the far larger set of all functions, a PRF chained into a stream, and one-block encryption with a
+fresh random r. HMAC-SHA256 in SigV4 and AES inside KMS are the PRFs that a Bedrock call meets, and AES-GCM sends its
+IV with the ciphertext just as r travels with c in step 4.
+
+```{image} ../_static/figures/bk_prf_pictures.*
+:alt: Four panels. Step 1, an input x enters a box F_k fed by a key k and leaves as y = F_k(x), beside a box f, a truly random function whose output is uniform but the same for the same x. Step 2, a small circle of 2^n keys maps through the deterministic F into a tiny circle of keyed functions inside a large circle of all functions on n-bit strings; a random f on 128-bit strings is a table of 2^135 bits. Step 3, a random IV enters F_k and each output feeds the next F_k, giving outputs y1, y2, y3, as in output feedback mode; counter mode gives the same kind of stream. Step 4, a random string r enters the PRF F_k to make the pad F_k(r), which is XORed with the plaintext m, and the ciphertext is the pair r and the pad XOR m
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
 #### Check your understanding: seeds and secrets
 
 Try this question before you open the answer. A Bedrock chat application stores each user's conversation under a

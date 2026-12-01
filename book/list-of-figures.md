@@ -218,6 +218,12 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - STIX 2.1 and TAXII 2.1 around Bedrock: a bundle as a graph, an indicator, TAXII paging, and a checked
     pipeline that extracts indicators from reports with structured outputs.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - A pseudorandom generator drawn four ways: the stretch, few outputs among all strings, the pad G(k), and
+    synchronized and unsynchronized encryption of many messages.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - A pseudorandom function drawn four ways: a keyed box beside a random function, keys among all functions, a
+    PRF chained into a stream, and one-block encryption with a fresh random r.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`
