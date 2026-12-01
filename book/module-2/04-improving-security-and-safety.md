@@ -2107,6 +2107,74 @@ less. What follows?
 **B.** Each answer passes the group-size rule, but the department total minus the published tenure row is the suppressed row, which here holds one person. That is a tracker. A ignores the difference between answers, C misreads what Guardrails inspects, and D describes no Redshift feature.
 ```
 
+### What a login proves in a Bedrock application: approvals, one-time codes, passkeys, and 1:n matching
+
+A login proves less than it seems. A password proves only that someone knew the secret, a one-time code proves only
+that someone typed it in time, and a biometric match proves only that a sample came close to a template. The
+companion textbook works through each limit, from login spoofing and the trusted path to the false matches of 1:n
+identification
+([What a login proves](https://book.com.puter.tips/chapters/11_network_defense/chapter11.html#what-a-login-proves-identification-the-trusted-path-one-time-codes-and-1-n-matching)).
+A Bedrock application meets the same limits in three places: the people who sign in to it, the approvals its agents
+ask for, and any feature that matches a person against stored embeddings. Bedrock API keys belong to the same family
+as passwords, since anyone who holds a bearer key is its owner as far as Bedrock can tell, as the SigV4 section of this
+module explains.
+
+```{image} ../_static/figures/bk_login_proves.*
+:alt: Four panels. Top left, step 1, a user types yes into text that the model wrote; step 2, replace it with a dialog that your application builds from the returnControl fields; step 3, set requireConfirmation to ENABLED. Top right, step 4, a user sends a TOTP code to a phishing proxy, which relays the same code to Cognito sign-in within 30 seconds, and the code is accepted. Bottom left, step 5, a passkey on a phishing page signs over the phishing origin and the Cognito user pool rejects it; step 6, the same passkey on your app is accepted. Bottom right, steps 7 and 8, with a false match rate of 0.01 percent per comparison, the chance of at least one false match is 0.01 percent for 1 customer, 1 percent for 100, 63.21 percent for 10,000, and 100 percent for 1,000,000
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### Sign people in with passkeys, not codes they can be tricked into relaying
+
+NIST SP 800-63B-4, final in July 2025, states that OTP authentication is not phishing-resistant, because a code a
+person types can be typed into a phishing page and relayed within its lifetime; it also forbids prompting users for
+security questions ([NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b/authenticators)). Amazon Cognito
+supports multi-factor authentication with email, SMS, and time-based one-time passwords (TOTP), and since November 22,
+2024 it also supports passwordless sign-in with passkeys
+([Amazon Cognito feature tiers](https://aws.amazon.com/about-aws/whats-new/2024/11/new-feature-tiers-essentials-plus-amazon-cognito);
+[Cognito passwordless sign-in](https://aws.amazon.com/about-aws/whats-new/2024/11/amazon-cognito-passwordless-authentication-low-friction-secure-logins)).
+A passkey signature covers the origin the browser sees, so an assertion made on a look-alike page fails at your
+user pool. For the people who can reach your agents, knowledge bases, and prompt logs, passkeys are the stronger
+choice, and TOTP is a fallback rather than the goal.
+
+#### An approval needs a trusted path
+
+A login spoofing program draws a fake login screen; a prompt injection can make a model write a fake approval
+prompt. If the agent's reply says *Shall I send the $50 refund? Type yes*, the words came from the model, and injected
+content can make them describe one action while the agent is about to take another. Module 3's
+{doc}`../module-3/04-agents` shows how to turn on user confirmation with `requireConfirmation`. With it enabled,
+Bedrock returns the function and its details in the `invocationInputs` of a `returnControl` object, your application
+asks the user to confirm or deny, and the next `InvokeAgent` call carries the answer as `confirmationState`
+([Get user confirmation](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-userconfirmation.html)).
+Build the dialog from those structured fields, in your own interface, rather than from the model's text. That
+dialog is the agent's trusted path, the equivalent of the Ctrl+Alt+Del screen that only the operating system can
+draw.
+
+#### Matching a person against everyone is identification
+
+A feature that embeds a face or a voice and returns the closest enrolled customer performs 1:n identification, even
+if the product calls it verification. If one comparison falsely matches 0.01 percent of the time, a search across
+10,000 customers returns at least one false match about 63 percent of the time, and across a million it almost
+always does. Ask the user to claim an identity first and compare only with that one template, set thresholds per
+use, and treat a match from a large search as a lead for a person to review, not as proof.
+
+#### Check your understanding: approvals and sign-in for a Bedrock agent
+
+Try this question before you open the answer. An agent on Bedrock can issue refunds, and its operators sign in to the
+console that reviews its actions. Which design best protects both?
+
+- **A.** Ask the model to confirm each refund in its reply, and protect operator sign-in with SMS codes
+- **B.** Turn on `requireConfirmation` for the refund function and build the confirmation dialog from the `returnControl` fields in your own interface, and sign operators in with passkeys in Cognito
+- **C.** Add security questions to operator sign-in, and log every refund
+- **D.** Skip confirmation, because the agent's IAM role already limits refunds
+
+```{admonition} Answer
+:class: dropdown
+**B.** A dialog built from the structured function and parameters is a trusted path that injected text cannot redraw, and a passkey cannot be relayed from a look-alike page. A trusts text the model wrote and a code the user can be tricked into relaying, C adds security questions that NIST SP 800-63B-4 forbids prompting for, and D confuses what the agent may do with what the user meant to approve.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -2301,6 +2369,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **Mediate every tool call** with the user's identity at the moment it runs, make writes conditional so a stale
   plan cannot double-book, record intent before a retried action, and remember that two allowed totals from a
   **structured knowledge base** can subtract to one person's value.
+- A login proves less than it seems. Sign people in with **passkeys**, since NIST does not count one-time codes
+  as phishing-resistant; build agent **approval dialogs** from the `returnControl` fields, not the model's text;
+  and treat matching against every enrolled person as **1:n identification**, whose false matches grow with n.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.
