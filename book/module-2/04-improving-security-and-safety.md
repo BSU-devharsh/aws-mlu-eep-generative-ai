@@ -2175,6 +2175,88 @@ console that reviews its actions. Which design best protects both?
 **B.** A dialog built from the structured function and parameters is a trusted path that injected text cannot redraw, and a passkey cannot be relayed from a look-alike page. A trusts text the model wrote and a code the user can be tricked into relaying, C adds security questions that NIST SP 800-63B-4 forbids prompting for, and D confuses what the agent may do with what the user meant to approve.
 ```
 
+### AES in every Bedrock call: one round, the cipher suite in CloudTrail, and known-answer tests
+
+Every request to Bedrock is encrypted with AES or ChaCha20 before it leaves your network. The companion
+textbook builds AES from FIPS 197, traces one round of the standard's own example, and checks its code against the
+published test vectors
+([Inside AES and DES](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-aes-and-des-rounds-s-boxes-and-key-schedules)).
+This section shows where that cipher runs in a Bedrock application and how to see it.
+
+```{image} ../_static/figures/bk_aes_des.*
+:alt: Top, AES-128 round 1 on FIPS 197 Appendix C.1, shown as five 4 by 4 byte states, with steps 1 to 4 for SubBytes, ShiftRows, MixColumns, and AddRoundKey, and step 5 noting 10, 12, or 14 rounds and the key schedule. Bottom, where AES runs in a Bedrock call. Step 6, your application reaches bedrock-runtime over TLS 1.3, for example with TLS_AES_128_GCM_SHA256. Step 7, CloudTrail tlsDetails records the TLS version and cipher suite for each call. Step 8, AES-GCM also protects keys and data in the KMS hardware security modules and in the AWS Encryption SDK, which applies HKDF before AES-GCM
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### The cipher suite of each call
+
+AWS finished removing TLS 1.0 and 1.1 from its service API endpoints on February 27, 2024, so every call now uses
+TLS 1.2 or later ([TLS 1.2 required for AWS endpoints](https://aws.amazon.com/blogs/security/tls-1-2-required-for-aws-endpoints)),
+and since June 2024 TLS 1.3 has been available on the API endpoints in every Region
+([AWS Security Blog, TLS posts](https://aws.amazon.com/blogs/security/tag/transport-layer-security)).
+The client and the endpoint agree on the highest version both support. TLS 1.3 defines five cipher suites, and
+three of them use AES: TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, and TLS_AES_128_CCM_SHA256, with
+TLS_AES_128_CCM_8_SHA256 as a fourth for constrained devices and TLS_CHACHA20_POLY1305_SHA256 as the alternative
+([RFC 8446](https://www.rfc-editor.org/rfc/rfc8446)). You do not have to guess which one your application uses.
+Each CloudTrail record carries a `tlsDetails` structure with the TLS version, the cipher suite, and the host name
+the client asked for, as the AWS TLS post explains, so a query over the Bedrock events in a CloudTrail Lake event
+data store lists them:
+
+```sql
+SELECT tlsDetails.tlsVersion, tlsDetails.cipherSuite, COUNT(*) AS calls
+FROM <event-data-store-id>
+WHERE eventSource = 'bedrock.amazonaws.com'
+GROUP BY tlsDetails.tlsVersion, tlsDetails.cipherSuite
+ORDER BY calls DESC;
+```
+
+A client can check its own connection too. Python's `ssl` module reports the version and suite that a handshake
+negotiated:
+
+```python
+import socket, ssl
+
+host = "bedrock-runtime.us-east-1.amazonaws.com"
+ctx = ssl.create_default_context()                       # verifies the certificate and the host name
+with socket.create_connection((host, 443)) as sock:
+    with ctx.wrap_socket(sock, server_hostname=host) as tls:
+        print(tls.version(), tls.cipher()[0])            # the protocol and the cipher suite this client negotiated
+```
+
+A proxy that terminates TLS on the way out, as many corporate networks do, changes what this prints, because the
+client then negotiates with the proxy, not with AWS.
+
+#### AES behind the call
+
+The same cipher protects the keys and data around the call. As the earlier section on randomness explains, the
+hardware security modules in AWS KMS run AES in Galois/Counter Mode with 256-bit keys, and the AWS Encryption SDK
+derives a key with HKDF and then encrypts with AES-GCM. DES and Triple DES have no place in a new design: NIST
+disallowed Triple DES encryption after December 31, 2023, as the companion textbook's table of legacy ciphers
+records.
+
+If your own code encrypts anything, such as prompts kept for evaluation, call a vetted library such as the AWS
+Encryption SDK rather than writing AES yourself. When you must check an implementation, use known-answer tests: an
+AES-128 encryption of 00112233445566778899aabbccddeeff under the key 000102030405060708090a0b0c0d0e0f must give
+69c4e0d86a7b0430d8cdb78070b4c55a, the vector in FIPS 197 Appendix C.1
+([FIPS 197](https://csrc.nist.gov/pubs/fips/197/final)).
+
+#### Check your understanding: AES in a Bedrock call
+
+Try this question before you open the answer. A security review asks which cipher protects your application's
+calls to Bedrock. Which answer is best supported?
+
+- **A.** Bedrock uses DES for speed, so the calls should move to a VPN
+- **B.** The CloudTrail `tlsDetails` of the Bedrock events show the TLS version and cipher suite of each call; with TLS 1.3 these are AES-GCM, AES-CCM, or ChaCha20-Poly1305 suites, and AWS endpoints have refused TLS 1.0 and 1.1 since February 2024
+- **C.** The cipher is secret and cannot be checked
+- **D.** Bedrock encrypts prompts with the customer's KMS key during transmission, so TLS is not involved
+
+```{admonition} Answer
+:class: dropdown
+**B.** CloudTrail records the negotiated version and suite, and TLS 1.3 offers only authenticated suites built on AES or ChaCha20. A names a cipher that NIST retired, C is false because the handshake result is logged, and D confuses KMS keys, which protect stored data, with the TLS session that protects data in transit.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -2372,6 +2454,9 @@ The points below summarize the attacks and defenses in this chapter.
 - A login proves less than it seems. Sign people in with **passkeys**, since NIST does not count one-time codes
   as phishing-resistant; build agent **approval dialogs** from the `returnControl` fields, not the model's text;
   and treat matching against every enrolled person as **1:n identification**, whose false matches grow with n.
+- **AES protects every Bedrock call**: AWS endpoints require TLS 1.2 or later, CloudTrail's `tlsDetails` record
+  each call's TLS version and cipher suite, KMS and the AWS Encryption SDK use AES-GCM, and a known-answer test
+  from FIPS 197 checks any AES code you write.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.
