@@ -1360,6 +1360,131 @@ rule means choosing your own key when you create a resource, and deleting every
 copy before you schedule the key's deletion.
 ```
 
+### How a Bedrock request is authenticated: SigV4 signatures and API keys
+
+Every call your application makes to Bedrock carries proof of who sent it. With ordinary AWS credentials, that proof is
+an AWS Signature Version 4 (SigV4) signature, an HMAC-SHA256 tag over the request. SigV4 never sends the secret access
+key. It derives a signing key that is scoped to one service, in one Region, on one day, through four HMAC steps over
+the date, the Region, the service name (`bedrock`), and the fixed string `aws4_request`. It then hashes a canonical
+form of the request, including a SHA-256 hash of the body, and computes the signature as an HMAC of a string that
+contains that hash ([AWS Signature Version 4](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv)). Bedrock
+repeats the computation and rejects a mismatch. In most cases a request must also reach AWS within five minutes of the
+timestamp it carries, which limits replay.
+
+```{image} ../_static/figures/bk_sigv4.*
+:alt: Three lanes. Steps 1 to 3 sign the request, where the canonical request with the POST path to converse, the signed headers, and the SHA-256 of the body is hashed with SHA-256 into a string to sign with AWS4-HMAC-SHA256, the timestamp, the scope 20261201/us-east-1/bedrock/aws4_request, and the hash, and HMAC-SHA256 turns that into the signature in the Authorization header; Bedrock recomputes the signature and rejects a mismatch or a request over 5 minutes old, and because the body's hash is inside the signature, a changed prompt fails verification. Step 4 derives the signing key in four HMAC-SHA256 steps from AWS4 plus the secret key through kDate, kRegion, and kService to kSigning, so the secret never travels and a leaked kSigning works for one day, one Region, and one service. Step 5, a short-term API key, is a presigned SigV4 URL used as a bearer token, valid up to 12 hours or the session, inheriting the permissions of the principal that made it, and recommended over long-term keys for production. Step 6, a long-term API key, is an IAM service-specific credential sent as a bearer token that anyone holding it can use until it expires, for exploration only, limited with bedrock:CallWithBearerToken and bearerTokenType.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The code below signs a Converse request offline with botocore, the library underneath the AWS SDK for Python, using
+the example key from the AWS documentation and a fixed clock so the output is reproducible. It prints the canonical
+request and the string to sign, recomputes the signature by hand with Python's `hmac` module, and shows that editing
+one word of the prompt changes the signature.
+
+```python
+import datetime, hashlib, hmac, json
+from unittest import mock
+from botocore.auth import SigV4Auth
+from botocore.awsrequest import AWSRequest
+from botocore.credentials import Credentials
+
+creds = Credentials("AKIDEXAMPLE", "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY")   # AWS's documentation example key
+url = "https://bedrock-runtime.us-east-1.amazonaws.com/model/us.amazon.nova-2-lite-v1:0/converse"
+body = json.dumps({"messages": [{"role": "user", "content": [{"text": "Summarize our refund policy."}]}]})
+
+def sign(payload):
+    req = AWSRequest(method="POST", url=url, data=payload, headers={"Content-Type": "application/json"})
+    fixed = datetime.datetime(2026, 12, 1, 12, 0, 0)                 # fix the clock so the output is reproducible
+    with mock.patch("botocore.auth.get_current_datetime", return_value=fixed):
+        SigV4Auth(creds, "bedrock", "us-east-1").add_auth(req)
+    return req.headers["Authorization"]
+
+auth = sign(body)
+print(auth.replace(", ", ",\n  "))
+
+# Recompute the same signature by hand: derive the key, then HMAC the string to sign.
+def h(k, s): return hmac.new(k, s.encode(), hashlib.sha256).digest()
+k = h(b"AWS4" + creds.secret_key.encode(), "20261201")
+for part in ("us-east-1", "bedrock", "aws4_request"):
+    k = h(k, part)
+req = AWSRequest(method="POST", url=url, data=body, headers={"Content-Type": "application/json"})
+req.context["timestamp"] = "20261201T120000Z"
+req.headers["X-Amz-Date"] = "20261201T120000Z"
+signer = SigV4Auth(creds, "bedrock", "us-east-1")
+canonical = signer.canonical_request(req)
+print("\ncanonical request:\n" + canonical)
+sts = signer.string_to_sign(req, canonical)
+print("\nstring to sign:\n" + sts)
+print("\nhand-computed signature matches:", hmac.new(k, sts.encode(), hashlib.sha256).hexdigest() in auth)
+
+# Change one word of the prompt: the body hash changes, so the signature changes.
+tampered = body.replace("refund", "pricing")
+print("signature after editing the prompt is different:", sign(tampered).split("Signature=")[1] != auth.split("Signature=")[1])
+```
+
+```text
+AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20261201/us-east-1/bedrock/aws4_request,
+  SignedHeaders=content-type;host;x-amz-date,
+  Signature=43ef847a4269cc094c4079d64240285ea94dcdcfd6f7cd10583bff5a4941cf6b
+
+canonical request:
+POST
+/model/us.amazon.nova-2-lite-v1%3A0/converse
+
+content-type:application/json
+host:bedrock-runtime.us-east-1.amazonaws.com
+x-amz-date:20261201T120000Z
+
+content-type;host;x-amz-date
+0f486c6e2dd85d2210d7cf704f249aaec8bbcbd42e0669061355cf28523361ce
+
+string to sign:
+AWS4-HMAC-SHA256
+20261201T120000Z
+20261201/us-east-1/bedrock/aws4_request
+9fec101d35cf2dfa64267eac93a733932e984528c63ce0870ce8299ce6a924d4
+
+hand-computed signature matches: True
+signature after editing the prompt is different: True
+```
+
+The last line of the canonical request is the SHA-256 hash of the JSON body, so the signature covers the prompt
+itself: a proxy that rewrites the prompt in transit cannot produce a valid signature without the key.
+
+Bedrock also accepts API keys, introduced in July 2025, which replace the signature with a bearer token in the
+`Authorization` header ([AWS](https://aws.amazon.com/about-aws/whats-new/2025/07/amazon-bedrock-api-keys-for-streamlined-development)).
+The two kinds differ sharply. A short-term key is a presigned URL that uses SigV4, valid for up to 12 hours or the
+console session, whichever is shorter, and it inherits the permissions of the principal that created it. A long-term
+key is an IAM service-specific credential attached to an IAM user, and anyone who holds it can call Bedrock until it
+expires ([API keys for Amazon Bedrock](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_bedrock_cloudwatchlogs.html)).
+The Bedrock User Guide calls long-term keys suitable for exploration only and recommends short-term keys for production,
+and the AWS Security Blog prefers temporary AWS STS credentials over either
+([Bedrock User Guide](https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.md);
+[AWS Security Blog](https://aws.amazon.com/blogs/security/securing-amazon-bedrock-api-keys-best-practices-for-implementation-and-management)).
+Administrators can control their use with the `bedrock:CallWithBearerToken` permission and the `bedrock:bearerTokenType`
+condition key, whose values are `SHORT_TERM` and `LONG_TERM`. The companion textbook explains why HMAC is the right tool
+here, how a hash and a fixed-length MAC combine into a MAC for long messages, and reproduces the SigV4 signing key from
+AWS's published example
+([From a Fixed-Length MAC to Long Messages](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#from-a-fixed-length-mac-to-long-messages-domain-extension-and-hash-and-mac)).
+
+#### Check your understanding: SigV4 and API keys
+
+Try this question before you open the answer. A team's chatbot backend calls Bedrock with a long-term API key stored
+in an environment variable on every server. A security review asks for a change that keeps a stolen value from
+working for months. Which option fits best?
+
+- **A.** Keep the long-term key but hash it with SHA-256 before sending it
+- **B.** Give the servers an IAM role, so the SDK signs each request with SigV4 using temporary credentials, and deny `bedrock:CallWithBearerToken` for long-term keys
+- **C.** Put the long-term key in the request body instead of the header
+- **D.** Rotate the long-term key once a year
+
+```{admonition} Answer
+:class: dropdown
+**B.** Temporary role credentials expire on their own, and a SigV4 signature never reveals the secret key. The derived signing key works for one day, one Region, and one service, and each signature covers one request. Denying long-term bearer tokens removes the risky path. A sends a fixed value that works as well as the key itself, C changes nothing about who can use it, and D leaves a year-long window.
+```
+
 ### Randomness in a Bedrock application: seeds you can log, secrets no one can guess
 
 A Bedrock application uses random numbers for two jobs that need opposite treatment, and mixing them up is a quiet,
@@ -1583,6 +1708,9 @@ The points below summarize the attacks and defenses in this chapter.
   the AWS BAA and keep PHI in HIPAA-eligible services, run a HIPAA risk analysis
   and a GDPR DPIA, keep EU inference in EU Regions, and keep card data out of the
   audio before it reaches a model.
+- **SigV4** signs each Bedrock request with HMAC-SHA256 over a hash of the request and its body,
+  using a key scoped to one day, Region, and service. Prefer it, or short-term API keys, over
+  long-term API keys, which work as bearer tokens until they expire.
 - Randomness has two jobs. An image model's **seed** may be logged so you can rerun a request;
   **session IDs, tokens, nonces, and keys** must come from a cryptographically secure generator
   such as `secrets`, `SecureRandom`, or KMS `GenerateRandom`, never from `java.util.Random`.
