@@ -474,6 +474,19 @@ There are two ways to add that kernel. **gVisor** gives the container a kernel w
 
 Two cautions apply to all of them. Sandboxed pods often cannot use GPUs, so a self-hosted model server may need a different boundary from the tools around it. And a second kernel protects the host, not the data the code can already reach: an agent in a microVM can still misuse the credentials and network access you give it. The companion textbook compares the four stacks in detail ([gVisor, Kata Containers, and MicroVMs](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#gvisor-kata-containers-and-microvms-a-second-kernel-between-the-workload-and-the-host)).
 
+#### How gVisor handles one system call
+
+If you install gVisor on EC2 nodes yourself, it helps to know what you are installing, because many diagrams online still show the design from before 2023.
+
+```{image} ../_static/figures/bk_gvisor_arch.*
+:alt: Inside gVisor on an EKS node. Step 1, an EKS pod with a RuntimeClass for runsc reaches runsc, which you install on EC2 nodes and which starts the sandbox and the Gofer. Step 2, the systrap platform, or KVM on bare metal, traps the tool's system calls. Step 3, the Sentry, a kernel written in Go, handles them and reaches the host kernel only through a strict seccomp filter. Step 4, the Gofer owns the container file system, talks to the Sentry over LISAFS, and with directfs donates mount file descriptors. Step 5, Falco receives trace points over a Unix socket. Step 6 lists the changes from 9P to LISAFS, from ptrace to systrap, and from Gofer round trips to directfs. Step 7 shows that the Copy Fail exploit fails inside gVisor, while the host still needs the patch.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The systrap platform, the default since mid-2023, traps each system call the tool makes and hands it to the Sentry, which answers it in Go with its own network stack and file layer ([gVisor platform guide](https://gvisor.dev/docs/architecture_guide/platforms)). The Gofer, a separate process outside the sandbox, owns the container's files. It used to serve every file operation over a chatty 9P protocol; it now speaks LISAFS, and since June 2023 its directfs mode passes the Sentry file descriptors for each mount so the Sentry can open files itself, relative to those descriptors and without following symbolic links ([gVisor blog](https://www.gvisor.dev/blog/2023/06/27/directfs/)). Two practical points follow for a Bedrock team. Your node's own security sensors cannot see the calls the Sentry handles, so connect a monitor such as Falco to gVisor's trace points ([gVisor documentation](https://gvisor.dev/docs/tutorials/falco)). And a second kernel buys time, not a patch: when the Copy Fail flaw in the Linux kernel's crypto interface (CVE-2026-31431) was disclosed on April 29, 2026, its public exploit failed inside the gVisor sandbox of the Dangerzone document converter, because gVisor does not support the vulnerable protocol ([Dangerzone](https://dangerzone.rocks/news/2026-05-06-april-is-the-cruelest-month/)), yet the EC2 nodes underneath still needed the kernel update ([CERT/CC](https://kb.cert.org/vuls/id/260001)).
+
 #### Check your understanding: sandbox runtimes
 
 Try this question before you open the answer. Which sandboxing technology adds a user-space kernel between containers and the host kernel?
@@ -486,6 +499,20 @@ Try this question before you open the answer. Which sandboxing technology adds a
 ```{admonition} Answer
 :class: dropdown
 **B.** gVisor's Sentry is a kernel written in Go that runs in user space and handles the container's system calls itself. Seccomp (A) filters which system calls reach the shared kernel but adds no second kernel. AppArmor (C\) restricts which files and capabilities a program may use. Control groups (D) limit and account for CPU, memory, and other resources.
+```
+
+#### Check your understanding: gVisor and Copy Fail
+
+Try this question before you open the answer. A team runs agent tool containers under gVisor on EC2 nodes and asks whether it can skip the Copy Fail kernel update on those nodes. What is the best answer?
+
+- **A.** Yes, because the Sentry answers every system call, so the host kernel can no longer be attacked
+- **B.** No, because gVisor kept the public exploit from reaching the bug, but the host kernel is still vulnerable to any process outside the sandbox
+- **C.** Yes, as long as directfs is turned off
+- **D.** No, because gVisor forwards all socket calls to the host kernel
+
+```{admonition} Answer
+:class: dropdown
+**B.** The exploit failed in gVisor because gVisor does not support the vulnerable protocol, so the bug was unreachable from the tool, not fixed. Other processes on the node, including the container runtime and any non-gVisor pods, still reach the host kernel, so the update is still required. A overstates what a second kernel does, C confuses file access with this socket flaw, and D is false, because the Sentry implements the network stack itself.
 ```
 
 ### The hypervisors under your Bedrock application
@@ -671,6 +698,9 @@ The points below summarize what agents add and how to keep them safe and reliabl
 - For code no one reviewed, add a **second kernel**: gVisor in user space, or a
   microVM such as an AgentCore session, an EKS Fargate pod, or a Nitro Sandbox
   selected with `runtimeClassName: isolated-sandbox`.
+- Current gVisor traps calls with **systrap**, serves files over **LISAFS** with
+  **directfs**, and exports trace points for Falco; the Copy Fail exploit failed
+  inside it, but the EC2 nodes underneath still needed the kernel patch.
 - Bedrock applications run on **Type 1** hypervisors that AWS patches: the
   KVM-based **Nitro Hypervisor** under EC2 and **Firecracker** microVMs under
   Lambda, Fargate, and AgentCore. You patch the guest operating system, and any

@@ -193,6 +193,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
   - Four places agent and tool code can run on AWS, and the kernel an attacker
     must break in each.
 * - {doc}`module-3/04-agents`
+  - Inside gVisor on an EKS node: runsc, systrap, the Sentry, the Gofer with
+    LISAFS and directfs, Falco trace points, and Copy Fail.
+* - {doc}`module-3/04-agents`
   - Type 1 and Type 2 hypervisors, the Nitro Hypervisor, Firecracker, and
     AgentCore microVMs under a Bedrock application, and where escapes happen.
 * - {doc}`module-3/04-agents`
