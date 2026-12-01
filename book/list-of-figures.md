@@ -215,6 +215,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - OAuth 2.0 and OpenID Connect around a Bedrock agent: PKCE, ID token checks, RFC 9700, and AgentCore inbound
     JWT authorization, session binding, and on-behalf-of exchange.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - STIX 2.1 and TAXII 2.1 around Bedrock: a bundle as a graph, an indicator, TAXII paging, and a checked
+    pipeline that extracts indicators from reports with structured outputs.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`
