@@ -488,6 +488,39 @@ Try this question before you open the answer. Which sandboxing technology adds a
 **B.** gVisor's Sentry is a kernel written in Go that runs in user space and handles the container's system calls itself. Seccomp (A) filters which system calls reach the shared kernel but adds no second kernel. AppArmor (C\) restricts which files and capabilities a program may use. Control groups (D) limit and account for CPU, memory, and other resources.
 ```
 
+### The hypervisors under your Bedrock application
+
+Every piece of code that calls Bedrock runs inside a virtual machine, so the hypervisor that runs those machines is part of your security story even though you never touch it. Robert P. Goldberg's 1973 thesis split hypervisors into two types: a Type 1 hypervisor runs on the bare hardware, and a Type 2 hypervisor runs as an application on a host operating system ([Goldberg, 1973](https://apps.dtic.mil/sti/pdfs/AD0772809.pdf)).
+
+```{image} ../_static/figures/bk_hypervisor_types.*
+:alt: Two stacks side by side. Step 1, a Type 1 hypervisor, the Nitro Hypervisor under EC2, runs on the hardware with instances on top. Step 2, a Type 2 hypervisor such as VirtualBox or Workstation runs as an application on a laptop's operating system. Step 3 lists the Nitro Hypervisor, Firecracker, and AgentCore Runtime as the hypervisors under a Bedrock application. Step 4 shows an escape path from an administrator inside a guest, through an emulated device or the per-VM process, into the hypervisor and on to other guests, with the March 2025 ESXi zero-days, the 2025 Pwn2Own escapes, and the shared responsibility split as notes.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+On AWS the Type 1 hypervisor is the **Nitro Hypervisor**, a custom, minimized hypervisor based on KVM. The device emulation that once ran in a privileged management VM, the Dom0 of the older Xen hosts, moved onto separate Nitro Cards, so an EC2 host needs no general-purpose management VM at all ([AWS Nitro whitepaper](https://docs.aws.amazon.com/whitepapers/latest/security-design-of-aws-nitro-system/the-nitro-system-journey.html)). Serverless compute adds a layer of its own. **Firecracker**, an open-source virtual machine monitor built on KVM, starts the microVMs that run Lambda functions and Fargate tasks ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2018/11/firecracker-lightweight-virtualization-for-serverless-computing)), and every AgentCore Runtime session runs in its own Firecracker microVM ([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/run-agents-securely-and-efficiently-with-the-next-generation-agentcore-runtime/)).
+
+The shared responsibility model decides who patches which layer. AWS operates, manages, and controls the host operating system and the virtualization layer, and you manage the guest operating system ([AWS shared responsibility model](https://aws.amazon.com/compliance/shared-responsibility-model/)). You never patch the Nitro Hypervisor or Firecracker, but you do patch the guest operating system of every EC2 instance you run beside Bedrock.
+
+Hypervisor escapes are not hypothetical. In March 2025 Broadcom fixed three bugs in VMware ESXi, Workstation, and Fusion that attackers had already used to break out of virtual machines ([VMSA-2025-0004](https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/25390)), and at Pwn2Own Berlin in May 2026 a researcher escaped an ESX guest and then ran code in a second guest on the same host. AWS co-sponsored that contest so that the organizers could offer larger rewards for Firecracker bugs ([Trend Micro](https://www.trendmicro.com/en_us/research/26/f/pwn2own-berlin-2026.html)), which shows how much a multi-tenant service depends on that boundary.
+
+The Type 2 hypervisor on your own laptop is your responsibility. If you practice with open-weight models inside VirtualBox or VMware Workstation, keep the hypervisor current: Workstation 17.6.3 fixed two of the 2025 bugs, one of which leaked memory through the shared-folder feature, so turn shared folders off for any VM that opens files from the internet. The companion textbook explains why KVM and Hyper-V blur the line between the types and how escapes reach the host ([Type 1 and Type 2 Hypervisors](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#type-1-and-type-2-hypervisors-where-the-line-blurs-and-where-escapes-happen)).
+
+#### Check your understanding: hypervisors
+
+Try this question before you open the answer. A Bedrock application runs its retrieval service on EC2 instances and its tools in Lambda. Which layer must your team patch?
+
+- **A.** The Nitro Hypervisor under the EC2 instances
+- **B.** The guest operating system of the EC2 instances
+- **C.** The Firecracker virtual machine monitor under Lambda
+- **D.** The firmware on the Nitro Cards
+
+```{admonition} Answer
+:class: dropdown
+**B.** Under the shared responsibility model, you manage the guest operating system of your instances. AWS operates and patches the Nitro Hypervisor (A), the Firecracker microVMs that run Lambda (C), and the Nitro Cards (D), which together make up the virtualization layer.
+```
+
 ### Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM
 
 Bedrock runs and patches the hosts behind its models, but the tool servers, vector stores, and self-hosted models around an agent often run on EC2 instances that you own, and those start from firmware like any PC. A boot loader that has been tampered with runs before every control in this chapter, so check how your instances boot. The companion textbook explains legacy BIOS, UEFI, and Secure Boot from the ground up ([From BIOS to UEFI](https://book.com.puter.tips/chapters/01_intro/chapter01.html#from-bios-to-uefi-how-a-pc-starts)).
@@ -638,6 +671,10 @@ The points below summarize what agents add and how to keep them safe and reliabl
 - For code no one reviewed, add a **second kernel**: gVisor in user space, or a
   microVM such as an AgentCore session, an EKS Fargate pod, or a Nitro Sandbox
   selected with `runtimeClassName: isolated-sandbox`.
+- Bedrock applications run on **Type 1** hypervisors that AWS patches: the
+  KVM-based **Nitro Hypervisor** under EC2 and **Firecracker** microVMs under
+  Lambda, Fargate, and AgentCore. You patch the guest operating system, and any
+  **Type 2** hypervisor on your own laptop.
 - EC2 servers you run beside Bedrock get **UEFI Secure Boot** and **NitroTPM** only
   on a UEFI boot, and Intel and AMD instance types boot legacy BIOS unless the AMI
   sets the boot mode to `uefi`.
