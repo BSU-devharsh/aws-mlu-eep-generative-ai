@@ -1758,6 +1758,82 @@ remove a record, and leaves the digest files alone. What does `validate-logs` re
 **B.** Each signed digest lists the SHA-256 hash of every log file from its hour, so an edited file fails the comparison. Changing the digest to match would break its RSA signature and the chain that the next digest carries. A misreads how the hashes link the files to the signatures, C is false because the Bedrock runtime calls are logged as management events, and D is not something validation does.
 ```
 
+### DNS for a Bedrock application: forged answers, a signed zone, and denial without zone walking
+
+Every call to Bedrock starts with a DNS lookup, and so does every visit to your application's own domain. The
+companion textbook explains how an off-path attacker forges DNS answers, how DNSSEC signs them, and how a signed
+zone can prove that a name does not exist without listing all of its names
+([Inside DNSSEC](https://book.com.puter.tips/chapters/11_network_defense/chapter11.html#inside-dnssec-forged-answers-signed-records-and-proofs-that-a-name-does-not-exist)).
+The figure maps those ideas onto the AWS pieces a Bedrock application uses.
+
+```{image} ../_static/figures/bk_dnssec.*
+:alt: Three panels. Top left, a forged answer meets TLS. Step 1, an attacker asks the VPC Resolver for random7.your-app.example. Step 2, the resolver queries the authoritative server with a random ID and port. Step 3, the attacker sends forged replies with a fake NS record. Resolver DNSSEC validation rejects forged records for signed names, and TLS still rejects a fake bedrock-runtime endpoint. Top right, step 4, your zone's chain of trust in Route 53 runs from the root zone, whose KSK is the trust anchor, through DS records to .example and then to your-app.example, whose KSK is in KMS and whose ZSK is managed by Route 53. A key icon notes that root KSK-2024, key tag 38696, has signed since October 11, 2026. Bottom, four ways to prove that a name does not exist. Step 5, NSEC gives no zone privacy. Step 6, NSEC3 gives weak privacy because dictionaries crack it. Step 7, NSEC5 gives strong privacy but is not standardized. Step 8, compact denial from RFC 9824 signs a fresh minimal NSEC for the queried name, and Route 53 does this.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### A forged answer for the Bedrock endpoint meets TLS
+
+Suppose an attacker poisons the resolver your application uses, so that `bedrock-runtime.us-east-1.amazonaws.com`
+points at the attacker's server. The AWS SDKs verify the server's TLS certificate by default, and the attacker has no
+valid certificate for that name, so the connection fails before any prompt or SigV4 signature leaves your code. A
+forged answer then costs availability, not confidentiality. The same is not true for clients that skip certificate
+checks, and it is not true for names you serve without TLS, which is one more reason never to set `verify=False` in a
+Bedrock client.
+
+#### Sign your application's zone and validate in the VPC
+
+For your own domain, Route 53 can sign the hosted zone. Each key-signing key (KSK) is backed by an asymmetric customer
+managed key in AWS KMS that you own, which must use the `ECC_NIST_P256` key spec and live in US East (N. Virginia)
+([Working with customer managed keys for DNSSEC](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-cmk-requirements.html)).
+Route 53 creates and manages the zone-signing key itself. Signing alone is not enough: you must also publish a DS
+record at the parent zone or registrar to complete the chain of trust
+([Configuring DNSSEC signing and validation with Amazon Route 53](https://aws.amazon.com/blogs/networking-and-content-delivery/configuring-dnssec-signing-and-validation-with-amazon-route-53)).
+Inside the VPC that runs the application, you can turn on DNSSEC validation in Route 53 Resolver, which then checks
+the signatures on the signed public names it looks up for you, as the same AWS post describes.
+
+```bash
+aws --region us-east-1 route53 create-key-signing-key --hosted-zone-id $ZONE_ID \
+    --key-management-service-arn $KMS_KEY_ARN --name app_ksk --status ACTIVE --caller-reference $(date +%s)
+aws --region us-east-1 route53 enable-hosted-zone-dnssec --hosted-zone-id $ZONE_ID
+aws route53 get-dnssec --hosted-zone-id $ZONE_ID          # copy the DSRecord value to the parent zone
+aws route53resolver update-resolver-dnssec-config --resource-id $VPC_ID --validation ENABLE
+```
+
+The DS record that `get-dnssec` returns begins with the key tag, then 13 for the ECDSA P-256 algorithm and 2 for a
+SHA-256 digest ([Configure DNSSEC for a subdomain](https://aws.amazon.com/premiumsupport/knowledge-center/route-53-configure-dnssec-subdomain/)).
+One warning ties this section to crypto-shredding earlier in this chapter. The KMS key behind a KSK is not a key to
+delete or lock out casually: if Route 53 loses access to it, the KSK's status changes to `ACTION_NEEDED`, and once the
+signatures that Route 53 generated in advance expire, validating resolvers can no longer trust any name in the zone
+([KMS key and ZSK management in Route 53](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-zsk-management.html)).
+
+#### Proving a name does not exist, without a map of your zone
+
+A Bedrock application's zone often holds names you would rather not publish, such as a staging console or an
+internal model gateway. Classic DNSSEC denial with NSEC would let anyone list them, and NSEC3 hashes can be cracked
+with a dictionary. Route 53 instead signs online: for a name that does not exist it uses black lies, a method that
+produces a compact proof and, in Route 53's words, prevents zone walking
+([DNSSEC proofs of nonexistence in Route 53](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-configuring-dnssec-proof-of-nonexistence.html)).
+The IETF has since standardized the approach as Compact Denial of Existence in RFC 9824
+([RFC 9824](https://www.rfc-editor.org/rfc/rfc9824.html)). Names in public certificates still leak through
+Certificate Transparency, as the previous section explained, so a private CA remains the place for internal names.
+
+#### Check your understanding: what DNSSEC adds for a Bedrock application
+
+Try this question before you open the answer. Your application calls Bedrock with the AWS SDK from a VPC, and serves
+users at your own domain in Route 53. Which statement is right?
+
+- **A.** Without DNSSEC, a poisoned resolver lets an attacker read your prompts to Bedrock
+- **B.** A poisoned answer for the Bedrock endpoint makes the TLS check fail, so the main loss is availability; DNSSEC signing and validation protect the names you serve and resolve
+- **C.** Route 53 DNSSEC signing works without a DS record at the parent
+- **D.** Route 53 proves that names do not exist with an NSEC chain that lists every name in the zone
+
+```{admonition} Answer
+:class: dropdown
+**B.** The SDK checks the certificate for the Bedrock endpoint, so a forged address cannot read or alter the traffic, though it can block it. DNSSEC protects your own zone's answers once the DS record completes the chain of trust, and Resolver validation protects the names your VPC looks up. A ignores TLS, C skips the chain of trust, and D describes NSEC, while Route 53 uses black lies, which prevent zone walking.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -1942,6 +2018,9 @@ The points below summarize the attacks and defenses in this chapter.
 - Turn on **CloudTrail log file integrity validation** and run `validate-logs`: hourly signed digests chain
   the SHA-256 hashes of the logs that record Bedrock calls. **ACM logs every public certificate** to CT, so keep
   internal names on a private CA and monitor CT for your own domain.
+- **TLS turns a forged DNS answer** for the Bedrock endpoint into a failed connection, not a leak. **Sign your
+  own zone** in Route 53 (KSK in KMS, DS record at the parent), **validate** in the VPC with Resolver, and rely on
+  Route 53's black lies to deny names without exposing the rest of the zone.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.

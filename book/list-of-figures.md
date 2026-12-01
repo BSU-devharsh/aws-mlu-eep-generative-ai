@@ -164,6 +164,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Tamper-evident logs for a Bedrock application: the CloudTrail digest chain, and
     Certificate Transparency for the application's domain.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - DNS for a Bedrock application: a forged answer meets TLS, the chain of trust of a
+    Route 53 signed zone, and four ways to prove that a name does not exist.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`
