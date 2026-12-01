@@ -1688,6 +1688,76 @@ gains `Decrypt` permission today from reading last year's transcripts. What is t
 **B.** KMS retains each earlier version of the key material and picks the right one at decryption, so rotation limits how much data each version protects but does not hide old data from a caller allowed to decrypt. Making old data unreadable means deleting its key, which is crypto-shredding. A and C describe things rotation does not do, and D is false.
 ```
 
+### Tamper-evident logs for a Bedrock application: CloudTrail digests and Certificate Transparency
+
+The companion textbook builds Merkle trees, inclusion and consistency proofs, and Certificate Transparency (CT) from
+the ground up
+([Merkle Trees, Authenticated Data Structures, and Certificate Transparency](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#merkle-trees-authenticated-data-structures-and-certificate-transparency)).
+Two AWS features apply the same idea, a log that cannot be changed without detection, to a Bedrock application. The
+figure shows both.
+
+```{image} ../_static/figures/bk_merkle_ct.*
+:alt: Two panels. Left panel, CloudTrail digest files as a signed hash chain over Bedrock API logs. Each hourly digest holds the SHA-256 hash of every log file and the signature of the previous digest, and CloudTrail signs it with RSA over SHA-256. InvokeModel and Converse calls are management events and land in these logs by default. Step 1 shows log files hashed into digests for hours 1, 2, and 3. Step 2 shows each digest linked to the next. Step 3 is a tamper evidence box, where editing a log file breaks its hash match and deleting a digest breaks the signature chain. Right panel, Certificate Transparency roles. Step 4, the Amazon CA in ACM, which logs every public certificate, sends a precertificate to a CT log and receives an SCT, a signed promise to log it. Step 5, the certificate with SCTs goes to your app's domain. Step 6, the domain serves it to the browser over TLS, and Chrome requires 2 SCTs if the certificate is valid 180 days or less and 3 if longer, from distinct log operators. Step 7, monitors such as crt.sh watch the log. Step 8, auditors check inclusion and consistency proofs, and an unexpected certificate for your name is an alarm.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### CloudTrail log file integrity validation
+
+CloudTrail records the Bedrock runtime calls `InvokeModel`, `InvokeModelWithResponseStream`, `Converse`, and
+`ConverseStream` as management events, which trails log by default, while agent runtime calls such as `InvokeAgent`
+are data events that you must turn on
+([Monitor Amazon Bedrock API calls using CloudTrail](https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html)).
+An attacker who reaches the log bucket would like to remove the record of what a stolen key invoked. Log file
+integrity validation makes that visible. Every hour, CloudTrail delivers a digest file that lists the log files of the
+last hour with the SHA-256 hash of each, and each digest also carries the signature of the previous digest. CloudTrail
+signs each digest with RSA over SHA-256
+([Validating CloudTrail log file integrity](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html)).
+An edited log file no longer matches its hash, and a deleted digest leaves a gap in the signature chain.
+
+The structure is a signed hash chain, not a Merkle tree, so checking an hour means walking the chain back from a
+trusted digest. Two cautions apply. Turning the feature on only delivers digests; nothing is checked until you run the
+validation. And validation detects tampering but does not prevent deletion, so the bucket still needs tight delete
+permissions.
+
+```bash
+aws cloudtrail update-trail --name bedrock-trail --enable-log-file-validation
+aws cloudtrail validate-logs --trail-arn arn:aws:cloudtrail:us-east-1:111122223333:trail/bedrock-trail \
+    --start-time 2026-12-01T00:00:00Z --verbose
+```
+
+The `validate-logs` command walks back through the digest chain and reports any time range it cannot validate
+([Validating CloudTrail log file integrity with the AWS CLI](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-cli.html)).
+
+#### Certificate Transparency for your application's domain
+
+A Bedrock application with its own web front end usually gets a public certificate from AWS Certificate Manager
+(ACM). ACM once let customers opt out of CT logging, but its API reference now marks that option as deprecated and
+states that all public certificates are recorded in a CT log
+([CertificateOptions](https://docs.aws.amazon.com/acm/latest/APIReference/API_CertificateOptions.html)). Two
+consequences follow. Every host name in a public certificate becomes public, so a name such as an internal admin
+console for the application belongs on a certificate from a private CA, which browsers outside your organization do
+not trust and which is not logged. And CT now works for you: a monitor that watches the logs for your domain alerts
+you to any certificate you did not request, the same way Google found an unauthorized precertificate for its own name in
+2015.
+
+#### Check your understanding: tampering with Bedrock logs
+
+Try this question before you open the answer. Log file integrity validation is on for the trail that records a
+Bedrock application's `InvokeModel` calls. An attacker with write access to the log bucket edits one log file to
+remove a record, and leaves the digest files alone. What does `validate-logs` report?
+
+- **A.** Nothing, because CloudTrail signs only the digest files, not the log files
+- **B.** The edited log file is reported as modified, because its SHA-256 hash no longer matches the one in that hour's signed digest
+- **C.** Nothing, because management events are not covered by validation
+- **D.** The whole trail is deleted as a precaution
+
+```{admonition} Answer
+:class: dropdown
+**B.** Each signed digest lists the SHA-256 hash of every log file from its hour, so an edited file fails the comparison. Changing the digest to match would break its RSA signature and the chain that the next digest carries. A misreads how the hashes link the files to the signatures, C is false because the Bedrock runtime calls are logged as management events, and D is not something validation does.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -1869,6 +1939,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **Commit** to an evaluation set with SHA-256 over a random value and the file before models are scored.
   **KMS rotation keeps old versions**, so it is not forward security; only deleting a key makes old data
   unreadable. A **prompt cache** shared by tenants can leak through timing; give each tenant its own prefix.
+- Turn on **CloudTrail log file integrity validation** and run `validate-logs`: hourly signed digests chain
+  the SHA-256 hashes of the logs that record Bedrock calls. **ACM logs every public certificate** to CT, so keep
+  internal names on a private CA and monitor CT for your own domain.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.

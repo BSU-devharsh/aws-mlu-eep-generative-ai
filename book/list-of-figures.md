@@ -161,6 +161,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Three hash lessons for a Bedrock application: commit to an evaluation set, KMS
     rotation is not forward security, and a shared prompt cache can leak through timing.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Tamper-evident logs for a Bedrock application: the CloudTrail digest chain, and
+    Certificate Transparency for the application's domain.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`
