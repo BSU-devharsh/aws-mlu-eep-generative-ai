@@ -1606,6 +1606,88 @@ separate 256-bit key for each tenant's response cache. Which approach fits?
 **B.** HKDF is a key derivation function, and a distinct `info` label per tenant gives each tenant an independent key from the one secret. A gives every tenant the same key, C is predictable because the seed is a known tenant ID and the generator is not cryptographically secure, and D uses a value that is meant to be logged, not kept secret.
 ```
 
+### Commitments, key rotation, and shared caches in a Bedrock application
+
+The companion textbook shows three more jobs a hash function does beyond checking integrity: sealing a value now and
+opening it later, moving a key forward so that a break-in cannot reach the past, and storing identical content once
+([Hash Functions as Building Blocks](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#hash-functions-as-building-blocks-commitments-forward-secure-key-rotation-and-deduplication)).
+Each one has a counterpart in a Bedrock application, and the figure shows all three.
+
+```{image} ../_static/figures/bk_hash_apps.*
+:alt: Three lanes. Top lane, commit and reveal. Step 1, your team publishes C, the SHA-256 hash of a random r followed by the test set, to reviewers. Step 2, the reviewers name the model to test. Step 3, the team reveals r, the set, and the scores. C hides the set until scoring, and no one can swap the set after the scores. A warning box says to keep r long and random, because without r a short or guessable set can be found from C. Middle lane, steps 4 and 5, a KDF chain erases chain keys ck0 to ck2, so a break-in that steals ck3 cannot reach mk0 to mk2, while KMS rotation keeps every version, so old ciphertext stays readable and rotation is not forward security. Bottom lane, step 6, tenant A sends a prompt with a secret prefix to a prompt cache shared by tenants, and step 7, tenant B sends guessed prefixes and learns from a fast reply that the prefix is cached. The fixes are to start each tenant's prefix with a per-tenant random value and to keep secrets out of cached prefixes.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### Commit to an evaluation set before you score models
+
+A team that compares Bedrock models on its own prompts can be accused of editing the prompts after it saw which model
+won. A commitment settles that. Custom prompt datasets for Bedrock model evaluation jobs are JSON Lines files stored in
+Amazon S3, with up to 1,000 prompts per job
+([Custom prompt dataset](https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation-prompt-datasets-custom.html)).
+Before the reviewers name the models to test, the team publishes the SHA-256 hash of a random 32-byte value followed
+by the dataset file. After scoring, it reveals the value and the file, and anyone can recompute the hash. The random
+value matters: without it, anyone can test guesses of a short or predictable dataset against the published hash.
+
+```python
+import hashlib, secrets
+
+data = open("eval_set.jsonl", "rb").read()          # the custom prompt dataset, before it goes to S3
+r = secrets.token_bytes(32)                         # keep r private until the scores are out
+commitment = hashlib.sha256(r + data).hexdigest()
+print("publish now:", commitment[:16], "...")       # differs on every run
+
+# After scoring, reveal r.hex() and the file. Anyone can check the opening:
+print("opening checks:", hashlib.sha256(r + data).hexdigest() == commitment)                                  # True
+print("an edited set fails:", hashlib.sha256(r + data.replace(b"Paris", b"Lyon")).hexdigest() == commitment)  # False
+```
+
+#### Key rotation in KMS is not forward security
+
+Automatic rotation of a customer managed KMS key creates new key material every 90 to 2,560 days, 365 by default, and
+on-demand rotation does it at once
+([Enable automatic key rotation](https://docs.aws.amazon.com/kms/latest/developerguide/rotating-keys-enable.html)).
+Every earlier version stays available to decrypt the ciphertexts made under it
+([Rotating key material](https://docs.aws.amazon.com/kms/latest/cryptographic-details/rotate-customer-master-key.html)).
+That is the right design for stored data that must stay readable, such as a knowledge base's vector store, but it is
+not forward security: anyone allowed to call `Decrypt` with the key reads data from every version. AWS Prescriptive
+Guidance concludes that, because KMS retains and uses the earlier versions, rotation adds no security benefit on its
+own ([Key rotation for AWS KMS](https://docs.aws.amazon.com/prescriptive-guidance/latest/aws-kms-best-practices/data-protection-key-rotation.html)).
+Forward security needs old keys to be deleted. For data at rest on AWS, that is the crypto-shredding described earlier
+in this chapter, and for traffic it is the ephemeral Diffie-Hellman exchange in every full TLS 1.3 handshake.
+
+#### A shared prompt cache can leak through timing
+
+Bedrock prompt caching stores the processed state of a prompt prefix, so a later request with the same prefix costs
+less and returns sooner. Entries last 5 minutes by default, and some models offer 1 hour
+([Prompt caching](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html)). A cache is a
+deduplicating store, and it leaks the same way. Researchers who timed commercial APIs detected cache sharing across
+users at seven providers, including OpenAI
+([Gu et al., ICML 2025](https://proceedings.mlr.press/v267/gu25b.html)). The Bedrock user guide explains which server
+and Region can reuse an entry, but as of December 2026 it does not say whether an entry can serve another AWS account.
+Inside your own application the question is settled: every tenant's request runs in your account, so treat the cache
+as shared by your tenants. If tenant A's documents sit in a cached prefix and tenant B can send a prompt that starts
+the same way, a fast reply tells B that A's prefix exists. Start each tenant's cached prefix with a value unique to
+that tenant, such as a random tenant ID, so that prefixes never match across tenants, and keep secrets out of prefixes
+that tenants share. The cost is fewer cache hits across tenants.
+
+#### Check your understanding: rotation and old data
+
+Try this question before you open the answer. A Bedrock application stores chat transcripts in S3, encrypted under a
+customer managed KMS key with automatic rotation every 90 days. An auditor asks whether rotation stops someone who
+gains `Decrypt` permission today from reading last year's transcripts. What is the right answer?
+
+- **A.** Yes, because rotation deletes the old key material
+- **B.** No, because KMS keeps every earlier version to decrypt old data; making old data unreadable needs its key deleted
+- **C.** Yes, because rotation re-encrypts every object in the bucket
+- **D.** No, because KMS rotation is disabled for keys used with Bedrock
+
+```{admonition} Answer
+:class: dropdown
+**B.** KMS retains each earlier version of the key material and picks the right one at decryption, so rotation limits how much data each version protects but does not hide old data from a caller allowed to decrypt. Making old data unreadable means deleting its key, which is crypto-shredding. A and C describe things rotation does not do, and D is false.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -1784,6 +1866,9 @@ The points below summarize the attacks and defenses in this chapter.
 - The **pseudorandom vocabulary** maps onto AWS: the KMS HSMs hold the entropy source and the DRBG,
   HMAC-SHA256 is the PRF and MAC behind SigV4, HKDF is the KDF in the AWS Encryption SDK, AES is the PRP
   inside KMS, and SHAKE256 is the XOF in `ML_DSA_SHAKE_256`. Derive per-purpose keys with HKDF and a label.
+- **Commit** to an evaluation set with SHA-256 over a random value and the file before models are scored.
+  **KMS rotation keeps old versions**, so it is not forward security; only deleting a key makes old data
+  unreadable. A **prompt cache** shared by tenants can leak through timing; give each tenant its own prefix.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.

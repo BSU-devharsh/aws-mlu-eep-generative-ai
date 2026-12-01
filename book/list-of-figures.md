@@ -158,6 +158,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - The pseudorandom vocabulary in AWS: which service plays the entropy source,
     DRBG, PRF, MAC, KDF, PRP, and XOF behind a Bedrock application.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Three hash lessons for a Bedrock application: commit to an evaluation set, KMS
+    rotation is not forward security, and a shared prompt cache can leak through timing.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`
