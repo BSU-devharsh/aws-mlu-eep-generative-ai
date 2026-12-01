@@ -859,6 +859,72 @@ that deploy the agent. Which change matters most?
 **C.** The pull request's configuration can run code, and that code would see the deployment credentials. A and B change what the linter finds, not what it can reach, and D gives up the check where it matters most.
 ```
 
+### Tags in a Bedrock application: pin what you deploy, and tag what you pay for and protect
+
+The word tag means two different things in a Bedrock application, and both are security decisions. A Git tag or a
+container image tag is a pointer that can move. A tag on an AWS resource is a label that can split the bill and grant
+access. The figure follows one of each through the application.
+
+```{image} ../_static/figures/bk_tag_names.*
+:alt: Three lanes. Step 1, code and actions, where v1.2.3 is a tag name and the SemVer version is 1.2.3; tags can move, and in March 2025 moved tj-actions tags leaked secrets; the fix is to pin actions to a full commit SHA in the pipeline that deploys. Step 2, a Lambda image, whose tag may be up to 128 letters, digits, underscores, periods, and dashes, with a lowercase repository name; latest can point to new bytes tomorrow; the fix is to deploy by sha256 digest and turn on ECR tag immutability. Step 3, an inference profile tag, where Team=search on an application inference profile splits the bill; Team and team are two keys, so one team's cost splits in two; the fix is to enforce case with tag policies and require tags with aws:RequestTag. Step 4, the rule to trust a digest, a commit SHA, or a signature, never a name that someone else can move or set.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+Pin what you deploy. In March 2025 an attacker moved the version tags of the GitHub Action
+`tj-actions/changed-files` to a malicious commit that printed each runner's secrets, such as AWS access keys, into
+the build log ([CISA](https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-github-action-cve-2025-30066)).
+A pipeline that deploys your agent should reference actions by full commit SHA, not by tag. The same holds for the
+container image behind a Lambda function: deploy `repository@sha256:<digest>`, and set the Amazon ECR repository to
+`IMMUTABLE` so that a push reusing an existing tag fails
+([Amazon ECR](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html)).
+
+Tag what you pay for. An application inference profile is a Bedrock resource that points to a model, and you call it
+in place of the model ID; tag it with `Team` or `CostCenter`, activate those keys as cost allocation tags, and Cost
+Explorer shows each team's inference spend
+([Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-application-inference-profiles.html)).
+Since April 2026 Bedrock can also allocate cost by the IAM user or role that made each call, using tags on that
+principal ([AWS](https://aws.amazon.com/about-aws/whats-new/2026/04/bedrock-iam-cost-allocation)). AWS tag keys and
+values are case-sensitive, so `Team` and `team` become two keys and split one team's cost in two; an AWS Organizations
+tag policy can fix the capitalization and the allowed values, and block noncompliant tags
+([AWS Organizations](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_tag-policies.html)).
+
+Tag what you protect, and protect the tags. The Service Authorization Reference lists `aws:RequestTag/${TagKey}` and
+`aws:TagKeys` as condition keys for `bedrock:CreateInferenceProfile`
+([Service Authorization Reference](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonbedrock.html)),
+so a policy that allows creating profiles can require an approved `Team` value and allow no other tag keys:
+
+```json
+"Condition": {
+  "StringEquals": { "aws:RequestTag/Team": ["search", "ads"] },
+  "ForAllValues:StringEquals": { "aws:TagKeys": ["Team", "CostCenter"] }
+}
+```
+
+Whoever may change a tag that a policy reads may change who has access, so grant tagging permissions as carefully as
+any other permission. Tags are stored as plain text and appear in cost reports and API responses, so keep customer
+names and secrets out of them ([AWS](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Using_Tags)). The companion
+textbook compares the naming rules of Git, container registries, AWS, Azure, Google Cloud, and HTML custom elements,
+and checks them in code
+([Tag Naming Conventions](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#tag-naming-conventions-and-why-a-tag-is-a-security-decision)).
+
+#### Check your understanding: tags
+
+Try this question before you open the answer. Two teams tag their application inference profiles, one with `Team`
+and the other with `team`, and the deployment pipeline pulls its agent image as `agent:latest`. Which pair of changes
+fixes both problems?
+
+- **A.** Rename the image tag to `agent:v1` and ask both teams to use lowercase tag values
+- **B.** Enforce the `Team` key's capitalization with a tag policy, and deploy the image by its `sha256` digest from an immutable repository
+- **C.** Store the cost center in the image tag so that both appear in one place
+- **D.** Remove all tags, because they are stored as plain text
+
+```{admonition} Answer
+:class: dropdown
+**B.** A tag policy makes `Team` the only compliant spelling, so costs stop splitting, and a digest names the exact image bytes, which an immutable repository keeps from being replaced under the same tag. A leaves both a mutable tag and the key-case split in place, C mixes two unrelated tags, and D gives up cost tracking and tag-based access control instead of keeping secrets out of tags.
+```
+
 ### Secure development practices: NIST SP 800-218A
 
 Threat modeling finds what could go wrong; a secure development framework sets the
@@ -1526,6 +1592,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **Linters** check code and templates before a person does: a security linter catches model
   output that reaches a shell or `eval`, and cfn-lint or TFLint catches template mistakes. Pin the
   linters and give lint jobs no credentials, because their configuration can run code.
+- **Tags** are pointers or labels. Deploy actions and images by commit SHA or digest, tag
+  application inference profiles for cost, enforce one capitalization with a tag policy, and
+  guard who may change tags that policies read.
 - **NIST SP 800-218A** is an AI-specific profile of the Secure Software
   Development Framework: protect training data and model weights, check and trace
   data before use, and add adversarial samples. Runtime controls are out of its

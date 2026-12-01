@@ -146,6 +146,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Linting a Bedrock application: formatters, linters, security and infrastructure
     linters, where each runs, and the risks of the linters themselves.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Tags in a Bedrock application: pinning actions and images, and tagging inference
+    profiles for cost and access.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Two jobs for randomness in a Bedrock application: a seed you can log, and a
     secret that must come from a cryptographically secure generator.
 * - {doc}`module-2/04-improving-security-and-safety`
