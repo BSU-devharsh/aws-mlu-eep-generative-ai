@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 800" width="1180" height="800" role="img" aria-labelledby="t d"><title id="t">Elliptic curves around a Bedrock application: the group law, ECDH, ECDSA, and ECC keys in KMS</title><desc id="d">Four panels. Top left, the 13 points of a toy curve over F_11 and the chord-and-tangent formulas. Top right, scalar multiplication by double-and-add and an ECDH exchange. Bottom left, ECDSA signing and verification. Bottom right, private-key recovery from a reused nonce and a timeline of ECC failures, or the ECC keys that AWS KMS offers for signing and key agreement.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f4e9c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f4e9c"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-user-laptop" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M18 94 C18 66 32 58 50 58 C68 58 82 66 82 94 Z" fill="url(#g-suit)" stroke="#11161c" stroke-width="1"/>
+<path d="M44 58 L50 70 L56 58 Z" fill="#fff"/><path d="M48.5 60 L51.5 60 L52.5 76 L50 80 L47.5 76 Z" fill="#c62828"/>
+<rect x="45" y="48" width="10" height="11" fill="url(#g-skin)"/>
+<ellipse cx="50" cy="34" rx="15" ry="17" fill="url(#g-skin)" stroke="#c89273" stroke-width=".8"/>
+<path d="M35 28 C34 14 66 12 66 28 C62 22 52 20 44 22 C40 23 37 25 35 28 Z" fill="#3b2a20"/><path d="M58 78 L88 70 L92 88 L62 94 Z" fill="#2f353d"/><path d="M60.5 79.5 L86 73 L89 86 L63 92 Z" fill="url(#g-screen)"/></symbol>
+<symbol id="i-server" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M28 16 L40 8 L72 8 L60 16 Z" fill="url(#g-steel-top)" stroke="#14181d" stroke-width="1"/>
+<path d="M60 16 L72 8 L72 82 L60 91 Z" fill="#1b1f25" stroke="#14181d" stroke-width="1"/>
+<rect x="28" y="16" width="32" height="75" rx="1.5" fill="url(#g-steel)" stroke="#14181d" stroke-width="1"/>
+<g fill="#59626f" stroke="#14181d" stroke-width=".6">
+<rect x="32" y="21" width="24" height="5" rx="1"/><rect x="32" y="28" width="24" height="5" rx="1"/>
+<rect x="32" y="35" width="24" height="5" rx="1"/><rect x="32" y="42" width="24" height="5" rx="1"/></g>
+<g fill="#8fd16a"><circle cx="53" cy="23.5" r="1"/><circle cx="53" cy="30.5" r="1"/><circle cx="53" cy="37.5" r="1"/></g>
+<g stroke="#3d4450" stroke-width="1"><line x1="32" y1="56" x2="56" y2="56"/><line x1="32" y1="60" x2="56" y2="60"/><line x1="32" y1="64" x2="56" y2="64"/></g>
+<circle cx="44" cy="80" r="3" fill="#2196f3" stroke="#0d47a1" stroke-width=".8"/>
+</symbol>
+<symbol id="i-key" viewBox="0 0 100 100">
+<circle cx="32" cy="50" r="18" fill="url(#g-gold)" stroke="#a5760e" stroke-width="2"/>
+<circle cx="28" cy="50" r="6" fill="#fff8e1" stroke="#a5760e" stroke-width="1.5"/>
+<path d="M48 45 H90 V55 H84 V64 H76 V55 H70 V62 H62 V55 H48 Z" fill="url(#g-gold)" stroke="#a5760e" stroke-width="2"/>
+</symbol>
+<symbol id="i-check" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="url(#g-green)" stroke="#1b5e20" stroke-width="2"/>
+<path d="M32 51 L45 64 L69 38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 100 100">
+<path d="M22 74 C8 74 4 56 18 50 C16 34 36 26 46 36 C52 20 78 22 80 42 C96 42 98 72 80 74 Z"
+ fill="url(#g-cloud)" stroke="#5b9bd5" stroke-width="2"/>
+<path d="M26 66 C20 66 18 60 22 58" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+</symbol>
+</defs>
+<rect width="1180" height="800" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Elliptic curves around a Bedrock application: the group law, ECDH, ECDSA, and ECC keys in KMS</text>
+<rect x="18.0" y="52.0" width="572.0" height="360.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">The group law on y^2 = x^3 + 4x + 3 over F_11</text>
+<g class="st s1"><polygon points="52.0,108.0 52.0,328.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="52.0,108.0 272.0,108.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="74.0,108.0 74.0,328.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="52.0,130.0 272.0,130.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="96.0,108.0 96.0,328.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="52.0,152.0 272.0,152.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="118.0,108.0 118.0,328.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="52.0,174.0 272.0,174.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="140.0,108.0 140.0,328.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="52.0,196.0 272.0,196.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="162.0,108.0 162.0,328.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="52.0,218.0 272.0,218.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="184.0,108.0 184.0,328.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="52.0,240.0 272.0,240.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="206.0,108.0 206.0,328.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="52.0,262.0 272.0,262.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="228.0,108.0 228.0,328.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="52.0,284.0 272.0,284.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="250.0,108.0 250.0,328.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="52.0,306.0 272.0,306.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="272.0,108.0 272.0,328.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><polygon points="52.0,328.0 272.0,328.0" fill="none" stroke="#d5dbe1" stroke-width="1" fill-opacity="1"/></g>
+<g class="st s1"><text x="52.0" y="346.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">0</text></g>
+<g class="st s1"><text x="40.0" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">0</text></g>
+<g class="st s1"><text x="162.0" y="346.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">5</text></g>
+<g class="st s1"><text x="40.0" y="222.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">5</text></g>
+<g class="st s1"><text x="272.0" y="346.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">10</text></g>
+<g class="st s1"><text x="40.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">10</text></g>
+<g class="st s1"><circle cx="52" cy="218" r="5" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.2"/></g>
+<g class="st s1"><circle cx="52" cy="196" r="5" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.2"/></g>
+<g class="st s1"><circle cx="118" cy="262" r="5" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.2"/></g>
+<g class="st s1"><circle cx="118" cy="152" r="5" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.2"/></g>
+<g class="st s1"><circle cx="162" cy="240" r="5" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.2"/></g>
+<g class="st s1"><circle cx="162" cy="174" r="5" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.2"/></g>
+<g class="st s1"><circle cx="184" cy="306" r="5" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.2"/></g>
+<g class="st s1"><circle cx="184" cy="108" r="5" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.2"/></g>
+<g class="st s1"><circle cx="206" cy="328" r="5" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.2"/></g>
+<g class="st s1"><circle cx="250" cy="262" r="5" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.2"/></g>
+<g class="st s1"><circle cx="250" cy="152" r="5" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.2"/></g>
+<g class="st s1"><circle cx="272" cy="262" r="5" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.2"/></g>
+<g class="st s1"><circle cx="272" cy="152" r="5" fill="#9aa5b1" fill-opacity="1" stroke="#52606d" stroke-width="1.2"/></g>
+<g class="st s1"><circle cx="52" cy="218" r="7" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.5"/></g>
+<g class="st s1"><text x="62.0" y="211.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">P</text></g>
+<g class="st s1"><circle cx="162" cy="240" r="7" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.5"/></g>
+<g class="st s1"><text x="172.0" y="233.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">2P</text></g>
+<g class="st s1"><circle cx="272" cy="152" r="7" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.5"/></g>
+<g class="st s1"><text x="282.0" y="145.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">3P</text></g>
+<g class="st s1"><circle cx="272" cy="262" r="7" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.5"/></g>
+<g class="st s1"><text x="282.0" y="255.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">4P</text></g>
+<g class="st s1"><circle cx="162" cy="174" r="7" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.5"/></g>
+<g class="st s1"><text x="172.0" y="167.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">5P</text></g>
+<g class="st s1"><circle cx="52" cy="196" r="7" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.5"/></g>
+<g class="st s1"><text x="62.0" y="189.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">6P</text></g>
+<g class="st s1"><text x="52.0" y="372.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">13 points plus O make a group of 14; P = (0,5) has order 7.</text></g>
+<g class="st s1"><text x="52.0" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">6P = (0,6) = -P, so 7P = O, the identity.</text></g>
+<g class="st s1"><rect x="318.0" y="112.0" width="254" height="150" rx="6" fill="#fff8e1" stroke="#d9a400" stroke-width="1.6" filter="url(#f-drop)"/><text x="445.0" y="160.4" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">chord: lambda = (y2 - y1) / (x2 - x1)</text><text x="445.0" y="175.9" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">tangent: lambda = (3 x1^2 + a) / (2 y1)</text><text x="445.0" y="191.4" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">x3 = lambda^2 - x1 - x2</text><text x="445.0" y="206.9" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">y3 = lambda (x1 - x3) - y1</text><text x="445.0" y="222.4" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">all mod p</text></g>
+<g class="st s1"><text x="318.0" y="286.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Reflecting the third point on the</text></g>
+<g class="st s1"><text x="318.0" y="304.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">line gives P + Q; P + (-P) = O.</text></g>
+<rect x="608.0" y="52.0" width="554.0" height="360.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="626.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Scalar multiplication and ECDH on P-256</text>
+<g class="st s2"><rect x="630.0" y="98.0" width="512" height="54" rx="6" fill="url(#g-box)" stroke="#4a6fa5" stroke-width="1.6" filter="url(#f-drop)"/><text x="886.0" y="121.6" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">Q = d G by double-and-add: for a 255-bit d,</text><text x="886.0" y="137.1" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">254 doublings and 131 additions, not d - 1 additions</text></g>
+<g class="st s2"><text x="630.0" y="176.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Going back from Q to d is the ECDLP: about 2^128 work.</text></g>
+<g class="st s3"><use href="#i-user-laptop" x="646.0" y="220.0" width="52" height="52"/></g>
+<g class="st s3"><text x="672.0" y="290.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">Alice, secret dA</text></g>
+<g class="st s3"><use href="#i-server" x="1068.0" y="220.0" width="52" height="52"/></g>
+<g class="st s3"><text x="1094.0" y="290.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">Bob, secret dB</text></g>
+<g class="st s3"><path d="M706.0 226.0 L1060.0 226.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/><text x="883.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">QA = dA G</text></g>
+<g class="st s3"><path d="M1060.0 262.0 L706.0 262.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/><text x="883.0" y="254.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">QB = dB G</text></g>
+<g class="st s3"><rect x="630.0" y="316.0" width="512" height="34" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.6" filter="url(#f-drop)"/><text x="886.0" y="337.4" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">both compute dA QB = dB QA = dA dB G; the x-coordinate is the secret</text></g>
+<g class="st s3"><text x="630.0" y="382.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#c0392b" font-weight="bold" text-anchor="start">Check that QA or QB lies on the curve before using it.</text></g>
+<rect x="18.0" y="428.0" width="572.0" height="354.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="36.0" y="456.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">ECDSA (FIPS 186-5): sign and verify</text>
+<g class="st s4"><use href="#i-key" x="42.0" y="486.0" width="40" height="40"/></g>
+<g class="st s4"><text x="92.0" y="498.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Sign with d: z = SHA-256(message), pick a nonce k</text></g>
+<g class="st s4"><text x="92.0" y="516.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">at random or by RFC 6979 from d and z</text></g>
+<g class="st s4"><rect x="40.0" y="532.0" width="528" height="34" rx="6" fill="#fff8e1" stroke="#d9a400" stroke-width="1.6" filter="url(#f-drop)"/><text x="304.0" y="553.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">r = x(k G) mod n,   s = k^-1 (z + r d) mod n</text></g>
+<g class="st s4"><use href="#i-check" x="44.0" y="592.0" width="32" height="32"/></g>
+<g class="st s4"><text x="92.0" y="602.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Verify with Q = d G: w = s^-1, X = z w G + r w Q,</text></g>
+<g class="st s4"><text x="92.0" y="620.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">accept if x(X) mod n = r</text></g>
+<g class="st s4"><text x="40.0" y="666.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">The demo&#x27;s RFC 6979 signature is byte for byte the</text></g>
+<g class="st s4"><text x="40.0" y="684.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">cryptography library&#x27;s deterministic one, and each side</text></g>
+<g class="st s4"><text x="40.0" y="702.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">verifies the other&#x27;s signatures.</text></g>
+<g class="st s4"><text x="40.0" y="744.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">Ed25519 uses a deterministic nonce by design.</text></g>
+<rect x="608.0" y="428.0" width="554.0" height="354.0" rx="12" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="626.0" y="456.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">ECC keys in AWS KMS</text>
+<g class="st s5"><use href="#i-key" x="632.0" y="484.0" width="40" height="40"/></g>
+<g class="st s5"><text x="684.0" y="496.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Sign and verify: ECC_NIST_P256 with ECDSA_SHA_256,</text></g>
+<g class="st s5"><text x="684.0" y="514.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">ECC_SECG_P256K1, or ECC_NIST_EDWARDS25519.</text></g>
+<g class="st s5"><text x="684.0" y="536.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Signing runs inside KMS; your code never handles k.</text></g>
+<g class="st s6"><use href="#i-cloud" x="634.0" y="576.0" width="44" height="44"/></g>
+<g class="st s6"><text x="684.0" y="590.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Key agreement: a KEY_AGREEMENT key and</text></g>
+<g class="st s6"><text x="684.0" y="608.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">DeriveSharedSecret with ECDH on P-256, P-384, P-521</text></g>
+<g class="st s6"><rect x="630.0" y="630.0" width="512" height="34" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.6" filter="url(#f-drop)"/><text x="886.0" y="651.4" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">raw secret -&gt; HKDF-SHA256 -&gt; AES-256-GCM key shared with a partner</text></g>
+<g class="st s6"><text x="630.0" y="694.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Check the partner&#x27;s public key out of band and load it</text></g>
+<g class="st s6"><text x="630.0" y="712.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">with a library that rejects points off the curve.</text></g>
+<g class="st s6"><text x="630.0" y="746.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">One ECC key either signs or agrees keys, never both.</text></g>
+<g class="st s1"><circle cx="560" cy="80" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="560.0" y="84.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="1132" cy="80" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1132.0" y="84.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="884" cy="300" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="884.0" y="304.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="560" cy="456" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="560.0" y="460.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="1132" cy="456" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1132.0" y="460.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="1132" cy="590" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1132.0" y="594.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+</svg>

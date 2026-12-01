@@ -2856,6 +2856,93 @@ ML_DSA_65 key in KMS. Which approach works?
 **C.** RAW messages stop at 4096 bytes, so A is refused. EXTERNAL_MU expects the 64-byte mu of FIPS 204, built from the public key and the message with SHAKE256, not a 32-byte SHA3-256 digest, so B fails. An ETag is not a reliable digest of the contents, as the previous section shows, so D proves nothing about the file.
 ```
 
+### Elliptic curves around a Bedrock application: ECDSA and ECDH keys in KMS
+
+Elliptic-curve keys appear around a Bedrock application when something must be signed compactly, such as an agent's
+action record, or when two parties must agree on a key, such as the application and a partner's tool server. The
+companion textbook builds the curve arithmetic, ECDH, and ECDSA by hand, checks them against a library, and recovers a
+private key from two signatures that reused one nonce
+([Inside elliptic curves](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-elliptic-curves-point-arithmetic-ecdh-ecdsa-and-the-reused-nonce)).
+
+```{image} ../_static/figures/bk_ecc_inside.*
+:alt: Four panels. Step 1, the 13 points of a toy curve over F_11 with the multiples of P equal to (0,5) marked, and the chord-and-tangent formulas. Steps 2 and 3, double-and-add computes Q equals d G with 254 doublings and 131 additions for a 255-bit d, and in ECDH Alice and Bob exchange dA G and dB G and both compute dA dB G after checking the received point. Step 4, ECDSA signing with r from k G and s equal to k inverse times z plus r d, and verification. Steps 5 and 6, KMS signing keys ECC_NIST_P256 with ECDSA_SHA_256, ECC_SECG_P256K1, and ECC_NIST_EDWARDS25519, with signing inside KMS so the code never handles the nonce, and key agreement with a KEY_AGREEMENT key and DeriveSharedSecret, whose raw secret goes through HKDF-SHA256 to an AES-256-GCM key shared with a partner
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### Signing with ECC keys in KMS
+
+KMS offers the elliptic-curve key specs ECC_NIST_P256, ECC_NIST_P384, ECC_NIST_P521, ECC_SECG_P256K1 (the secp256k1
+curve, commonly used for cryptocurrencies), and ECC_NIST_EDWARDS25519, which signs and verifies only
+([Key spec reference](https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html)). A P-256
+key signs with ECDSA_SHA_256
+([Supported cryptographic algorithms](https://docs.aws.amazon.com/kms/latest/developerguide/supported-algorithms.html)).
+For an Ed25519 key, the ED25519_SHA_512 algorithm requires `MessageType="RAW"`, while ED25519_PH_SHA_512 requires
+`MessageType="DIGEST"` ([Sign](https://docs.aws.amazon.com/kms/latest/APIReference/API_Sign.html)). The sign-and-verify
+pattern of the RSA section carries over with the algorithm changed. ECDSA has one trap that RSA-PSS lacks: a nonce
+that repeats, or is even slightly biased, reveals the private key. With KMS, signing runs inside the service, so the
+application never chooses the nonce. Code that signs locally must use a library that follows RFC 6979 or draws the
+nonce from a sound random source, never a value built from a timestamp or a counter.
+
+#### Agreeing on a key with a partner's tool server
+
+Suppose a Bedrock agent sends results to a partner's tool server outside AWS, and the two sides need a shared key to
+encrypt the payload. KMS can hold the application's half of an ECDH exchange. The key must have the key usage
+KEY_AGREEMENT, and since each asymmetric KMS key has a single key usage, this key cannot also sign
+([Supported cryptographic algorithms](https://docs.aws.amazon.com/kms/latest/developerguide/supported-algorithms.html)).
+DeriveSharedSecret supports ECDH on ECC_NIST_P256, ECC_NIST_P384, and ECC_NIST_P521
+([Announcing AWS KMS ECDH support](https://aws.amazon.com/blogs/security/announcing-aws-kms-elliptic-curve-diffie-hellman-ecdh-support)).
+The call takes the partner's public key as a DER-encoded SubjectPublicKeyInfo, uses the cofactor ECDH primitive, and
+returns the raw shared secret. AWS strongly recommends verifying that the public key came from the expected party
+([DeriveSharedSecret](https://docs.aws.amazon.com/kms/latest/APIReference/API_DeriveSharedSecret.html)) and following
+NIST recommendations for key derivation before using the secret
+([derive_shared_secret](https://docs.aws.amazon.com/botocore/latest/reference/services/kms/client/derive_shared_secret.html)).
+The code below loads the partner's key with a library that rejects points off the curve, derives the raw secret in
+KMS, turns it into an AES-256 key with HKDF-SHA256, and encrypts the agent's result with AES-GCM.
+
+```python
+import os, boto3
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+kms = boto3.client("kms")
+KEY = "alias/partner-key-agreement"          # KeySpec ECC_NIST_P256, KeyUsage KEY_AGREEMENT
+
+partner_der = open("partner_public_key.der", "rb").read()       # obtained from the partner and checked out of band
+partner_key = serialization.load_der_public_key(partner_der)     # raises ValueError if the point is not on the curve
+assert isinstance(partner_key, ec.EllipticCurvePublicKey) and isinstance(partner_key.curve, ec.SECP256R1)
+
+z = kms.derive_shared_secret(KeyId=KEY, KeyAgreementAlgorithm="ECDH", PublicKey=partner_der)["SharedSecret"]
+key = HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b"bedrock-agent to partner-tool v1").derive(z)
+nonce = os.urandom(12)
+ciphertext = AESGCM(key).encrypt(nonce, b'{"order": "A-1042", "decision": "refund"}', b"agent-result")
+```
+
+The test replaced KMS with a local P-256 key that had the same interface. The partner computed the same raw secret
+from its own private key and the public key from `get_public_key`, derived the same AES key with the same HKDF label,
+and decrypted the result. Changing one byte at the end of the partner's DER public key moved the point off the curve,
+and `load_der_public_key` refused it before any KMS call, which is the check that stops the invalid-curve attack
+described in the companion textbook.
+
+#### Check your understanding: elliptic curves around Bedrock
+
+Try this question before you open the answer. A Lambda tool behind a Bedrock agent signs each action record locally
+with ECDSA on P-256 and computes the nonce as the SHA-256 hash of the current time in seconds. What is the best
+response?
+
+- **A.** This is fine, because an ECDSA nonce does not need to be secret
+- **B.** Switch the hash to SHA-1 so the nonce is shorter
+- **C.** Move to P-521, because a longer curve makes nonce reuse harmless
+- **D.** Two records signed in the same second share a nonce, and anyone who sees both signatures can compute the private key; sign with a KMS ECC key, or with a library that uses RFC 6979
+
+```{admonition} Answer
+:class: dropdown
+**D.** A predictable or repeated ECDSA nonce reveals the private key from public signatures, as the PlayStation 3 key showed in 2010. KMS chooses the nonce inside the service, and RFC 6979 derives it from the key and the message. A is wrong because the nonce must stay secret, and B and C change nothing about the repeated nonce.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -3079,6 +3166,10 @@ The points below summarize the attacks and defenses in this chapter.
   sits inside ML-DSA. To sign a large model output with an ML-DSA key in KMS, compute the 64-byte mu with
   SHAKE256 on your side and call Sign with EXTERNAL_MU, since RAW stops at 4096 bytes. Ethereum's Keccak-256 is
   not SHA3-256.
+- **Elliptic-curve keys in KMS** sign with ECDSA or Ed25519, or agree on keys with DeriveSharedSecret, never
+  both. KMS chooses ECDSA nonces itself; code that signs locally must use RFC 6979 or a sound random source.
+  Load a partner's public key with a library that rejects points off the curve, and pass the raw ECDH secret
+  through a key derivation function such as HKDF before using it.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.

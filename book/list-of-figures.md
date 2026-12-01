@@ -203,6 +203,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - SHA-3 around a Bedrock application: the sponge, the Keccak-f[1600] round, and SHAKE256 in ML-DSA
     signing with KMS.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Elliptic curves around a Bedrock application: the group law, ECDH, ECDSA, and the ECC keys that KMS
+    offers for signing and key agreement.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`
