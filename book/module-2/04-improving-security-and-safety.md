@@ -1539,6 +1539,73 @@ random seeds. What is wrong, and what is the fix?
 **B.** `java.util.Random` is a linear congruential generator, so two consecutive outputs reveal its state and every later ID. A secure generator makes IDs unguessable, and the ownership check stops a leaked ID from opening another user's session. A is the mistake itself, C protects a value that is meant to be logged, and D ties a secret to a value that is not one.
 ```
 
+#### Which AWS piece plays each role: TRNG, DRBG, PRF, MAC, KDF, PRP, and XOF
+
+The companion textbook sorts a dozen names for random-looking things by the promise each one makes
+([The Pseudorandom Vocabulary](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#the-pseudorandom-vocabulary-prg-prng-csprng-drbg-trng-prf-prp-mac-kdf-xof-and-random-oracle)).
+A Bedrock application relies on most of them without naming them, and the figure places each one on the AWS piece
+that plays the role. Inside KMS, the hardware security modules seed their generator from a nondeterministic source
+with 384 bits of entropy, the role of a true random number generator (TRNG). They run CTR_DRBG with AES-256 as the
+deterministic random bit generator (DRBG), and they add fresh entropy to provide prediction resistance on every call
+for cryptographic material. The same HSMs run AES, the pseudorandom permutation, in Galois/Counter Mode with 256-bit
+keys ([Cryptographic primitives](https://docs.aws.amazon.com/kms/latest/cryptographic-details/crypto-primitives.html)).
+
+HMAC-SHA256 serves as both a pseudorandom function (PRF) and a message authentication code (MAC). It signs every
+Bedrock request under SigV4, as the earlier section showed, and KMS HMAC keys, with key specs from `HMAC_224` to
+`HMAC_512`, compute tags without the key leaving KMS
+([Key spec reference](https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html)). Key
+derivation appears twice. The SigV4 signing key is an HMAC chain over the date, Region, and service, and the AWS
+Encryption SDK passes each 256-bit data key through HKDF, the HMAC-based key derivation function of RFC 5869, before
+it encrypts with AES-GCM
+([Supported algorithm suites](https://docs.aws.amazon.com/encryption-sdk/latest/developer-guide/supported-algorithms.html)).
+SHAKE256, an extendable-output function (XOF) from FIPS 202, names the single signing algorithm that KMS offers for
+all three of its post-quantum ML-DSA key specs, `ML_DSA_SHAKE_256`
+([Quantum-resistant signing on AWS, Part 2](https://aws.amazon.com/blogs/security/quantum-resistant-signing-on-aws-part-2-enforce-your-ml-dsa-algorithm-policy-with-scps-and-iam/)).
+The random oracle has no service in the figure, because it is a model for proofs, not something a provider can run.
+
+```{image} ../_static/figures/bk_rng_vocab.*
+:alt: Two panels. Left panel, where random bits come from. Step 1, an entropy source, also called a true random number generator, is the nondeterministic source in the KMS HSMs, and it sends a seed to step 2, the DRBG, a CSPRNG, which in KMS is CTR_DRBG with AES-256 and a 384-bit seed, and which produces data keys, nonces, and session IDs. Below, backtracking resistance means a stolen state reveals no earlier output, prediction resistance means fresh entropy hides the outputs that follow, and SP 800-90C (2025) defines the RBG1, RBG2, RBG3, and RBGC constructions that combine the two. Step 3, a red warning box, says a statistical PRNG such as Math.random() or java.util.Random is for simulations only, is predictable from a few outputs, and is never for keys, tokens, or nonces. Right panel, what each primitive promises. A PRG stretches a seed, as a PRF does in counter mode, a PRF is a keyed function such as HMAC-SHA256 in SigV4, and a PRP, step 4, is a keyed permutation such as AES inside KMS. Step 5 shows a MAC, the SigV4 signature on each Bedrock request, and a KDF, the SigV4 key chain and HKDF in the AWS Encryption SDK. Step 6, an XOF, is SHAKE256 inside the KMS ML-DSA signatures. Step 7, the random oracle, is an ideal public function for proofs only and not a product.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The practical rule is to derive keys with a KDF and to give each derived key its own label. A common case is one
+secret that must yield a separate key for each tenant of a multi-tenant Bedrock application, for example to encrypt
+each tenant's cached responses. HKDF does this in a few lines, and the tenant ID in the `info` label keeps the keys
+independent, so a key exposed for one tenant reveals nothing about another.
+
+```python
+import secrets
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+
+master = secrets.token_bytes(32)          # in production: a data key from KMS GenerateDataKey
+
+def tenant_key(tenant_id: str) -> bytes:
+    hkdf = HKDF(algorithm=hashes.SHA256(), length=32, salt=None,
+                info=b"bedrock-cache-key:" + tenant_id.encode())
+    return hkdf.derive(master)
+
+a, b = tenant_key("tenant-a"), tenant_key("tenant-b")
+print(len(a), a != b, tenant_key("tenant-a") == a)   # 32 True True
+```
+
+#### Check your understanding: the right primitive for a tenant key
+
+Try this question before you open the answer. A Bedrock application holds one 256-bit master secret and needs a
+separate 256-bit key for each tenant's response cache. Which approach fits?
+
+- **A.** Hash the master secret with SHAKE256 and give every tenant the result
+- **B.** Run HKDF on the master secret with the tenant ID in the `info` label
+- **C.** Seed `java.util.Random` with the tenant ID and draw 32 bytes
+- **D.** Use the tenant's Stable Diffusion seed as the key
+
+```{admonition} Answer
+:class: dropdown
+**B.** HKDF is a key derivation function, and a distinct `info` label per tenant gives each tenant an independent key from the one secret. A gives every tenant the same key, C is predictable because the seed is a known tenant ID and the generator is not cryptographically secure, and D uses a value that is meant to be logged, not kept secret.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -1714,6 +1781,9 @@ The points below summarize the attacks and defenses in this chapter.
 - Randomness has two jobs. An image model's **seed** may be logged so you can rerun a request;
   **session IDs, tokens, nonces, and keys** must come from a cryptographically secure generator
   such as `secrets`, `SecureRandom`, or KMS `GenerateRandom`, never from `java.util.Random`.
+- The **pseudorandom vocabulary** maps onto AWS: the KMS HSMs hold the entropy source and the DRBG,
+  HMAC-SHA256 is the PRF and MAC behind SigV4, HKDF is the KDF in the AWS Encryption SDK, AES is the PRP
+  inside KMS, and SHAKE256 is the XOF in `ML_DSA_SHAKE_256`. Derive per-purpose keys with HKDF and a label.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.

@@ -155,6 +155,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Two jobs for randomness in a Bedrock application: a seed you can log, and a
     secret that must come from a cryptographically secure generator.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - The pseudorandom vocabulary in AWS: which service plays the entropy source,
+    DRBG, PRF, MAC, KDF, PRP, and XOF behind a Bedrock application.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`
