@@ -167,6 +167,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - DNS for a Bedrock application: a forged answer meets TLS, the chain of trust of a
     Route 53 signed zone, and four ways to prove that a name does not exist.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Classic denial of service in a Bedrock application: SYN cookies at the edge, oversized
+    calls, agent loops, and cache-busting prompts that turn into billed model calls.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`

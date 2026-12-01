@@ -544,11 +544,15 @@ In a deployed service, Amazon API Gateway usage plans can enforce per-key thrott
 ### The OWASP Top 10 for LLM Applications
 
 The OWASP **Top 10 for LLM Applications** is a useful checklist when securing a
-generative-AI app. Its risks include **prompt injection**, **sensitive
-information disclosure**, **supply-chain** weaknesses, **data and model
-poisoning**, **improper output handling**, **excessive agency** (over-privileged
-agents and tools), **system-prompt leakage**, **vector and embedding** weaknesses
-(relevant to RAG in Module 3), **misinformation**, and **unbounded consumption**.
+generative-AI app. Its 2026 edition, published in August 2026, ranks the risks in
+this order: **prompt injection**, **sensitive information disclosure**,
+**excessive agency** (over-privileged agents and tools), **supply-chain**
+weaknesses, **data and model poisoning**, **unbounded consumption**,
+**misinformation**, **hidden context exposure** (system prompts, policy text, and
+tool schemas that leak; the 2025 edition called it system-prompt leakage),
+**vector and embedding** weaknesses (relevant to RAG in Module 3), and **improper
+output handling**
+([OWASP Top 10 for LLM Applications 2026](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/README.md)).
 Each maps onto a defense already in this module: guardrails and input/output
 validation, least-privilege tools and human-in-the-loop for agents, provenance
 for the model supply chain, and treating model output as untrusted.
@@ -1834,6 +1838,166 @@ users at your own domain in Route 53. Which statement is right?
 **B.** The SDK checks the certificate for the Bedrock endpoint, so a forged address cannot read or alter the traffic, though it can block it. DNSSEC protects your own zone's answers once the DS record completes the chain of trust, and Resolver validation protects the names your VPC looks up. A ignores TLS, C skips the chain of trust, and D describes NSEC, while Route 53 uses black lies, which prevent zone walking.
 ```
 
+### Denial of service against a Bedrock application: SYN floods, request floods, and denial of wallet
+
+The companion textbook explains how the classic denial-of-service attacks work: SYN floods and SYN cookies,
+malformed fragments, echo loops that one spoofed packet starts, and the 2016 attack on Dyn, where retries from honest
+resolvers multiplied the load
+([How the classic attacks work](https://book.com.puter.tips/chapters/03_networking/chapter03.html#how-the-classic-attacks-work-syn-cookies-fragment-checks-echo-loops-and-the-dyn-floods)).
+A Bedrock application meets each idea again, one layer up. AWS absorbs most network floods for you. You configure
+the request layer. The model layer adds an attack that 1990s servers did not face: an attacker who cannot take the
+application down can still make it expensive. The OWASP Top 10 for LLM Applications, 2026 edition, ranks this risk
+as LLM06 Unbounded Consumption, up from tenth place in 2025
+([OWASP Top 10 for LLM Applications 2026](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/README.md)).
+
+```{image} ../_static/figures/bk_dos_classics.*
+:alt: Four panels. Top left, step 1, a botnet sends spoofed SYNs at 2,000 per second to a CloudFront edge whose SYN proxy keeps no state; step 2, a real user's SYN gets a cookie; step 3, the SYN cookie carries 5 bits of t mod 32, 3 bits of MSS, and a 24-bit keyed hash in the sequence number. Top right, step 4, a call with 2,000 input and 400 output tokens fits under a per-call token cap and is sent, a padded prompt crosses the cap and is rejected, and a call with maxTokens of 32,000 reserves far more than it needs. Bottom left, step 5, one crafted message starts a planner agent and a tool agent calling each other, and each turn is a billed model call. Bottom right, step 6, bots with valid API keys send randomly padded prompts that miss the response cache in the app, so every miss becomes a billed call to Amazon Bedrock, while users' repeated questions hit the cache
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### SYN floods stop at the edge
+
+Every AWS customer gets AWS Shield Standard automatically, at no additional charge. It defends against the most
+common network and transport layer attacks, such as SYN floods, UDP floods, and reflection attacks
+([AWS Shield features](https://aws.amazon.com/shield/features)). The Bedrock endpoint belongs to AWS, but the front
+end that your users reach is yours to design. Put CloudFront or Global Accelerator in front of it: both use a SYN
+proxy that answers new connections with SYN cookies before passing them upstream, so a flood of half-open
+connections never reaches your load balancer or containers
+([DDoS protection on AWS](https://aws.amazon.com/developer/application-security-performance/articles/ddos-protection)).
+Shield Advanced adds application layer protections and DDoS cost protection, which credits scaling charges for the
+resources it lists: Amazon EC2, Elastic Load Balancing, CloudFront, Global Accelerator, and Route 53
+([AWS Shield FAQs](https://aws.amazon.com/shield/faqs)). Bedrock is not on that list, so token charges from a flood
+of model calls are yours to prevent.
+
+#### Request floods meet a rate-based rule
+
+A flood of complete, valid HTTP requests passes every SYN cookie. AWS WAF rate-based rules count such requests per
+aggregation key over an evaluation window of 60, 120, 300, or 600 seconds, with 300 as the default, and apply the
+rule's action to requests above the limit
+([Rate-based rule high-level settings](https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-high-level-settings.html)).
+The key is the client IP address by default; it can also be a header, a cookie, a query argument, or a combination,
+so a rule can count per API key instead of per address
+([The three most important AWS WAF rate-based rules](https://aws.amazon.com/blogs/security/three-most-important-aws-waf-rate-based-rules)).
+Since August 2024 the limit can be as low as 10 requests per window, down from 100
+([AWS What's New, August 30, 2024](https://aws.amazon.com/about-aws/whats-new/2024/08/aws-waf-rate-based-rules-lower-rate-limits)),
+although some pages of the AWS WAF guide still say 100. WAF estimates the rate, so it limits near your number rather
+than exactly at it. The rule below blocks any address that sends more than 300 chat requests in a minute.
+
+```json
+{
+  "Name": "chat-per-ip",
+  "Priority": 10,
+  "Action": {"Block": {}},
+  "Statement": {
+    "RateBasedStatement": {
+      "Limit": 300,
+      "EvaluationWindowSec": 60,
+      "AggregateKeyType": "IP",
+      "ScopeDownStatement": {
+        "ByteMatchStatement": {
+          "SearchString": "/chat",
+          "FieldToMatch": {"UriPath": {}},
+          "TextTransformations": [{"Priority": 0, "Type": "NONE"}],
+          "PositionalConstraint": "STARTS_WITH"
+        }
+      }
+    }
+  },
+  "VisibilityConfig": {"SampledRequestsEnabled": true, "CloudWatchMetricsEnabled": true, "MetricName": "chatPerIp"}
+}
+```
+
+A rate-based rule counts requests, not tokens. One request with a prompt padded to the model's context limit counts
+the same as a one-line question, and that gap is where denial of wallet lives.
+
+#### Three classic attacks, replayed against the model
+
+Each classic attack has a counterpart at the model layer, and each classic fix still applies.
+
+- **Oversized calls, like the Ping of Death.** A careful reassembler checks a fragment before it allocates memory.
+  Check a prompt's size before you call Bedrock, and set `maxTokens` near the longest answer you expect, because
+  Bedrock admits a call on its input tokens plus `maxTokens`, as Module 1's
+  {doc}`../module-1/03-prompt-engineering` explains under throttling.
+- **Agent loops, like echo and chargen.** One crafted message can start a planner agent and a tool that calls the
+  planner again, and every turn is a billed model call. Echo needed someone to switch it off; an agent needs a step
+  limit and a token limit for each request that your code enforces, not the model.
+- **Cache busting, like the water torture.** Random names miss every DNS cache, and random padding misses every
+  response cache, so each request reaches the model. Watch the cache miss rate per API key; a key that almost never
+  hits the cache while asking the same question is padding it. The response cache in
+  {doc}`../module-3/02-conversational-applications` saves money only for traffic that repeats.
+
+The code below enforces a token budget per API key, a size cap, and a step cap before any call reaches Bedrock, and
+flags a key whose cache lookups almost all miss. In the demo, one key pads the same question with random text every
+half second. The alert fires after 20 lookups, all of them misses, and the budget refuses request 49 with a 429. The
+token estimate of four characters per token is rough, so compare it with the `InputTokenCount` metric for your model.
+
+```python
+import hashlib, time
+from collections import defaultdict
+
+TOKENS_PER_MINUTE = 20_000   # per API key; an example, size it from your own traffic
+MAX_INPUT_CHARS = 20_000     # reject oversized prompts before they reach Bedrock
+MAX_STEPS = 8                # stop an agent loop after this many model calls
+
+window = defaultdict(lambda: [0.0, 0])          # API key -> [window start, tokens reserved]
+cache, lookups, misses, flagged = {}, defaultdict(int), defaultdict(int), set()
+
+def admit(api_key, prompt, max_tokens, step, now=None):
+    """Return an HTTP status: 200 to call Bedrock, 413 or 429 to refuse."""
+    now = time.time() if now is None else now
+    if len(prompt) > MAX_INPUT_CHARS or step > MAX_STEPS:
+        return 413
+    start, used = window[api_key]
+    if now - start >= 60:
+        start, used = now, 0
+    need = len(prompt) // 4 + max_tokens        # rough: about 4 characters per token; check InputTokenCount
+    if used + need > TOKENS_PER_MINUTE:
+        return 429                              # send Retry-After with the seconds left in the window
+    window[api_key] = [start, used + need]
+    return 200
+
+def cached(api_key, prompt):
+    """Look up a response cache, and flag a key whose lookups almost all miss."""
+    k = hashlib.sha256(" ".join(prompt.lower().split()).encode()).hexdigest()
+    lookups[api_key] += 1
+    misses[api_key] += k not in cache
+    if api_key not in flagged and lookups[api_key] >= 20 and misses[api_key] / lookups[api_key] > 0.95:
+        flagged.add(api_key)
+        print(f"alert: {api_key} missed the cache on {misses[api_key]} of {lookups[api_key]} lookups")
+    return cache.get(k)
+
+# a key that pads one question with random text every 0.5 seconds: every lookup misses
+import random
+for i in range(100):
+    prompt = "What is our refund policy? " + "".join(random.choices("abcdefghij", k=12))
+    if cached("key-17", prompt) is None:
+        status = admit("key-17", prompt, max_tokens=400, step=1, now=1000.0 + i * 0.5)
+        if status != 200:
+            print(f"request {i + 1}: {status}"); break
+```
+
+The output is `alert: key-17 missed the cache on 20 of 20 lookups`, then `request 49: 429`. Return your own 429 with
+a `Retry-After` header, as Module 1 recommends. Set an AWS Budgets alert on the account as a backstop as well: an
+alert tells you about spending after it happens, while the budget in your code stops it before the call.
+
+#### Check your understanding: denial of service for a Bedrock application
+
+Try this question before you open the answer. A chatbot runs behind CloudFront and calls Bedrock. One API key sends
+about 250 requests a minute, each the same question with a different random suffix. The site stays up, but the
+Bedrock bill climbs. Which control addresses it?
+
+- **A.** Nothing more is needed, because Shield Standard already stops this at no extra charge
+- **B.** A token budget per API key in the application, an alarm on that key's cache miss rate, and a WAF rate-based rule keyed on the API key header
+- **C.** SYN cookies on the load balancer
+- **D.** A higher Bedrock tokens-per-minute quota, so the requests stop failing
+
+```{admonition} Answer
+:class: dropdown
+**B.** The requests are complete and valid, so they pass Shield Standard, which defends the network and transport layers, and they pass SYN cookies, which stop only half-open connections. The random suffix defeats the response cache, so every request becomes a billed model call. A budget counted in tokens per key stops the spending, the miss-rate alarm shows the pattern, and a WAF rule keyed on the API key header caps the request rate. D raises the ceiling on the bill.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -2021,6 +2185,10 @@ The points below summarize the attacks and defenses in this chapter.
 - **TLS turns a forged DNS answer** for the Bedrock endpoint into a failed connection, not a leak. **Sign your
   own zone** in Route 53 (KSK in KMS, DS record at the parent), **validate** in the VPC with Resolver, and rely on
   Route 53's black lies to deny names without exposing the rest of the zone.
+- **Denial of service** hits a Bedrock application at three layers. Shield Standard and the SYN cookies of
+  CloudFront absorb network floods, **AWS WAF rate-based rules** count requests, and only your own **token budget
+  per API key**, size caps, and step limits stop denial of wallet, which OWASP ranks as LLM06:2026 Unbounded
+  Consumption.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.

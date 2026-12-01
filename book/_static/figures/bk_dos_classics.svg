@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 772" width="1180" height="772" role="img" aria-labelledby="t d"><title id="t">Classic denial of service in a Bedrock application: SYN floods, oversized calls, agent loops, and cache busting</title><desc id="d">Four panels. Top left, a SYN flood and SYN cookies. Top right, size and overlap checks. Bottom left, a loop that one packet starts. Bottom right, floods that miss every cache.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f4e9c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f4e9c"/></marker><marker id="a-c0392b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#c0392b"/></marker><marker id="a-d9822b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#d9822b"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-attacker" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M16 94 C16 64 30 54 50 54 C70 54 84 64 84 94 Z" fill="url(#g-hood)" stroke="#000" stroke-width="1"/>
+<path d="M28 52 C26 22 40 10 50 10 C60 10 74 22 72 52 C66 60 34 60 28 52 Z" fill="url(#g-hood)" stroke="#000" stroke-width="1"/>
+<ellipse cx="50" cy="40" rx="15" ry="16" fill="#0a0c0f"/>
+<path d="M40 38 l7 2.5 -7 2 Z M60 38 l-7 2.5 7 2 Z" fill="#ff3b30"/>
+<path d="M30 74 L70 74 L74 92 L26 92 Z" fill="#3a414b" stroke="#000" stroke-width=".8"/>
+<rect x="33" y="77" width="34" height="12" fill="#b71c1c" opacity=".85"/>
+<path d="M46 80 a4 4 0 0 1 8 0 v1 h-8 Z M45 81 h10 v6 h-10 Z" fill="#ffcdd2"/>
+</symbol>
+<symbol id="i-user" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M18 94 C18 66 32 58 50 58 C68 58 82 66 82 94 Z" fill="url(#g-suit)" stroke="#11161c" stroke-width="1"/>
+<path d="M44 58 L50 70 L56 58 Z" fill="#fff"/><path d="M48.5 60 L51.5 60 L52.5 76 L50 80 L47.5 76 Z" fill="#c62828"/>
+<rect x="45" y="48" width="10" height="11" fill="url(#g-skin)"/>
+<ellipse cx="50" cy="34" rx="15" ry="17" fill="url(#g-skin)" stroke="#c89273" stroke-width=".8"/>
+<path d="M35 28 C34 14 66 12 66 28 C62 22 52 20 44 22 C40 23 37 25 35 28 Z" fill="#3b2a20"/></symbol>
+<symbol id="i-server" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M28 16 L40 8 L72 8 L60 16 Z" fill="url(#g-steel-top)" stroke="#14181d" stroke-width="1"/>
+<path d="M60 16 L72 8 L72 82 L60 91 Z" fill="#1b1f25" stroke="#14181d" stroke-width="1"/>
+<rect x="28" y="16" width="32" height="75" rx="1.5" fill="url(#g-steel)" stroke="#14181d" stroke-width="1"/>
+<g fill="#59626f" stroke="#14181d" stroke-width=".6">
+<rect x="32" y="21" width="24" height="5" rx="1"/><rect x="32" y="28" width="24" height="5" rx="1"/>
+<rect x="32" y="35" width="24" height="5" rx="1"/><rect x="32" y="42" width="24" height="5" rx="1"/></g>
+<g fill="#8fd16a"><circle cx="53" cy="23.5" r="1"/><circle cx="53" cy="30.5" r="1"/><circle cx="53" cy="37.5" r="1"/></g>
+<g stroke="#3d4450" stroke-width="1"><line x1="32" y1="56" x2="56" y2="56"/><line x1="32" y1="60" x2="56" y2="60"/><line x1="32" y1="64" x2="56" y2="64"/></g>
+<circle cx="44" cy="80" r="3" fill="#2196f3" stroke="#0d47a1" stroke-width=".8"/>
+</symbol>
+<symbol id="i-robot" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<line x1="50" y1="8" x2="50" y2="18" stroke="#5b6b7d" stroke-width="2.5"/><circle cx="50" cy="7" r="4" fill="#ff9800" stroke="#e65100"/>
+<rect x="24" y="18" width="52" height="40" rx="11" fill="url(#g-robot)" stroke="#4d5d70" stroke-width="1.4"/>
+<rect x="31" y="27" width="38" height="20" rx="7" fill="#183247"/>
+<circle cx="42" cy="37" r="4" fill="#4dd0e1"/><circle cx="58" cy="37" r="4" fill="#4dd0e1"/>
+<rect x="18" y="32" width="6" height="12" rx="2" fill="#7d8ea2"/><rect x="76" y="32" width="6" height="12" rx="2" fill="#7d8ea2"/>
+<path d="M30 92 V70 a8 8 0 0 1 8 -8 h24 a8 8 0 0 1 8 8 V92 Z" fill="url(#g-robot)" stroke="#4d5d70" stroke-width="1.4"/>
+<rect x="40" y="70" width="20" height="10" rx="2" fill="#183247"/><circle cx="45" cy="75" r="1.8" fill="#8fd16a"/><circle cx="55" cy="75" r="1.8" fill="#ff7043"/>
+</symbol>
+<symbol id="i-bot" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="20" y="30" width="60" height="44" rx="3" fill="#2f353d" stroke="#14181d" stroke-width="1.2"/>
+<rect x="24" y="34" width="52" height="34" rx="1" fill="#4a0000"/>
+<circle cx="50" cy="48" r="9" fill="#e53935"/><path d="M44 58 h12 v4 h-12 Z" fill="#e53935"/>
+<path d="M12 80 L20 74 H80 L88 80 Z" fill="#7b8693" stroke="#3d4450" stroke-width="1"/>
+</symbol>
+</defs>
+<rect width="1180" height="772" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Classic denial of service in a Bedrock application: SYN floods, oversized calls, agent loops, and cache busting</text>
+<rect x="18.0" y="52.0" width="572.0" height="352.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">SYN floods at the edge: Shield Standard</text>
+<g class="st s1"><use href="#i-attacker" x="49.0" y="115.0" width="50" height="50"/><text x="74.0" y="180.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle">Botnet</text></g>
+<g class="st s2"><use href="#i-user" x="51.0" y="203.0" width="46" height="46"/><text x="74.0" y="264.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Real user</text></g>
+<g class="st s1"><use href="#i-server" x="457.0" y="121.0" width="58" height="58"/></g>
+<g class="st s1"><text x="486.0" y="196.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">CloudFront edge</text></g>
+<g class="st s1"><path d="M104.0 140.0 L450.0 140.0" fill="none" stroke="#c0392b" stroke-width="2.2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/><text x="277.0" y="132.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">spoofed SYNs, 2,000/s</text></g>
+<g class="st s1"><rect x="424.0" y="208.0" width="13.0" height="16.0" rx="2" fill="#2e7d32" fill-opacity="0.85" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s1"><rect x="440.0" y="208.0" width="13.0" height="16.0" rx="2" fill="#2e7d32" fill-opacity="0.85" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s1"><rect x="456.0" y="208.0" width="13.0" height="16.0" rx="2" fill="#2e7d32" fill-opacity="0.85" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s1"><rect x="472.0" y="208.0" width="13.0" height="16.0" rx="2" fill="#2e7d32" fill-opacity="0.85" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s1"><rect x="488.0" y="208.0" width="13.0" height="16.0" rx="2" fill="#2e7d32" fill-opacity="0.85" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s1"><rect x="504.0" y="208.0" width="13.0" height="16.0" rx="2" fill="#2e7d32" fill-opacity="0.85" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s1"><rect x="520.0" y="208.0" width="13.0" height="16.0" rx="2" fill="#2e7d32" fill-opacity="0.85" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s1"><rect x="536.0" y="208.0" width="13.0" height="16.0" rx="2" fill="#2e7d32" fill-opacity="0.85" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s1"><text x="486.0" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle">SYN proxy keeps no state</text></g>
+<g class="st s2"><path d="M104.0 216.0 L414.0 216.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/><text x="259.0" y="208.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">real SYN: gets a cookie</text></g>
+<g class="st s3"><text x="36.0" y="296.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#2e7d32" font-weight="bold" text-anchor="start">SYN cookie: the state rides in the sequence number</text></g>
+<g class="st s3"><rect x="40.0" y="306.0" width="79.0" height="30.0" rx="3" fill="#dbe8f6" fill-opacity="1" stroke="#1f2933" stroke-width="1.4"/></g>
+<g class="st s3"><text x="79.5" y="326.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">t mod 32</text></g>
+<g class="st s3"><text x="79.5" y="352.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">5 bits</text></g>
+<g class="st s3"><rect x="119.0" y="306.0" width="47.4" height="30.0" rx="3" fill="#e8f5e9" fill-opacity="1" stroke="#1f2933" stroke-width="1.4"/></g>
+<g class="st s3"><text x="142.7" y="326.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">MSS</text></g>
+<g class="st s3"><text x="142.7" y="352.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">3 bits</text></g>
+<g class="st s3"><rect x="166.4" y="306.0" width="379.2" height="30.0" rx="3" fill="#fff8e1" fill-opacity="1" stroke="#1f2933" stroke-width="1.4"/></g>
+<g class="st s3"><text x="356.0" y="326.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">keyed hash of addresses, ports, and t</text></g>
+<g class="st s3"><text x="356.0" y="352.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">24 bits</text></g>
+<g class="st s3"><text x="36.0" y="376.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Shield Standard is automatic, at no extra charge. CloudFront and Global</text></g>
+<g class="st s3"><text x="36.0" y="394.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Accelerator answer new connections with SYN cookies first.</text></g>
+<rect x="608.0" y="52.0" width="554.0" height="352.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="626.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Oversized calls: cap what one request can cost</text>
+<g class="st s4"><polygon points="1008.0,100.0 1008.0,300.0" fill="none" stroke="#c0392b" stroke-width="2" fill-opacity="1" stroke-dasharray="7 5"/></g>
+<g class="st s4"><text x="1008.0" y="318.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="middle">your per-call token cap</text></g>
+<g class="st s4"><text x="626.0" y="132.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">2,000 in, 400 out</text></g>
+<g class="st s4"><rect x="760.0" y="116.0" width="70.0" height="24.0" rx="3" fill="#1f4e9c" fill-opacity="0.8" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s4"><rect x="830.0" y="116.0" width="30.0" height="24.0" rx="3" fill="#2e7d32" fill-opacity="0.8" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s4"><text x="760.0" y="162.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="start">fits: send</text></g>
+<g class="st s4"><text x="626.0" y="196.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Padded prompt</text></g>
+<g class="st s4"><rect x="760.0" y="180.0" width="300.0" height="24.0" rx="3" fill="#c0392b" fill-opacity="0.8" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s4"><text x="760.0" y="226.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#c0392b" font-weight="bold" text-anchor="start">over your cap: reject</text></g>
+<g class="st s4"><text x="626.0" y="260.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">maxTokens 32,000</text></g>
+<g class="st s4"><rect x="760.0" y="244.0" width="70.0" height="24.0" rx="3" fill="#1f4e9c" fill-opacity="0.8" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s4"><rect x="830.0" y="244.0" width="270.0" height="24.0" rx="3" fill="#d9822b" fill-opacity="0.8" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s4"><text x="760.0" y="290.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#d9822b" font-weight="bold" text-anchor="start">lower maxTokens</text></g>
+<g class="st s4"><text x="626.0" y="360.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Check size before the call, as a reassembler checks fragments.</text></g>
+<g class="st s4"><text x="626.0" y="378.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Bedrock admits a call on input tokens plus maxTokens.</text></g>
+<rect x="18.0" y="420.0" width="572.0" height="334.0" rx="12" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="36.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Agent loops: a loop that no one feeds</text>
+<g class="st s5"><use href="#i-attacker" x="49.0" y="555.0" width="50" height="50"/><text x="74.0" y="620.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle">Attacker</text></g>
+<g class="st s5"><use href="#i-robot" x="273.0" y="553.0" width="54" height="54"/><text x="300.0" y="622.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Planner agent</text><text x="300.0" y="637.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">calls a tool</text></g>
+<g class="st s5"><use href="#i-robot" x="493.0" y="553.0" width="54" height="54"/><text x="520.0" y="622.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Tool agent</text><text x="520.0" y="637.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">calls the planner</text></g>
+<g class="st s5"><path d="M74.0 552.0 L74.0 500.0 L520.0 500.0 L520.0 546.0" fill="none" stroke="#c0392b" stroke-width="2.2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/><text x="294.0" y="492.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">one crafted message</text></g>
+<g class="st s5"><path d="M334.0 556.0 L486.0 556.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#a-d9822b)" stroke-linejoin="round"/><text x="410.0" y="548.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#d9822b" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">a request</text></g>
+<g class="st s5"><path d="M486.0 598.0 L334.0 598.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#a-d9822b)" stroke-linejoin="round"/><text x="410.0" y="590.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#d9822b" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">another request</text></g>
+<g class="st s5"><text x="36.0" y="700.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Each turn is a billed model call, so the loop costs money until something</text></g>
+<g class="st s5"><text x="36.0" y="718.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">stops it. Cap the steps and tokens of each request.</text></g>
+<rect x="608.0" y="420.0" width="554.0" height="334.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="626.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Cache-busting prompts: every request reaches the model</text>
+<g class="st s6"><use href="#i-bot" x="639.0" y="495.0" width="50" height="50"/><text x="664.0" y="560.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle">Bots</text><text x="664.0" y="575.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">valid API keys</text></g>
+<g class="st s6"><use href="#i-user" x="642.0" y="618.0" width="44" height="44"/><text x="664.0" y="677.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Users</text></g>
+<g class="st s6"><use href="#i-server" x="844.0" y="614.0" width="52" height="52"/><text x="870.0" y="681.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Your app and its cache</text></g>
+<g class="st s6"><use href="#i-server" x="1058.0" y="492.0" width="56" height="56"/><text x="1086.0" y="563.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Amazon Bedrock</text></g>
+<g class="st s6"><path d="M694.0 512.0 L870.0 512.0 L870.0 606.0" fill="none" stroke="#c0392b" stroke-width="2.2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/><text x="775.0" y="504.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">random padding</text></g>
+<g class="st s6"><path d="M690.0 632.0 L840.0 632.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/><text x="765.0" y="624.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">repeated questions</text></g>
+<g class="st s6"><path d="M900.0 640.0 L1086.0 640.0 L1086.0 584.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#a-d9822b)" stroke-linejoin="round"/><text x="1001.6" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#d9822b" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">every miss is a billed call</text></g>
+<g class="st s6"><text x="626.0" y="700.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Random padding misses a response cache as random names miss a DNS cache:</text></g>
+<g class="st s6"><text x="626.0" y="718.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">in the demo, 5 misses per 100,000 repeated questions, 100,000 padded.</text></g>
+<g class="st s1"><circle cx="120" cy="158" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="120.0" y="162.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="120" cy="234" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="120.0" y="238.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="512" cy="291" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="512.0" y="295.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1136" cy="76" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="1136.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="96" cy="520" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="96.0" y="524.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="712" cy="530" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="712.0" y="534.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+</svg>
