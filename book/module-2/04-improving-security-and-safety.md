@@ -793,6 +793,72 @@ Try this question before you open the answer. A team declares its guardrail, inv
 **B.** The password is in the state file in plain text, so the fix is to keep it out of state and to protect the state that remains. A only hides the value in command output, C copies the secret into every clone of the repository, and D does nothing about who can read the file.
 ```
 
+### Linting a Bedrock application's code and templates
+
+Infrastructure as code makes the setup reviewable; linters review it, and the application code, before a person
+does. A linter reads code without running it and flags style problems and constructs that often signal bugs. A
+formatter, such as `ruff format` or Black, only rewrites layout; a security linter, such as Bandit or Ruff's S rules,
+looks for dangerous calls; and an infrastructure linter checks templates. cfn-lint checks CloudFormation templates
+against the resource provider schemas, so a misspelled property on a guardrail or an agent fails in the pull request
+instead of the deployment ([cfn-lint](https://github.com/aws-cloudformation/cfn-lint)), and TFLint and policy
+scanners such as Checkov do the same for Terraform.
+
+```{image} ../_static/figures/bk_linters.*
+:alt: Four cards and a pipeline. Step 1, a formatter such as ruff format or Black rewrites layout only. Step 2, a linter such as Ruff or Pylint checks the functions your agent calls. Step 3, a security linter flags model output that reaches a shell, eval, or SQL, such as Ruff S602 on shell=True with a tool's input. Step 4, an infrastructure linter checks guardrail and agent templates, with cfn-lint for CloudFormation and TFLint and Checkov for Terraform. Steps 5 to 8 run them in the editor, a pre-commit hook, continuous integration, and a deployment gate. Step 9 lists the risks of the linters themselves, namely configuration files that run code, plugins that are dependencies, and caches that get loaded, with the defense of pinning versions, linting untrusted code with your own configuration, and giving lint jobs no secrets.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The security linter earns its place in an agent. An action group's Lambda function receives parameters that the
+model chose, so every parameter is untrusted input, as the section on evasion showed. The first call below passes
+one to a shell; the second does not.
+
+```python
+import subprocess
+
+ALLOWED_HOSTS = {"example.com", "example.org"}
+
+
+def lambda_handler(event, context):
+    params = {p["name"]: p["value"] for p in event["parameters"]}
+    # flagged (S602): the model's text reaches a shell
+    subprocess.run("nslookup " + params["host"], shell=True)
+    # fixed: no shell, and the value must match an allowlist
+    if params["host"] in ALLOWED_HOSTS:
+        subprocess.run(["nslookup", params["host"]], check=True)
+```
+
+Ruff 0.17.6, run with `ruff check --select S`, flags the first call as S602. It still flags the fixed call as S603, a
+reminder to confirm that the input is trusted, which the allowlist does, and as S607, because `nslookup` is found
+through `PATH`. Use the full path, and suppress S603 with a comment that names the allowlist, so a reviewer sees why.
+
+The linters are code too, and a lint job often runs next to deployment credentials. ESLint's `eslint.config.js` is a
+JavaScript module and Pylint's `init-hook` option runs Python, so linting an untrusted checkout with its own
+configuration runs its code. In July 2025 a phished maintainer's npm token was used to publish malicious versions of
+`eslint-config-prettier` ([CVE-2025-54313](https://nvd.nist.gov/vuln/detail/CVE-2025-54313)), and Pylint before 4.0.9
+loaded a pickled statistics cache that anyone able to write to a shared `PYLINT_HOME` could replace
+([CVE-2026-114608](https://access.redhat.com/security/cve/CVE-2026-114608)). Pin linter versions, lint outside
+contributions with your own configuration, and give lint jobs no AWS credentials. The companion textbook traces the
+name back to Unix lint in 1978, builds a small security linter with Python's `ast` module, and compares it with Bandit
+and Ruff ([Linters](https://book.com.puter.tips/chapters/10_web_security/chapter10.html#linters-the-first-and-cheapest-static-check)).
+
+#### Check your understanding: linters
+
+Try this question before you open the answer. A team's CI job lints every pull request, including those from
+outside contributors, with the configuration files in the pull request, and the same job holds the AWS credentials
+that deploy the agent. Which change matters most?
+
+- **A.** Add more lint rules so that the job catches more bugs
+- **B.** Switch the formatter from Black to `ruff format`
+- **C.** Run the lint job with your own pinned configuration and no AWS credentials, and deploy from a separate job
+- **D.** Turn off the linter for outside contributions to avoid false alarms
+
+```{admonition} Answer
+:class: dropdown
+**C.** The pull request's configuration can run code, and that code would see the deployment credentials. A and B change what the linter finds, not what it can reach, and D gives up the check where it matters most.
+```
+
 ### Secure development practices: NIST SP 800-218A
 
 Threat modeling finds what could go wrong; a secure development framework sets the
@@ -1457,6 +1523,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.
+- **Linters** check code and templates before a person does: a security linter catches model
+  output that reaches a shell or `eval`, and cfn-lint or TFLint catches template mistakes. Pin the
+  linters and give lint jobs no credentials, because their configuration can run code.
 - **NIST SP 800-218A** is an AI-specific profile of the Secure Software
   Development Framework: protect training data and model weights, check and trace
   data before use, and add adversarial samples. Runtime controls are out of its
