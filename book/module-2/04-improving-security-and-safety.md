@@ -3788,6 +3788,104 @@ asked to start a conversation, and why?
 **C.** Status codes describe your API to its caller. The caller's token passed the authorizer, so neither 401 nor 403 is true of the caller, and a 401 would send the client into a pointless token refresh. A 500 tells the caller the fault is on the server, and the details belong in your logs and alarms. A 201 would claim that a conversation exists when none does.
 ```
 
+### Service-to-service authentication around a Bedrock application: scoped roles, not network trust
+
+A Bedrock application is rarely one process. A chat front end calls a retriever, the retriever calls a knowledge base and a model, and a reports job reads usage data. Strong service authentication with scoped identities protects these internal APIs, so a compromised service cannot freely call others. Trust by IP address and shared passwords are weak, and logging without authentication records abuse rather than preventing it. NIST SP 800-207A describes the same change as a move from policies based on network parameters, such as IP addresses and subnets, to policies based on application and service identities ([NIST SP 800-207A](https://csrc.nist.gov/pubs/sp/800/207/a/final)).
+
+```{image} ../_static/figures/bk_s2s_identity.*
+:alt: Four panels. Step 1, a retriever that allows the 10.0.0.0/8 network accepts a search call from chat-frontend and the same call from a compromised reports service, since the address says where a request came from and not which service sent it. Step 2, chat-frontend, reports, and retriever share one secret, and the log can only say the caller held it. Step 3, an access log records the search after the documents were returned. Steps 4 to 7, scoped IAM roles, in which each service runs as its own role with temporary credentials, VPC Lattice with AWS_IAM requires a SigV4 signature and denies an unsigned anonymous call, an auth policy lets only the chat-frontend role post to the search path, and the retriever role may call Retrieve on one knowledge base and InvokeModel on one model
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### What goes wrong with addresses, shared keys, and logs
+
+A retriever that accepts any caller in the VPC also accepts the reports job once an attacker controls it, so a foothold in one service becomes access to the knowledge base behind another. A shared credential fails in the same way for a different reason. A long-term Bedrock API key, or one access key copied into several services, is a shared password: any holder can use it until it expires, and every call it signs looks the same in the logs, as the SigV4 section earlier in this chapter explains. Cloudflare learned the cost of one forgotten credential after the October 2023 Okta breach, when one service token and three service account credentials that it had failed to rotate let an attacker reach its Atlassian server ([Cloudflare](https://blog.cloudflare.com/thanksgiving-2023-security-incident)). Logging alone prevents none of this. An access log written by a service that does not authenticate its callers records the documents after they were returned and names only an address.
+
+#### One role per service, and an auth policy on every internal call
+
+On AWS, a service's identity is its IAM role, and the credentials the SDK obtains for that role are temporary and replaced automatically. Amazon VPC Lattice puts that identity in front of internal HTTP services. With the auth type AWS_IAM, every request is denied unless an auth policy allows it, and the caller's own IAM policy must allow the call too ([VPC Lattice auth policies](https://docs.aws.amazon.com/vpc-lattice/latest/ug/auth-policies.html)). The caller signs with SigV4 under the service name vpc-lattice-svcs and sends the header x-amz-content-sha256 with the value UNSIGNED-PAYLOAD, because VPC Lattice does not support payload signing ([SigV4 for VPC Lattice](https://docs.aws.amazon.com/vpc-lattice/latest/ug/sigv4-authenticated-requests.html)). Name roles in the auth policy. A statement that allows every principal with only a VPC condition is network trust again, because a caller in a connected VPC that does not sign at all is an anonymous principal, and it passes unless the policy excludes the anonymous principal type.
+
+Then scope the retriever's own role. It needs bedrock:Retrieve on one knowledge base and bedrock:InvokeModel, which also covers Converse, on the one model it uses ([inference prerequisites](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-prereq.html)). If it calls the model through an inference profile, the policy must list the profile and the foundation model in each Region the profile can route to ([inference profile prerequisites](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-prereq.html)). For agents, AgentCore Identity plays the same part, giving each agent a workload identity, as the OAuth section above shows.
+
+The setup below creates the retriever as a VPC Lattice service with AWS_IAM auth, allows only the chat-frontend role to call POST /search, and scopes the retriever's role to one knowledge base and one model. The target group, listener, and service network association are left out. An auth policy must be JSON without newlines, which `json.dumps` produces by default.
+
+```python
+import json, boto3
+
+lattice, iam = boto3.client("vpc-lattice"), boto3.client("iam")
+ACCOUNT, REGION = "111122223333", "us-east-1"
+FRONTEND_ROLE = f"arn:aws:iam::{ACCOUNT}:role/chat-frontend"
+KB_ARN = f"arn:aws:bedrock:{REGION}:{ACCOUNT}:knowledge-base/KB12345678"
+MODEL_ARNS = [f"arn:aws:bedrock:{REGION}::foundation-model/<model ID>"]  # add profile and Region ARNs if you use one
+
+# 1. The retriever is a VPC Lattice service that accepts only SigV4-signed calls allowed by its auth policy.
+svc = lattice.create_service(name="retriever", authType="AWS_IAM")
+lattice.put_auth_policy(resourceIdentifier=svc["id"], policy=json.dumps({
+    "Version": "2012-10-17",
+    "Statement": [{"Effect": "Allow", "Principal": {"AWS": [FRONTEND_ROLE]},
+                   "Action": "vpc-lattice-svcs:Invoke", "Resource": f"{svc['arn']}/*",
+                   "Condition": {"StringEquals": {"vpc-lattice-svcs:RequestMethod": "POST",
+                                                  "vpc-lattice-svcs:RequestPath": "/search"}}}]}))
+
+# 2. The caller's own role must allow the call too.
+iam.put_role_policy(RoleName="chat-frontend", PolicyName="call-retriever", PolicyDocument=json.dumps({
+    "Version": "2012-10-17",
+    "Statement": [{"Effect": "Allow", "Action": "vpc-lattice-svcs:Invoke", "Resource": f"{svc['arn']}/*"}]}))
+
+# 3. The retriever's role reaches one knowledge base and one model, nothing else.
+iam.put_role_policy(RoleName="retriever", PolicyName="search-one-kb", PolicyDocument=json.dumps({
+    "Version": "2012-10-17",
+    "Statement": [{"Effect": "Allow", "Action": "bedrock:Retrieve", "Resource": KB_ARN},
+                  {"Effect": "Allow", "Action": "bedrock:InvokeModel", "Resource": MODEL_ARNS}]}))
+print("retriever:", svc["dnsEntry"]["domainName"])
+```
+
+The chat front end signs each call with its role's credentials, and the retriever reads the verified caller from the header that VPC Lattice adds.
+
+```python
+import json, urllib.request
+import botocore.session
+from botocore.auth import SigV4Auth
+from botocore.awsrequest import AWSRequest
+
+RETRIEVER = "https://retriever-0123456789abcdef0.7d67968.vpc-lattice-svcs.us-east-1.on.aws"  # from dnsEntry
+
+def search(question, region="us-east-1"):
+    """In chat-frontend: sign the call with the role's own temporary credentials, service name vpc-lattice-svcs."""
+    body = json.dumps({"q": question})
+    req = AWSRequest(method="POST", url=RETRIEVER + "/search", data=body,
+                     headers={"Content-Type": "application/json", "x-amz-content-sha256": "UNSIGNED-PAYLOAD"})
+    req.context["payload_signing_enabled"] = False        # VPC Lattice does not support payload signing
+    SigV4Auth(botocore.session.get_session().get_credentials(), "vpc-lattice-svcs", region).add_auth(req)
+    prepped = req.prepare()
+    call = urllib.request.Request(prepped.url, data=body.encode(), headers=dict(prepped.headers), method="POST")
+    with urllib.request.urlopen(call, timeout=10) as resp:
+        return json.loads(resp.read())
+
+def caller(headers):
+    """In the retriever: VPC Lattice strips any client copy of this header and sets it after authentication."""
+    fields = dict(p.split("=", 1) for p in headers.get("x-amzn-lattice-identity", "").split(";") if "=" in p)
+    return fields.get("Principal") or "anonymous"
+```
+
+VPC Lattice strips any x-amzn-lattice-identity header a client sends and adds its own after authentication, so the retriever can log the authenticated principal ([HTTP targets](https://docs.aws.amazon.com/vpc-lattice/latest/ug/http-targets.html)). That holds only if VPC Lattice is the only way in, so the retriever's security group should accept no other traffic. VPC Lattice access logs record the same principal in callerPrincipal and give an authDeniedReason for refused calls ([access logs](https://docs.aws.amazon.com/vpc-lattice/latest/ug/monitoring-access-logs.html)), and CloudTrail records Converse and InvokeModel as management events under the retriever's role ([CloudTrail for Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html)). The companion textbook runs the same four gates with SPIFFE identities over mutual TLS ([Service-to-Service Authentication](https://book.com.puter.tips/chapters/11_network_defense/chapter11.html#service-to-service-authentication-scoped-identities-mutual-tls-and-why-network-trust-fails)).
+
+#### Check your understanding: anonymous callers on VPC Lattice
+
+Try this question before you open the answer. A retriever on VPC Lattice uses the auth type AWS_IAM with a policy that allows every principal when vpc-lattice-svcs:SourceVpc equals the application's VPC. A compromised batch job in that VPC sends unsigned requests. What happens?
+
+- **A.** They are refused, because VPC Lattice rejects every unsigned request
+- **B.** They are allowed, because an unsigned caller in a connected VPC is an anonymous principal and the policy allows every principal from that VPC
+- **C.** They are refused, because the retriever's IAM role does not allow them
+- **D.** They are allowed only for GET requests
+
+```{admonition} Answer
+:class: dropdown
+**B.** VPC Lattice treats a caller in a connected VPC that does not sign with SigV4 as an anonymous principal, and an auth policy can allow it. A policy that allows every principal on a VPC condition is network trust in IAM syntax. Name the caller's role in the policy, or add a condition that excludes the anonymous principal type. A is wrong because unsigned requests are refused only when no policy allows them. C confuses the caller with the target: the retriever's role governs what the retriever may call, not who may call it. Nothing in the policy limits the method, so D is wrong.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -4038,6 +4136,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **201 and 401 around Bedrock**: answer a new conversation with 201 and a Location, set the owner from the
   token, give missing and foreign conversations the same 404, let the JWT authorizer send 401 with a
   challenge, and never pass a Bedrock 403 or 429 straight through to callers.
+- **Service-to-service calls around Bedrock**: give each service its own IAM role, put internal APIs behind VPC
+  Lattice with AWS_IAM auth and a policy that names roles, scope each role to the knowledge base and model it
+  needs, and log the authenticated principal. An address, a shared key, or a log alone stops nothing.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.

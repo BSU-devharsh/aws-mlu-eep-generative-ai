@@ -236,6 +236,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - HTTP 201 and 401 around Bedrock: a new conversation and its Location, retries, the 401 challenge, and what
     API Gateway, AgentCore, and Bedrock answer.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Service-to-service authentication around Bedrock: why IP trust, a shared key, and logging alone
+    fail, and scoped IAM roles with VPC Lattice auth policies.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
 * - {doc}`module-2/04-improving-security-and-safety`
