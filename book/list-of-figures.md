@@ -127,6 +127,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Evasion against a Bedrock application at the edge, the guardrail, and your own
     classifiers, and where ATLAS and ATT&CK file it.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - An open-weight model on Bedrock: white-box PGD, transfer to a fine-tuned copy,
+    and the controls the attacker's copy does not have.
+* - {doc}`module-2/04-improving-security-and-safety`
   - A model API that resists extraction by returning labels, logging scores,
     and rate-limiting.
 * - {doc}`module-2/04-improving-security-and-safety`

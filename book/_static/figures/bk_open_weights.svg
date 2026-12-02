@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 840" width="1180" height="840" role="img" aria-labelledby="t d"><title id="t">An open-weight model on Bedrock: attackers can study the same weights offline</title><desc id="d">Four panels. Top left, a model behind an API answers queries only, while open weights give anyone the architecture, weights, and gradients offline. Top right, projected gradient descent steps along the gradient and projects back into the budget until the input crosses the decision boundary. Bottom left, attacks crafted on open weights transfer to a privately fine-tuned copy. Bottom right, a small adapter removes refusals, and what does not change the model.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-6a3d9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#6a3d9a"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-cloud" viewBox="0 0 100 100">
+<path d="M22 74 C8 74 4 56 18 50 C16 34 36 26 46 36 C52 20 78 22 80 42 C96 42 98 72 80 74 Z"
+ fill="url(#g-cloud)" stroke="#5b9bd5" stroke-width="2"/>
+<path d="M26 66 C20 66 18 60 22 58" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+</symbol>
+<symbol id="i-database" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M24 22 v56 a26 9 0 0 0 52 0 v-56" fill="url(#g-db)" stroke="#4f5964" stroke-width="1.2"/>
+<path d="M24 41 a26 9 0 0 0 52 0 M24 60 a26 9 0 0 0 52 0" fill="none" stroke="#5f6a76" stroke-width="1.2"/>
+<ellipse cx="50" cy="22" rx="26" ry="9" fill="#f1f3f5" stroke="#4f5964" stroke-width="1.2"/>
+<ellipse cx="50" cy="22" rx="18" ry="5" fill="#dfe4e9"/>
+</symbol>
+<symbol id="i-shield" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M50 8 L84 20 V48 C84 70 68 84 50 92 C32 84 16 70 16 48 V20 Z" fill="url(#g-green)" stroke="#1b5e20" stroke-width="1.6"/>
+<path d="M36 50 L46 60 L66 38" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</symbol>
+<symbol id="i-eye" viewBox="0 0 100 100">
+<path d="M8 50 C26 22 74 22 92 50 C74 78 26 78 8 50 Z" fill="url(#g-paper)" stroke="#2f6fae" stroke-width="3"/>
+<circle cx="50" cy="50" r="17" fill="url(#g-screen)" stroke="#0b4f9c" stroke-width="2"/>
+<circle cx="50" cy="50" r="7" fill="#0d1b2a"/><circle cx="44" cy="44" r="3.5" fill="#fff"/>
+</symbol>
+<symbol id="i-search" viewBox="0 0 100 100">
+<circle cx="42" cy="42" r="24" fill="#e3f2fd" stroke="#2f6fae" stroke-width="7"/>
+<line x1="60" y1="60" x2="86" y2="86" stroke="#5b6570" stroke-width="11" stroke-linecap="round"/>
+<path d="M30 34 a14 14 0 0 1 12 -8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-robot" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<line x1="50" y1="8" x2="50" y2="18" stroke="#5b6b7d" stroke-width="2.5"/><circle cx="50" cy="7" r="4" fill="#ff9800" stroke="#e65100"/>
+<rect x="24" y="18" width="52" height="40" rx="11" fill="url(#g-robot)" stroke="#4d5d70" stroke-width="1.4"/>
+<rect x="31" y="27" width="38" height="20" rx="7" fill="#183247"/>
+<circle cx="42" cy="37" r="4" fill="#4dd0e1"/><circle cx="58" cy="37" r="4" fill="#4dd0e1"/>
+<rect x="18" y="32" width="6" height="12" rx="2" fill="#7d8ea2"/><rect x="76" y="32" width="6" height="12" rx="2" fill="#7d8ea2"/>
+<path d="M30 92 V70 a8 8 0 0 1 8 -8 h24 a8 8 0 0 1 8 8 V92 Z" fill="url(#g-robot)" stroke="#4d5d70" stroke-width="1.4"/>
+<rect x="40" y="70" width="20" height="10" rx="2" fill="#183247"/><circle cx="45" cy="75" r="1.8" fill="#8fd16a"/><circle cx="55" cy="75" r="1.8" fill="#ff7043"/>
+</symbol>
+<symbol id="i-chip" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="24" y="24" width="52" height="52" rx="4" fill="#2f353d" stroke="#14181d" stroke-width="1.4"/>
+<rect x="34" y="34" width="32" height="32" rx="2" fill="#4a5361"/><text x="50" y="55" font-size="12" text-anchor="middle" fill="#cfd8e3" font-family="Helvetica,Arial,sans-serif" font-weight="bold">CPU</text>
+<rect x="30" y="14" width="4" height="10" fill="#c9a227"/><rect x="30" y="76" width="4" height="10" fill="#c9a227"/><rect x="14" y="30" width="10" height="4" fill="#c9a227"/><rect x="76" y="30" width="10" height="4" fill="#c9a227"/><rect x="39" y="14" width="4" height="10" fill="#c9a227"/><rect x="39" y="76" width="4" height="10" fill="#c9a227"/><rect x="14" y="39" width="10" height="4" fill="#c9a227"/><rect x="76" y="39" width="10" height="4" fill="#c9a227"/><rect x="48" y="14" width="4" height="10" fill="#c9a227"/><rect x="48" y="76" width="4" height="10" fill="#c9a227"/><rect x="14" y="48" width="10" height="4" fill="#c9a227"/><rect x="76" y="48" width="10" height="4" fill="#c9a227"/><rect x="57" y="14" width="4" height="10" fill="#c9a227"/><rect x="57" y="76" width="4" height="10" fill="#c9a227"/><rect x="14" y="57" width="10" height="4" fill="#c9a227"/><rect x="76" y="57" width="10" height="4" fill="#c9a227"/><rect x="66" y="14" width="4" height="10" fill="#c9a227"/><rect x="66" y="76" width="4" height="10" fill="#c9a227"/><rect x="14" y="66" width="10" height="4" fill="#c9a227"/><rect x="76" y="66" width="10" height="4" fill="#c9a227"/></symbol>
+</defs>
+<rect width="1180" height="840" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">An open-weight model on Bedrock: attackers can study the same weights offline</text>
+<rect x="18.0" y="52.0" width="572.0" height="380.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Same weights on Bedrock and on Hugging Face</text>
+<g class="st s1"><rect x="40.0" y="100.0" width="258.0" height="290.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s1"><use href="#i-cloud" x="142.0" y="115.0" width="54" height="54"/></g>
+<g class="st s1"><text x="169.0" y="196.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">Bedrock: amazon.ergo-1.0</text></g>
+<g class="st s1"><text x="58.0" y="232.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Converse and InvokeModel</text></g>
+<g class="st s1"><text x="58.0" y="266.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Guardrails, quotas, IAM</text></g>
+<g class="st s1"><text x="58.0" y="300.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">invocation logs</text></g>
+<g class="st s1"><text x="58.0" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">no gradients from the API</text></g>
+<g class="st s1"><rect x="316.0" y="100.0" width="258.0" height="290.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
+<g class="st s1"><use href="#i-database" x="418.0" y="115.0" width="54" height="54"/></g>
+<g class="st s1"><text x="445.0" y="196.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="middle">Hugging Face: Amazon-FMR/Ergo</text></g>
+<g class="st s1"><text x="334.0" y="232.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">download 626 GB at 4 bits</text></g>
+<g class="st s1"><text x="334.0" y="266.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">or 2.22 TB at 16 bits</text></g>
+<g class="st s1"><text x="334.0" y="300.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">gradients for any input</text></g>
+<g class="st s1"><text x="334.0" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">offline, unlimited, unseen</text></g>
+<rect x="608.0" y="52.0" width="554.0" height="380.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="626.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">White-box PGD crafts the evasion directly</text>
+<g class="st s2"><rect x="640.0" y="146.0" width="200.0" height="200.0" rx="2" fill="#eef3fb" fill-opacity="1" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="6 4"/></g>
+<g class="st s2"><text x="640.0" y="368.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="start">budget 0.15 per feature</text></g>
+<g class="st s2"><polyline points="790,118 804,180 814,240 824,300 838,376" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-dasharray="7 5"/></g>
+<g class="st s2"><text x="850.0" y="380.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="start">decision boundary</text></g>
+<g class="st s2"><path d="M740.0 246.0 L766.0 222.0" fill="none" stroke="#6a3d9a" stroke-width="2" marker-end="url(#a-6a3d9a)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M766.0 222.0 L788.0 258.0" fill="none" stroke="#6a3d9a" stroke-width="2" marker-end="url(#a-6a3d9a)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M788.0 258.0 L810.0 226.0" fill="none" stroke="#6a3d9a" stroke-width="2" marker-end="url(#a-6a3d9a)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M810.0 226.0 L830.0 262.0" fill="none" stroke="#6a3d9a" stroke-width="2" marker-end="url(#a-6a3d9a)" stroke-linejoin="round"/></g>
+<g class="st s2"><circle cx="740" cy="246" r="6" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2.4"/></g>
+<g class="st s2"><text x="732.0" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">caught</text></g>
+<g class="st s2"><circle cx="830" cy="262" r="6" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="2"/></g>
+<g class="st s2"><text x="852.0" y="266.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6a3d9a" font-weight="bold" text-anchor="start">missed</text></g>
+<g class="st s2"><text x="968.0" y="140.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Each step follows the sign</text></g>
+<g class="st s2"><text x="968.0" y="158.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">of the loss gradient, then</text></g>
+<g class="st s2"><text x="968.0" y="176.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">clips back into the budget.</text></g>
+<g class="st s2"><text x="968.0" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">It needs the weights:</text></g>
+<g class="st s2"><text x="968.0" y="230.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">a gradient comes only</text></g>
+<g class="st s2"><text x="968.0" y="248.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">from white-box access.</text></g>
+<g class="st s2"><text x="626.0" y="410.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">Madry and colleagues (2018) made PGD the standard white-box attack.</text></g>
+<rect x="18.0" y="448.0" width="572.0" height="374.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="36.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">The open model is a substitute for transfer attacks</text>
+<g class="st s3"><text x="40.0" y="506.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">A custom model fine-tuned from open weights serves labels only.</text></g>
+<g class="st s3"><text x="40.0" y="545.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">no weights: 100 random queries</text></g>
+<g class="st s3"><text x="40.0" y="563.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">30,000 queries</text></g>
+<g class="st s3"><rect x="290.0" y="532.0" width="71.3" height="26.0" rx="3" fill="#52606d" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
+<g class="st s3"><text x="369.3" y="550.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">0.31</text></g>
+<g class="st s3"><text x="40.0" y="597.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">PGD on the open weights</text></g>
+<g class="st s3"><text x="40.0" y="615.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">300 queries</text></g>
+<g class="st s3"><rect x="290.0" y="584.0" width="190.9" height="26.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s3"><text x="488.9" y="602.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">0.83</text></g>
+<g class="st s3"><text x="40.0" y="649.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">PGD on the private copy itself</text></g>
+<g class="st s3"><text x="40.0" y="667.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">if it leaked</text></g>
+<g class="st s3"><rect x="290.0" y="636.0" width="193.2" height="26.0" rx="3" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="1"/></g>
+<g class="st s3"><text x="491.2" y="654.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">0.84</text></g>
+<g class="st s3"><text x="40.0" y="701.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">open-weight PGD, copy in float16</text></g>
+<g class="st s3"><text x="40.0" y="719.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">other hardware</text></g>
+<g class="st s3"><rect x="290.0" y="688.0" width="190.9" height="26.0" rx="3" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s3"><text x="488.9" y="706.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">0.83</text></g>
+<g class="st s3"><text x="40.0" y="752.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">Share of 300 caught malicious inputs that evade, budget 0.15.</text></g>
+<g class="st s3"><text x="40.0" y="776.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">A fine-tuned copy keeps most of the open weights, so evasions</text></g>
+<g class="st s3"><text x="40.0" y="794.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">found offline work against it on the first query.</text></g>
+<rect x="608.0" y="448.0" width="554.0" height="374.0" rx="12" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="626.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">What to do with an open-weight model on Bedrock</text>
+<g class="st s4"><use href="#i-shield" x="635.0" y="499.0" width="34" height="34"/></g>
+<g class="st s4"><text x="682.0" y="510.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Put Guardrails and your own checks in front;</text></g>
+<g class="st s4"><text x="682.0" y="528.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">do not rely on the model&#x27;s refusals alone</text></g>
+<g class="st s4"><use href="#i-eye" x="635.0" y="561.0" width="34" height="34"/></g>
+<g class="st s4"><text x="682.0" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Assume prompts were tuned offline on the same</text></g>
+<g class="st s4"><text x="682.0" y="590.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">weights, and watch for odd inputs in logs</text></g>
+<g class="st s4"><use href="#i-search" x="635.0" y="623.0" width="34" height="34"/></g>
+<g class="st s4"><text x="682.0" y="634.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Red-team with the open weights yourself:</text></g>
+<g class="st s4"><text x="682.0" y="652.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">white-box evaluations are allowed to you too</text></g>
+<g class="st s4"><use href="#i-robot" x="635.0" y="685.0" width="34" height="34"/></g>
+<g class="st s4"><text x="682.0" y="696.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">A custom model fine-tuned from open weights</text></g>
+<g class="st s4"><text x="682.0" y="714.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">inherits attacks found on the base</text></g>
+<g class="st s4"><use href="#i-chip" x="635.0" y="747.0" width="34" height="34"/></g>
+<g class="st s4"><text x="682.0" y="758.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Hardware, data rights, and copies do not</text></g>
+<g class="st s4"><text x="682.0" y="776.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">change what the weights compute</text></g>
+<g class="st s1"><circle cx="562" cy="80" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="562.0" y="84.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="1132" cy="80" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="1132.0" y="84.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="562" cy="476" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="562.0" y="480.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1132" cy="476" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1132.0" y="480.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+</svg>

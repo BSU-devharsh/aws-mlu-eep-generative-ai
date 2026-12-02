@@ -485,6 +485,126 @@ Try this question before you open the answer. An agent fetches a web page with a
 **B.** The Converse guardrail evaluates the conversation's text, but not tool results, tool definitions, or tool inputs, so an indirect prompt injection that arrives through a tool slips past it. A and C are false, and D misstates the cause: the model never saw a guardrail verdict on that content because none was computed.
 ```
 
+#### Open-weight models: the attacker has the same weights
+
+Many models on Bedrock have open weights, which anyone can download and run: gpt-oss, Gemma, Llama, Mistral, and Qwen models among them, and since December 1, 2026, Amazon Ergo-1.0, a mixture-of-experts model with 1.1 trillion parameters, 55 billion active for each token, whose weights are on Hugging Face as well as on Bedrock ([Amazon Ergo-1.0 model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html); [Amazon-FMR/Ergo](https://huggingface.co/Amazon-FMR/Ergo)). Open weights give anyone white-box access, so gradient-based attacks such as projected gradient descent (PGD) {cite}`madry2018towards` can craft evasions directly, and the model also becomes a substitute for transfer attacks against the copy you call. Gradient-searched jailbreak suffixes found on open models have transferred to closed ones {cite}`zou2023universal`. Hardware differences, data rights, and copying don't change the model in these ways: other hardware or precision computes essentially the same function, a license limits who may use the weights but not what they compute, and every copy is the same model.
+
+```{image} ../_static/figures/bk_open_weights.*
+:alt: Four panels. Step 1, the same model on Bedrock as amazon.ergo-1.0, reached through Converse and InvokeModel with Guardrails, quotas, IAM, and invocation logs and no gradients from the API, and on Hugging Face as Amazon-FMR/Ergo, a 626 GB download at 4 bits or 2.22 TB at 16 bits, with gradients for any input, offline, unlimited, and unseen. Step 2, PGD steps along the sign of the loss gradient and clips back into a budget of 0.15 per feature until a caught input crosses the decision boundary. Step 3, a custom model fine-tuned from open weights serves labels only, and 100 random queries a sample evade on 0.31 of 300 caught inputs, PGD on the open weights with 300 queries on 0.83, PGD on the private copy on 0.84, and the open-weight attack against a float16 copy on 0.83. Step 4, put Guardrails and your own checks in front, assume prompts were tuned offline, red-team with the open weights yourself, expect a model fine-tuned from open weights to inherit attacks found on the base, and note that hardware, data rights, and copies do not change what the weights compute
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+Your Bedrock endpoint keeps its controls: Guardrails, quotas, IAM, and invocation logs, and no one can compute gradients through the API. What changes is where the attacker prepares. With the weights on their own hardware, they can search for inputs that work offline, without limits and unseen, and send only the finished attack. Fine-tuning goes further on their copy: Lermen and colleagues used LoRA on one GPU, for less than 200 US dollars per model, to undo the safety training of Llama 2-Chat 70B, which then refused about 1 percent of harmful requests {cite}`lermen2024lora`. That cannot change the model your endpoint serves, but it means the model's refusals protect only the copies that nobody has retrained. OpenAI tested this worst case before releasing gpt-oss by fine-tuning gpt-oss-120b adversarially {cite}`openai2025gptoss`, and the National Telecommunications and Information Administration (NTIA) noted that developers cannot rescind access to weights once they are downloaded {cite}`ntia2024openweights`.
+
+The same holds for models you build. Custom Model Import brings a model you fine-tuned elsewhere into Bedrock; the fine-tuned pattern keeps the base model's configuration, and supported architectures include Llama, Mistral, Mixtral, Qwen, and GPT-OSS ([Custom Model Import](https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization-import-model.html)). A model fine-tuned from public weights stays close to them, so an attacker can use the public base as a substitute. The code below shows this with a small detector.
+
+```python
+# A vendor releases a detector's weights; you fine-tune a private copy, as you would before importing it
+# into Bedrock, and serve only labels. PGD on the public weights still finds evasions for your copy.
+import numpy as np
+
+rng = np.random.default_rng(7)
+d, h = 100, 32
+u = rng.normal(size=d) / np.sqrt(d) * 2
+sig = lambda z: 0.5 * (1 + np.tanh(z / 2))                    # the logistic function, without overflow
+rule = lambda X, t: ((X @ u + 0.5 * X[:, 0] * X[:, 1]) > t).astype(float)    # 1 = malicious
+
+def init():
+    return [rng.normal(scale=0.1, size=(d, h)), np.zeros(h), rng.normal(scale=0.3, size=h), 0.0]
+
+def forward(P, X):
+    W1, b1, w2, b2 = P
+    H = np.maximum(0, X @ W1 + b1)
+    return H, H @ w2 + b2                                     # hidden layer and logit
+
+def train(P, X, y, steps, lr=0.5):
+    W1, b1, w2, b2 = [np.copy(p) for p in P]
+    for _ in range(steps):
+        H, z = forward((W1, b1, w2, b2), X)
+        g = (sig(z) - y) / len(y); gH = np.outer(g, w2) * (H > 0)
+        w2 = w2 - lr * (H.T @ g); b2 = b2 - lr * g.sum()
+        W1 = W1 - lr * (X.T @ gH); b1 = b1 - lr * gH.sum(0)
+    return [W1, b1, w2, b2]
+
+def pgd(P, X, eps, steps=20):
+    """Push malicious inputs toward the benign side, then project back into the L-infinity budget."""
+    Xa = X.copy()
+    for _ in range(steps):
+        H, z = forward(P, Xa)
+        grad = (np.outer(sig(z) - 1, P[2]) * (H > 0)) @ P[0].T
+        Xa = np.clip(Xa + eps / 8 * np.sign(grad), X - eps, X + eps)
+    return Xa
+
+label = lambda P, X: (forward(P, X)[1] > 0).astype(float)
+
+# 1. The vendor trains and releases a detector; you fine-tune a private copy on your own traffic.
+Xv = rng.normal(size=(4000, d)); vendor = train(init(), Xv, rule(Xv, 0.5), 1500)
+Xb = rng.normal(size=(1500, d)); mine = train(vendor, Xb, rule(Xb, 0.8), 300, lr=0.2)
+Xt = rng.normal(size=(4000, d)); yt = rule(Xt, 0.8)
+print(f"accuracy on your traffic: vendor model {np.mean(label(vendor, Xt) == yt):.3f}, "
+      f"your private copy {np.mean(label(mine, Xt) == yt):.3f}")
+mal = Xt[(yt == 1) & (label(mine, Xt) == 1)][:300]           # malicious inputs your model catches
+
+# 2. Three attackers, each with an L-infinity budget of 0.15, want your model to say benign.
+eps, tries, hit = 0.15, 100, np.zeros(len(mal), bool)
+for _ in range(tries):                                        # no weights: random changes, label queries
+    hit |= label(mine, mal + eps * rng.choice([-1, 1], size=mal.shape)) == 0
+moved = pgd(vendor, mal, eps)                                 # open weights: PGD offline, then one query
+rows = [(f"no weights, {tries} random queries a sample ({tries * len(mal):,} queries)", hit.mean()),
+        (f"PGD on the open vendor weights ({len(mal)} queries)", np.mean(label(mine, moved) == 0)),
+        ("PGD on your own weights, if they leaked", np.mean(label(mine, pgd(mine, mal, eps)) == 0))]
+half = [np.asarray(p, dtype=np.float16) for p in mine]        # the same weights on other hardware
+rows.append(("vendor-weight PGD against your model in float16",
+             np.mean(label(half, moved.astype(np.float16)) == 0)))
+print(f"\nevasion of your label-only endpoint, {len(mal)} malicious inputs, budget {eps}")
+for what, rate in rows:
+    print(f"  {what:<62s}{rate:.2f}")
+```
+
+```text
+accuracy on your traffic: vendor model 0.916, your private copy 0.933
+
+evasion of your label-only endpoint, 300 malicious inputs, budget 0.15
+  no weights, 100 random queries a sample (30,000 queries)      0.31
+  PGD on the open vendor weights (300 queries)                  0.83
+  PGD on your own weights, if they leaked                       0.84
+  vendor-weight PGD against your model in float16               0.83
+```
+
+Your private copy is more accurate on your traffic than the public model, but it keeps the public model's weaknesses. Without weights, 30,000 random queries make 31 percent of the 300 caught inputs evade. With the public weights, PGD runs offline and needs one query per input, and 83 percent evade, close to the 84 percent that PGD on your own weights would reach. Running your model in float16 changes nothing. The companion textbook adds a low-rank adapter that removes a model's refusals and covers the release debate in more depth ([Open Weights: White-Box Access for Every Attacker](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#open-weights-white-box-access-for-every-attacker)).
+
+Defend an open-weight deployment with controls the attacker's copy does not have. Put Guardrails or ApplyGuardrail checks on inputs and outputs, and do not rely on the model's refusals alone. Assume that inputs were tuned offline on the same weights, and watch invocation logs for unusual ones. Red-team with the open weights yourself, since white-box evaluation is open to you too. And for a classifier you fine-tune from public weights, test it against PGD on the public base before you import it.
+
+#### Check your understanding: open weights
+
+Try this question before you open the answer. Why do open weights make evasion attacks on a model easier?
+
+- **A.** The weights run on different hardware, which changes the decision boundary
+- **B.** The training data carries disputed rights
+- **C.** Every copy of the weights drifts away from the original
+- **D.** Anyone gets white-box access, so gradient-based attacks such as PGD craft evasions directly, and the model becomes a substitute for transfer attacks
+
+```{admonition} Answer
+:class: dropdown
+**D.** Open weights hand every attacker the architecture, the weights, and the gradients. Hardware differences (A), data rights (B), and copying (C) don't change the model in these ways: a copy on other hardware computes essentially the same function, and a license limits use, not computation.
+```
+
+#### Check your understanding: fine-tuned imports
+
+Try this question before you open the answer. You fine-tune a public Llama model on your own data and bring it into Bedrock with Custom Model Import, serving only labels. An attacker has never queried your model. How can they still prepare an evasion?
+
+- **A.** They cannot, because Bedrock hides the model's weights
+- **B.** They run PGD on the public base model offline and send the result, because your fine-tuned copy stays close to the public weights
+- **C.** They download your imported model from Bedrock
+- **D.** They use Bedrock's invocation logs to read your gradients
+
+```{admonition} Answer
+:class: dropdown
+**B.** A fine-tuned model keeps most of its base weights, so evasions crafted on the public base transfer; in the demo they reach 83 percent against 84 for a white-box attack on the private copy. Bedrock does hide your weights (A), but the public base is enough. Other accounts cannot download your imported model (C), and logs hold requests and responses, not gradients (D).
+```
+
 ### Designing a model API that resists extraction
 
 Model extraction copies a model by querying it, so what your API returns decides how cheap the copy is. A worked question in the cybersecurity textbook asks which design choice makes extraction harder: full logits for debugging, explanations that list every feature's exact weight, internal embeddings with each answer, or labels rather than full probability scores. The answer is labels, because less output detail gives the attacker less signal per query. That textbook measures the difference on a toy model, where exact feature weights gave the model away in one query and labels alone needed about a thousand ([model extraction versus model inversion](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#model-extraction-versus-model-inversion-stealing-the-model-or-its-data)). On Amazon Bedrock the extra detail is often one setting away.
@@ -4113,6 +4233,10 @@ The points below summarize the attacks and defenses in this chapter.
 - **Evasion** makes a filter see something different from what the model or API
   receives: decode before AWS WAF matches, run ApplyGuardrail on tool results, and
   test your own classifiers against crafted inputs.
+- **Open weights** give every attacker white-box access: PGD crafts evasions
+  directly, the public model is a substitute for transfer attacks on your hosted or
+  imported copy, and fine-tuning strips refusals from downloaded copies. Defend
+  with Guardrails, logs, and your own white-box red-teaming, not refusals alone.
 - **Rank exposures, not just CVEs**: reachability, exploitation evidence, and what an
   asset leads to decide what to fix first, and some of the worst exposures, such as a
   leaked key, have no CVE. **Watch identities** too: GuardDuty AI Protection baselines

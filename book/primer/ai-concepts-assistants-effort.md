@@ -517,7 +517,7 @@ changed during 2026 alone. Vendor claims about benchmarks are the vendors' own.
 Check each provider's current documentation before relying on a detail here.
 ```
 
-```{list-table} Major assistants and model families (mid-October 2026)
+```{list-table} Major assistants and model families (mid-October 2026, with Amazon Ergo added in December 2026)
 :header-rows: 1
 :widths: 13 19 26 24 18
 
@@ -553,9 +553,9 @@ Check each provider's current documentation before relying on a detail here.
   - Yes, Mistral 3 family and Devstral 2
 * - Amazon
   - Amazon Quick, Kiro
-  - Amazon Nova 2 models, plus models from other providers
-  - Closed
-  - Yes (Nova)
+  - Amazon Ergo-1.0, Amazon Nova 2 models, plus models from other providers
+  - Nova closed; Ergo open weights (Amazon Ergo Open-Weights License)
+  - Yes (Ergo and Nova)
 * - DeepSeek
   - DeepSeek app
   - DeepSeek V4 family
@@ -803,6 +803,13 @@ as Bedrock) were reorganized in 2025 and 2026:
   ([Amazon](https://www.aboutamazon.com/news/aws/aws-agentic-ai-amazon-bedrock-nova-models);
   [eWeek](https://www.eweek.com/news/amazon-nova-ai-overhaul/);
   [AWS, Bedrock model lifecycle](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html)).
+- **Amazon Ergo-1.0**, released on December 1, 2026, is Amazon's first open-weight
+  model, built for agentic coding and professional work. It is a mixture-of-experts
+  model with 1.1 trillion parameters, 55 billion of them active for each token, and a
+  context window of 1 million tokens. It runs on Bedrock as `amazon.ergo-1.0`, and its
+  weights are on Hugging Face under the Amazon Ergo Open-Weights License
+  ([AWS, Ergo-1.0 model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html);
+  [Hugging Face](https://huggingface.co/Amazon-FMR/Ergo)).
 
 ### DeepSeek and Qwen: open-weight models from China
 
