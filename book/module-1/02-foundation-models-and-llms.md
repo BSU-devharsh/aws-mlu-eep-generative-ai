@@ -592,6 +592,136 @@ like Titan Text Embeddings (encoder-style, understanding) and a *generative* mod
 like Amazon Nova (decoder-style, generation) maps onto the flavors above.
 ```
 
+## Architecture families and what they cost to run
+
+The transformer is one of several neural network families, and the others still matter. They power embedding and image models, one of them sits inside every transformer block, and new ones compete to make long context cheaper. Knowing them helps you read a model card, size a deployment, and judge a claim that a new model runs faster.
+
+```{image} ../_static/figures/bk_arch_map.*
+:alt: Four panels. Step 1, machine learning contains deep learning, which contains transformers, which contain large language models; a typical machine learning model learns one task from labeled data, while an LLM predicts the next token, learns from huge unlabeled text, and is adapted by prompt, RAG, or PEFT. Step 2, nine architecture families, each with how it works and one security link. Step 3, on a log scale, attention compares 1 million pairs at 1,000 tokens and 1 trillion at 1 million tokens, while a state space model updates 16,000 and 16 million numbers. Step 4, six mixture-of-experts models with total and active parameters, from Amazon Ergo-1.0 at 1,106 billion with 55 billion active to gpt-oss-120b at 117 billion with 5.1 billion active
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+```{list-table} Neural network families
+:header-rows: 1
+:widths: 20 30 25 25
+
+* - Family
+  - How it processes input
+  - Where you meet it
+  - Defining papers
+* - Multilayer perceptron (MLP)
+  - Layers of weighted sums and nonlinear functions, trained by backpropagation
+  - The feed-forward half of every transformer block, and tabular scoring models
+  - [Rumelhart, Hinton, and Williams, 1986](https://doi.org/10.1038/323533a0)
+* - Autoencoder and variational autoencoder (VAE)
+  - Compresses the input to a small code and rebuilds it
+  - Anomaly detection on logs and metrics, where a high rebuild error flags something unusual
+  - [Kingma and Welling, 2014](https://arxiv.org/abs/1312.6114)
+* - Recurrent networks: RNN, LSTM, and GRU
+  - Reads a sequence one step at a time and carries a hidden state
+  - Older translation and log models, and the step-by-step processing that transformers replaced
+  - [Hochreiter and Schmidhuber, 1997](https://doi.org/10.1162/neco.1997.9.8.1735); [Cho and colleagues, 2014](https://doi.org/10.3115/v1/D14-1179)
+* - Transformer
+  - Attention lets every token weigh every other token
+  - Encoder-style embedding models and decoder-style chat models, as described above
+  - {cite}`vaswani2017attention`
+* - Mixture of experts (MoE)
+  - A router sends each token to a few of many expert networks
+  - Amazon Ergo-1.0 and OpenAI's gpt-oss-120b on Bedrock
+  - [Shazeer and colleagues, 2017](https://arxiv.org/abs/1701.06538)
+* - Convolutional network and vision transformer (ViT)
+  - Learned filters slide over an image, or the image is cut into patches for attention
+  - Image classifiers and the vision encoders of multimodal models
+  - [He and colleagues, 2016](https://doi.org/10.1109/CVPR.2016.90); [Dosovitskiy and colleagues, 2021](https://arxiv.org/abs/2010.11929)
+* - Graph neural network (GNN)
+  - Each node updates itself from messages its neighbors send
+  - Fraud and recommendation graphs; [Amazon Neptune ML](https://docs.aws.amazon.com/neptune/latest/userguide/machine-learning.html) trains GNNs on graph data
+  - [Kipf and Welling, 2017](https://arxiv.org/abs/1609.02907)
+* - Generative adversarial network (GAN) and diffusion model
+  - A generator learns against a discriminator, or a model learns to remove noise step by step
+  - Image generation; diffusion transformers replace the older U-Net backbone
+  - [Goodfellow and colleagues, 2014](https://arxiv.org/abs/1406.2661); [Ho, Jain, and Abbeel, 2020](https://arxiv.org/abs/2006.11239); [Peebles and Xie, 2023](https://doi.org/10.1109/ICCV51070.2023.00387)
+* - State space model (SSM) and linear recurrences: Mamba, RWKV, and Hyena
+  - A fixed-size state updated once per token, or long convolutions, in place of attention over all pairs
+  - Research and long-sequence models
+  - [Gu and Dao, 2023](https://arxiv.org/abs/2312.00752); [Peng and colleagues, 2023](https://doi.org/10.18653/v1/2023.findings-emnlp.936); [Poli and colleagues, 2023](https://proceedings.mlr.press/v202/poli23a.html)
+```
+
+Two costs explain why the families keep changing. Attention compares every token with every other token, so its work per layer grows with the square of the context. Serving also keeps a key-value (KV) cache of earlier tokens, which grows with the context and competes with the weights for GPU memory, as the hardware section above described. State space models keep a fixed-size state instead. Mamba scales linearly in sequence length and generates text with five times the throughput of transformers of similar size ([Gu and Dao](https://arxiv.org/abs/2312.00752)), and RWKV trains like a transformer but runs like a recurrent network, with constant compute and memory per token ([Peng and colleagues](https://doi.org/10.18653/v1/2023.findings-emnlp.936)).
+
+### Sizing a mixture-of-experts model
+
+A mixture-of-experts model routes each token to a few of its experts, so the compute per token follows the active parameters, while memory and download size follow the total, because every expert must be loaded. Amazon Ergo-1.0 holds 1.1 trillion parameters with 55 billion active per token ([Ergo-1.0 model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html)). DeepSeek-V4-Flash holds 284 billion with 13 billion active ([DeepSeek-V4 model card](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro)), and gpt-oss-120b holds 116.8 billion with 5.1 billion active ([gpt-oss model card](https://arxiv.org/abs/2508.10925)). The code below computes the weight memory at 16 and 4 bits, how many 80 GB GPUs those weights alone fill, and the operations per token, about two for each active parameter.
+
+```python
+import math
+
+GPU_GB = 80                       # one NVIDIA H100
+MODELS = {                        # published billions of parameters: total, active per token
+    "Amazon Ergo-1.0": (1105.6, 55),
+    "DeepSeek-V4-Flash": (284, 13),
+    "gpt-oss-120b": (116.8, 5.1),
+}
+
+def moe_footprint(total_b, active_b, bits):
+    """Weights only: memory follows the total, compute per token follows the active parameters."""
+    weights_gb = total_b * bits / 8
+    return weights_gb, math.ceil(weights_gb / GPU_GB), 2 * active_b
+
+for name, (total, active) in MODELS.items():
+    for bits in (16, 4):
+        gb, gpus, gflops = moe_footprint(total, active, bits)
+        print(f"{name:<18}{bits:>3} bits {gb:>6,.0f} GB, {gpus:>2} x 80 GB GPUs, "
+              f"{gflops:>4.0f} GFLOPs a token ({active / total:.1%} active)")
+
+# Attention compares every pair of tokens; a state space model updates a fixed state once per token
+for n in (1_000, 1_000_000):
+    print(f"{n:>9,} tokens: attention {n * n:>17,} pairs, SSM {n * 16:>10,} updates a channel")
+```
+
+```text
+Amazon Ergo-1.0    16 bits  2,211 GB, 28 x 80 GB GPUs,  110 GFLOPs a token (5.0% active)
+Amazon Ergo-1.0     4 bits    553 GB,  7 x 80 GB GPUs,  110 GFLOPs a token (5.0% active)
+DeepSeek-V4-Flash  16 bits    568 GB,  8 x 80 GB GPUs,   26 GFLOPs a token (4.6% active)
+DeepSeek-V4-Flash   4 bits    142 GB,  2 x 80 GB GPUs,   26 GFLOPs a token (4.6% active)
+gpt-oss-120b       16 bits    234 GB,  3 x 80 GB GPUs,   10 GFLOPs a token (4.4% active)
+gpt-oss-120b        4 bits     58 GB,  1 x 80 GB GPUs,   10 GFLOPs a token (4.4% active)
+    1,000 tokens: attention         1,000,000 pairs, SSM     16,000 updates a channel
+1,000,000 tokens: attention 1,000,000,000,000 pairs, SSM 16,000,000 updates a channel
+```
+
+On Bedrock you do not provision this memory. You call the model by its ID and pay per token, $1 per million input tokens and $3 per million output tokens for Ergo-1.0 in the global cross-Region profile, according to its model card. The total matters when you run open weights yourself: at 4 bits, Ergo-1.0's weights still fill seven 80 GB GPUs before any KV cache, while gpt-oss-120b fits on one. Each Ergo-1.0 token, though, costs about 110 billion operations, close to a dense 55-billion-parameter model, which is how a trillion-parameter model can still answer quickly. A capacity plan that counts only active parameters underestimates memory, and one that counts only the total overestimates the cost of each token. Routing also adds a shared resource. When experts have limited buffers, queries in the same batch change each other's routing, and researchers showed in a toy setting that one user's queries could change another user's output ([Hayes, Shumailov, and Yona](https://arxiv.org/abs/2402.05526)). If you serve a mixture-of-experts model yourself, ask how your serving stack handles expert capacity. The companion textbook ties each family to its attacks and adds a per-layer parameter count ([Machine Learning, Large Language Models, and the Architecture Families](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#machine-learning-large-language-models-and-the-architecture-families)).
+
+### Check your understanding: mixture-of-experts sizing
+
+Try this question before you open the answer. A mixture-of-experts model has 1.1 trillion parameters, of which 55 billion are active for each token. Which statement is right?
+
+- **A.** Its weights need only about 28 GB at 4 bits
+- **B.** Its weights need about 553 GB at 4 bits, but each token costs about as much compute as a dense 55-billion-parameter model
+- **C.** Each token costs as much compute as a dense 1.1-trillion-parameter model
+- **D.** A mixture of experts cuts memory and compute by the same factor
+
+```{admonition} Answer
+:class: dropdown
+**B.** Every expert must be loaded, so 1,105.6 billion parameters at half a byte each take about 553 GB, while each token uses only the 55 billion active parameters, about 110 billion operations. Option A counts only the active parameters, C counts every parameter as active, and D ignores that memory follows the total while compute follows the active part.
+```
+
+### Check your understanding: attention and state space models
+
+Try this question before you open the answer. Why does attention grow costly as the context reaches a million tokens?
+
+- **A.** It stores its weights in more bits than other models
+- **B.** It reads tokens one at a time, like a recurrent network
+- **C.** It compares every pair of tokens, so its work per layer grows with the square of the context, while a state space model updates a fixed-size state once per token
+- **D.** It cannot run on GPUs
+
+```{admonition} Answer
+:class: dropdown
+**C.** At 1 million tokens attention compares a trillion pairs in each layer, while a state space model with a 16-number state per channel updates 16 million numbers. Precision (A) is a separate choice, transformers process tokens in parallel rather than one at a time (B), and they run on GPUs (D).
+```
+
 ## Challenges and limitations of LLMs
 
 Powerful as they are, LLMs have real limits. Designing responsibly, the focus of
@@ -666,6 +796,12 @@ The points below summarize how foundation models are built, run, and trusted.
   token, processes input in parallel, and learns through self-supervision.
 - **Encoder-only** models excel at understanding, **decoder-only** at generation,
   and **encoder-decoder** at sequence-to-sequence tasks.
+- Beyond the transformer, neural networks come in families: MLPs, autoencoders,
+  recurrent, convolutional, graph, generative, and **state space models**, whose
+  cost grows linearly with the context while attention's grows with its square.
+  A **mixture-of-experts** model needs memory for its total parameters but
+  computes with its active ones: Ergo-1.0 needs about 553 GB at 4 bits, yet each
+  token costs about 110 GFLOPs.
 - LLMs are limited by reliability, bias, the context window, IP and privacy
   risks, cost, and environmental impact, all of which motivate later modules.
 - Models learn by gradient descent on a **loss**; the **learning rate** sets the
