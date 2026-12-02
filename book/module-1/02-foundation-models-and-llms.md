@@ -381,6 +381,8 @@ scratch each time. That is why the number and capability of LLMs has grown so
 quickly over the past several years: progress on the base model lifts every task
 at once.
 
+Chat models add a stage between pretraining and your own adaptation. Their providers post-train the base model, for example by supervised fine-tuning on example conversations and by reinforcement learning from human feedback (RLHF), in which people rank model answers and the model learns to prefer the higher-ranked ones {cite}`ouyang2022training`. That is why chat models follow instructions rather than merely continuing your text.
+
 ## Adapting a model cheaply: PEFT, LoRA, and QLoRA
 
 Light fine-tuning usually means **parameter-efficient fine-tuning (PEFT)**, a broad family of techniques, which includes LoRA and QLoRA, that adapts a large pretrained model to new tasks by updating only a tiny fraction of its parameters while the vast majority of the base model stays frozen. Hugging Face's peft library popularized the name and implements dozens of these methods ([PEFT documentation](https://huggingface.co/docs/peft/index)). Low-Rank Adaptation (LoRA) freezes each chosen weight matrix and trains two thin matrices beside it, whose product can later be added into the original {cite}`hu2022lora`. QLoRA quantizes the frozen base model to 4 bits and trains LoRA adapters on top, so large models can be fine-tuned on modest hardware {cite}`dettmers2023qlora`. In one line, QLoRA is LoRA fine-tuning applied to a quantized base model to cut memory use.
@@ -649,6 +651,8 @@ The transformer is one of several neural network families, and the others still 
   - [Gu and Dao, 2023](https://arxiv.org/abs/2312.00752); [Peng and colleagues, 2023](https://doi.org/10.18653/v1/2023.findings-emnlp.936); [Poli and colleagues, 2023](https://proceedings.mlr.press/v202/poli23a.html)
 ```
 
+Inside the families, the details explain the trade-offs. A plain recurrent network learns poorly over long sequences because error signals that flow back through many time steps decay, the vanishing gradient problem; the LSTM adds a cell state guarded by input, forget, and output gates so information can persist, and the GRU uses only a reset gate and an update gate. Attention began as a way for a translation decoder to look back at the source sentence: [Luong, Pham, and Manning](https://doi.org/10.18653/v1/D15-1166) compared global attention over every source word with local attention over a window, and the transformer uses scaled dot-product attention, which compares queries with keys by dot products divided by the square root of the key size. Each transformer flavor has well-known members, such as [RoBERTa](https://arxiv.org/abs/1907.11692), a retrained BERT, and [BART](https://doi.org/10.18653/v1/2020.acl-main.703), an encoder-decoder trained to rebuild corrupted text. [Mixtral 8x7B](https://arxiv.org/abs/2401.04088) sends each token to 2 of 8 experts in every layer, so it holds 47 billion parameters but uses 13 billion for each token. Convolutional networks remain competitive: [ConvNeXt](https://doi.org/10.1109/CVPR52688.2022.01167) reached 87.8 percent top-1 accuracy on ImageNet with only standard convolutional modules, and [graph attention networks](https://arxiv.org/abs/1710.10903) bring attention to graphs.
+
 Two costs explain why the families keep changing. Attention compares every token with every other token, so its work per layer grows with the square of the context. Serving also keeps a key-value (KV) cache of earlier tokens, which grows with the context and competes with the weights for GPU memory, as the hardware section above described. State space models keep a fixed-size state instead. Mamba scales linearly in sequence length and generates text with five times the throughput of transformers of similar size ([Gu and Dao](https://arxiv.org/abs/2312.00752)), and RWKV trains like a transformer but runs like a recurrent network, with constant compute and memory per token ([Peng and colleagues](https://doi.org/10.18653/v1/2023.findings-emnlp.936)).
 
 ### Sizing a mixture-of-experts model
@@ -694,6 +698,8 @@ gpt-oss-120b        4 bits     58 GB,  1 x 80 GB GPUs,   10 GFLOPs a token (4.4%
 
 On Bedrock you do not provision this memory. You call the model by its ID and pay per token, $1 per million input tokens and $3 per million output tokens for Ergo-1.0 in the global cross-Region profile, according to its model card. The total matters when you run open weights yourself: at 4 bits, Ergo-1.0's weights still fill seven 80 GB GPUs before any KV cache, while gpt-oss-120b fits on one. Each Ergo-1.0 token, though, costs about 110 billion operations, close to a dense 55-billion-parameter model, which is how a trillion-parameter model can still answer quickly. A capacity plan that counts only active parameters underestimates memory, and one that counts only the total overestimates the cost of each token. Routing also adds a shared resource. When experts have limited buffers, queries in the same batch change each other's routing, and researchers showed in a toy setting that one user's queries could change another user's output ([Hayes, Shumailov, and Yona](https://arxiv.org/abs/2402.05526)). If you serve a mixture-of-experts model yourself, ask how your serving stack handles expert capacity. The companion textbook ties each family to its attacks and adds a per-layer parameter count ([Machine Learning, Large Language Models, and the Architecture Families](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#machine-learning-large-language-models-and-the-architecture-families)).
 
+The number format sets the bytes per parameter. The Open Compute Project's microscaling 4-bit floating-point format (MXFP4) stores 4-bit values in blocks of 32 that share one 8-bit scale, 4.25 bits a weight ([OCP MX specification](https://opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf)). Ergo-1.0 and gpt-oss-120b are released in MXFP4, so Ergo-1.0 needs about 587 GB rather than the 553 GB of exactly 4 bits, and its published downloads are 626 GB in MXFP4, 1.17 TB in MXFP8, and 2.22 TB in BF16 ([Ergo on Hugging Face](https://huggingface.co/Amazon-FMR/Ergo)); plan from the published file sizes. Some runtimes keep idle experts in CPU memory or on disk and copy them to the GPU when the router selects them, saving GPU memory at the cost of speed. Licenses differ as much as sizes. DeepSeek-V4 uses the MIT license, gpt-oss uses Apache 2.0, Ergo-1.0 uses the Amazon Ergo Open-Weights License, and the [Llama 4 Community License](https://developer.meta.com/ai/llama4/license/) requires a separate license from Meta for a licensee whose products had more than 700 million monthly active users on the Llama 4 release date. Meta's [Llama 4 Maverick](https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct), for comparison, holds about 400 billion parameters with 17 billion active and 128 experts.
+
 ### Check your understanding: mixture-of-experts sizing
 
 Try this question before you open the answer. A mixture-of-experts model has 1.1 trillion parameters, of which 55 billion are active for each token. Which statement is right?
@@ -720,6 +726,20 @@ Try this question before you open the answer. Why does attention grow costly as 
 ```{admonition} Answer
 :class: dropdown
 **C.** At 1 million tokens attention compares a trillion pairs in each layer, while a state space model with a 16-number state per channel updates 16 million numbers. Precision (A) is a separate choice, transformers process tokens in parallel rather than one at a time (B), and they run on GPUs (D).
+```
+
+### Check your understanding: MXFP4 size
+
+Try this question before you open the answer. In the MXFP4 format, each block of 32 four-bit values shares one 8-bit scale. How many bits does each weight take on average, and what does that give for Ergo-1.0's 1,105.6 billion parameters?
+
+- **A.** 4 bits, 553 GB
+- **B.** 8 bits, about 1,106 GB
+- **C.** 16 bits, about 2,211 GB
+- **D.** 4.25 bits, about 587 GB
+
+```{admonition} Answer
+:class: dropdown
+**D.** Each block holds 32 times 4 bits plus an 8-bit scale, 136 bits for 32 values, which is 4.25 bits a value; 1,105.6 billion times 4.25 bits is about 587 GB. Option A ignores the scales, and B and C come close to the 8-bit and 16-bit versions, whose published downloads are 1.17 TB and 2.22 TB.
 ```
 
 ## Challenges and limitations of LLMs
