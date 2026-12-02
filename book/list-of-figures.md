@@ -245,6 +245,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - De-identifying a clinical record with HIPAA Safe Harbor before it reaches a
     Bedrock model.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Before a table reaches Bedrock: a 3-anonymous release, four attacks, and what
+    l-diversity and t-closeness check.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Concentration risk: four processes on one model, and the same processes behind
     the Converse API with a tested fallback.
 * - {doc}`module-2/04-improving-security-and-safety`

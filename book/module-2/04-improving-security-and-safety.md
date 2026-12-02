@@ -3976,6 +3976,82 @@ Try this question before you open the answer. A US startup sells an AI scribe, b
 **C.** The startup is the hospitals' business associate, and AWS is the startup's subcontractor, so the chain needs a BAA at each link: AWS with the startup, and the startup with each hospital. A confuses training policy with HIPAA's contract requirement, and B reverses the chain. D confuses eligibility with compliance: the startup still owes a Security Rule risk analysis and a correct configuration.
 ```
 
+### Before a table reaches Bedrock: k-anonymity, the homogeneity attack, l-diversity, and t-closeness
+
+The Safe Harbor steps above generalize ZIP codes and ages, and generalizing groups records that end up with the same values. That is the idea behind k-anonymity: every combination of quasi-identifiers, the attributes such as ZIP code and age that someone can match against a voter list, must appear at least k times {cite}`sweeney2002kanonymity`. k-anonymity only ensures that each group has at least k records, so if a group shares one sensitive value, membership in the group reveals it. This is the homogeneity attack, and l-diversity and t-closeness address it. The checks matter whenever a table goes into a knowledge base, a fine-tuning job, or an evaluation set, because Bedrock will then serve, learn, or score whatever the table gives away.
+
+```{image} ../_static/figures/bk_kanon_attacks.*
+:alt: Four panels. Step 1, a hospital release generalized to a 3-digit ZIP prefix and an age decade, with four groups of three records each, so k is 3 everywhere, while l is 1, 2, 3, and 3 and t is 0.67, 0.67, 0.75, and 0.25, and the first group lists diabetes three times. Steps 2 to 5, four attacks by someone with a voter list, namely homogeneity, background knowledge, similarity, and composition. Step 6, what k-anonymity, l-diversity, and t-closeness each check. Step 7, what to do before a table reaches Bedrock, namely score k, l, and t before it goes to S3 for a knowledge base, a tuning job, or an evaluation set, treat a model's world knowledge as background knowledge, check each release against earlier ones, and release aggregates with differential privacy, since guardrails that redact names do not make a table anonymous
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### Four attacks that a k-anonymous table does not stop
+
+In the figure every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
+
+#### What to measure before upload
+
+l-diversity requires each group to hold at least l well-represented sensitive values. Its entropy form requires the entropy of each group's values to be at least log l, so flu, flu, and asthma counts as only 1.89 values and fails entropy 2-diversity {cite}`machanavajjhala2007ldiversity`. t-closeness requires the distribution of the sensitive value in each group to stay within a distance t of its distribution in the whole table, measured with the earth mover's distance, which also catches a group whose different values all mean the same thing {cite}`li2007tcloseness`. Neither measure can see what an attacker already knows or what other releases contain. For counts and trends, release aggregates with differential privacy instead of rows. The European Data Protection Board's Guidelines 02/2026 on Anonymisation, adopted for public consultation on July 7, 2026, test whether data avoids record isolation, linkage, and specific and meaningful inferences, and a k-anonymous table can fail that test ([EDPB Guidelines 02/2026](https://www.edpb.europa.eu/public-consultations/guidelines-022026-on-anonymisation)). A Bedrock Guardrails sensitive information filter can mask names in prompts and responses, but masking names does not make a table anonymous.
+
+The gate below computes k, distinct l, entropy l, and t for every group. It uploads the table to the knowledge base's S3 data source and starts ingestion only if every group passes, and otherwise returns the failing groups. The thresholds are examples; set yours in the data protection impact assessment, not in code review.
+
+```python
+import csv, io, math, boto3
+from collections import Counter, defaultdict
+
+s3, agent = boto3.client("s3"), boto3.client("bedrock-agent")
+BUCKET, KEY = "clinic-trends-kb", "releases/2026-12/visits.csv"
+KB_ID, DS_ID = "KB12345678", "DS12345678"
+QI, SENSITIVE = ("zip3", "age_band"), "diagnosis"
+
+def release_report(rows, category):
+    """k, distinct l, entropy l, and t for each group of rows that share the quasi-identifiers."""
+    groups = defaultdict(list)
+    for r in rows:
+        groups[tuple(r[q] for q in QI)].append(r[SENSITIVE])
+    whole, n, report = Counter(category[r[SENSITIVE]] for r in rows), len(rows), []
+    for key, values in groups.items():
+        counts, cats, m = Counter(values), Counter(category[v] for v in values), len(values)
+        entropy = -sum(c / m * math.log(c / m) for c in counts.values())
+        t = sum(abs(cats[c] / m - whole[c] / n) for c in whole) / 2      # earth mover's distance, equal steps
+        report.append({"group": key, "k": m, "l": len(counts), "entropy_l": round(math.exp(entropy), 2),
+                       "t": round(t, 2)})
+    return report
+
+def publish_if_safe(rows, category, k_min=5, l_min=3, t_max=0.3):
+    """Upload the table and start ingestion only if every group passes; otherwise return the failing groups."""
+    failing = [g for g in release_report(rows, category)
+               if g["k"] < k_min or g["entropy_l"] < l_min or g["t"] > t_max]
+    if failing:
+        return {"published": False, "failing_groups": failing}
+    out = io.StringIO()
+    writer = csv.DictWriter(out, fieldnames=[*QI, SENSITIVE], extrasaction="ignore")
+    writer.writeheader()
+    writer.writerows(rows)
+    s3.put_object(Bucket=BUCKET, Key=KEY, Body=out.getvalue().encode(), ServerSideEncryption="aws:kms")
+    job = agent.start_ingestion_job(knowledgeBaseId=KB_ID, dataSourceId=DS_ID,
+                                    description="clinic trends release, checked for k, l, and t")
+    return {"published": True, "ingestionJobId": job["ingestionJob"]["ingestionJobId"]}
+```
+
+On the twelve records in the figure, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
+
+#### Check your understanding: a 4-anonymous table in a knowledge base
+
+Try this question before you open the answer. A team generalizes a clinic table until it is 4-anonymous and adds it to a Bedrock knowledge base. In one group every record has the same diagnosis, so anyone who knows a patient is in that group learns the diagnosis. Which attack is this?
+
+- **A.** Background knowledge attack
+- **B.** Model inversion
+- **C.** Membership inference
+- **D.** Homogeneity attack
+
+```{admonition} Answer
+:class: dropdown
+**D.** k-anonymity only ensures that each group has at least k records, so if a group shares one sensitive value, membership in the group reveals it. l-diversity and t-closeness address this. A background knowledge attack (A) needs outside facts to rule values out, which this group does not need. Model inversion (B) and membership inference (C) attack a trained model, not a released table.
+```
+
 ### Bounding AI inside security systems
 
 When AI becomes part of a security system, its own account of what it did is
@@ -4139,6 +4215,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **Service-to-service calls around Bedrock**: give each service its own IAM role, put internal APIs behind VPC
   Lattice with AWS_IAM auth and a policy that names roles, scope each role to the knowledge base and model it
   needs, and log the authenticated principal. An address, a shared key, or a log alone stops nothing.
+- **k-anonymity is not enough** for a table bound for a knowledge base or a tuning job: a group that shares one
+  diagnosis gives it away. Check entropy l-diversity and t-closeness for every group, treat other releases and a
+  model's world knowledge as background knowledge, and use differential privacy for released statistics.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.
