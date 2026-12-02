@@ -281,6 +281,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
   - Fine-tuning versus retrieval-augmented generation.
 * - {doc}`module-3/03-retrieval-augmented-generation`
   - The RAG workflow, from indexing documents to generating a grounded answer.
+* - {doc}`module-3/03-retrieval-augmented-generation`
+  - Inside the vector store: what it does, HNSW, hybrid search, and why embeddings
+    need the documents' protection.
 * - {doc}`module-3/04-agents`
   - The ReAct loop of reasoning, acting, and observing.
 * - {doc}`module-3/04-agents`

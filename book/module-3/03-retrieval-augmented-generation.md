@@ -138,6 +138,80 @@ Similarity search finds passages that sound like the question. It struggles when
 Everything retrieval returns enters the prompt, so a document can carry instructions as well as facts. A poisoned page in the knowledge base can tell the model to ignore its rules or to send data somewhere, which is **indirect prompt injection**. Treat retrieved text as data: filter retrieval by the user's own permissions so the model never sees documents the user may not read, keep write access to the knowledge base as tight as write access to code, and check the output before it leaves. The companion textbook covers these controls ([The Output Channel as an Exfiltration Path](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#the-output-channel-as-an-exfiltration-path)) and when to use RAG instead of fine-tuning from a security point of view ([Choosing Between RAG and Fine-Tuning](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#choosing-between-rag-and-fine-tuning-knowledge-versus-behavior)).
 ```
 
+### Inside the vector store: HNSW, hybrid search, and embeddings that leak
+
+A vector database indexes embeddings and answers similarity queries with approximate nearest neighbor algorithms such as HNSW; its primary function is storing embeddings and finding the most similar vectors quickly {cite}`malkov2020hnsw`. Keyword search, joins, and graph traversal belong to other stores, though hybrid systems may add keyword search alongside, and GraphRAG above adds a graph store for the relationships. The {doc}`../primer/tokens-and-embeddings` explains how an HNSW index works. A knowledge base leaves two decisions to you: whether retrieval should also match keywords, and how to protect the vectors.
+
+```{image} ../_static/figures/bk_vectordb.*
+:alt: Four panels. Steps 1 and 2, document chunks pass through an embedding model into a vector index, and a question embedded by the same model returns the nearest 10 quickly, while joins belong to a relational database, graph traversal to a graph store, and exact keyword match to a search engine. Step 3, an HNSW search crosses the sparse top layer, drops to layer 1, then to the full bottom layer and the nearest vector, and in a demo ef 10 gives recall 0.90 with 117 distances and ef 40 gives 0.998 with 188, against 4,000 for exact search. Step 4, keyword search finds a CVE identifier that dense search misses, dense search finds a paraphrase that keyword search misses, and reciprocal rank fusion combines them. Step 5, around a Bedrock knowledge base, set overrideSearchType to HYBRID on OpenSearch Serverless, Aurora PostgreSQL, or MongoDB Atlas, add a metadata filter for the caller's tenant to every Retrieve call in code, encrypt the vector store with a customer managed KMS key, and remember that Vec2Text recovered 92 percent of 32-token inputs, so a vector store is a copy of the documents
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### Hybrid search for identifiers
+
+Embedding models capture meaning, and they often carry little signal for an exact identifier such as a CVE number, an order number, or an error code, so a query about one patch lands near every document about patching. Keyword search with BM25 finds the identifier at once but misses paraphrases {cite}`robertson2009bm25`. Hybrid search runs both and merges the rankings; reciprocal rank fusion, which adds 1/(60 + rank) from each list, is a common way to merge them {cite}`cormack2009rrf`. In Bedrock Knowledge Bases, set overrideSearchType to HYBRID in the vector search configuration of a Retrieve or RetrieveAndGenerate call, and Bedrock queries both the vector embeddings and the raw text. Hybrid search works with Amazon RDS, Amazon OpenSearch Serverless, and MongoDB vector stores that contain a filterable text field, and if you set nothing, Bedrock picks the strategy ([query configurations](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html)).
+
+#### Embeddings are copies of the documents
+
+The primer showed that Vec2Text recovered 92 percent of 32-token inputs exactly from their embeddings {cite}`morris2023embeddings`, and an earlier attack recovered 50 to 70 percent of the input words from sentence embeddings {cite}`song2020leakage`. Protect a vector store like the bucket it was built from. Encrypt it with a customer managed KMS key, allow bedrock:Retrieve only on the knowledge bases a role needs, and confine every query to what the caller may read. With your own vector store, put a tenant key in each document's metadata file and add a filter for it to every Retrieve call, taking the tenant from the caller's verified token rather than from the question or the model. Where tenants must never share an index, give each its own knowledge base. A Bedrock Managed Knowledge Base can instead filter by the document access control lists it crawls from the source, if you pass the user's verified email address as userContext in each Retrieve call. AWS describes this as ACL-aware filtering, not authorization, so your application must still authenticate the user ([ACL-aware retrieval](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-retrieve-acl.html)). A managed knowledge base's metadata filters accept equals, greaterThan, lessThan, in, and notIn, but not startsWith or stringContains ([query configurations](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html)). Deletion must reach the vectors too: after a document leaves the data source, sync the knowledge base, and the ingestion job reports the removal in numberOfDocumentsDeleted.
+
+The function below runs a hybrid search confined to one tenant and returns nothing if a result from another tenant ever appears.
+
+```python
+import boto3
+
+agent_rt = boto3.client("bedrock-agent-runtime")
+KB_ID = "KB12345678"          # a knowledge base whose vector store has a filterable text field
+
+def search(question, tenant, k=8):
+    """Hybrid search confined to one tenant. The tenant comes from the caller's verified token, never from the
+    question or from the model, and every document carries a tenant key in its metadata file."""
+    resp = agent_rt.retrieve(
+        knowledgeBaseId=KB_ID,
+        retrievalQuery={"text": question},
+        retrievalConfiguration={"vectorSearchConfiguration": {
+            "numberOfResults": k,
+            "overrideSearchType": "HYBRID",                       # vectors plus the raw text
+            "filter": {"equals": {"key": "tenant", "value": tenant}}}})
+    hits = resp["retrievalResults"]
+    stray = [h for h in hits if h.get("metadata", {}).get("tenant") != tenant]
+    if stray:                                                     # the filter should make this impossible
+        raise RuntimeError(f"{len(stray)} result(s) from outside tenant {tenant}; returning nothing")
+    return [(h["content"]["text"], h["location"]["s3Location"]["uri"], h.get("score")) for h in hits]
+```
+
+The check after the call is defense in depth. If a later change drops the filter, the function fails closed instead of putting another tenant's text into the prompt. The companion textbook builds an HNSW index, fuses BM25 and dense rankings, and inverts a toy embedding in code ([Vector Databases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#vector-databases-approximate-nearest-neighbor-search-hybrid-retrieval-and-embedding-inversion)).
+
+#### Check your understanding: what a vector database is for
+
+Try this question before you open the answer. What is the primary function of a vector database?
+
+- **A.** Joining tables from several relational databases
+- **B.** Following relationships between entities in a graph
+- **C.** Storing embeddings and finding the most similar vectors quickly
+- **D.** Running exact keyword queries over log files
+
+```{admonition} Answer
+:class: dropdown
+**C.** A vector database indexes embeddings and answers similarity queries with approximate nearest neighbor algorithms such as HNSW. Joins (A) belong to a relational database and graph traversal (B) to a graph store. Exact keyword search (D) belongs to a search engine, though hybrid systems may add it alongside vector search.
+```
+
+#### Check your understanding: protecting embeddings
+
+Try this question before you open the answer. Why should the embeddings of sensitive documents be protected like the documents themselves?
+
+- **A.** Embeddings take more storage than the documents
+- **B.** Embedding inversion techniques can recover meaningful parts of the original text
+- **C.** Embeddings cannot be encrypted at rest
+- **D.** Hybrid search returns the embeddings to the user
+
+```{admonition} Answer
+:class: dropdown
+**B.** Vec2Text recovered 92 percent of 32-token inputs exactly from their embeddings, so a vector store is in effect a copy of its documents. Size (A) is not the issue, vector stores can be encrypted (C), and hybrid search returns text passages, not embeddings (D).
+```
+
 ## Keeping retrieval healthy: golden queries, retrieval shift, and embedding drift
 
 A RAG system can fail without any error message. A document is replaced, an index rebuild drops a shard, or users start asking about a topic the knowledge base never covered, and the answers quietly get worse. Three cheap checks catch most of this.
@@ -258,5 +332,9 @@ The points below summarize how to build and maintain a RAG system.
 - **GraphRAG** adds a knowledge graph of entities and relationships to vector
   search. Retrieved text is untrusted input: filter it by the user's permissions
   and guard against indirect prompt injection.
+- A **vector database** stores embeddings and finds the most similar ones fast with
+  approximate nearest neighbor indexes such as HNSW. Turn on **hybrid** search when
+  queries carry identifiers, and protect the vectors like the documents, because
+  embedding inversion recovers much of the text.
 
 Next, we let models act, not just retrieve, with agents.
