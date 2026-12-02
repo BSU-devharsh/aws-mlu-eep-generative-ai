@@ -55,10 +55,10 @@ The Module 1 figures show how models are reached, prompted, and built, along wit
   - Verifying a model, importing or quantizing it, evaluating it, and signing it
     before deployment.
 * - {doc}`module-1/02-foundation-models-and-llms`
-  - Recording how a model was built with in-toto and SLSA provenance.
-* - {doc}`module-1/02-foundation-models-and-llms`
   - Why Custom Model Import takes safetensors: how a pickle scanner reads a model
     file, how scanners were evaded, and the safer path.
+* - {doc}`module-1/02-foundation-models-and-llms`
+  - Recording how a model was built with in-toto and SLSA provenance.
 * - {doc}`module-1/03-prompt-engineering`
   - The four parts of a prompt and the inference parameters that shape the
     response.
@@ -94,11 +94,11 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - Location
   - Figure
 * - {doc}`module-2/01-evaluating-llms`
-  - The four evaluation types in Amazon Bedrock: programmatic, human,
-    LLM-as-a-judge, and RAG evaluation.
-* - {doc}`module-2/01-evaluating-llms`
   - Checking that an answer is grounded in its source, and abstaining when it
     is not.
+* - {doc}`module-2/01-evaluating-llms`
+  - The four evaluation types in Amazon Bedrock: programmatic, human,
+    LLM-as-a-judge, and RAG evaluation.
 * - {doc}`module-2/02-foundations-of-responsible-ai`
   - The NIST AI Risk Management Framework, with Govern across Map, Measure, and
     Manage.
@@ -118,6 +118,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
     Bedrock.
 * - {doc}`module-2/04-improving-security-and-safety`
   - Guardrails on the way into and out of a model.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Where the ten Gandalf: Agent Breaker attacks enter an agent, and where to stop
+    them.
 * - {doc}`module-2/04-improving-security-and-safety`
   - How an ordinary resize step silently drops an image's C2PA credential.
 * - {doc}`module-2/04-improving-security-and-safety`
@@ -142,15 +145,18 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Terraform, Docker Compose, and Prometheus around a Bedrock application, and
     the main security risk at each layer.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - Model card versus system card for a Bedrock application.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Crypto-shredding Bedrock data with a customer managed key, and how it fails.
-* - {doc}`module-2/04-improving-security-and-safety`
   - Linting a Bedrock application: formatters, linters, security and infrastructure
     linters, where each runs, and the risks of the linters themselves.
 * - {doc}`module-2/04-improving-security-and-safety`
   - Tags in a Bedrock application: pinning actions and images, and tagging inference
     profiles for cost and access.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Model card versus system card for a Bedrock application.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Concentration risk: four processes on one model, and the same processes behind
+    the Converse API with a tested fallback.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Crypto-shredding Bedrock data with a customer managed key, and how it fails.
 * - {doc}`module-2/04-improving-security-and-safety`
   - How a Bedrock request is signed with SigV4, and what short-term and long-term API
     keys change.
@@ -247,12 +253,6 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/04-improving-security-and-safety`
   - Before a table reaches Bedrock: a 3-anonymous release, four attacks, and what
     l-diversity and t-closeness check.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Concentration risk: four processes on one model, and the same processes behind
-    the Converse API with a tested fallback.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Where the ten Gandalf: Agent Breaker attacks enter an agent, and where to stop
-    them.
 * - {doc}`module-2/labs/Lab-3/lab3-robustness`
   - Robustness and guardrails architecture diagrams.
 * - {doc}`module-2/labs/Lab-4/lab4b-watermarking`
@@ -295,9 +295,6 @@ The Module 3 figures show how applications combine models with chains, memory, r
   - How a seccomp profile filters the system calls of a model or tool server,
     and who sets the filter on AWS.
 * - {doc}`module-3/04-agents`
-  - The identity security posture management loop for a Bedrock account, and
-    where ISPM fits beside IGA, ITDR, and AI-SPM.
-* - {doc}`module-3/04-agents`
   - Four places agent and tool code can run on AWS, and the kernel an attacker
     must break in each.
 * - {doc}`module-3/04-agents`
@@ -309,6 +306,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
 * - {doc}`module-3/04-agents`
   - How EC2 servers beside Bedrock boot under UEFI with Secure Boot and NitroTPM,
     and what the legacy BIOS default leaves out.
+* - {doc}`module-3/04-agents`
+  - The identity security posture management loop for a Bedrock account, and
+    where ISPM fits beside IGA, ITDR, and AI-SPM.
 * - {doc}`module-3/05-multimodal-applications`
   - A multimodal agent that looks at a photo, retrieves the manual, and walks
     the user through a fix.
