@@ -3,19 +3,17 @@ import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 
-# A pseudorandom generator drawn four ways: the stretch, few outputs, the pad G(k), and many messages.
-# One drawing, two label sets: the cybersecurity book uses ch02_prg_pictures; the Bedrock book uses bk_prg_pictures.
+# A pseudorandom generator drawn four ways: the stretch from seed to output, the few outputs inside all strings,
+# encryption with the pad G(k), and the synchronized and unsynchronized ways to encrypt many messages.
 
 LABELS = {
     "ch02_prg_pictures": {
         "title": "A pseudorandom generator, drawn: stretch, few outputs, a pad, and many messages",
-        "f2": "the seed set is a 2^-128 sliver of all 256-bit strings",
         "f3": "EAV-secure for one message; a second message under k reuses the pad",
         "f4": "ChaCha20 is the unsynchronized kind: a fresh 96-bit nonce per message",
     },
     "bk_prg_pictures": {
         "title": "A pseudorandom generator around Bedrock: stretch, few outputs, a pad, and many messages",
-        "f2": "the seed set is a 2^-128 sliver of all 256-bit strings",
         "f3": "AES-GCM in KMS and TLS draws its pad from AES in counter mode",
         "f4": "Each GCM message under one key needs a fresh 96-bit IV",
     },
@@ -25,6 +23,19 @@ LABELS = {
 def bar(p, x, y, w, h, label, fill, stroke, step, size=13):
     p.rect(x, y, w, h, fill, stroke, 2, rx=3, step=step)
     p.text(x + w / 2, y + h / 2 + 5, label, size, INK, "bold", step=step)
+
+
+def sup(p, x, y, parts, size, color, bold, step, anchor="middle"):
+    """Text with superscripts: parts are (text, level) pairs, level 0 on the line, 1 raised, 2 raised again."""
+    sizes = [size * 0.72 ** lvl for _, lvl in parts]
+    rises = [sum(size * 0.72 ** k * 0.42 for k in range(lvl)) for _, lvl in parts]
+    widths = [text_width(t, sz, bold) for (t, _), sz in zip(parts, sizes)]
+    x0 = x - sum(widths) / 2 if anchor == "middle" else x
+    for (t, lvl), sz, rise, w in zip(parts, sizes, rises, widths):
+        lead = t[:len(t) - len(t.lstrip(" "))]          # SVG drops edge spaces, so place the text past them
+        p.text(x0 + text_width(lead, sz, bold), y - rise, t.strip(" "), round(sz, 1), color,
+               "bold" if bold else "normal", anchor="start", step=step)
+        x0 += w
 
 
 def draw(name):
@@ -53,17 +64,31 @@ def draw(name):
     # ---------- 2: few outputs ----------
     p.rect(608, 52, 554, 360, "#ffffff", INK, 2, rx=12)
     p.text(626, 80, "Few outputs, yet no efficient test can find them", 15, INK, "bold", anchor="start")
-    p.circle(1040, 226, 112, "#fde8e8", RED, 2, step=2)
-    p.text(1040, 172, "all 2^l(n) strings", 13, INK, "bold", step=2)
-    p.poly([(706, 196), (1012, 222), (1012, 268), (706, 290)], "#e3eefb", BLUE, 1.5, step=2, opacity=0.9)
-    p.circle(686, 244, 50, "#fff8e1", "#c9a227", 2, step=2)
-    p.text(686, 240, "2^n", 14, INK, "bold", step=2)
-    p.text(686, 258, "seeds", 12.5, INK, step=2)
-    p.circle(1038, 246, 28, "#e8f5e9", GREEN, 2, step=2)
-    p.text(1038, 251, "G(s)", 12.5, INK, "bold", step=2)
-    p.text(858, 250, "deterministic G", 13, BLUE, "bold", step=2)
-    p.text(630, 350, "With n = 128 and l = 256, " + L["f2"] + ";", 12.5, INK, anchor="start", step=2)
-    p.text(630, 368, "only an algorithm that tries every seed can tell.", 12.5, INK, anchor="start", step=2)
+    # all strings of length l(n): a big set, drawn as a faint grid of points
+    cx, cy, R = 1012, 222, 108
+    p.circle(cx, cy, R, "#fdf1f1", RED, 2, step=2)
+    for gx in range(cx - 96, cx + 97, 16):                 # a grid centered on the circle
+        for gy in range(cy - 96, cy + 97, 16):
+            if (gx - cx) ** 2 + (gy - cy) ** 2 < (R - 12) ** 2 and gy > 158:
+                p.circle(gx, gy, 2.2, "#e8b4b4", "none", 0, step=2)
+    sup(p, cx, 146, [("all 2", 0), ("l(n)", 1), (" strings", 0)], 13, INK, True, 2)
+    # the seeds: 2^n of them, each mapped to exactly one output
+    p.circle(696, 230, 60, "#fff8e1", "#c9a227", 2, step=2)
+    sup(p, 696, 156, [("2", 0), ("n", 1), (" seeds", 0)], 13, INK, True, 2)
+    seeds = [190, 210, 230, 250, 270]
+    images = [(1046, 186), (948, 214), (1074, 248), (984, 276), (1038, 304)]
+    for y, (ix, iy) in zip(seeds, images):
+        p.arrow([(703, y), (ix - 8, iy)], None, BLUE, step=2)
+    for y in seeds:
+        p.circle(696, y, 5, "#c9a227", "#8a6d0b", 1.2, step=2)
+    for ix, iy in images:
+        p.circle(ix, iy, 6, "#43a047", "#1b5e20", 1.4, step=2)
+    p.text(820, 168, "G, deterministic", 13, BLUE, "bold", step=2)
+    sup(p, 630, 356, [("Each seed gives one output, so G reaches at most 2", 0), ("n", 1), (" of the 2", 0), ("l(n)", 1),
+                      (" strings.", 0)], 12.5, INK, False, 2, anchor="start")
+    sup(p, 630, 374, [("With n = 128 and l = 256, that is 2", 0), ("128", 1), (" of 2", 0), ("256", 1),
+                      (" strings, one in every 2", 0), ("128", 1), (";", 0)], 12.5, INK, False, 2, anchor="start")
+    p.text(630, 392, "only an algorithm that tries every seed can tell them apart.", 12.5, INK, anchor="start", step=2)
     p.badge(2, 1132, 80, step=2, color=GREEN)
 
     # ---------- 3: PRG encryption ----------

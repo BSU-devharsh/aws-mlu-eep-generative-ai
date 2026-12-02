@@ -48,17 +48,136 @@
 <g class="st s1"><text x="40.0" y="386.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">always gives the same output, so all its randomness is s.</text></g>
 <rect x="608.0" y="52.0" width="554.0" height="360.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
 <text x="626.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Few outputs, yet no efficient test can find them</text>
-<g class="st s2"><circle cx="1040" cy="226" r="112" fill="#fde8e8" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
-<g class="st s2"><text x="1040.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">all 2^l(n) strings</text></g>
-<g class="st s2"><polygon points="706.0,196.0 1012.0,222.0 1012.0,268.0 706.0,290.0" fill="#e3eefb" stroke="#1f4e9c" stroke-width="1.5" fill-opacity="0.9"/></g>
-<g class="st s2"><circle cx="686" cy="244" r="50" fill="#fff8e1" fill-opacity="1" stroke="#c9a227" stroke-width="2"/></g>
-<g class="st s2"><text x="686.0" y="240.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">2^n</text></g>
-<g class="st s2"><text x="686.0" y="258.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">seeds</text></g>
-<g class="st s2"><circle cx="1038" cy="246" r="28" fill="#e8f5e9" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
-<g class="st s2"><text x="1038.0" y="251.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">G(s)</text></g>
-<g class="st s2"><text x="858.0" y="250.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="middle">deterministic G</text></g>
-<g class="st s2"><text x="630.0" y="350.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">With n = 128 and l = 256, the seed set is a 2^-128 sliver of all 256-bit strings;</text></g>
-<g class="st s2"><text x="630.0" y="368.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">only an algorithm that tries every seed can tell.</text></g>
+<g class="st s2"><circle cx="1012" cy="222" r="108" fill="#fdf1f1" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
+<g class="st s2"><circle cx="932" cy="174" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="932" cy="190" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="932" cy="206" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="932" cy="222" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="932" cy="238" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="932" cy="254" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="932" cy="270" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="948" cy="174" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="948" cy="190" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="948" cy="206" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="948" cy="222" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="948" cy="238" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="948" cy="254" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="948" cy="270" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="948" cy="286" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="964" cy="174" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="964" cy="190" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="964" cy="206" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="964" cy="222" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="964" cy="238" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="964" cy="254" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="964" cy="270" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="964" cy="286" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="964" cy="302" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="980" cy="174" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="980" cy="190" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="980" cy="206" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="980" cy="222" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="980" cy="238" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="980" cy="254" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="980" cy="270" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="980" cy="286" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="980" cy="302" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="996" cy="174" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="996" cy="190" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="996" cy="206" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="996" cy="222" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="996" cy="238" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="996" cy="254" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="996" cy="270" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="996" cy="286" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="996" cy="302" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1012" cy="174" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1012" cy="190" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1012" cy="206" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1012" cy="222" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1012" cy="238" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1012" cy="254" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1012" cy="270" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1012" cy="286" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1012" cy="302" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1028" cy="174" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1028" cy="190" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1028" cy="206" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1028" cy="222" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1028" cy="238" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1028" cy="254" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1028" cy="270" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1028" cy="286" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1028" cy="302" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1044" cy="174" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1044" cy="190" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1044" cy="206" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1044" cy="222" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1044" cy="238" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1044" cy="254" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1044" cy="270" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1044" cy="286" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1044" cy="302" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1060" cy="174" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1060" cy="190" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1060" cy="206" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1060" cy="222" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1060" cy="238" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1060" cy="254" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1060" cy="270" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1060" cy="286" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1060" cy="302" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1076" cy="174" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1076" cy="190" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1076" cy="206" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1076" cy="222" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1076" cy="238" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1076" cy="254" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1076" cy="270" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1076" cy="286" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1092" cy="174" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1092" cy="190" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1092" cy="206" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1092" cy="222" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1092" cy="238" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1092" cy="254" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><circle cx="1092" cy="270" r="2.2" fill="#e8b4b4" fill-opacity="1" stroke="none" stroke-width="0"/></g>
+<g class="st s2"><text x="968.6" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="13.0" fill="#1f2933" font-weight="bold" text-anchor="start">all 2</text></g>
+<g class="st s2"><text x="993.9" y="140.5" font-family="Helvetica, Arial, sans-serif" font-size="9.4" fill="#1f2933" font-weight="bold" text-anchor="start">l(n)</text></g>
+<g class="st s2"><text x="1012.1" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="13.0" fill="#1f2933" font-weight="bold" text-anchor="start">strings</text></g>
+<g class="st s2"><circle cx="696" cy="230" r="60" fill="#fff8e1" fill-opacity="1" stroke="#c9a227" stroke-width="2"/></g>
+<g class="st s2"><text x="669.3" y="156.0" font-family="Helvetica, Arial, sans-serif" font-size="13.0" fill="#1f2933" font-weight="bold" text-anchor="start">2</text></g>
+<g class="st s2"><text x="676.5" y="150.5" font-family="Helvetica, Arial, sans-serif" font-size="9.4" fill="#1f2933" font-weight="bold" text-anchor="start">n</text></g>
+<g class="st s2"><text x="685.9" y="156.0" font-family="Helvetica, Arial, sans-serif" font-size="13.0" fill="#1f2933" font-weight="bold" text-anchor="start">seeds</text></g>
+<g class="st s2"><path d="M703.0 190.0 L1038.0 186.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M703.0 210.0 L940.0 214.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M703.0 230.0 L1066.0 248.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M703.0 250.0 L976.0 276.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M703.0 270.0 L1030.0 304.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s2"><circle cx="696" cy="190" r="5" fill="#c9a227" fill-opacity="1" stroke="#8a6d0b" stroke-width="1.2"/></g>
+<g class="st s2"><circle cx="696" cy="210" r="5" fill="#c9a227" fill-opacity="1" stroke="#8a6d0b" stroke-width="1.2"/></g>
+<g class="st s2"><circle cx="696" cy="230" r="5" fill="#c9a227" fill-opacity="1" stroke="#8a6d0b" stroke-width="1.2"/></g>
+<g class="st s2"><circle cx="696" cy="250" r="5" fill="#c9a227" fill-opacity="1" stroke="#8a6d0b" stroke-width="1.2"/></g>
+<g class="st s2"><circle cx="696" cy="270" r="5" fill="#c9a227" fill-opacity="1" stroke="#8a6d0b" stroke-width="1.2"/></g>
+<g class="st s2"><circle cx="1046" cy="186" r="6" fill="#43a047" fill-opacity="1" stroke="#1b5e20" stroke-width="1.4"/></g>
+<g class="st s2"><circle cx="948" cy="214" r="6" fill="#43a047" fill-opacity="1" stroke="#1b5e20" stroke-width="1.4"/></g>
+<g class="st s2"><circle cx="1074" cy="248" r="6" fill="#43a047" fill-opacity="1" stroke="#1b5e20" stroke-width="1.4"/></g>
+<g class="st s2"><circle cx="984" cy="276" r="6" fill="#43a047" fill-opacity="1" stroke="#1b5e20" stroke-width="1.4"/></g>
+<g class="st s2"><circle cx="1038" cy="304" r="6" fill="#43a047" fill-opacity="1" stroke="#1b5e20" stroke-width="1.4"/></g>
+<g class="st s2"><text x="820.0" y="168.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="middle">G, deterministic</text></g>
+<g class="st s2"><text x="630.0" y="356.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Each seed gives one output, so G reaches at most 2</text></g>
+<g class="st s2"><text x="920.0" y="350.8" font-family="Helvetica, Arial, sans-serif" font-size="9.0" fill="#1f2933" font-weight="normal" text-anchor="start">n</text></g>
+<g class="st s2"><text x="928.5" y="356.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">of the 2</text></g>
+<g class="st s2"><text x="970.1" y="350.8" font-family="Helvetica, Arial, sans-serif" font-size="9.0" fill="#1f2933" font-weight="normal" text-anchor="start">l(n)</text></g>
+<g class="st s2"><text x="986.6" y="356.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">strings.</text></g>
+<g class="st s2"><text x="630.0" y="374.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">With n = 128 and l = 256, that is 2</text></g>
+<g class="st s2"><text x="816.8" y="368.8" font-family="Helvetica, Arial, sans-serif" font-size="9.0" fill="#1f2933" font-weight="normal" text-anchor="start">128</text></g>
+<g class="st s2"><text x="835.3" y="374.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">of 2</text></g>
+<g class="st s2"><text x="856.1" y="368.8" font-family="Helvetica, Arial, sans-serif" font-size="9.0" fill="#1f2933" font-weight="normal" text-anchor="start">256</text></g>
+<g class="st s2"><text x="874.6" y="374.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">strings, one in every 2</text></g>
+<g class="st s2"><text x="996.7" y="368.8" font-family="Helvetica, Arial, sans-serif" font-size="9.0" fill="#1f2933" font-weight="normal" text-anchor="start">128</text></g>
+<g class="st s2"><text x="1011.7" y="374.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">;</text></g>
+<g class="st s2"><text x="630.0" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">only an algorithm that tries every seed can tell them apart.</text></g>
 <rect x="18.0" y="428.0" width="572.0" height="374.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
 <text x="36.0" y="456.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Encryption with a PRG: c = m XOR G(k)</text>
 <g class="st s3"><use href="#i-key" x="280.0" y="484.0" width="40" height="40"/></g>
