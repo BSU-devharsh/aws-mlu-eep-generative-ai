@@ -3644,6 +3644,150 @@ an Inspector score of 5.3, on a Lambda function behind a public API route. The o
 **B.** KEV records exploitation that has already happened, and the public route lets anyone try it, so that finding comes first. CVSS measures severity, not risk, so A ranks by the wrong number. Lambda functions run vulnerable packages like any other compute, which rules out C, and EPSS predicts exploitation while KEV records it, which rules out D.
 ```
 
+### HTTP 201 and 401 around a Bedrock application: new conversations, challenges, and what AWS answers
+
+A chat application built on Bedrock is an HTTP API like any other, so the two status codes that carry the most
+security meaning, 201 Created and 401 Unauthorized, decide much of its behavior. The companion textbook opens both:
+the Location header and what a random identifier does and does not protect, mass assignment, retries and the
+Idempotency-Key draft, the 401 challenge with the Basic and Bearer schemes, and the protected resource metadata that
+MCP clients follow
+([201 Created and 401 Unauthorized in Depth](https://book.com.puter.tips/chapters/10_web_security/chapter10.html#created-and-401-unauthorized-in-depth-location-retries-challenges-and-protected-resource-metadata)).
+The error-handling section of {doc}`../module-1/03-prompt-engineering` covers the codes Bedrock returns to your own
+code. This section covers the codes your application returns to its callers.
+
+```{image} ../_static/figures/bk_http_201_401.*
+:alt: Four panels. Steps 1 to 3, a client sends POST /conversations with a bearer token and the API answers 201 Created with a Location header naming the new conversation; the owner comes from the token, and only an ownership check stops one user from reading another user's conversation. Step 4, a retry after a lost 201 creates a second conversation unless an Idempotency-Key makes the retry return the same 201, and 202 Accepted means the work is queued. Steps 5 to 7, a GET with no token gets 401 with a WWW-Authenticate Bearer challenge that carries resource_metadata, the client reads that metadata and gets a token, and an expired or forged token gets 401 with the invalid_token error. Step 8, what the services around Bedrock answer, an API Gateway JWT authorizer sends 401 with a challenge for a bad token and 403 for a missing scope, AgentCore Runtime with JWT sends 401 naming its metadata and with SigV4 sends 403 and no challenge, CreateSession, CreatePrompt, and CreateFlow return 201 while CreateAgent and CreateKnowledgeBase return 202, and a Bedrock 403 to your code is your IAM mistake, so your caller gets a 500
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+#### 201 from Bedrock, and 401 from the services in front of it
+
+Several Bedrock operations that create something answer 201 Created. In the botocore 1.44.16 models, CreateSession,
+CreateInvocation, and PutInvocationStep in the agent runtime, CreatePrompt and CreateFlow in Bedrock Agents, and
+CreateModelCustomizationJob and CreateInferenceProfile in Bedrock all return 201, while CreateAgent,
+CreateKnowledgeBase, and CreateGuardrail return 202 Accepted, because those resources are still being built when the
+call returns. The SDK hides the number, but `response["ResponseMetadata"]["HTTPStatusCode"]` shows it. The
+session management APIs, which AWS documents as a preview, store the state and history of a conversation for
+applications built with open-source frameworks such as LangGraph, and because sessions are Bedrock resources, IAM
+controls access to them
+([Session management APIs](https://docs.aws.amazon.com/bedrock/latest/userguide/sessions.html)). The snippet below
+uses one session per conversation.
+
+A 401 comes from the services that check bearer tokens, not from Bedrock itself. Calls signed with SigV4 that use an
+access key ID AWS does not know fail with InvalidClientTokenId, HTTP 403, and permission failures return
+AccessDeniedException, also 403
+([Troubleshooting Amazon Bedrock API error codes](https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html)).
+AgentCore operations that take a JWT bearer token, such as GetWorkloadAccessTokenForJWT, declare UnauthorizedException
+with HTTP 401 for a token that is invalid or missing. An AgentCore Runtime agent configured for OAuth answers a
+missing Authorization header with 401 and a challenge whose resource_metadata names its protected resource metadata,
+while an agent configured for SigV4 answers 403 with no challenge
+([MCP protocol contract](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-mcp-protocol-contract.html)).
+
+API Gateway now checks JWTs for REST APIs as well as HTTP APIs. Since November 2026 a REST API can use a JWT
+authorizer that validates the issuer, audience, expiry, and signature of each token without a Lambda authorizer. It
+answers 401 for a missing, malformed, expired, or untrusted token and 403 for a valid token that lacks a required
+scope or fails a claim rule, with a WWW-Authenticate header that follows RFC 6750, and it passes the validated claims
+to a Lambda proxy integration in `event.requestContext.authorizer.claims`
+([Securing REST APIs with JWT authorizers](https://aws.amazon.com/blogs/compute/securing-rest-apis-with-jwt-authorizers-in-amazon-api-gateway/)).
+The first snippet configures one for the chat API.
+
+```python
+import boto3
+
+apigw = boto3.client("apigateway")
+API_ID, RESOURCE_ID = "a1b2c3d4e5", "r9s8t7"        # the REST API and its /conversations resource
+
+# API Gateway checks the token before the Lambda function runs: 401 with a challenge for a missing, expired, or
+# untrusted token, and 403 for a valid token without the method's scope.
+authorizer = apigw.create_authorizer(
+    restApiId=API_ID, name="chat-jwt", type="JWT",
+    identitySource="method.request.header.Authorization",
+    jwtConfiguration={"issuers": [{"issuer": "https://login.example.com", "audiences": ["chat-api"]}],
+                      "defaultAlgorithms": ["RS256"]})
+apigw.put_method(restApiId=API_ID, resourceId=RESOURCE_ID, httpMethod="POST",
+                 authorizationType="JWT", authorizerId=authorizer["id"], authorizationScopes=["chat:write"])
+print("authorizer", authorizer["id"], "created with HTTP", authorizer["ResponseMetadata"]["HTTPStatusCode"])
+```
+
+#### The handler: 201 with a Location, and status codes that describe your API
+
+The second snippet is the Lambda function behind that authorizer. It creates one Bedrock session per conversation,
+encrypted with a customer managed KMS key, records the caller's `sub` claim as the owner, and answers 201 Created with
+a Location. It reads a conversation only for its owner and gives every other caller the same 404 as for a
+conversation that does not exist. It checks the path parameter against the session ID pattern before calling Bedrock.
+Bedrock's errors are not passed through: a throttled call becomes 503 with Retry-After, and an AccessDeniedException
+or ValidationException from Bedrock becomes 500, because it means the application's own IAM role or request was
+wrong, not the caller's. Error bodies use the problem details format of RFC 9457.
+
+```python
+import json, os, re
+import boto3
+
+sessions = boto3.client("bedrock-agent-runtime")
+KEY_ARN = os.environ["SESSION_KEY_ARN"]               # customer managed KMS key for session data
+SESSION_ID = re.compile(r"^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$")
+
+
+def reply(status, body, **headers):
+    kind = "application/problem+json" if status >= 400 else "application/json"
+    return {"statusCode": status, "body": json.dumps(body),
+            "headers": {"Content-Type": kind, "Cache-Control": "no-store", **headers}}
+
+
+def problem(status, title, **headers):                # RFC 9457 problem details
+    return reply(status, {"type": "about:blank", "title": title, "status": status}, **headers)
+
+
+def handler(event, context):
+    """Lambda proxy behind the JWT authorizer, which has already answered any 401 or 403."""
+    user = event["requestContext"]["authorizer"]["claims"]["sub"]
+    route = (event["httpMethod"], event["resource"])
+    try:
+        if route == ("POST", "/conversations"):
+            s = sessions.create_session(encryptionKeyArn=KEY_ARN, sessionMetadata={"owner": user})
+            return reply(201, {"id": s["sessionId"], "status": s["sessionStatus"]},
+                         Location=f"/conversations/{s['sessionId']}")
+        if route == ("GET", "/conversations/{id}"):
+            sid = event["pathParameters"]["id"]
+            if not SESSION_ID.match(sid):
+                return problem(404, "Not Found")
+            s = sessions.get_session(sessionIdentifier=sid)
+            if s.get("sessionMetadata", {}).get("owner") != user:     # same answer as a missing conversation
+                return problem(404, "Not Found")
+            return reply(200, {"id": s["sessionId"], "status": s["sessionStatus"]})
+        return problem(404, "Not Found")
+    except sessions.exceptions.ResourceNotFoundException:
+        return problem(404, "Not Found")
+    except sessions.exceptions.ThrottlingException:      # Bedrock's limit, not the caller's fault
+        return problem(503, "Service Unavailable", **{"Retry-After": "2"})
+    except (sessions.exceptions.AccessDeniedException, sessions.exceptions.ValidationException):
+        return problem(500, "Internal Server Error")      # our IAM or our request was wrong, so never pass a 403 on
+```
+
+The test ran both snippets as printed against botocore Stubber clients, which check every request and every response
+against the botocore 1.44.16 models of API Gateway and the Bedrock agent runtime. CreateAuthorizer returned 201. Ana's
+POST got 201 with Location /conversations/ followed by the session ID, and her GET got 200. Bob got the same 404 for
+Ana's conversation, for a path that is not a session ID, which never reached Bedrock, and for a conversation that
+does not exist. A throttled CreateSession became 503 with Retry-After 2, and an AccessDeniedException became 500.
+
+#### Check your understanding: status codes in front of Bedrock
+
+Try this question before you open the answer. The chat API's Lambda role loses its permission to call CreateSession,
+so Bedrock answers the function with AccessDeniedException, HTTP 403. What should the API return to the user who
+asked to start a conversation, and why?
+
+- **A.** 403, because Bedrock returned 403
+- **B.** 401, so that the client fetches a new token
+- **C.** 500, because the failure is the application's own IAM configuration, and a 403 would tell a properly authorized caller that they lack permission
+- **D.** 201, because the request was valid
+
+```{admonition} Answer
+:class: dropdown
+**C.** Status codes describe your API to its caller. The caller's token passed the authorizer, so neither 401 nor 403 is true of the caller, and a 401 would send the client into a pointless token refresh. A 500 tells the caller the fault is on the server, and the details belong in your logs and alarms. A 201 would claim that a conversation exists when none does.
+```
+
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
@@ -3891,6 +4035,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **Vulnerability numbers on Bedrock**: rank Amazon Inspector findings for agent tools by KEV listing and the
   exposure you know, then EPSS and the Inspector score, and record which CVSS version and scorer each number came
   from, since one CVE can carry a 4.0 score from its CNA and a 3.1 score from CISA.
+- **201 and 401 around Bedrock**: answer a new conversation with 201 and a Location, set the owner from the
+  token, give missing and foreign conversations the same 404, let the JWT authorizer send 401 with a
+  challenge, and never pass a Bedrock 403 or 429 straight through to callers.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.
