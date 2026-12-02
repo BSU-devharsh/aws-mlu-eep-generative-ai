@@ -157,6 +157,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Tags in a Bedrock application: pinning actions and images, and tagging inference
     profiles for cost and access.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Fourth parties around a Bedrock application: what your customers see behind you,
+    where request data goes, shared dependencies, and the controls.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Model card versus system card for a Bedrock application.
 * - {doc}`module-2/04-improving-security-and-safety`
   - Concentration risk: four processes on one model, and the same processes behind

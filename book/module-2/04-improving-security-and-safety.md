@@ -1121,6 +1121,117 @@ Using Bedrock makes AWS, and the provider of the model you choose, your AI vendo
 
 Together these answer different questions: the reports and certificates show that the platform is run under audited controls, and the model documentation and your evaluations show whether the model is fit for your use.
 
+### Fourth parties around a Bedrock application
+
+Fourth-party risk arises further down the supply chain, from your vendors' suppliers. When you build on Bedrock, AWS is your third party. When you sell what you build, your customers see the chain from the other end: you are their third party, and AWS, together with its sub-processors and the models your features call, is their fourth party. They will ask what sits behind you, and the answers come from AWS's documentation and from your own configuration. The companion textbook explains fourth-party risk in general, with the MOVEit breaches of 2023 as the example ([Fourth-Party Risk](https://book.com.puter.tips/chapters/05_risk/chapter05.html#fourth-party-risk-your-vendors-suppliers)).
+
+```{image} ../_static/figures/bk_fourth_party.*
+:alt: Four panels. Step 1, the chain from your customer to your Bedrock app, which is their third party, to AWS, their fourth party, and to AWS sub-processors and model providers one level further, with less visibility at each step. Step 2, where a Bedrock request's data goes, Bedrock does not store or log prompts and completions or share them with third parties, models run in Bedrock's own deployment accounts that model providers cannot access, some models such as the Claude Fable 5 family require aws_review with up to 30 days of retention, and AWS updates its sub-processor list at least 30 days before engaging a new one. Step 3, three features on one Region and one model fail together, with a chance of 0.02 a year instead of 8.0e-06 if they were independent. Step 4, list each feature's model, provider, and Region for customers, pin the data retention mode with an SCP, subscribe to sub-processor notices, keep a fallback from another provider in another Region, and track model end-of-life dates
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+Four facts answer most questions about what sits behind a Bedrock application.
+
+- Amazon Bedrock does not store or log prompts and completions, does not use them to train AWS models, and does not distribute them to third parties. Each model runs in a model deployment account that the Bedrock team owns and operates, one for each provider in each Region, and the model providers have no access to those accounts ([AWS, data protection](https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html)). A model provider is therefore a fourth party for how the model behaves and how long it is offered, not for your content.
+- Your data retention mode sets the exceptions. Some models, such as the Claude Fable 5 family, require the `aws_review` mode, under which content may be kept within AWS for up to 30 days and reviewed by AWS; the `provider_data_share` mode is now legacy, and AWS states that Bedrock does not share content with model providers ([AWS, data retention](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html)). The data retention section later in this chapter shows how to pin the mode.
+- AWS lists the sub-processors it uses under its Data Processing Addendum. Which ones touch your data depends on the Regions and services you use, and AWS updates the list at least 30 days before engaging a new one; you can subscribe to the changes ([AWS sub-processors](https://aws.amazon.com/compliance/sub-processors/)).
+- An inference profile decides where a request is processed. A global profile routes to Regions worldwide, a geographic profile such as `us.` keeps processing in that geography, and some models are offered only through profiles: Amazon Ergo-1.0, for example, is available through US geographic and global cross-Region inference only ([Ergo-1.0 model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html)). A customer with data residency terms needs to know which profile each feature calls.
+
+Terms like these change. In July 2026 an AWS Security Blog post still described `provider_data_share` as sharing data with the model provider; by December 2026 the documentation called the mode legacy and said content is not shared. Re-read the data pages at every renewal, and tell customers when something changes.
+
+The function below builds the list your customers need from your own feature register: each feature's model provider, where its requests may be processed, the account's retention mode from the `GetAccountDataRetention` API, and any critical features that share one provider and route.
+
+```python
+import boto3
+
+FEATURES = {   # feature: (model or inference profile ID it calls, tier: 1 means a critical process)
+    "support chat":    ("global.anthropic.claude-sonnet-5-5", 1),
+    "document search": ("global.anthropic.claude-sonnet-5-5", 1),
+    "fraud triage":    ("global.anthropic.claude-sonnet-5-5", 1),
+    "code review":     ("us.amazon.ergo-1.0", 2),
+    "summaries":       ("openai.gpt-oss-120b-1:0", 2),
+}
+ROUTES = {"global": "Regions worldwide", "us": "US Regions", "eu": "EU Regions"}
+RETENTION = {
+    "none": "nothing is written to durable storage",
+    "default": "the model's own policy applies; AWS may retain data for abuse detection",
+    "aws_review": "content may be kept up to 30 days and reviewed by AWS",
+    "provider_data_share": "legacy mode; treat it as aws_review and check the current terms",
+    "inherit": "set at another scope; check projects and model defaults",
+}
+
+def route(model_id):
+    """Provider and processing area from a model ID or a cross-Region inference profile ID."""
+    prefix, rest = model_id.split(".", 1)
+    if prefix in ROUTES:
+        return rest.split(".")[0], ROUTES[prefix]
+    return prefix, "the Region you call"
+
+def fourth_party_report(bedrock, features, p=0.02):
+    mode = bedrock.get_account_data_retention()["mode"]
+    print(f"account data retention mode: {mode} ({RETENTION[mode]})")
+    print(f"{'feature':<17}{'model provider':<16}requests may be processed in")
+    groups = {}
+    for feature, (model_id, tier) in features.items():
+        provider, where = route(model_id)
+        print(f"{feature:<17}{provider:<16}{where}")
+        if tier == 1:
+            groups.setdefault((provider, where), []).append(feature)
+    for (provider, where), shared in groups.items():
+        if len(shared) > 1:
+            k = len(shared)
+            print(f"\n{k} critical features share {provider} in {where}: {', '.join(shared)}")
+            print(f"  all {k} down in the same year: {p ** k:.1e} if independent, {p} if shared "
+                  f"({p / p ** k:,.0f} times as likely)")
+
+fourth_party_report(boto3.client("bedrock", region_name="us-east-1"), FEATURES)
+```
+
+```text
+account data retention mode: none (nothing is written to durable storage)
+feature          model provider  requests may be processed in
+support chat     anthropic       Regions worldwide
+document search  anthropic       Regions worldwide
+fraud triage     anthropic       Regions worldwide
+code review      amazon          US Regions
+summaries        openai          the Region you call
+
+3 critical features share anthropic in Regions worldwide: support chat, document search, fraud triage
+  all 3 down in the same year: 8.0e-06 if independent, 0.02 if shared (2,500 times as likely)
+```
+
+Three critical features call one model through one global profile, so from your customers' side they share a fourth party and fail together: 0.02 a year on shared terms, against 8.0e-06 if they were independent. The section on concentration risk below shows how to add a tested fallback from another provider. Send the list to customers with your sub-processor disclosures, and refresh it whenever a feature changes models or profiles.
+
+#### Check your understanding: fourth-party risk
+
+Try this question before you open the answer. Fourth-party risk arises from which source?
+
+- **A.** Your own staff
+- **B.** Your customers
+- **C.** Your vendors' suppliers, further down the supply chain
+- **D.** Your direct vendor's employees
+
+```{admonition} Answer
+:class: dropdown
+**C.** Fourth-party risk comes from the suppliers, subcontractors, and sub-processors that your vendors rely on, parties you usually have no contract with. Your own staff (A) are insider risk, customers (B) are not suppliers, and a vendor's employees (D) are part of third-party risk.
+```
+
+#### Check your understanding: the chain behind your product
+
+Try this question before you open the answer. You sell a support assistant built on Amazon Bedrock to a bank. From the bank's point of view, what is AWS?
+
+- **A.** A first party
+- **B.** A fourth party
+- **C.** A third party
+- **D.** Not part of its supply chain
+
+```{admonition} Answer
+:class: dropdown
+**B.** The bank contracts with you, so you are its third party, and AWS, your supplier, is its fourth party. That is why the bank will ask where its data is processed, how long it is retained, and which sub-processors AWS uses.
+```
+
 ### Model cards and system cards
 
 The vendor checklist above ends by telling you to read the provider's model card
@@ -4237,6 +4348,9 @@ The points below summarize the attacks and defenses in this chapter.
   directly, the public model is a substitute for transfer attacks on your hosted or
   imported copy, and fine-tuning strips refusals from downloaded copies. Defend
   with Guardrails, logs, and your own white-box red-teaming, not refusals alone.
+- **Fourth-party risk** comes from your vendors' suppliers. To your customers, AWS
+  and the models behind your Bedrock features are fourth parties: tell them each
+  feature's provider, processing Regions, and retention mode, and pass on changes.
 - **Rank exposures, not just CVEs**: reachability, exploitation evidence, and what an
   asset leads to decide what to fix first, and some of the worst exposures, such as a
   leaked key, have no CVE. **Watch identities** too: GuardDuty AI Protection baselines
