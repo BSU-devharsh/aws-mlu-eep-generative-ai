@@ -292,6 +292,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
   - Separating an agent that proposes a payment from the service that approves
     it.
 * - {doc}`module-3/04-agents`
+  - Four tests for a Bedrock agent: golden prompts, fuzzed action group events,
+    a spike above the quota, and long sessions that resend their history.
+* - {doc}`module-3/04-agents`
   - How a seccomp profile filters the system calls of a model or tool server,
     and who sets the filter on AWS.
 * - {doc}`module-3/04-agents`

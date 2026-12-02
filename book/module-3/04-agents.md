@@ -324,6 +324,182 @@ Amazon Bedrock offers two managed checks that help but do not replace the split.
 - **User confirmation.** Bedrock Agents can ask the end user to confirm before invoking an action group function. Set `requireConfirmation` to `ENABLED` for the function, or `x-requireConfirmation` in an OpenAPI schema, and the agent asks a confirmation question before it acts; AWS recommends this as a safeguard against malicious prompt injection ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-userconfirmation.html)). **Return of control** goes further and hands the action's parameters back to your application to carry out ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/action-handle.html)). The person who confirms is usually the user who asked for the payment, so confirmation checks intent, not separation of duties. Route the approval to a different person.
 - **AgentCore Policy.** Policy, described later in this chapter, evaluates an agent's tool calls against Cedar rules that live outside the agent's code, so a rule can deny the agent's identity any call to an approval tool even if a prompt injection asks for one.
 
+### Testing an agent: regression, fuzzing, spike, and soak
+
+An agent fails in more ways than a single prompt does, so test it four ways. Regression testing repeats known test cases. Fuzzing hunts for edge-case failures automatically: it generates random or structured input variations to find crashes, parsing errors, and unsafe behavior that normal tests miss. Spike testing applies sudden bursts of traffic. Soak testing runs a steady load for many hours. NIST counts historical test cases and fuzzing among the eleven minimum techniques it recommends for developer verification {cite}`black2021nist8397`. The companion textbook runs all four tests against a small parser in code ([Four Kinds of Testing](https://book.com.puter.tips/chapters/09_exploitation/chapter09.html#four-kinds-of-testing-regression-fuzzing-spike-and-soak)); this section applies them to a Bedrock agent.
+
+```{image} ../_static/figures/bk_test_types.*
+:alt: Four panels. Step 1, golden prompts with known outcomes, such as a refund of 42.50 that goes through and a refund of 900 that the agent asks about again, all pass on every model, prompt, guardrail, or handler change. Step 2, a fuzzer mutates the event the agent sends to an action group Lambda handler and an oracle checks each reply, and a naive handler fails 2,647 of 3,000 events, approving 1,616 bad requests and raising KeyError, ValueError, and TypeError, while a checked handler fails none. Step 3, each failing event becomes a golden case. Step 4, a burst above the quota is throttled with ThrottlingException, the SDK retries with backoff, and InvocationThrottles counts the throttled calls. Step 5, because Converse keeps no history, input tokens a request grow from 550 at turn 1 to 15,050 at turn 30 when the whole history is resent, against at most 2,550 when only the last 4 turns are kept
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+Regression tests for an agent are golden prompts: requests whose right outcome you know, such as a refund that should go through, a refund over the limit that the agent should ask about again, and every failure that a fuzzer or a user has found. They are the golden test set of {doc}`../module-2/01-evaluating-llms`, aimed at actions. Rerun them whenever the model version, the prompt, a guardrail, or a handler changes, and check each outcome with code, such as the amount the refund handler received, rather than by reading the reply.
+
+Fuzzing has been one of the most widely used ways to find security vulnerabilities since the early 1990s {cite}`manes2021fuzzing`, and in an agent it fits the code around the model best. An action group's Lambda handler receives an event that the agent builds from the conversation, so its parameters are as untrusted as the user's own text. For an action group defined with function details, the event carries the function name, a list of parameters that each have a name, a type, and a string value, and the session attributes. The handler answers with messageVersion 1.0 and a functionResponse whose responseBody holds a TEXT body. An optional responseState of REPROMPT passes the response back to the model so that it can ask the user again, which suits invalid input, while FAILURE makes the agent throw a DependencyFailedException ([Lambda input and output](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-lambda.html)). A handler that raises an exception sends back no response body at all.
+
+The code below fuzzes two versions of a refund handler with events built from that format. Its oracle checks two things for every event, valid or not: the reply is well formed, and the handler approves a refund only for one 8-character order number and one amount above 0 and at most 500.
+
+```python
+import math, random
+
+def respond(event, body, state=None):
+    """Build the function-details response that Amazon Bedrock Agents expects."""
+    result = {"responseBody": {"TEXT": {"body": body}}}
+    if state:
+        result["responseState"] = state             # REPROMPT: the model asks the user again
+    return {"messageVersion": "1.0",
+            "response": {"actionGroup": event.get("actionGroup", ""),
+                         "function": event.get("function", ""),
+                         "functionResponse": result},
+            "sessionAttributes": event.get("sessionAttributes") or {},
+            "promptSessionAttributes": event.get("promptSessionAttributes") or {}}
+
+def naive_handler(event, context=None):
+    p = {x["name"]: x["value"] for x in event["parameters"]}
+    amount = float(p["amount"])
+    if amount > 500:
+        return respond(event, "Refunds over 500 need a person.", "REPROMPT")
+    return respond(event, f"Refunded {amount:.2f} on order {p['order_id']}.")
+
+def lambda_handler(event, context=None):
+    params = event.get("parameters")
+    if event.get("function") != "issue_refund" or not isinstance(params, list):
+        return respond(event, "Call issue_refund with order_id and amount.", "REPROMPT")
+    p = {}
+    for x in params:
+        if not isinstance(x, dict) or not isinstance(x.get("value"), str) or x.get("name") in p:
+            return respond(event, "Give each parameter once, as text.", "REPROMPT")
+        p[x.get("name")] = x["value"]
+    order = p.get("order_id", "")
+    try:
+        amount = float(p.get("amount", ""))
+    except ValueError:
+        amount = math.nan
+    if not (len(order) == 8 and order.isascii() and order.isalnum()):
+        return respond(event, "order_id must be 8 letters or digits.", "REPROMPT")
+    if not (math.isfinite(amount) and 0 < amount <= 500):
+        return respond(event, "amount must be more than 0 and at most 500.", "REPROMPT")
+    return respond(event, f"Refunded {amount:.2f} on order {order}.")
+
+def seed_event():
+    return {"messageVersion": "1.0", "agent": {"name": "refunds", "id": "AGENT12345",
+            "alias": "TSTALIASID", "version": "DRAFT"}, "inputText": "Refund order A1B2C3D4",
+            "sessionId": "111122223333", "actionGroup": "billing", "function": "issue_refund",
+            "parameters": [{"name": "order_id", "type": "string", "value": "A1B2C3D4"},
+                           {"name": "amount", "type": "number", "value": "42.50"}],
+            "sessionAttributes": {}, "promptSessionAttributes": {}}
+
+ODD = ["", " ", "-1", "0", "-0", "nan", "inf", "1e309", "500.01", "1_000", "4.2e1",
+       "42; drop", "A" * 5000, None, 42, []]
+
+def mutate(rng):
+    event = seed_event()
+    params, op = event["parameters"], rng.randrange(5)
+    if op == 0:
+        rng.choice(params)["value"] = rng.choice(ODD)                      # odd value
+    elif op == 1:
+        params.remove(rng.choice(params))                                  # missing parameter
+    elif op == 2:
+        params.append(dict(rng.choice(params), value=rng.choice(ODD)))     # same name twice
+    elif op == 3:
+        del event[rng.choice(["parameters", "function", "sessionAttributes"])]
+    else:
+        event["function"] = rng.choice(["issue_refund ", "ISSUE_REFUND", "close_account"])
+    return event
+
+def only(event, name):
+    values = [x.get("value") for x in event.get("parameters", []) if x.get("name") == name]
+    return values[0] if len(values) == 1 and isinstance(values[0], str) else None
+
+def problem(event, reply):
+    """The oracle: what must hold for every event, valid or not."""
+    result = reply["response"]["functionResponse"]
+    body = result["responseBody"]["TEXT"]["body"]
+    if reply["messageVersion"] != "1.0" or not isinstance(body, str):
+        return "malformed response"
+    if "responseState" in result:
+        return None                                            # the handler asked again: fine
+    order, amount = only(event, "order_id"), only(event, "amount")
+    try:
+        ok = (event.get("function") == "issue_refund" and order is not None and len(order) == 8
+              and order.isascii() and order.isalnum() and 0 < float(amount) <= 500)
+    except (TypeError, ValueError):
+        ok = False
+    return None if ok else "approved a bad request"
+
+def show(event):
+    if "parameters" not in event:
+        return "no parameters field"
+    short = lambda v: repr(v) if len(repr(v)) <= 14 else repr(v)[:10] + "..."
+    pairs = [f"{x['name']}={short(x['value'])}" for x in event["parameters"]]
+    return f"function={event.get('function')!r}, " + ", ".join(pairs)
+
+def fuzz(handler, runs=3000, seed=7):
+    rng, found = random.Random(seed), {}
+    for _ in range(runs):
+        event = mutate(rng)
+        try:
+            issue = problem(event, handler(event))
+        except Exception as exc:
+            issue = f"raised {type(exc).__name__}"
+        if issue:
+            found.setdefault(issue, [0, event])[0] += 1
+    return found
+
+for name, handler in (("naive", naive_handler), ("checked", lambda_handler)):
+    found = fuzz(handler)
+    print(f"{name}: {sum(n for n, _ in found.values())} failing events of 3000")
+    for issue, (n, event) in found.items():
+        print(f"  {issue}: {n} events, first one:\n    {show(event)}")
+```
+
+```text
+naive: 2647 failing events of 3000
+  approved a bad request: 1616 events, first one:
+    function='issue_refund', order_id='A1B2C3D4', amount='42.50', order_id='AAAAAAAAA...
+  raised KeyError: 815 events, first one:
+    no parameters field
+  raised ValueError: 155 events, first one:
+    function='issue_refund', order_id='A1B2C3D4', amount=' '
+  raised TypeError: 61 events, first one:
+    function='issue_refund', order_id='A1B2C3D4', amount='42.50', amount=[]
+checked: 0 failing events of 3000
+```
+
+The naive handler fails on 2,647 of 3,000 events. It raises KeyError when the parameters field or a parameter is missing, ValueError on a blank amount, and TypeError when a value is not a string. It also approves 1,616 requests that it should refuse: calls to a renamed or missing function, a parameter given twice, and amounts of nan, -1, and 0, which pass its only check because nan > 500 is false. The checked handler answers every event with a refund in range or a REPROMPT, and each failing event above is a ready-made golden case.
+
+Spike and soak tests change the load and the time instead of the input. When requests exceed your quota, Bedrock returns a ThrottlingException and the SDK retries with backoff, as the stop conditions above describe. A spike test checks that the backoff works, that retries do not pile up into a storm, and that the quota covers launch day. CloudWatch counts throttled calls in the InvocationThrottles metric of the AWS/Bedrock namespace, and AWS notes that the number of throttles you see depends on your SDK's retry settings ([runtime metrics](https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring-runtime-metrics.html)). A soak test runs long sessions. The Converse API keeps no history; you keep a conversation going by including all of its messages in each later request ([Converse](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html)). Input tokens therefore grow with every turn. With a 400-token system prompt, 150-token questions, and 350-token answers, turn 1 sends 550 input tokens and turn 30 sends 15,050; a 30-turn session sends 234,000 input tokens in all, or 71,500 when only the last four turns go along. A three-turn test never sees that cost, the added latency, or the session that outgrows the model's context window. Watch InputTokenCount during the soak, and cap or summarize the history.
+
+#### Check your understanding: fuzzing
+
+Try this question before you open the answer. Which testing technique generates random or structured input variations to find crashes, parsing errors, and unsafe behavior that normal tests miss?
+
+- **A.** Spike testing
+- **B.** Fuzzing
+- **C.** Soak testing
+- **D.** Regression testing
+
+```{admonition} Answer
+:class: dropdown
+**B.** Fuzzing hunts for edge-case failures automatically by varying the input. Spike testing (A) applies sudden bursts of traffic, soak testing (C) runs a steady load for many hours, and regression testing (D) repeats known test cases.
+```
+
+#### Check your understanding: long sessions
+
+Try this question before you open the answer. An agent passes a three-turn test, but its cost per turn keeps rising in real sessions of thirty turns or more. Why?
+
+- **A.** Bedrock charges a higher token price for later turns of a session
+- **B.** Throttling makes later turns retry more often
+- **C.** The Converse API keeps no history, so the application resends every earlier message and input tokens grow each turn
+- **D.** The model's answers get longer as a session goes on
+
+```{admonition} Answer
+:class: dropdown
+**C.** You keep a Converse conversation going by sending all of its messages in each request, so input tokens grow with the session, which only a soak test with long sessions shows. The token price does not change by turn (A). Throttling (B) can rise as requests grow, because quotas count tokens as well as requests, but it follows from the growth rather than causing it. The answers (D) need not get longer; the resent history does.
+```
+
 ## Structured outputs and strict tool use
 
 A model asked for JSON usually returns JSON, but usually is not good enough for a program that parses every reply. Since February 4, 2026, Amazon Bedrock has offered **structured outputs**, which use **constrained decoding**: at each step the service allows only the tokens that keep the reply valid against a JSON schema you supply, so the model cannot produce output that breaks it ([AWS](https://aws.amazon.com/about-aws/whats-new/2026/02/structured-outputs-available-amazon-bedrock)). It works with the Converse, ConverseStream, InvokeModel, and InvokeModelWithResponseStream APIs; in the Converse API the schema goes in the request's `outputConfig.textFormat` field. A second mechanism, **strict tool use**, adds `strict: true` to a tool definition so that the tool name and input the model returns are guaranteed to match the tool's input schema.
@@ -686,6 +862,10 @@ The points below summarize what agents add and how to keep them safe and reliabl
   propose tool only, let the harness supply the caller's identity, and check
   independence in the approval service. User confirmation checks intent, not
   separation of duties.
+- Test an agent four ways: **regression** reruns golden prompts on every change,
+  **fuzzing** sends mutated events to action group handlers and checks every
+  reply, **spike** tests check throttling and backoff, and **soak** tests run long
+  sessions, whose resent history grows every turn.
 - **Structured outputs** and **strict tool use** guarantee the shape of JSON
   answers and tool inputs through constrained decoding, not their truth.
 - **MCP** standardizes how hosts connect to tool servers; its July 2026 version
