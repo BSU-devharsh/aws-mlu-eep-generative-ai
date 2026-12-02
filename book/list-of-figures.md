@@ -59,6 +59,9 @@ The Module 1 figures show how models are reached, prompted, and built, along wit
     file, how scanners were evaded, and the safer path.
 * - {doc}`module-1/02-foundation-models-and-llms`
   - Recording how a model was built with in-toto and SLSA provenance.
+* - {doc}`module-1/02-foundation-models-and-llms`
+  - The PEFT family and QLoRA: where each method trains, NF4, the memory each
+    approach needs, and the fine-tuning paths around Bedrock.
 * - {doc}`module-1/03-prompt-engineering`
   - The four parts of a prompt and the inference parameters that shape the
     response.

@@ -381,6 +381,116 @@ scratch each time. That is why the number and capability of LLMs has grown so
 quickly over the past several years: progress on the base model lifts every task
 at once.
 
+## Adapting a model cheaply: PEFT, LoRA, and QLoRA
+
+Light fine-tuning usually means **parameter-efficient fine-tuning (PEFT)**, a broad family of techniques, which includes LoRA and QLoRA, that adapts a large pretrained model to new tasks by updating only a tiny fraction of its parameters while the vast majority of the base model stays frozen. Hugging Face's peft library popularized the name and implements dozens of these methods ([PEFT documentation](https://huggingface.co/docs/peft/index)). Low-Rank Adaptation (LoRA) freezes each chosen weight matrix and trains two thin matrices beside it, whose product can later be added into the original {cite}`hu2022lora`. QLoRA quantizes the frozen base model to 4 bits and trains LoRA adapters on top, so large models can be fine-tuned on modest hardware {cite}`dettmers2023qlora`. In one line, QLoRA is LoRA fine-tuning applied to a quantized base model to cut memory use.
+
+```{image} ../_static/figures/bk_peft_qlora.*
+:alt: Four panels. Step 1, a transformer block with the place where each PEFT method trains, prompt tuning before the input, prefix tuning in the keys and values of every layer, LoRA and QLoRA beside the weight matrices, adapters after sublayers, and IA3 rescaling activations, with the base weights frozen. Step 2, QLoRA keeps the frozen weight W0 in NF4 blocks of 64 with 8-bit scales and trains B and A in 16 bits beside it, so the output is W0 x plus B A x, while paged optimizers move optimizer state to CPU memory. Step 3, fine-tuning LLaMA 65B needs about 783 GB in full 16-bit training, 140 GB with LoRA, and 43 GB with QLoRA, under one 48 GB GPU, and NF4 gives an error of 0.092 against 0.108 for a plain 4-bit grid. Step 4, Amazon Nova takes LoRA recipes on SageMaker AI and the PEFT models run on demand in Bedrock, full-rank Nova needs Provisioned Throughput or a SageMaker AI endpoint, Custom Model Import takes weights under 200 GB, Ergo-1.0 weights need about 570 GB at 4 bits, and adapters need provenance checks
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The family has older members. Adapters insert small bottleneck layers inside each layer and trained 3.6 percent of the parameters per task while staying within 0.4 percent of full fine-tuning on a language-understanding benchmark {cite}`houlsby2019parameter`. Prefix tuning trains continuous vectors that every layer attends to as virtual tokens, about 0.1 percent of the parameters {cite}`li2021prefix`. Prompt tuning trains only a soft prompt placed before the input, and it matches tuning the whole model once models pass billions of parameters {cite}`lester2021power`. IA3 trains three vectors that rescale keys, values, and feed-forward activations, a tiny number of new parameters {cite}`liu2022fewshot`.
+
+QLoRA adds three ideas to LoRA. Its 4-bit NormalFloat (NF4) data type places its 16 levels at quantiles of a normal distribution, where trained weights mostly fall, with one scale for each block of 64 weights. Double quantization stores those scales in 8 bits, which cuts their cost from 0.5 bits per weight to 0.127. Paged optimizers move optimizer state to CPU memory when the GPU runs short. With them, Dettmers and colleagues fine-tuned a 65-billion-parameter model on one 48 GB GPU while keeping the task performance of full 16-bit fine-tuning, which for LLaMA 65B needs more than 780 GB {cite}`dettmers2023qlora`. The quantization section above explains block scales; NF4 is the same idea with levels placed for normally distributed weights.
+
+On AWS the same choice appears in managed form. Amazon Nova models can be customized on SageMaker AI with recipes for full-rank fine-tuning or LoRA PEFT; PEFT-adapted Nova models are imported to Bedrock and invoked on demand, while full-rank models need Provisioned Throughput or a SageMaker AI endpoint ([AWS News Blog](https://aws.amazon.com/blogs/aws/announcing-amazon-nova-customization-in-amazon-sagemaker-ai); [AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/fine-tune-amazon-nova-models-for-accurate-email-data-extraction/)). A model you fine-tune elsewhere comes to Bedrock through Custom Model Import, which takes weights in Hugging Face format under 200 GB for text models ([Custom Model Import](https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization-import-model.html)). Amazon Ergo-1.0's weights can be customized with your own data on your own hardware ([Ergo-1.0 model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html)), but as a mixture-of-experts model it must load all 1.1 trillion parameters, about 570 GB even at 4 bits, while each token computes with only 55 billion.
+
+The code below rebuilds NF4, compares it with a plain 4-bit grid, works out the memory that each approach needs for LLaMA 65B, and checks which merged models fit under the Custom Model Import limit.
+
+```python
+import numpy as np
+from statistics import NormalDist
+
+def nf4_levels(offset=0.9677083):
+    """QLoRA's NF4: 16 levels at normal quantiles, with an exact zero, scaled to [-1, 1]."""
+    ppf = NormalDist().inv_cdf
+    levels = [ppf(p) for p in np.linspace(offset, 0.5, 9)[:-1]] + [0.0] + \
+             [-ppf(p) for p in np.linspace(offset, 0.5, 8)[:-1]]
+    return np.sort(levels) / max(levels)
+
+def quantize(w, grid, block=64):
+    """Scale each block of 64 weights by its largest magnitude, then snap to the nearest level."""
+    b = w.reshape(-1, block)
+    scale = np.abs(b).max(axis=1, keepdims=True)
+    return (grid[np.abs(b[..., None] / scale[..., None] - grid).argmin(axis=-1)] * scale).ravel()
+
+w = np.random.default_rng(0).normal(0, 0.02, size=2 ** 18)        # trained weights are close to normal
+for name, grid in (("plain 4-bit grid", np.arange(-7, 8) / 7), ("NF4", nf4_levels())):
+    err = np.sqrt(np.mean((w - quantize(w, grid)) ** 2)) / w.std()
+    print(f"{name:<17} error {err:.3f} of the weights' spread")
+
+def finetune_gb(n, adapter, method):
+    """Weights, gradients, and two Adam moments, before activations."""
+    train = adapter * (2 + 2 + 8)              # 16-bit weights and gradients, 32-bit moments
+    base = {"full": n * 12, "lora": n * 2 + train, "qlora": n * (4 + 8 / 64 + 32 / (64 * 256)) / 8 + train}
+    return base[method] / 1e9
+
+# LLaMA 65B: 80 layers, hidden size 8192, MLP size 22016; LoRA rank 64 on every linear layer
+d, ff, layers = 8192, 22016, 80
+shapes = [(d, d)] * 4 + [(d, ff)] * 2 + [(ff, d)]
+n = layers * (sum(i * o for i, o in shapes) + 2 * d) + 2 * 32000 * d + d
+adapter = layers * sum(64 * (i + o) for i, o in shapes)
+print(f"\nLLaMA 65B, adapter of {adapter / 1e6:,.0f} million weights")
+for method in ("full", "lora", "qlora"):
+    print(f"  {method:<6}{finetune_gb(n, adapter, method):>7.1f} GB")
+
+# Custom Model Import takes text models whose weights are under 200 GB
+print()
+for size in (8e9, 70e9, 120e9):
+    gb = size * 2 / 1e9
+    print(f"{size / 1e9:>4.0f}B model merged at 16 bits: {gb:>4.0f} GB, "
+          f"{'fits' if gb < 200 else 'too large for'} Custom Model Import")
+```
+
+```text
+plain 4-bit grid  error 0.108 of the weights' spread
+NF4               error 0.092 of the weights' spread
+
+LLaMA 65B, adapter of 800 million weights
+  full    783.4 GB
+  lora    140.2 GB
+  qlora    43.3 GB
+
+   8B model merged at 16 bits:   16 GB, fits Custom Model Import
+  70B model merged at 16 bits:  140 GB, fits Custom Model Import
+ 120B model merged at 16 bits:  240 GB, too large for Custom Model Import
+```
+
+NF4 leaves less error than a plain 4-bit grid because more of its levels sit near zero, where most weights are. The memory figures count only weights, gradients, and Adam's two moments, so real jobs need more for activations, but the order holds: 783 GB for full 16-bit fine-tuning, 140 GB for LoRA on a 16-bit base, and 43 GB for QLoRA, which fits one 48 GB GPU. The rank-64 adapter on every linear layer has 800 million weights, 1.2 percent of the model. Merged at 16 bits, an 8B or 70B model fits under the 200 GB limit of Custom Model Import, and a 120B model does not. The companion textbook rebuilds NF4 against the paper's published values and compares the PEFT methods in a table ([The PEFT Family and QLoRA](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#the-peft-family-and-qlora-fine-tuning-on-modest-hardware)).
+
+Three security points follow. An adapter is a small file that changes behavior, so give it the same provenance and signing checks as a full model, described earlier in this chapter. Fine-tuning can weaken safety behavior even on benign data {cite}`qi2024finetuning`, so rerun your safety evaluations and keep Guardrails in front after every fine-tune. And the techniques that make fine-tuning cheap for you make it cheap for attackers with open weights: QLoRA lowers the hardware needed to train away a model's refusals, and prompt tuning's machinery, run in reverse, becomes an embedding space attack that circumvents alignment in open models {cite}`schwinn2024soft` ({doc}`../module-2/04-improving-security-and-safety`).
+
+### Check your understanding: QLoRA
+
+Try this question before you open the answer. What is QLoRA?
+
+- **A.** A file format for storing quantized models on disk
+- **B.** A method that trains every weight of a model in 4-bit precision
+- **C.** A retrieval method that replaces fine-tuning
+- **D.** LoRA fine-tuning applied to a quantized base model to cut memory use
+
+```{admonition} Answer
+:class: dropdown
+**D.** QLoRA quantizes the frozen base model to 4 bits and trains LoRA adapters on top, so large models can be fine-tuned on modest hardware. It is not a file format (A), it trains only the small 16-bit adapters rather than every weight (B), and it changes weights, unlike retrieval (C).
+```
+
+### Check your understanding: PEFT and its members
+
+Try this question before you open the answer. Which statement places PEFT, LoRA, and QLoRA correctly?
+
+- **A.** PEFT is the family of methods that update a small fraction of a model's parameters; LoRA is one PEFT method, and QLoRA is LoRA on a 4-bit base
+- **B.** PEFT is a single method, and LoRA and QLoRA are libraries that implement it
+- **C.** QLoRA is the umbrella family, and PEFT is one kind of QLoRA
+- **D.** LoRA updates every weight, while PEFT and QLoRA freeze them
+
+```{admonition} Answer
+:class: dropdown
+**A.** PEFT is the umbrella, popularized by Hugging Face's peft library; LoRA trains low-rank matrices beside frozen weights, and QLoRA does the same over a 4-bit base. PEFT is not a single method (B), the hierarchy is the other way round (C), and LoRA freezes the base weights too (D).
+```
+
 ## The transformer architecture
 
 The breakthrough that made today's LLMs practical is the **transformer**,
@@ -568,6 +678,10 @@ The points below summarize how foundation models are built, run, and trusted.
   weights; PTQ compresses a trained model, QAT trains for low precision, and
   small groups keep outliers from ruining accuracy. Derive quantized copies
   from a verified original in your own pipeline and sign them.
+- **PEFT** is the family of methods that train a tiny fraction of a model's
+  parameters; **LoRA** trains low-rank matrices beside frozen weights, and
+  **QLoRA** is LoRA on a 4-bit NF4 base, which fits a 65B fine-tune on one
+  48 GB GPU. Check adapters' provenance and re-evaluate safety after tuning.
 - **Pickle** model files can run code when loaded, and scanners have been evaded;
   Custom Model Import takes only **safetensors**, so convert once in an isolated
   build and import only the converted files.
