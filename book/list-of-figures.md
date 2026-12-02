@@ -355,6 +355,9 @@ The appendix figures cover the classical machine learning workflow and a small s
   - Figure
 * - {doc}`appendix-traditional-ml`
   - Traditional machine learning pipeline, from raw data to fairness checks.
+* - {doc}`appendix-traditional-ml`
+  - The regression family on synthetic incident data: least squares, ridge, lasso,
+    elastic net, polynomial fits, logistic regression, and poisoning with TRIM.
 * - {doc}`appendix-serverless-backend`
   - A free serverless backend, a Lambda Function URL in front of a DynamoDB
     table.

@@ -8,7 +8,7 @@ Generative AI sits on top of classical machine learning. Before a foundation mod
 ever sees your data, someone explores it, cleans it, engineers features, turns
 text into numbers, and checks the result for bias. This appendix covers those
 foundations, exploratory data analysis, feature engineering, text processing and
-bag-of-words, and fairness, with short, runnable examples. It complements the
+bag-of-words, fairness, and regression models, with short, runnable examples. It complements the
 generative-AI material: the text-vectorization ideas here lead directly into
 {doc}`primer/tokens-and-embeddings`, and the fairness section reinforces
 {doc}`module-2/03-dimensions-of-responsible-ai`.
@@ -330,6 +330,94 @@ tabular-ML counterpart of the **fairness** dimension in
 {doc}`module-2/03-dimensions-of-responsible-ai`, and the same care applies to
 generative models.
 
+## 7. Regression: linear, regularized, and logistic
+
+Regression predicts a number from features, such as the cost of an incident from how long it took to detect and contain. The workhorse is the linear model, fitted by ordinary least squares, which picks the coefficients that minimize the sum of squared errors. With one feature it fits a line; with several it fits a plane or hyperplane. When features are strongly correlated, least squares lets them trade weight unpredictably, and a penalty on the coefficients steadies the fit. The [scikit-learn user guide](https://scikit-learn.org/stable/modules/linear_model.html) documents each model below.
+
+```{list-table} The regression family
+:header-rows: 1
+:widths: 18 34 24 24
+
+* - Model
+  - What it fits
+  - Penalty
+  - Reach for it when
+* - Simple and multiple linear regression
+  - A line, or a plane over several features, by least squares
+  - None
+  - Features are few and not strongly correlated
+* - Polynomial regression
+  - Powers of a feature as extra columns; still linear in its coefficients
+  - None, or a ridge penalty against overfitting
+  - The relationship curves smoothly
+* - Ridge
+  - A linear model whose coefficients shrink toward zero
+  - L2, the sum of squared coefficients ([Hoerl and Kennard, 1970](https://www.jstor.org/stable/1267351))
+  - Features are correlated and all may matter
+* - Lasso
+  - A linear model that sets some coefficients exactly to zero
+  - L1, the sum of absolute coefficients ([Tibshirani, 1996](https://doi.org/10.1111/j.2517-6161.1996.tb02080.x))
+  - You want a short list of features
+* - Elastic net
+  - A linear model that zeroes noise and keeps correlated features together
+  - A mix of L1 and L2 ([Zou and Hastie, 2005](https://doi.org/10.1111/j.1467-9868.2005.00503.x))
+  - Features come in correlated groups
+* - Logistic regression
+  - The log-odds of a yes-or-no outcome as a linear function; outputs a probability
+  - Optional L1 or L2
+  - The target is a class, so it is a classifier ([Cox, 1958](https://doi.org/10.1111/j.2517-6161.1958.tb00292.x))
+```
+
+```{image} _static/figures/bk_regression_map.*
+:alt: Four panels on synthetic incident data. Step 1, a simple regression of incident cost on records exposed has slope 6.05 and R squared 0.57, and a multiple regression on 8 features reaches 0.94. Step 2, circles show the coefficients of 8 features under least squares, ridge, lasso, and elastic net, where ridge splits two near-duplicate features evenly, lasso keeps one and zeroes five, and elastic net keeps both and zeroes 3. Step 3, on 20 points a degree-2 polynomial follows the true curve while degree 9 swings between the points. Step 4, logistic regression keeps probabilities between 0 and 1, and 8 poisoned points drag a least-squares slope from 2.93 to 0.58 while TRIM recovers 2.93
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The snippet fits each model with scikit-learn on synthetic data: incident cost from two near-duplicate features, days to detect and days to contain, plus four columns of noise. Penalties depend on scale, so the features are standardized first.
+
+```python
+import numpy as np
+from sklearn.linear_model import ElasticNet, Lasso, LinearRegression, LogisticRegression, Ridge
+from sklearn.preprocessing import StandardScaler
+
+rng = np.random.default_rng(11)
+n = 200
+detect = rng.normal(size=n)                        # days to detect an incident
+contain = detect + rng.normal(0, 0.1, n)           # days to contain it: nearly a copy
+X = np.column_stack([detect, contain, rng.normal(size=(n, 4))])   # plus 4 columns of noise
+y = 2 * detect + 2 * contain + rng.normal(0, 1, n)                # incident cost
+X = StandardScaler().fit_transform(X)
+
+for model in (LinearRegression(), Ridge(alpha=100), Lasso(alpha=0.3), ElasticNet(alpha=0.3, l1_ratio=0.5)):
+    coef = model.fit(X, y).coef_
+    print(f"{type(model).__name__:<17}", " ".join(f"{c:6.2f}" for c in coef + 0.0),
+          " zeros:", int((coef == 0).sum()))
+
+clf = LogisticRegression().fit(X, (y > 0).astype(int))   # a classifier: is the cost above average?
+p = clf.predict_proba(X)[:, 1]
+print(f"LogisticRegression accuracy {clf.score(X, y > 0):.1%}; every probability strictly between 0 and 1: "
+      f"{bool(((p > 0) & (p < 1)).all())}")
+```
+
+```text
+LinearRegression    1.68   2.06  -0.06  -0.04   0.02   0.07  zeros: 0
+Ridge               1.48   1.49   0.02  -0.05   0.09   0.03  zeros: 0
+Lasso               1.42   2.02   0.00   0.00   0.00   0.00  zeros: 4
+ElasticNet          1.66   1.68   0.00   0.00   0.00   0.00  zeros: 4
+LogisticRegression accuracy 93.5%; every probability strictly between 0 and 1: True
+```
+
+Least squares gives the near-duplicates 1.68 and 2.06 although both truly carry 2, and it gives small nonzero weights to every noise column. Ridge splits the pair evenly, 1.48 and 1.49, shrinks everything, and zeroes nothing. The lasso zeroes all four noise columns but splits the pair unevenly, 1.42 and 2.02; on other data it drops one of them entirely, as the companion textbook's example shows. The elastic net zeroes the noise and keeps the pair together, 1.66 and 1.68, the grouping effect that Zou and Hastie describe. Logistic regression answers a different question, whether a cost is above average, and its outputs are probabilities that never reach 0 or 1. The same model is a cheap, strong classifier on top of Titan text embeddings, which is the head that organizations federate in {doc}`module-2/04-improving-security-and-safety`.
+
+```{admonition} Common mistakes in regression diagrams
+:class: warning
+Ridge regression drawn as a wavy curve is wrong: the L2 penalty shrinks the coefficients of a linear model and leaves it linear. Multiple regression drawn as one line through two-dimensional points is misleading, because the fit is a plane or hyperplane over several features. Listing logistic and non-linear regression as kinds of linear regression mixes categories: logistic regression is a linear classifier on the log-odds scale, and non-linear regression puts its parameters inside a non-linear function, while polynomial regression stays linear in its coefficients. And the lasso does not shrink every coefficient to zero; it shrinks all of them and sets only some exactly to zero.
+```
+
+Regression models are attack targets too. The first version of the Exploit Prediction Scoring System was a logistic regression ([Jacobs and colleagues](https://doi.org/10.1145/3436242)), and [Jagielski and colleagues](https://doi.org/10.1109/SP.2018.00057) showed that a few crafted training points can steer least squares, ridge, lasso, and elastic net models, and proposed TRIM, which refits on the points with the smallest residuals. The companion textbook demonstrates the attack and the defense ([Regression Models: Least Squares, Penalties, and Logistic Regression](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#regression-models-least-squares-penalties-and-logistic-regression)).
+
 ## Recent developments and tooling
 
 The classical workflow is increasingly automated and audited:
@@ -391,6 +479,16 @@ IQR = 50 - 30 = 20. Upper fence = $Q_3 + 1.5\times 20 = 50 + 30 = 80$. Since
 $95 > 80$, yes, 95 is flagged as a potential outlier.
 ```
 
+```{admonition} Q6. Two features are near-duplicates and four are noise. Which model zeroes the noise and keeps both duplicates with similar weights?
+:class: dropdown
+The **elastic net**. In the snippet it zeroes all four noise columns and gives the duplicates 1.66 and 1.68. Ridge also splits the pair evenly but zeroes nothing, and the lasso zeroes the noise but splits the pair unevenly, 1.42 and 2.02, or drops one on other data.
+```
+
+```{admonition} Q7. Why is logistic regression called regression but used as a classifier?
+:class: dropdown
+It regresses the **log-odds** of a yes-or-no outcome on the features, so the model is linear, but its output is a probability for a class that you threshold to decide. scikit-learn implements it as a classifier for that reason, and its probabilities never reach exactly 0 or 1.
+```
+
 ## Key takeaways
 
 The points below summarize the classical machine learning workflow that generative AI builds on.
@@ -403,6 +501,10 @@ The points below summarize the classical machine learning workflow that generati
   the sparse ancestors of dense **embeddings**.
 - **Fairness** is measured per group (parity, equal opportunity, disparate impact)
   and mitigated at the pre-, in-, or post-processing stage.
+- **Regression** fits lines and planes by least squares; ridge shrinks correlated
+  coefficients, the lasso zeroes some, the elastic net keeps correlated groups together,
+  polynomial regression stays linear in its coefficients, and logistic regression is a
+  classifier that outputs probabilities.
 - These foundations underpin everything generative AI does; the vectorization and
   fairness threads connect directly to
   {doc}`primer/tokens-and-embeddings` and Module 2.
