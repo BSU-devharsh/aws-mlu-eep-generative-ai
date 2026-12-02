@@ -1489,6 +1489,96 @@ meets LLMs, and grades each claim by its evidence {cite}`trivedi2026engineering`
   readiness levels and notes that **trusted execution environments**, hardware
   enclaves that isolate computation, are the only approach in production today.
 
+### Federating a classifier head across organizations: what each shared slice leaks
+
+Several organizations often want one model without pooling their data, for example partner banks that each label their own support tickets. A common design keeps the feature extractor fixed or private and federates only a small classification head. Each party embeds its text, here with Amazon Titan Text Embeddings V2 on Bedrock ([model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-titan-text-embeddings-v2.html)), trains the head locally, and sends only the head's update for averaging. This is the output-side partition of LG-FedAvg ([Liang and colleagues](https://arxiv.org/abs/2001.01523)). The author's [MergeML](https://doi.org/10.1007/978-3-032-42447-1_26) paper (CSCML 2026) adds the encrypted protocols for it under single-key or multi-key CKKS, and its counterpart, [SplitML](https://doi.org/10.3390/electronics15020267), shares the layers nearest the input instead.
+
+```{image} ../_static/figures/bk_mergeml_split.*
+:alt: Four panels. Step 1, shared updates leak through gradient inversion, property and membership inference, and last-layer gradients that reveal the batch label mix, and the two fixes are encrypting the aggregation and sharing only one slice. Step 2, a 61, 16, 8, 2 network in which SplitML shares the input layer, 992 values, and MergeML shares the head, 18 values, while FedAvg would send all 1,146. Step 3, the feature channel rebuilds one record from a rank-one first-layer gradient and the label channel reads a client's label mix from the head's bias gradient. Step 4, single-key decryption lets any client read an intercepted update while all-key decryption needs every share, and encrypted inference needs 7 CKKS levels with degree-2 activations and 9 with degree 4
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+Each choice opens its own channel. Sharing input-side layers or representations exposes features: for one record, the first layer's weight gradient is rank one, so dividing one of its rows by the matching bias gradient returns the input exactly ([Geiping and colleagues](https://arxiv.org/abs/2003.14053)), and embeddings themselves can be inverted, as the vector-store section of {doc}`../module-3/03-retrieval-augmented-generation` describes. Sharing the head exposes labels, because the bias gradient of a logistic or softmax head is the batch's mean prediction minus its label mix, and gradients exchanged in split learning are known to reveal labels ([Li and colleagues](https://arxiv.org/abs/2102.08504)). The snippet shows the label channel on a head that starts at zero, so every prediction is one half and each branch's bias update gives away its share of urgent tickets.
+
+```python
+import json
+import boto3
+import numpy as np
+
+brt = boto3.client("bedrock-runtime", region_name="us-east-1")
+
+def embed(text):
+    body = json.dumps({"inputText": text, "dimensions": 256, "normalize": True})
+    resp = brt.invoke_model(modelId="amazon.titan-embed-text-v2:0", body=body)
+    return np.array(json.loads(resp["body"].read())["embedding"])
+
+def head_update(texts, labels, w, b):
+    """One gradient step of a shared logistic head on frozen embeddings: (dw, db)."""
+    X = np.stack([embed(t) for t in texts])
+    p = 1 / (1 + np.exp(-(X @ w + b)))
+    err = p - np.array(labels)
+    return X.T @ err / len(X), err.mean()
+
+CLIENTS = {   # each branch labels its own support tickets: 1 = urgent
+    "branch A": (["Card stolen, freeze it now", "Fraud alert on my account", "Locked out before payroll",
+                  "Update my mailing address"], [1, 1, 1, 0]),
+    "branch B": (["Order new checks", "Change statement language", "Wire sent to wrong account",
+                  "Close my old savings"], [0, 0, 1, 0]),
+    "branch C": (["Someone opened a loan in my name", "Request a paper statement", "ATM kept my card",
+                  "Add a joint owner"], [1, 0, 1, 0]),
+}
+w, b = np.zeros(256), 0.0                  # the shared head starts at zero, so every p is 0.5
+updates = {}
+for name, (texts, labels) in CLIENTS.items():
+    dw, db = head_update(texts, labels, w, b)
+    updates[name] = (dw, db)
+    print(f"{name}: shares {dw.size + 1} values; the server reads {0.5 - db:.0%} urgent from db alone "
+          f"(true {np.mean(labels):.0%})")
+avg_db = np.mean([db for _, db in updates.values()])
+mine = 0.5 - updates["branch A"][1]
+print(f"decrypted average: {0.5 - avg_db:.1%} urgent; branch A subtracts its own {mine:.0%} "
+      f"and learns the other two average {(3 * (0.5 - avg_db) - mine) / 2:.1%}")
+```
+
+```text
+branch A: shares 257 values; the server reads 75% urgent from db alone (true 75%)
+branch B: shares 257 values; the server reads 25% urgent from db alone (true 25%)
+branch C: shares 257 values; the server reads 50% urgent from db alone (true 50%)
+decrypted average: 50.0% urgent; branch A subtracts its own 75% and learns the other two average 37.5%
+```
+
+Each branch shares 257 values, 256 weights and a bias, instead of its tickets or their embeddings, yet the bias update alone tells the server 75, 25, and 50 percent. Encrypting the updates with CKKS, as in the private-scoring section later in this chapter, hides them from the server, which only adds ciphertexts. The decrypted average still reaches every key holder: branch A subtracts its own share and learns that the other two average 37.5 percent, and with only two branches each would learn the other's share exactly. With a single shared key, any branch that intercepts another branch's ciphertext can decrypt it; multi-key schemes such as xMK-CKKS ([Ma and colleagues](https://doi.org/10.1002/int.22818)) need a decryption share from every party. On German credit data split across three clients, MergeML reports that sharing the head matched the accuracy of sharing the input side with 64 times fewer parameters per round than federated averaging, that linear probes recovered a client's label mixture with an R-squared of 0.62 from the plaintext head update against 0.23 from the input side, and that a sensitive attribute leaked more through the input side, with an area under the curve of 0.84 against 0.63. Choose the slice whose information you can afford to average, encrypt it, and add differential privacy or more parties when the average itself is sensitive. The companion textbook works through both channels, the key modes, and the CKKS depth of encrypted inference ([MergeML: Federating the Decision Head Instead of the Input Side](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#mergeml-federating-the-decision-head-instead-of-the-input-side)).
+
+#### Check your understanding: a shared head
+
+Try this question before you open the answer. Three branches federate a classification head and send the server only the head's update. What does the bias part of that update reveal?
+
+- **A.** The text of each ticket
+- **B.** The branch's embedding model
+- **C.** The branch's label mix, because the bias gradient is the mean prediction minus the share of each label
+- **D.** Nothing, because a bias is a single number
+
+```{admonition} Answer
+:class: dropdown
+**C.** With the head at zero every prediction is one half, so 0.5 minus the bias update gives each branch's urgent share exactly: 75, 25, and 50 percent in the snippet. The update carries no ticket text (A) or model identity (B), and one number per class is enough to leak the mix (D).
+```
+
+#### Check your understanding: one key or every key
+
+Try this question before you open the answer. The branches encrypt their head updates under CKKS before sending them. What does multi-key decryption add over a single shared key?
+
+- **A.** It lets the server decrypt the average
+- **B.** It hides the decrypted average from every branch
+- **C.** It shrinks each update to fewer values
+- **D.** A branch that intercepts another branch's ciphertext cannot decrypt it, because decryption needs a share from every party
+
+```{admonition} Answer
+:class: dropdown
+**D.** With one shared secret key, every branch can decrypt any ciphertext it sees; with multi-key decryption no single party can. The server still never decrypts (A), the average still reaches every key holder, which is why branch A can learn the others' 37.5 percent (B), and encryption does not change the number of values shared (C).
+```
+
 ### Where your prompts go: data retention on Amazon Bedrock
 
 A prompt sent to a hosted model is data you hand to someone else, so you should know whether it is kept. AWS states that Amazon Bedrock does not use prompts and completions to train AWS models or share them with third parties ([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html)). Whether a request is retained is now a setting. An account or a Bedrock project has a **data retention mode**, ordered from least to most permissive: `none` (zero data retention: nothing is written to durable storage), `default`, `aws_review` (inputs and outputs may be kept for human safety review by AWS), and the legacy `provider_data_share`. New accounts and projects start at `inherit`, which defers to the broader scope ([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html)).
@@ -4348,6 +4438,10 @@ The points below summarize the attacks and defenses in this chapter.
   directly, the public model is a substitute for transfer attacks on your hosted or
   imported copy, and fine-tuning strips refusals from downloaded copies. Defend
   with Guardrails, logs, and your own white-box red-teaming, not refusals alone.
+- **Federating only a classifier head** keeps tickets and embeddings at home, but the head's bias update
+  reveals each party's label mix and the decrypted average reveals the others'. Encrypt the head, use
+  multi-key decryption so no party reads another's update, and add parties or differential privacy
+  when the average itself is sensitive.
 - **Fourth-party risk** comes from your vendors' suppliers. To your customers, AWS
   and the models behind your Bedrock features are fourth parties: tell them each
   feature's provider, processing Regions, and retention mode, and pass on changes.

@@ -1,0 +1,316 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 800" width="1180" height="800" role="img" aria-labelledby="t d"><title id="t">Federating one slice of a network: what each choice shares, leaks, and costs</title><desc id="d">Four panels. Top left, shared updates leak through gradient inversion, property and membership inference, and last-layer label leakage, and the fixes are encrypted aggregation and sharing only a slice. Top right, SplitML shares the input layer of a 61, 16, 8, 2 network, 992 values, while MergeML shares the head, 18 values. Bottom left, the feature channel rebuilds an input from a rank-one gradient and the label channel reads a client&#x27;s label mix from the head&#x27;s bias gradient. Bottom right, single key against all-key decryption, and the CKKS levels encrypted inference needs.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f4e9c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f4e9c"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-eye" viewBox="0 0 100 100">
+<path d="M8 50 C26 22 74 22 92 50 C74 78 26 78 8 50 Z" fill="url(#g-paper)" stroke="#2f6fae" stroke-width="3"/>
+<circle cx="50" cy="50" r="17" fill="url(#g-screen)" stroke="#0b4f9c" stroke-width="2"/>
+<circle cx="50" cy="50" r="7" fill="#0d1b2a"/><circle cx="44" cy="44" r="3.5" fill="#fff"/>
+</symbol>
+<symbol id="i-group" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<g transform="translate(-18,4) scale(.8)">
+<path d="M18 94 C18 66 32 58 50 58 C68 58 82 66 82 94 Z" fill="url(#g-suit2)" stroke="#11161c" stroke-width="1"/>
+<path d="M44 58 L50 70 L56 58 Z" fill="#fff"/>
+<rect x="45" y="48" width="10" height="11" fill="url(#g-skin)"/>
+<ellipse cx="50" cy="34" rx="15" ry="17" fill="url(#g-skin)" stroke="#c89273" stroke-width=".8"/>
+<path d="M33 30 C33 12 67 12 67 30 L68 46 C64 40 62 34 60 30 C52 32 44 31 38 26 C36 34 34 40 32 46 Z" fill="#1f1a17"/></g>
+<g transform="translate(38,4) scale(.8)">
+<path d="M18 94 C18 66 32 58 50 58 C68 58 82 66 82 94 Z" fill="url(#g-suit)" stroke="#11161c" stroke-width="1"/>
+<path d="M44 58 L50 70 L56 58 Z" fill="#fff"/><path d="M48.5 60 L51.5 60 L52.5 76 L50 80 L47.5 76 Z" fill="#c62828"/>
+<rect x="45" y="48" width="10" height="11" fill="url(#g-skin)"/>
+<ellipse cx="50" cy="34" rx="15" ry="17" fill="url(#g-skin)" stroke="#c89273" stroke-width=".8"/>
+<path d="M35 28 C34 14 66 12 66 28 C62 22 52 20 44 22 C40 23 37 25 35 28 Z" fill="#3b2a20"/></g>
+<g transform="translate(10,14) scale(.86)">
+<path d="M18 94 C18 66 32 58 50 58 C68 58 82 66 82 94 Z" fill="url(#g-suit3)" stroke="#11161c" stroke-width="1"/>
+<path d="M44 58 L50 70 L56 58 Z" fill="#fff"/><path d="M48.5 60 L51.5 60 L52.5 76 L50 80 L47.5 76 Z" fill="#c62828"/>
+<rect x="45" y="48" width="10" height="11" fill="url(#g-skin)"/>
+<ellipse cx="50" cy="34" rx="15" ry="17" fill="url(#g-skin)" stroke="#c89273" stroke-width=".8"/>
+<path d="M35 28 C34 14 66 12 66 28 C62 22 52 20 44 22 C40 23 37 25 35 28 Z" fill="#3b2a20"/></g>
+</symbol>
+<symbol id="i-document" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M26 8 H62 L76 22 V90 H26 Z" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.2"/>
+<path d="M62 8 V22 H76" fill="#d5dbe2" stroke="#6b7785" stroke-width="1.2"/>
+<g stroke="#9aa6b3" stroke-width="2.4" stroke-linecap="round"><line x1="34" y1="34" x2="68" y2="34"/><line x1="34" y1="44" x2="68" y2="44"/><line x1="34" y1="54" x2="60" y2="54"/><line x1="34" y1="64" x2="66" y2="64"/></g>
+</symbol>
+<symbol id="i-lock" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M32 44 V30 a18 18 0 0 1 36 0 V44" fill="none" stroke="#7d8796" stroke-width="7"/>
+<rect x="22" y="42" width="56" height="44" rx="6" fill="url(#g-gold)" stroke="#a5760e" stroke-width="1.4"/>
+<circle cx="50" cy="60" r="6" fill="#5d4006"/><rect x="47.5" y="62" width="5" height="12" rx="2" fill="#5d4006"/>
+</symbol>
+<symbol id="i-nodes" viewBox="0 0 100 100">
+<g stroke="#5b9bd5" stroke-width="3"><line x1="50" y1="20" x2="20" y2="70"/><line x1="50" y1="20" x2="80" y2="70"/><line x1="20" y1="70" x2="80" y2="70"/><line x1="50" y1="20" x2="50" y2="52"/><line x1="20" y1="70" x2="50" y2="52"/><line x1="80" y1="70" x2="50" y2="52"/></g>
+<circle cx="50" cy="20" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/><circle cx="20" cy="70" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/><circle cx="80" cy="70" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/><circle cx="50" cy="52" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/></symbol>
+<symbol id="i-key" viewBox="0 0 100 100">
+<circle cx="32" cy="50" r="18" fill="url(#g-gold)" stroke="#a5760e" stroke-width="2"/>
+<circle cx="28" cy="50" r="6" fill="#fff8e1" stroke="#a5760e" stroke-width="1.5"/>
+<path d="M48 45 H90 V55 H84 V64 H76 V55 H70 V62 H62 V55 H48 Z" fill="url(#g-gold)" stroke="#a5760e" stroke-width="2"/>
+</symbol>
+</defs>
+<rect width="1180" height="800" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Federating one slice of a network: what each choice shares, leaks, and costs</text>
+<rect x="18.0" y="52.0" width="560.0" height="350.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Shared updates leak, so encrypt them and share less</text>
+<g class="st s1"><use href="#i-eye" x="42.0" y="94.0" width="40" height="40"/></g>
+<g class="st s1"><text x="96.0" y="110.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Gradient inversion</text></g>
+<g class="st s1"><text x="96.0" y="129.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">rebuilds training records from updates</text></g>
+<g class="st s1"><use href="#i-group" x="42.0" y="146.0" width="40" height="40"/></g>
+<g class="st s1"><text x="96.0" y="162.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Property and membership inference</text></g>
+<g class="st s1"><text x="96.0" y="181.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">reads attributes and who was in training</text></g>
+<g class="st s1"><use href="#i-document" x="42.0" y="198.0" width="40" height="40"/></g>
+<g class="st s1"><text x="96.0" y="214.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Last-layer gradients</text></g>
+<g class="st s1"><text x="96.0" y="233.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">reveal the label mix of the batch</text></g>
+<g class="st s1"><use href="#i-lock" x="42.0" y="276.0" width="40" height="40"/></g>
+<g class="st s1"><text x="96.0" y="292.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Fix 1: encrypt the aggregation</text></g>
+<g class="st s1"><text x="96.0" y="311.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">servers add ciphertexts and never decrypt</text></g>
+<g class="st s1"><use href="#i-nodes" x="42.0" y="328.0" width="40" height="40"/></g>
+<g class="st s1"><text x="96.0" y="344.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Fix 2: share only one slice</text></g>
+<g class="st s1"><text x="96.0" y="363.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">fewer values to leak and to encrypt</text></g>
+<g class="st s1"><line x1="36" y1="258" x2="560" y2="258" stroke="#d5dbe1" stroke-width="1.5"/></g>
+<rect x="596.0" y="52.0" width="566.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="614.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Which slice of the network to federate</text>
+<g class="st s2"><rect x="638.0" y="118.0" width="84.0" height="134.0" rx="8" fill="#eef2fb" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.6"/></g>
+<g class="st s2"><text x="680.0" y="136.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="middle">shared</text></g>
+<g class="st s2"><text x="800.0" y="136.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">private</text></g>
+<g class="st s2"><line x1="650.0" y1="155.0" x2="710.0" y2="165.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="155.0" x2="710.0" y2="185.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="155.0" x2="710.0" y2="205.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="155.0" x2="710.0" y2="225.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="175.0" x2="710.0" y2="165.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="175.0" x2="710.0" y2="185.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="175.0" x2="710.0" y2="205.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="175.0" x2="710.0" y2="225.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="195.0" x2="710.0" y2="165.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="195.0" x2="710.0" y2="185.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="195.0" x2="710.0" y2="205.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="195.0" x2="710.0" y2="225.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="215.0" x2="710.0" y2="165.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="215.0" x2="710.0" y2="185.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="215.0" x2="710.0" y2="205.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="215.0" x2="710.0" y2="225.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="235.0" x2="710.0" y2="165.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="235.0" x2="710.0" y2="185.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="235.0" x2="710.0" y2="205.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="650.0" y1="235.0" x2="710.0" y2="225.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="710.0" y1="165.0" x2="770.0" y2="175.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="710.0" y1="165.0" x2="770.0" y2="195.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="710.0" y1="165.0" x2="770.0" y2="215.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="710.0" y1="185.0" x2="770.0" y2="175.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="710.0" y1="185.0" x2="770.0" y2="195.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="710.0" y1="185.0" x2="770.0" y2="215.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="710.0" y1="205.0" x2="770.0" y2="175.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="710.0" y1="205.0" x2="770.0" y2="195.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="710.0" y1="205.0" x2="770.0" y2="215.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="710.0" y1="225.0" x2="770.0" y2="175.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="710.0" y1="225.0" x2="770.0" y2="195.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="710.0" y1="225.0" x2="770.0" y2="215.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="770.0" y1="175.0" x2="830.0" y2="185.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="770.0" y1="175.0" x2="830.0" y2="205.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="770.0" y1="195.0" x2="830.0" y2="185.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="770.0" y1="195.0" x2="830.0" y2="205.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="770.0" y1="215.0" x2="830.0" y2="185.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="770.0" y1="215.0" x2="830.0" y2="205.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><circle cx="650" cy="155.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="650" cy="175.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="650" cy="195.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="650" cy="215.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="650" cy="235.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.8"/></g>
+<g class="st s2"><text x="650.0" y="270.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">61</text></g>
+<g class="st s2"><circle cx="710" cy="165.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="710" cy="185.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="710" cy="205.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="710" cy="225.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.8"/></g>
+<g class="st s2"><text x="710.0" y="270.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">16</text></g>
+<g class="st s2"><circle cx="770" cy="175.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="770" cy="195.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="770" cy="215.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.8"/></g>
+<g class="st s2"><text x="770.0" y="270.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">8</text></g>
+<g class="st s2"><circle cx="830" cy="185.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="830" cy="205.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.8"/></g>
+<g class="st s2"><text x="830.0" y="270.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">2</text></g>
+<g class="st s2"><text x="740.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">SplitML: input side</text></g>
+<g class="st s2"><text x="740.0" y="294.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">W1, b1: 992 values</text></g>
+<g class="st s2"><text x="740.0" y="313.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">private heads may differ</text></g>
+<g class="st s2"><rect x="1036.0" y="118.0" width="84.0" height="134.0" rx="8" fill="#f3ecf8" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.6"/></g>
+<g class="st s2"><text x="1078.0" y="136.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6a3d9a" font-weight="bold" text-anchor="middle">shared</text></g>
+<g class="st s2"><text x="958.0" y="136.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">private</text></g>
+<g class="st s2"><line x1="928.0" y1="155.0" x2="988.0" y2="165.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="155.0" x2="988.0" y2="185.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="155.0" x2="988.0" y2="205.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="155.0" x2="988.0" y2="225.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="175.0" x2="988.0" y2="165.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="175.0" x2="988.0" y2="185.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="175.0" x2="988.0" y2="205.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="175.0" x2="988.0" y2="225.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="195.0" x2="988.0" y2="165.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="195.0" x2="988.0" y2="185.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="195.0" x2="988.0" y2="205.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="195.0" x2="988.0" y2="225.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="215.0" x2="988.0" y2="165.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="215.0" x2="988.0" y2="185.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="215.0" x2="988.0" y2="205.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="215.0" x2="988.0" y2="225.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="235.0" x2="988.0" y2="165.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="235.0" x2="988.0" y2="185.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="235.0" x2="988.0" y2="205.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="928.0" y1="235.0" x2="988.0" y2="225.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="988.0" y1="165.0" x2="1048.0" y2="175.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="988.0" y1="165.0" x2="1048.0" y2="195.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="988.0" y1="165.0" x2="1048.0" y2="215.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="988.0" y1="185.0" x2="1048.0" y2="175.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="988.0" y1="185.0" x2="1048.0" y2="195.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="988.0" y1="185.0" x2="1048.0" y2="215.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="988.0" y1="205.0" x2="1048.0" y2="175.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="988.0" y1="205.0" x2="1048.0" y2="195.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="988.0" y1="205.0" x2="1048.0" y2="215.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="988.0" y1="225.0" x2="1048.0" y2="175.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="988.0" y1="225.0" x2="1048.0" y2="195.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="988.0" y1="225.0" x2="1048.0" y2="215.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="1048.0" y1="175.0" x2="1108.0" y2="185.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="1048.0" y1="175.0" x2="1108.0" y2="205.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="1048.0" y1="195.0" x2="1108.0" y2="185.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="1048.0" y1="195.0" x2="1108.0" y2="205.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="1048.0" y1="215.0" x2="1108.0" y2="185.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><line x1="1048.0" y1="215.0" x2="1108.0" y2="205.0" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s2"><circle cx="928" cy="155.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="928" cy="175.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="928" cy="195.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="928" cy="215.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="928" cy="235.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.8"/></g>
+<g class="st s2"><text x="928.0" y="270.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">61</text></g>
+<g class="st s2"><circle cx="988" cy="165.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="988" cy="185.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="988" cy="205.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="988" cy="225.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.8"/></g>
+<g class="st s2"><text x="988.0" y="270.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">16</text></g>
+<g class="st s2"><circle cx="1048" cy="175.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="1048" cy="195.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="1048" cy="215.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.8"/></g>
+<g class="st s2"><text x="1048.0" y="270.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">8</text></g>
+<g class="st s2"><circle cx="1108" cy="185.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.8"/></g>
+<g class="st s2"><circle cx="1108" cy="205.0" r="6" fill="#ffffff" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.8"/></g>
+<g class="st s2"><text x="1108.0" y="270.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">2</text></g>
+<g class="st s2"><text x="1018.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#6a3d9a" font-weight="bold" text-anchor="middle">MergeML: decision head</text></g>
+<g class="st s2"><text x="1018.0" y="294.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">W3, b3: 18 values</text></g>
+<g class="st s2"><text x="1018.0" y="313.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">private extractors may differ</text></g>
+<g class="st s2"><text x="879.0" y="352.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">The server holds the evaluation key only.</text></g>
+<g class="st s2"><text x="879.0" y="372.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">FedAvg would send all 1,146 values, 64 times the head.</text></g>
+<rect x="18.0" y="420.0" width="560.0" height="362.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="36.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Each slice opens its own leakage channel</text>
+<g class="st s3"><text x="36.0" y="478.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Feature channel: SplitML</text></g>
+<g class="st s3"><text x="36.0" y="499.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">one record makes dW1 = δxᵀ rank one;</text></g>
+<g class="st s3"><text x="36.0" y="517.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">any row divided by its δ returns x</text></g>
+<g class="st s3"><rect x="50.0" y="540.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="68.0" y="540.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="86.0" y="540.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="104.0" y="540.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="122.0" y="540.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="140.0" y="540.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="50.0" y="558.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="68.0" y="558.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="86.0" y="558.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="104.0" y="558.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="122.0" y="558.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="140.0" y="558.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="50.0" y="576.0" width="16.0" height="16.0" rx="2" fill="#c9d6ea" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s3"><rect x="68.0" y="576.0" width="16.0" height="16.0" rx="2" fill="#c9d6ea" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s3"><rect x="86.0" y="576.0" width="16.0" height="16.0" rx="2" fill="#c9d6ea" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s3"><rect x="104.0" y="576.0" width="16.0" height="16.0" rx="2" fill="#c9d6ea" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s3"><rect x="122.0" y="576.0" width="16.0" height="16.0" rx="2" fill="#c9d6ea" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s3"><rect x="140.0" y="576.0" width="16.0" height="16.0" rx="2" fill="#c9d6ea" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s3"><rect x="50.0" y="594.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="68.0" y="594.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="86.0" y="594.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="104.0" y="594.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="122.0" y="594.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="140.0" y="594.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="50.0" y="612.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="68.0" y="612.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="86.0" y="612.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="104.0" y="612.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="122.0" y="612.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="140.0" y="612.0" width="16.0" height="16.0" rx="2" fill="#f1f3f5" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><path d="M104.0 634.0 L104.0 660.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s3"><text x="112.0" y="652.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="start">÷ δ</text></g>
+<g class="st s3"><rect x="50.0" y="666.0" width="16.0" height="16.0" rx="2" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s3"><rect x="68.0" y="666.0" width="16.0" height="16.0" rx="2" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s3"><rect x="86.0" y="666.0" width="16.0" height="16.0" rx="2" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s3"><rect x="104.0" y="666.0" width="16.0" height="16.0" rx="2" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s3"><rect x="122.0" y="666.0" width="16.0" height="16.0" rx="2" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s3"><rect x="140.0" y="666.0" width="16.0" height="16.0" rx="2" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s3"><text x="50.0" y="700.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">x: all 61 inputs</text></g>
+<g class="st s3"><text x="170.0" y="552.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">one record:</text></g>
+<g class="st s3"><text x="170.0" y="571.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">error 4e-16</text></g>
+<g class="st s3"><text x="170.0" y="590.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">batch of 8:</text></g>
+<g class="st s3"><text x="170.0" y="609.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">rank 8, so an</text></g>
+<g class="st s3"><text x="170.0" y="628.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">optimizer is</text></g>
+<g class="st s3"><text x="170.0" y="647.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">needed</text></g>
+<g class="st s3"><text x="300.0" y="478.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#6a3d9a" font-weight="bold" text-anchor="start">Label channel: MergeML</text></g>
+<g class="st s3"><text x="300.0" y="499.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">db3 = mean prediction</text></g>
+<g class="st s3"><text x="300.0" y="517.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">minus the batch label mix</text></g>
+<g class="st s3"><text x="300.0" y="571.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">client A</text></g>
+<g class="st s3"><rect x="370.0" y="545.0" width="127.5" height="16.0" rx="3" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="1"/></g>
+<g class="st s3"><text x="503.5" y="558.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">79.7%</text></g>
+<g class="st s3"><rect x="370.0" y="567.0" width="126.6" height="16.0" rx="3" fill="#d9c8ea" fill-opacity="1" stroke="#d9c8ea" stroke-width="1"/></g>
+<g class="st s3"><text x="502.6" y="580.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">79.1% read</text></g>
+<g class="st s3"><text x="300.0" y="636.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">client B</text></g>
+<g class="st s3"><rect x="370.0" y="610.0" width="55.0" height="16.0" rx="3" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="1"/></g>
+<g class="st s3"><text x="431.0" y="623.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">34.4%</text></g>
+<g class="st s3"><rect x="370.0" y="632.0" width="54.1" height="16.0" rx="3" fill="#d9c8ea" fill-opacity="1" stroke="#d9c8ea" stroke-width="1"/></g>
+<g class="st s3"><text x="430.1" y="645.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">33.8% read</text></g>
+<g class="st s3"><rect x="300.0" y="672.0" width="12.0" height="12.0" rx="2" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="1"/></g>
+<g class="st s3"><text x="318.0" y="682.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">true share of bad loans</text></g>
+<g class="st s3"><rect x="300.0" y="692.0" width="12.0" height="12.0" rx="2" fill="#d9c8ea" fill-opacity="1" stroke="#d9c8ea" stroke-width="1"/></g>
+<g class="st s3"><text x="318.0" y="702.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">read from db3 alone</text></g>
+<g class="st s3"><text x="36.0" y="740.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Encryption hides both channels in transit. The decrypted</text></g>
+<g class="st s3"><text x="36.0" y="760.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">average still carries the label mix, 55.0% in the demo.</text></g>
+<rect x="596.0" y="420.0" width="566.0" height="362.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="614.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">One key or every key, and the depth of inference</text>
+<g class="st s4"><use href="#i-key" x="631.0" y="471.0" width="34" height="34"/></g>
+<g class="st s4"><text x="700.0" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#d9822b" font-weight="bold" text-anchor="start">Single key: every client holds the secret key</text></g>
+<g class="st s4"><text x="700.0" y="501.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">any client decrypts an intercepted update</text></g>
+<g class="st s4"><use href="#i-key" x="609.0" y="535.0" width="26" height="26"/></g>
+<g class="st s4"><use href="#i-key" x="633.0" y="535.0" width="26" height="26"/></g>
+<g class="st s4"><use href="#i-key" x="657.0" y="535.0" width="26" height="26"/></g>
+<g class="st s4"><text x="700.0" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#2e7d32" font-weight="bold" text-anchor="start">All keys: decryption needs every share</text></g>
+<g class="st s4"><text x="700.0" y="561.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">one share fails, all three succeed</text></g>
+<g class="st s4"><text x="614.0" y="604.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">CKKS levels for inference through 61-16-8-2</text></g>
+<g class="st s4"><text x="770.0" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="end">degree-2 activation</text></g>
+<g class="st s4"><rect x="780.0" y="618.0" width="210.0" height="18.0" rx="3" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s4"><text x="996.0" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">needs 7</text></g>
+<g class="st s4"><text x="770.0" y="659.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="end">degree-4 activation</text></g>
+<g class="st s4"><rect x="780.0" y="645.0" width="270.0" height="18.0" rx="3" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s4"><text x="1056.0" y="659.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">needs 9</text></g>
+<g class="st s4"><text x="770.0" y="686.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="end">N = 8,192</text></g>
+<g class="st s4"><rect x="780.0" y="672.0" width="60.0" height="18.0" rx="3" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s4"><text x="846.0" y="686.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">has 2</text></g>
+<g class="st s4"><text x="770.0" y="713.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="end">N = 16,384</text></g>
+<g class="st s4"><rect x="780.0" y="699.0" width="210.0" height="18.0" rx="3" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s4"><text x="996.0" y="713.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">has 7</text></g>
+<g class="st s4"><text x="614.0" y="740.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Degree 2 fits N = 16,384 exactly; degree 4 needs a larger ring.</text></g>
+<g class="st s4"><text x="614.0" y="760.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">N = 8,192 with 40-bit scales leaves 2 levels: enough to add.</text></g>
+<g class="st s1"><circle cx="552" cy="76" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="552.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="1136" cy="76" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1136.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="552" cy="444" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="552.0" y="448.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1136" cy="444" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1136.0" y="448.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+</svg>
