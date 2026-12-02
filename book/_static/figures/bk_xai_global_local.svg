@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 840" width="1180" height="840" role="img" aria-labelledby="t d"><title id="t">Global and local explanations, and how to get them from an LLM triage call on Bedrock</title><desc id="d">Four panels. Top left, permutation importance for the whole detector. Top right, SHAP values that explain one flagged URL. Bottom left, mean and largest absolute SHAP values. Bottom right, a counterfactual for a false positive, or how to explain an LLM triage call on Bedrock.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-checklist" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="14" width="56" height="76" rx="4" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.4"/>
+<rect x="38" y="9" width="24" height="10" rx="3" fill="#7d8796"/>
+<path d="M30 32 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="33" x2="70" y2="33" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 48 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="49" x2="70" y2="49" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 64 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="65" x2="70" y2="65" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/>
+<line x1="30" y1="81" x2="70" y2="81" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-search" viewBox="0 0 100 100">
+<circle cx="42" cy="42" r="24" fill="#e3f2fd" stroke="#2f6fae" stroke-width="7"/>
+<line x1="60" y1="60" x2="86" y2="86" stroke="#5b6570" stroke-width="11" stroke-linecap="round"/>
+<path d="M30 34 a14 14 0 0 1 12 -8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-gear" viewBox="0 0 100 100">
+<path d="M50 10 l7 2 2 10 8 4 9 -5 5 5 -5 9 4 8 10 2 2 7 -2 7 -10 2 -4 8 5 9 -5 5 -9 -5 -8 4 -2 10 -7 2 -7 -2 -2 -10 -8 -4 -9 5 -5 -5 5 -9 -4 -8 -10 -2 -2 -7 2 -7 10 -2 4 -8 -5 -9 5 -5 9 5 8 -4 2 -10 Z"
+ fill="url(#g-steel-top)" stroke="#3d4450" stroke-width="1.4"/>
+<circle cx="50" cy="50" r="14" fill="#eef1f4" stroke="#3d4450" stroke-width="1.4"/>
+</symbol>
+<symbol id="i-attacker" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M16 94 C16 64 30 54 50 54 C70 54 84 64 84 94 Z" fill="url(#g-hood)" stroke="#000" stroke-width="1"/>
+<path d="M28 52 C26 22 40 10 50 10 C60 10 74 22 72 52 C66 60 34 60 28 52 Z" fill="url(#g-hood)" stroke="#000" stroke-width="1"/>
+<ellipse cx="50" cy="40" rx="15" ry="16" fill="#0a0c0f"/>
+<path d="M40 38 l7 2.5 -7 2 Z M60 38 l-7 2.5 7 2 Z" fill="#ff3b30"/>
+<path d="M30 74 L70 74 L74 92 L26 92 Z" fill="#3a414b" stroke="#000" stroke-width=".8"/>
+<rect x="33" y="77" width="34" height="12" fill="#b71c1c" opacity=".85"/>
+<path d="M46 80 a4 4 0 0 1 8 0 v1 h-8 Z M45 81 h10 v6 h-10 Z" fill="#ffcdd2"/>
+</symbol>
+</defs>
+<rect width="1180" height="840" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Global and local explanations, and how to get them from an LLM triage call on Bedrock</text>
+<rect x="18.0" y="52.0" width="572.0" height="380.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Global: what drives the detector overall</text>
+<g class="st s1"><text x="40.0" y="108.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Accuracy lost when one column is shuffled across the test set</text></g>
+<g class="st s1"><text x="186.0" y="148.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="end">ip_host</text></g>
+<g class="st s1"><rect x="196.0" y="134.0" width="306.0" height="22.0" rx="4" fill="#f3c6c6" fill-opacity="1" stroke="#c0392b" stroke-width="1.5"/></g>
+<g class="st s1"><text x="512.0" y="150.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">0.034</text></g>
+<g class="st s1"><text x="186.0" y="188.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="end">brand_in_path</text></g>
+<g class="st s1"><rect x="196.0" y="174.0" width="90.0" height="22.0" rx="4" fill="#c9daf0" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.5"/></g>
+<g class="st s1"><text x="296.0" y="190.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">0.010</text></g>
+<g class="st s1"><text x="186.0" y="228.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="end">domain_age_y</text></g>
+<g class="st s1"><rect x="196.0" y="214.0" width="90.0" height="22.0" rx="4" fill="#c9daf0" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.5"/></g>
+<g class="st s1"><text x="296.0" y="230.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">0.010</text></g>
+<g class="st s1"><text x="186.0" y="268.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="end">subdomains</text></g>
+<g class="st s1"><rect x="196.0" y="254.0" width="90.0" height="22.0" rx="4" fill="#c9daf0" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.5"/></g>
+<g class="st s1"><text x="296.0" y="270.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">0.010</text></g>
+<g class="st s1"><text x="186.0" y="308.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="end">https</text></g>
+<g class="st s1"><rect x="196.0" y="294.0" width="63.0" height="22.0" rx="4" fill="#c9daf0" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.5"/></g>
+<g class="st s1"><text x="269.0" y="310.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">0.007</text></g>
+<g class="st s1"><text x="186.0" y="348.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="end">url_length</text></g>
+<g class="st s1"><rect x="196.0" y="334.0" width="45.0" height="22.0" rx="4" fill="#c9daf0" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.5"/></g>
+<g class="st s1"><text x="251.0" y="350.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">0.005</text></g>
+<g class="st s1"><text x="40.0" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Test accuracy 0.928. Permutation importance ranks what the</text></g>
+<g class="st s1"><text x="40.0" y="410.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">model needs for accurate answers on this data, not why it decided.</text></g>
+<rect x="608.0" y="52.0" width="554.0" height="380.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="626.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Local: why this one URL was flagged</text>
+<g class="st s2"><text x="630.0" y="108.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">SHAP values for a URL whose host is an IP address</text></g>
+<g class="st s2"><rect x="790.0" y="134.0" width="25.9" height="22.0" rx="4" fill="#e6e9ee" fill-opacity="1" stroke="#52606d" stroke-width="1.5"/></g>
+<g class="st s2"><text x="782.0" y="150.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="end">average f</text></g>
+<g class="st s2"><text x="823.9" y="150.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">0.072</text></g>
+<g class="st s2"><rect x="815.9" y="174.0" width="251.6" height="22.0" rx="4" fill="#f3c6c6" fill-opacity="1" stroke="#c0392b" stroke-width="1.5"/></g>
+<g class="st s2"><text x="782.0" y="190.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="end">ip_host = 1</text></g>
+<g class="st s2"><text x="1075.6" y="190.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">+0.699</text></g>
+<g class="st s2"><rect x="1067.6" y="214.0" width="23.0" height="22.0" rx="4" fill="#f3c6c6" fill-opacity="1" stroke="#c0392b" stroke-width="1.5"/></g>
+<g class="st s2"><text x="782.0" y="230.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="end">domain_age_y = 1.7</text></g>
+<g class="st s2"><text x="1098.6" y="230.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">+0.064</text></g>
+<g class="st s2"><rect x="1070.4" y="254.0" width="20.2" height="22.0" rx="4" fill="#cfe8d2" fill-opacity="1" stroke="#2e7d32" stroke-width="1.5"/></g>
+<g class="st s2"><text x="782.0" y="270.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="end">url_length = 39</text></g>
+<g class="st s2"><text x="1098.6" y="270.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">-0.056</text></g>
+<g class="st s2"><rect x="1053.5" y="294.0" width="16.9" height="22.0" rx="4" fill="#cfe8d2" fill-opacity="1" stroke="#2e7d32" stroke-width="1.5"/></g>
+<g class="st s2"><text x="782.0" y="310.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="end">other three</text></g>
+<g class="st s2"><text x="1078.4" y="310.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">-0.047</text></g>
+<g class="st s2"><text x="630.0" y="348.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">The values add up to the score minus the average:</text></g>
+<g class="st s2"><text x="630.0" y="366.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">0.732 minus 0.072 is 0.660. A feature set on 3 percent</text></g>
+<g class="st s2"><text x="630.0" y="384.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">of URLs decides this one.</text></g>
+<rect x="18.0" y="448.0" width="572.0" height="374.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="36.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">SHAP gives both: average the local values</text>
+<g class="st s3"><rect x="40.0" y="498.0" width="528" height="36" rx="6" fill="url(#g-box)" stroke="#4a6fa5" stroke-width="1.6" filter="url(#f-drop)"/><text x="304.0" y="520.4" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">Mean |SHAP| over 300 URLs, and the largest</text></g>
+<g class="st s3"><text x="300.0" y="562.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="bold" text-anchor="middle">mean</text></g>
+<g class="st s3"><text x="440.0" y="562.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="bold" text-anchor="middle">largest</text></g>
+<g class="st s3"><text x="60.0" y="590.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">ip_host</text></g>
+<g class="st s3"><text x="300.0" y="590.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">0.037</text></g>
+<g class="st s3"><text x="440.0" y="590.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#c0392b" font-weight="bold" text-anchor="middle">0.754</text></g>
+<g class="st s3"><text x="60.0" y="618.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">brand_in_path</text></g>
+<g class="st s3"><text x="300.0" y="618.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">0.038</text></g>
+<g class="st s3"><text x="440.0" y="618.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">0.306</text></g>
+<g class="st s3"><text x="60.0" y="646.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">domain_age_y</text></g>
+<g class="st s3"><text x="300.0" y="646.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">0.037</text></g>
+<g class="st s3"><text x="440.0" y="646.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">0.345</text></g>
+<g class="st s3"><text x="60.0" y="674.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">https</text></g>
+<g class="st s3"><text x="300.0" y="674.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">0.033</text></g>
+<g class="st s3"><text x="440.0" y="674.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">0.188</text></g>
+<g class="st s3"><text x="40.0" y="728.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">The means look alike, yet ip_host can move one score by 0.75.</text></g>
+<g class="st s3"><text x="40.0" y="746.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Averages hide rare, decisive features; report both numbers.</text></g>
+<rect x="608.0" y="448.0" width="554.0" height="374.0" rx="12" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="626.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Explaining an LLM triage call on Bedrock</text>
+<g class="st s4"><use href="#i-checklist" x="634.0" y="492.0" width="36" height="36"/></g>
+<g class="st s4"><text x="684.0" y="504.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Mark a field unknown and ask again: 2 to the 5,</text></g>
+<g class="st s4"><text x="684.0" y="522.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">32 Converse calls, exact Shapley values</text></g>
+<g class="st s4"><use href="#i-search" x="634.0" y="556.0" width="36" height="36"/></g>
+<g class="st s4"><text x="684.0" y="568.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Shuffle one field across labeled emails:</text></g>
+<g class="st s4"><text x="684.0" y="586.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">permutation importance for the whole prompt</text></g>
+<g class="st s4"><use href="#i-gear" x="634.0" y="620.0" width="36" height="36"/></g>
+<g class="st s4"><text x="684.0" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Temperature 0 and a cache keep repeated calls</text></g>
+<g class="st s4"><text x="684.0" y="650.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">consistent within one model version</text></g>
+<g class="st s4"><use href="#i-attacker" x="634.0" y="684.0" width="36" height="36"/></g>
+<g class="st s4"><text x="684.0" y="696.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">An explanation tells a sender what to change,</text></g>
+<g class="st s4"><text x="684.0" y="714.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">so keep it with the analyst</text></g>
+<g class="st s4"><text x="630.0" y="780.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Same methods, different model: only the queries change.</text></g>
+<g class="st s1"><circle cx="560" cy="80" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="560.0" y="84.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="1132" cy="80" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1132.0" y="84.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="560" cy="476" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="560.0" y="480.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1132" cy="476" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1132.0" y="480.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+</svg>

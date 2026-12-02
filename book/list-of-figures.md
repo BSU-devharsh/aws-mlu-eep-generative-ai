@@ -113,6 +113,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
   - Screening a Bedrock hiring assistant with the four-fifths rule, and what a
     flag triggers.
+* - {doc}`module-2/03-dimensions-of-responsible-ai`
+  - Global and local explanations, and how to get them from an LLM triage call on
+    Bedrock.
 * - {doc}`module-2/04-improving-security-and-safety`
   - Guardrails on the way into and out of a model.
 * - {doc}`module-2/04-improving-security-and-safety`
