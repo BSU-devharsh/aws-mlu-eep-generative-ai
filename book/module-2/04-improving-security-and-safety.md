@@ -4070,6 +4070,105 @@ an Inspector score of 5.3, on a Lambda function behind a public API route. The o
 **B.** KEV records exploitation that has already happened, and the public route lets anyone try it, so that finding comes first. CVSS measures severity, not risk, so A ranks by the wrong number. Lambda functions run vulnerable packages like any other compute, which rules out C, and EPSS predicts exploitation while KEV records it, which rules out D.
 ```
 
+### From signals to an action: SSVC decisions for a Bedrock application's findings
+
+The ranking above sorts findings, but a team still has to decide what to do about each one, and the numbers answer different questions. CVSS rates how bad exploitation would be, EPSS estimates whether attackers will try it in the next 30 days, and KEV records whether anyone already has. A base CVSS score carries no threat data at all: CVSS 4.0 adds an Exploit Maturity metric for that, and when nobody sets it the score assumes the worst case, Attacked ([CVSS v4.0 specification](https://www.first.org/cvss/v4.0/specification-document)). Stakeholder-Specific Vulnerability Categorization (SSVC) turns the evidence into an action instead of a number. CISA's tree ([SSVC](https://cisa.gov/ssvc)) takes Exploitation, Automatable, and Technical Impact, which CISA publishes in the CISA-ADP container of each CVE record it enriches, adds a mission and well-being rating that only your team can supply, and ends in Track, Track*, Attend, or Act. CERT/CC publishes the tree as a table ([SSVC repository](https://github.com/CERTCC/SSVC)).
+
+```{image} ../_static/figures/bk_vuln_signals.*
+:alt: Four panels. Step 1, the question each signal answers, CVSS how bad exploitation would be, EPSS whether attackers will try it in the next 30 days, KEV whether anyone has exploited it, and SSVC what to do about it. Step 2, the 1,811 KEV entries of December 3, 2026 by CVSS band, 644 Critical, 941 High, 216 Medium, and 10 Low, and by EPSS that day, 960 at 0.5 or more, 418 from 0.1 to 0.5, and 432 below 0.1. Step 3, the same entries through CISA's SSVC tree, 1,068 Track and 743 Attend when mission and well-being is low and 150 Attend and 1,661 Act when it is high. Step 4, the tree's decision points, three published by CISA and mission and well-being rated by the organization, ending in Track, Track*, Attend, or Act
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The signals disagree even on flaws that are all known to be exploited. On December 3, 2026, the [KEV catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) held 1,811 entries: 226 of them scored below High in CVSS, 432 had an EPSS score below 0.1 that day, and CISA's tree sent the same entries to 1,068 Track and 743 Attend when mission and well-being was rated low, but to 1,661 Act and 150 Attend when it was rated high. The companion textbook joins the whole catalog with its CVE records and EPSS scores and reviews three empirical comparisons of the systems ([Four Signals, Four Questions](https://book.com.puter.tips/chapters/08_scanning/chapter08.html#four-signals-four-questions-combining-cvss-epss-kev-and-ssvc)). The snippet applies CISA's tree to four Inspector findings. It reads CISA's three decision points from the CVE Services API and combines them with the team's rating of each workload, mission prevalence and public well-being impact, through the table in CISA's guide.
+
+```python
+import json
+import urllib.request
+
+# CISA Coordinator tree v2.0.3, in CERT/CC's row order: Exploitation (none, public poc, active) x Automatable
+# (no, yes) x Technical Impact (partial, total) x Mission and Well-Being (low, medium, high)
+LEAVES = ("Track Track Track  Track Track Track*  Track Track Attend  Track Track Attend  "
+          "Track Track Track*  Track Track* Attend  Track Track Attend  Track Track* Attend  "
+          "Track Track Attend  Track Attend Act  Attend Attend Act  Attend Act Act").split()
+KEYS = [(e, a, t, m) for e in ("none", "public poc", "active") for a in ("no", "yes")
+        for t in ("partial", "total") for m in ("low", "medium", "high")]
+TREE = dict(zip(KEYS, LEAVES))
+MWB = {"minimal": {"minimal": "low", "material": "medium", "irreversible": "high"},      # CISA SSVC Guide,
+       "support": {"minimal": "medium", "material": "medium", "irreversible": "high"},   # mission prevalence by
+       "essential": {"minimal": "high", "material": "high", "irreversible": "high"}}     # public well-being impact
+
+
+def cisa_points(cve_id):
+    """CISA's three SSVC decision points from the CVE record's CISA-ADP container, or None if not enriched."""
+    with urllib.request.urlopen(f"https://cveawg.mitre.org/api/cve/{cve_id}", timeout=30) as resp:
+        record = json.load(resp)
+    for adp in record["containers"].get("adp", []):
+        if adp["providerMetadata"].get("shortName") == "CISA-ADP":
+            for metric in adp.get("metrics", []):
+                other = metric.get("other", {})
+                if other.get("type") == "ssvc":
+                    return {k: v for option in other["content"]["options"] for k, v in option.items()}
+    return None
+
+
+# Findings from Amazon Inspector, with the team's own rating of each workload:
+# (mission prevalence, public well-being impact)
+FINDINGS = [
+    ("agent-builder container", "CVE-2025-3248", "support", "material"),
+    ("refund-tool Lambda", "CVE-2024-56326", "essential", "material"),
+    ("faq-retriever Lambda", "CVE-2023-32681", "support", "minimal"),
+    ("nightly-report Lambda", "CVE-2024-3651", "minimal", "minimal"),
+]
+for workload, cve_id, prevalence, wellbeing in FINDINGS:
+    points = cisa_points(cve_id)
+    if points is None:
+        print(f"{workload:<24} {cve_id:<15} not enriched by CISA yet: check KEV and EPSS, then rate it yourself")
+        continue
+    mwb = MWB[prevalence][wellbeing]
+    decision = TREE[(points["Exploitation"], points["Automatable"], points["Technical Impact"], mwb)]
+    print(f"{workload:<24} {cve_id:<15} {points['Exploitation']:<6} automatable {points['Automatable']:<3} "
+          f"{points['Technical Impact']:<7} mission and well-being {mwb:<6} -> {decision}")
+```
+
+```text
+agent-builder container  CVE-2025-3248   active automatable yes total   mission and well-being medium -> Act
+refund-tool Lambda       CVE-2024-56326  none   automatable no  total   mission and well-being high   -> Track*
+faq-retriever Lambda     CVE-2023-32681  none   automatable no  partial mission and well-being medium -> Track
+nightly-report Lambda    CVE-2024-3651   none   automatable no  partial mission and well-being low    -> Track
+```
+
+The Langflow flaw in the container that hosts an agent builder is in KEV, can be exploited without authentication, and gives total control, so a workload rated support and material reaches Act. The Jinja flaw in the refund tool also gives total control, but nobody has exploited it or automated it, so even an essential workload stays at Track*, which means standard update timelines with closer monitoring. The two partial-impact findings stay at Track. Ratings drive the result, so write down why each workload got its rating, and review them when the workload's role changes, for example when an internal tool starts serving customers.
+
+#### Check your understanding: what only you can supply
+
+Try this question before you open the answer. Which of the decision points in CISA's SSVC tree can CISA not publish for your application?
+
+- **A.** Exploitation
+- **B.** Automatable
+- **C.** Technical Impact
+- **D.** Mission and well-being
+
+```{admonition} Answer
+:class: dropdown
+**D.** Mission and well-being describes your own workload: how central it is to your mission and what its compromise would do to the people you serve. CISA publishes Exploitation (A), Automatable (B), and Technical Impact (C) in the CVE records it enriches.
+```
+
+#### Check your understanding: a high score with no exploitation
+
+Try this question before you open the answer. A Lambda tool has a finding with a CVSS score of 9.8. CISA's values are Exploitation none, Automatable no, and Technical Impact total, and the team rates the tool's mission and well-being low. What does CISA's tree decide?
+
+- **A.** Act
+- **B.** Attend
+- **C.** Track
+- **D.** Track*
+
+```{admonition} Answer
+:class: dropdown
+**C.** With no exploitation, no automation, and a low rating, the tree ends in Track: fix it within standard update timelines. The CVSS score does not enter the tree. The same values with a high rating would give Track* (D), and Attend (B) or Act (A) needs exploitation, automation, or a higher rating.
+```
+
 ### HTTP 201 and 401 around a Bedrock application: new conversations, challenges, and what AWS answers
 
 A chat application built on Bedrock is an HTTP API like any other, so the two status codes that carry the most
@@ -4565,6 +4664,9 @@ The points below summarize the attacks and defenses in this chapter.
   and protect the **Terraform state**, which can hold secrets in plain text; run the
   calling service under a role, publish only the ports that must be public, and put
   Prometheus behind a login.
+- **Turn the numbers into an action**: CVSS rates severity, EPSS looks 30 days ahead, and KEV records
+  exploitation. CISA's SSVC tree combines its published decision points with your own mission and
+  well-being rating into Track, Track*, Attend, or Act, so record and review those ratings.
 - **De-identify** health data the model does not need in identifiable form: Safe Harbor
   suppresses names, generalizes dates, ages, and ZIP codes, and still needs NER plus
   human review for free text.
