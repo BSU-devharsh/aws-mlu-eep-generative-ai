@@ -168,6 +168,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Concentration risk: four processes on one model, and the same processes behind
     the Converse API with a tested fallback.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Risk treatments for a Bedrock application: names across frameworks, simulated costs, how a
+    policy splits a large loss, and the duties that stay with the organization.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Federating one slice of a network: SplitML's input side against MergeML's head,
     the feature and label channels, single-key against all-key decryption, and CKKS depth.
 * - {doc}`module-2/04-improving-security-and-safety`

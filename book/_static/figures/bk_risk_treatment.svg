@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 800" width="1180" height="800" role="img" aria-labelledby="t d"><title id="t">Treating a risk around a Bedrock application: four options, their costs, and what stays yours</title><desc id="d">Four panels. Top left, the four treatments with their other names in ISO 31000, NIST SP 800-39, and the Orange Book. Top right, the mean and 99th percentile of yearly cost for accepting, mitigating, avoiding, insuring, and mitigating and insuring a ransomware risk in a simulation. Bottom left, how a policy splits a 2 million dollar ransomware loss: the organization keeps 1.5 million. Bottom right, the duties that stay with the organization whatever the policy pays.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-checklist" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="14" width="56" height="76" rx="4" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.4"/>
+<rect x="38" y="9" width="24" height="10" rx="3" fill="#7d8796"/>
+<path d="M30 32 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="33" x2="70" y2="33" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 48 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="49" x2="70" y2="49" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 64 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="65" x2="70" y2="65" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/>
+<line x1="30" y1="81" x2="70" y2="81" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-shield" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M50 8 L84 20 V48 C84 70 68 84 50 92 C32 84 16 70 16 48 V20 Z" fill="url(#g-green)" stroke="#1b5e20" stroke-width="1.6"/>
+<path d="M36 50 L46 60 L66 38" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</symbol>
+<symbol id="i-cross" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="url(#g-red)" stroke="#7f0000" stroke-width="2"/>
+<path d="M35 35 L65 65 M65 35 L35 65" stroke="#fff" stroke-width="9" stroke-linecap="round"/></symbol>
+<symbol id="i-money" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="14" y="40" width="72" height="38" rx="4" fill="#5aa469" stroke="#1d5e22" stroke-width="1.2" transform="rotate(-8 50 59)"/>
+<rect x="14" y="34" width="72" height="38" rx="4" fill="url(#g-green)" stroke="#1d5e22" stroke-width="1.4"/>
+<circle cx="50" cy="53" r="11" fill="#e8f5e9" stroke="#1d5e22" stroke-width="1.2"/>
+<text x="50" y="59" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#1d5e22">$</text>
+<circle cx="24" cy="44" r="3" fill="#e8f5e9"/><circle cx="76" cy="62" r="3" fill="#e8f5e9"/>
+</symbol>
+<symbol id="i-logbook" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="12" width="58" height="78" rx="3" fill="#8d6e63" stroke="#4e342e" stroke-width="1.4"/>
+<rect x="28" y="16" width="50" height="70" rx="2" fill="url(#g-paper)"/>
+<line x1="34" y1="26" x2="72" y2="26" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="35" x2="72" y2="35" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="44" x2="72" y2="44" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="53" x2="72" y2="53" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="62" x2="72" y2="62" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="71" x2="72" y2="71" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="80" x2="72" y2="80" stroke="#9aa6b3" stroke-width="2.2"/>
+<g fill="#6b7785" font-family="Courier, monospace" font-size="6"><text x="34" y="24">09:14</text><text x="34" y="33">09:15</text></g>
+</symbol>
+<symbol id="i-group" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<g transform="translate(-18,4) scale(.8)">
+<path d="M18 94 C18 66 32 58 50 58 C68 58 82 66 82 94 Z" fill="url(#g-suit2)" stroke="#11161c" stroke-width="1"/>
+<path d="M44 58 L50 70 L56 58 Z" fill="#fff"/>
+<rect x="45" y="48" width="10" height="11" fill="url(#g-skin)"/>
+<ellipse cx="50" cy="34" rx="15" ry="17" fill="url(#g-skin)" stroke="#c89273" stroke-width=".8"/>
+<path d="M33 30 C33 12 67 12 67 30 L68 46 C64 40 62 34 60 30 C52 32 44 31 38 26 C36 34 34 40 32 46 Z" fill="#1f1a17"/></g>
+<g transform="translate(38,4) scale(.8)">
+<path d="M18 94 C18 66 32 58 50 58 C68 58 82 66 82 94 Z" fill="url(#g-suit)" stroke="#11161c" stroke-width="1"/>
+<path d="M44 58 L50 70 L56 58 Z" fill="#fff"/><path d="M48.5 60 L51.5 60 L52.5 76 L50 80 L47.5 76 Z" fill="#c62828"/>
+<rect x="45" y="48" width="10" height="11" fill="url(#g-skin)"/>
+<ellipse cx="50" cy="34" rx="15" ry="17" fill="url(#g-skin)" stroke="#c89273" stroke-width=".8"/>
+<path d="M35 28 C34 14 66 12 66 28 C62 22 52 20 44 22 C40 23 37 25 35 28 Z" fill="#3b2a20"/></g>
+<g transform="translate(10,14) scale(.86)">
+<path d="M18 94 C18 66 32 58 50 58 C68 58 82 66 82 94 Z" fill="url(#g-suit3)" stroke="#11161c" stroke-width="1"/>
+<path d="M44 58 L50 70 L56 58 Z" fill="#fff"/><path d="M48.5 60 L51.5 60 L52.5 76 L50 80 L47.5 76 Z" fill="#c62828"/>
+<rect x="45" y="48" width="10" height="11" fill="url(#g-skin)"/>
+<ellipse cx="50" cy="34" rx="15" ry="17" fill="url(#g-skin)" stroke="#c89273" stroke-width=".8"/>
+<path d="M35 28 C34 14 66 12 66 28 C62 22 52 20 44 22 C40 23 37 25 35 28 Z" fill="#3b2a20"/></g>
+</symbol>
+<symbol id="i-certificate" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="12" y="16" width="76" height="56" rx="3" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.2"/>
+<rect x="17" y="21" width="66" height="46" rx="2" fill="none" stroke="#c9a227" stroke-width="1.4"/>
+<g stroke="#9aa6b3" stroke-width="2.2" stroke-linecap="round"><line x1="24" y1="32" x2="62" y2="32"/><line x1="24" y1="41" x2="56" y2="41"/><line x1="24" y1="50" x2="50" y2="50"/></g>
+<path d="M66 60 l-5 26 7 -5 7 5 -5 -26" fill="#c62828"/>
+<circle cx="70" cy="56" r="10" fill="url(#g-gold)" stroke="#a5760e" stroke-width="1.2"/>
+</symbol>
+<symbol id="i-user2" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M18 94 C18 66 32 58 50 58 C68 58 82 66 82 94 Z" fill="url(#g-suit2)" stroke="#11161c" stroke-width="1"/>
+<path d="M44 58 L50 70 L56 58 Z" fill="#fff"/>
+<rect x="45" y="48" width="10" height="11" fill="url(#g-skin)"/>
+<ellipse cx="50" cy="34" rx="15" ry="17" fill="url(#g-skin)" stroke="#c89273" stroke-width=".8"/>
+<path d="M33 30 C33 12 67 12 67 30 L68 46 C64 40 62 34 60 30 C52 32 44 31 38 26 C36 34 34 40 32 46 Z" fill="#1f1a17"/></symbol>
+</defs>
+<rect width="1180" height="800" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Treating a risk around a Bedrock application: four options, their costs, and what stays yours</text>
+<rect x="18.0" y="52.0" width="560.0" height="350.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">One treatment, several names</text>
+<g class="st s1"><text x="40.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="bold" text-anchor="start">Treatment</text></g>
+<g class="st s1"><text x="170.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="bold" text-anchor="start">ISO 31000</text></g>
+<g class="st s1"><text x="300.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="bold" text-anchor="start">NIST SP 800-39</text></g>
+<g class="st s1"><text x="450.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="bold" text-anchor="start">Orange Book</text></g>
+<g class="st s1"><text x="60.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#d9822b" font-weight="bold" text-anchor="start">Accept</text></g>
+<g class="st s1"><use href="#i-checklist" x="36.0" y="131.0" width="20" height="20"/></g>
+<g class="st s1"><text x="170.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">retain</text></g>
+<g class="st s1"><text x="300.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">accept</text></g>
+<g class="st s1"><text x="450.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">tolerate</text></g>
+<g class="st s1"><text x="60.0" y="184.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Mitigate</text></g>
+<g class="st s1"><use href="#i-shield" x="36.0" y="169.0" width="20" height="20"/></g>
+<g class="st s1"><text x="170.0" y="184.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">change likelihood</text></g>
+<g class="st s1"><text x="300.0" y="184.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">mitigate</text></g>
+<g class="st s1"><text x="450.0" y="184.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">treat</text></g>
+<g class="st s1"><text x="170.0" y="204.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">or consequences</text></g>
+<g class="st s1"><text x="300.0" y="204.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start"></text></g>
+<g class="st s1"><text x="450.0" y="204.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start"></text></g>
+<g class="st s1"><text x="60.0" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Avoid</text></g>
+<g class="st s1"><use href="#i-cross" x="36.0" y="227.0" width="20" height="20"/></g>
+<g class="st s1"><text x="170.0" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">avoid</text></g>
+<g class="st s1"><text x="300.0" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">avoid</text></g>
+<g class="st s1"><text x="450.0" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">terminate</text></g>
+<g class="st s1"><text x="60.0" y="280.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Share</text></g>
+<g class="st s1"><use href="#i-money" x="36.0" y="265.0" width="20" height="20"/></g>
+<g class="st s1"><text x="170.0" y="280.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">share</text></g>
+<g class="st s1"><text x="300.0" y="280.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">share; transfer</text></g>
+<g class="st s1"><text x="450.0" y="280.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">transfer</text></g>
+<g class="st s1"><text x="36.0" y="330.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">NIST: transfer moves all of the liability, sharing a part;</text></g>
+<g class="st s1"><text x="36.0" y="350.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">a policy with a retention and limits shares. Neither</text></g>
+<g class="st s1"><text x="36.0" y="370.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">changes the likelihood or the consequences.</text></g>
+<rect x="596.0" y="52.0" width="566.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="614.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Yearly cost of each treatment, simulated</text>
+<g class="st s2"><line x1="760.0" y1="100" x2="760.0" y2="322" stroke="#e4e7eb"/></g>
+<g class="st s2"><text x="760.0" y="338.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">$0M</text></g>
+<g class="st s2"><line x1="857.2" y1="100" x2="857.2" y2="322" stroke="#e4e7eb"/></g>
+<g class="st s2"><text x="857.2" y="338.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">$1M</text></g>
+<g class="st s2"><line x1="954.4" y1="100" x2="954.4" y2="322" stroke="#e4e7eb"/></g>
+<g class="st s2"><text x="954.4" y="338.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">$2M</text></g>
+<g class="st s2"><line x1="1051.7" y1="100" x2="1051.7" y2="322" stroke="#e4e7eb"/></g>
+<g class="st s2"><text x="1051.7" y="338.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">$3M</text></g>
+<g class="st s2"><text x="746.0" y="125.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="end">accept</text></g>
+<g class="st s2"><rect x="760.0" y="110.0" width="345.9" height="14.0" rx="3" fill="#f6d2cd" fill-opacity="1" stroke="none" stroke-width="1"/></g>
+<g class="st s2"><rect x="760.0" y="126.0" width="29.3" height="14.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="none" stroke-width="1"/></g>
+<g class="st s2"><text x="795.3" y="138.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">$302k</text></g>
+<g class="st s2"><text x="746.0" y="169.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="end">mitigate</text></g>
+<g class="st s2"><rect x="760.0" y="154.0" width="150.3" height="14.0" rx="3" fill="#f6d2cd" fill-opacity="1" stroke="none" stroke-width="1"/></g>
+<g class="st s2"><rect x="760.0" y="170.0" width="20.4" height="14.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="none" stroke-width="1"/></g>
+<g class="st s2"><text x="786.4" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">$210k</text></g>
+<g class="st s2"><text x="746.0" y="213.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="end">avoid</text></g>
+<g class="st s2"><rect x="760.0" y="198.0" width="145.8" height="14.0" rx="3" fill="#f6d2cd" fill-opacity="1" stroke="none" stroke-width="1"/></g>
+<g class="st s2"><rect x="760.0" y="214.0" width="145.8" height="14.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="none" stroke-width="1"/></g>
+<g class="st s2"><text x="911.8" y="226.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">$1.5M</text></g>
+<g class="st s2"><text x="746.0" y="257.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="end">insure</text></g>
+<g class="st s2"><rect x="760.0" y="242.0" width="246.1" height="14.0" rx="3" fill="#f6d2cd" fill-opacity="1" stroke="none" stroke-width="1"/></g>
+<g class="st s2"><rect x="760.0" y="258.0" width="33.9" height="14.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="none" stroke-width="1"/></g>
+<g class="st s2"><text x="799.9" y="270.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">$348k</text></g>
+<g class="st s2"><text x="746.0" y="301.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="end">mitigate, insure</text></g>
+<g class="st s2"><rect x="760.0" y="286.0" width="78.9" height="14.0" rx="3" fill="#f6d2cd" fill-opacity="1" stroke="none" stroke-width="1"/></g>
+<g class="st s2"><rect x="760.0" y="302.0" width="21.6" height="14.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="none" stroke-width="1"/></g>
+<g class="st s2"><text x="787.6" y="314.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">$223k</text></g>
+<g class="st s2"><rect x="640.0" y="360.0" width="16.0" height="12.0" rx="2" fill="#c0392b" fill-opacity="1" stroke="none" stroke-width="1"/></g>
+<g class="st s2"><text x="662.0" y="371.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">mean</text></g>
+<g class="st s2"><rect x="730.0" y="360.0" width="16.0" height="12.0" rx="2" fill="#f6d2cd" fill-opacity="1" stroke="none" stroke-width="1"/></g>
+<g class="st s2"><text x="752.0" y="371.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">99th percentile year</text></g>
+<g class="st s2"><text x="910.0" y="371.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="normal" text-anchor="start">insurance alone raises the mean</text></g>
+<rect x="18.0" y="420.0" width="560.0" height="362.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="36.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Who pays a $2 million ransomware loss</text>
+<g class="st s3"><rect x="40.0" y="486.0" width="62.5" height="40.0" rx="0" fill="#d9822b" fill-opacity="1" stroke="#ffffff" stroke-width="1.5"/></g>
+<g class="st s3"><text x="71.2" y="511.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">$250k</text></g>
+<g class="st s3"><rect x="102.5" y="486.0" width="87.5" height="40.0" rx="0" fill="#d9822b" fill-opacity="1" stroke="#ffffff" stroke-width="1.5"/></g>
+<g class="st s3"><text x="146.2" y="511.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">$350k</text></g>
+<g class="st s3"><rect x="190.0" y="486.0" width="225.0" height="40.0" rx="0" fill="#d9822b" fill-opacity="1" stroke="#ffffff" stroke-width="1.5"/></g>
+<g class="st s3"><text x="302.5" y="511.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">$900k</text></g>
+<g class="st s3"><rect x="415.0" y="486.0" width="125.0" height="40.0" rx="0" fill="#1f4e9c" fill-opacity="1" stroke="#ffffff" stroke-width="1.5"/></g>
+<g class="st s3"><text x="477.5" y="511.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">$500k</text></g>
+<g class="st s3"><rect x="40.0" y="555.0" width="14.0" height="14.0" rx="2" fill="#d9822b" fill-opacity="1" stroke="none" stroke-width="1"/></g>
+<g class="st s3"><text x="62.0" y="566.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">retention: $250,000</text></g>
+<g class="st s3"><rect x="40.0" y="579.0" width="14.0" height="14.0" rx="2" fill="#d9822b" fill-opacity="1" stroke="none" stroke-width="1"/></g>
+<g class="st s3"><text x="62.0" y="590.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">20% coinsurance: $350,000</text></g>
+<g class="st s3"><rect x="40.0" y="603.0" width="14.0" height="14.0" rx="2" fill="#d9822b" fill-opacity="1" stroke="none" stroke-width="1"/></g>
+<g class="st s3"><text x="62.0" y="614.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">over the $500k sublimit: $900,000</text></g>
+<g class="st s3"><rect x="40.0" y="627.0" width="14.0" height="14.0" rx="2" fill="#1f4e9c" fill-opacity="1" stroke="none" stroke-width="1"/></g>
+<g class="st s3"><text x="62.0" y="638.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">insurer pays: $500,000</text></g>
+<g class="st s3"><text x="36.0" y="688.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">The organization keeps $1.5 million of $2 million.</text></g>
+<g class="st s3"><text x="36.0" y="712.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">A state-backed attack under a Lloyd&#x27;s exclusion</text></g>
+<g class="st s3"><text x="36.0" y="732.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">leaves all of it, and the simulated policy paid</text></g>
+<g class="st s3"><text x="36.0" y="752.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">nothing in 48% of the years with a loss.</text></g>
+<rect x="596.0" y="420.0" width="566.0" height="362.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="614.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">What no policy takes over</text>
+<g class="st s4"><use href="#i-logbook" x="623.0" y="477.0" width="34" height="34"/></g>
+<g class="st s4"><text x="672.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">Regulator</text></g>
+<g class="st s4"><text x="672.0" y="508.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">notify within 72 hours where feasible</text></g>
+<g class="st s4"><use href="#i-group" x="623.0" y="539.0" width="34" height="34"/></g>
+<g class="st s4"><text x="672.0" y="550.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">Affected people</text></g>
+<g class="st s4"><text x="672.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">tell them when the risk to them is high</text></g>
+<g class="st s4"><use href="#i-certificate" x="623.0" y="601.0" width="34" height="34"/></g>
+<g class="st s4"><text x="672.0" y="612.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">Accountability</text></g>
+<g class="st s4"><text x="672.0" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">show compliance as the controller</text></g>
+<g class="st s4"><use href="#i-user2" x="623.0" y="663.0" width="34" height="34"/></g>
+<g class="st s4"><text x="672.0" y="674.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">Board and customers</text></g>
+<g class="st s4"><text x="672.0" y="694.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">own the decision to run the system</text></g>
+<g class="st s4"><text x="614.0" y="748.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="normal" text-anchor="start">GDPR Articles 33, 34, and 5(2); insurance shares money.</text></g>
+<g class="st s1"><circle cx="552" cy="76" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="552.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="1136" cy="76" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1136.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="552" cy="444" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="552.0" y="448.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1136" cy="444" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1136.0" y="448.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+</svg>

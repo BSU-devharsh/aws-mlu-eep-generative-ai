@@ -1458,6 +1458,126 @@ or the data, as {doc}`../module-1/03-prompt-engineering` explains; a model's
 varying output does not make every process fail together.
 ```
 
+### Treating a Bedrock application's risks: accept, mitigate, avoid, share, and what stays yours
+
+Every risk in a Bedrock application gets one of four treatments, or a mix. Acceptance, also called retention, is a recorded decision to bear the risk. Mitigation, or reduction, lowers its likelihood or consequences, as Guardrails, IAM, and logging do. Avoidance, sometimes called termination, drops the activity that creates the risk. Transfer, also called sharing, moves part of the financial consequence to someone else through a contract or insurance. NIST draws a line between the last two: risk transfer shifts the entire responsibility or liability to another organization, risk sharing shifts a portion of it, and transfer reduces neither the likelihood nor the consequences ([NIST SP 800-39](https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-39.pdf), pages 42-43). Almost everything a Bedrock team calls transfer is sharing. A cyber policy keeps a retention, caps ransomware with a sublimit, and, in the Lloyd's market since March 31, 2023, excludes state-backed cyber-attacks ([Market Bulletin Y5381](https://assets.lloyds.com/media/e9a4058c-4c25-48d6-99d3-0c466987e099/Y5381%20Market%20Bulletin%20-%20Cyber-attack%20exclusions.pdf)). AWS offers uncapped intellectual property indemnity for the output of generally available Amazon Nova models ([Amazon Nova user guide](https://docs.aws.amazon.com/nova/latest/userguide/responsible-use.html)), but Section 50.10 of the [AWS Service Terms](https://aws.amazon.com/service-terms/) excludes, among other cases, output from inputs you supplied that infringe, use with available filters disabled or instructions ignored, infringement caused by your fine-tuning, claims after you are told to stop using the output, and trademark claims about your use of it.
+
+```{image} ../_static/figures/bk_risk_treatment.*
+:alt: Four panels. Step 1, a table of the four treatments with their names in ISO 31000, NIST SP 800-39, and the Orange Book. Step 2, the simulated mean and 99th percentile yearly cost of accepting, mitigating, avoiding, insuring, and mitigating and insuring a ransomware risk, where insurance alone raises the mean. Step 3, a 2 million dollar ransomware loss of which the organization keeps 1.5 million after the retention, coinsurance, and sublimit, and the insurer pays 500 thousand. Step 4, the duties that no policy takes over, notifying the regulator, telling affected people, showing compliance, and owning the decision
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+Sharing moves money, not duties. Under the General Data Protection Regulation, the controller still notifies the supervisory authority of a personal data breach without undue delay and, where feasible, within 72 hours ([Article 33](https://www.legislation.gov.uk/eur/2016/679/article/33/adopted)), and the shared responsibility model already leaves your prompts, data, tools, and outputs on your side. The snippet reviews a treatment register the way an approver would. It sends back a share that claims to be a full transfer or lists nothing that stays with the team, an acceptance without an owner or past its review date, and a mitigation that names no controls. It then enforces one avoidance as a service control policy rather than a sentence in a document.
+
+```python
+import json
+from datetime import date
+
+TODAY = date(2026, 12, 3)
+
+# One Bedrock application's treatment register, as the team first wrote it
+REGISTER = [
+    {"risk": "copyright claim over generated marketing copy", "treatment": "transfer",
+     "with": "AWS Service Terms 50.10 indemnity for a generally available Amazon Nova model",
+     "conditions": ["available filters enabled", "base model, not fine-tuned", "stop using output on notice"],
+     "kept": []},
+    {"risk": "ransomware on the portal that calls Bedrock", "treatment": "share",
+     "with": "cyber policy with a 250,000 dollar retention and a ransomware sublimit",
+     "conditions": ["MFA on all remote access, as attested"],
+     "kept": ["the retention and anything above the sublimit", "breach notification to regulators and customers"]},
+    {"risk": "training a custom model on customer chat logs", "treatment": "avoid"},
+    {"risk": "an occasional wrong answer in the FAQ assistant", "treatment": "accept",
+     "owner": "support lead", "review_by": date(2026, 9, 30)},
+    {"risk": "prompt injection through retrieved web pages", "treatment": "mitigate",
+     "controls": ["Guardrails prompt attack filter", "tool allow-list"]},
+]
+
+
+def check(entry):
+    """Return the problems a reviewer should send back before the register is approved."""
+    t, problems = entry["treatment"], []
+    if t == "transfer":
+        problems.append("nothing here moves all of the liability: record it as share")
+    if t in ("share", "transfer"):
+        if not entry.get("conditions"):
+            problems.append("list the counterparty's conditions, or the cover may not apply")
+        if not entry.get("kept"):
+            problems.append("list what stays with us: duties, exclusions, retentions")
+    if t == "accept":
+        if not entry.get("owner"):
+            problems.append("acceptance needs a named owner")
+        if entry.get("review_by", TODAY) <= TODAY:
+            problems.append(f"acceptance expired on {entry.get('review_by')}: review it again")
+    if t == "mitigate" and not entry.get("controls"):
+        problems.append("name the controls")
+    return problems
+
+
+for e in REGISTER:
+    issues = check(e)
+    print(f"{e['treatment']:<9} {e['risk']}: {'ok' if not issues else '; '.join(issues)}")
+
+# Avoidance enforced, not just written down: a service control policy that blocks fine-tuning in the account,
+# which also keeps the indemnity's not-fine-tuned condition true
+scp = {"Version": "2012-10-17",
+       "Statement": [{"Sid": "AvoidCustomModelTraining", "Effect": "Deny",
+                      "Action": ["bedrock:CreateModelCustomizationJob"], "Resource": "*"}]}
+print(json.dumps(scp, indent=1))
+```
+
+```text
+transfer  copyright claim over generated marketing copy: nothing here moves all of the liability: record it as share; list what stays with us: duties, exclusions, retentions
+share     ransomware on the portal that calls Bedrock: ok
+avoid     training a custom model on customer chat logs: ok
+accept    an occasional wrong answer in the FAQ assistant: acceptance expired on 2026-09-30: review it again
+mitigate  prompt injection through retrieved web pages: ok
+{
+ "Version": "2012-10-17",
+ "Statement": [
+  {
+   "Sid": "AvoidCustomModelTraining",
+   "Effect": "Deny",
+   "Action": [
+    "bedrock:CreateModelCustomizationJob"
+   ],
+   "Resource": "*"
+  }
+ ]
+}
+```
+
+The copyright entry is sent back twice: the indemnity is a share with conditions and exclusions, not a transfer, and the team has to write down what it keeps, such as trademark claims and any infringing material it supplies. The FAQ acceptance lapsed in September, so its owner must decide again rather than let the risk ride. The policy blocks model customization jobs in the account, which avoids training on chat logs and keeps the indemnity's not-fine-tuned condition true at the same time. The companion textbook compares the treatments' yearly costs in a simulation and shows how a policy splits a large ransomware loss ([Five Names, One Choice](https://book.com.puter.tips/chapters/05_risk/chapter05.html#five-names-one-choice-treatment-across-frameworks-and-what-insurance-cannot-take)).
+
+#### Check your understanding: share or transfer
+
+Try this question before you open the answer. A team writes that its cyber policy transfers its ransomware risk. The policy has a 250,000 dollar retention, a ransomware sublimit, and a state-backed exclusion. How should the register describe it?
+
+- **A.** As risk transfer, because an insurer is involved
+- **B.** As risk sharing, because the team keeps the retention, anything above the sublimit, excluded attacks, and every notification duty
+- **C.** As risk avoidance, because the team no longer bears the risk
+- **D.** As risk acceptance, because the policy might not pay
+
+```{admonition} Answer
+:class: dropdown
+**B.** NIST SP 800-39 reserves transfer for shifting all of the liability and calls shifting a portion sharing. An insurer's involvement does not make it a full transfer (A), the risk is still there (C), and buying a policy is a decision to share part of the money, not to bear all of it (D).
+```
+
+#### Check your understanding: the indemnity's conditions
+
+Try this question before you open the answer. A team uses a generally available Amazon Nova model for marketing copy and relies on AWS's intellectual property indemnity. Which change could take a future claim outside the indemnity?
+
+- **A.** Logging prompts to the team's own S3 bucket
+- **B.** Calling the model through the Converse API
+- **C.** Fine-tuning the model on the team's own copy, if the alleged infringement would not have happened without that change
+- **D.** Running the application in a second AWS Region
+
+```{admonition} Answer
+:class: dropdown
+**C.** Section 50.10 of the AWS Service Terms excludes infringement caused by your own fine-tuning or other modification. Logging (A), the API you call (B), and the Region (D) are not among its exclusions, while disabling available filters and ignoring a notice to stop using output are.
+```
+
 ### Privacy-preserving machine learning
 
 When models must learn from sensitive data, privacy-preserving techniques keep the
@@ -4642,6 +4762,9 @@ The points below summarize the attacks and defenses in this chapter.
   directly, the public model is a substitute for transfer attacks on your hosted or
   imported copy, and fine-tuning strips refusals from downloaded copies. Defend
   with Guardrails, logs, and your own white-box red-teaming, not refusals alone.
+- **Treat each risk on purpose**: accept with an owner and a review date, mitigate with named controls,
+  avoid by enforcing it, and call insurance and indemnities sharing, listing the retentions, exclusions,
+  and duties that stay yours.
 - **Federating only a classifier head** keeps tickets and embeddings at home, but the head's bias update
   reveals each party's label mix and the decrypted average reveals the others'. Encrypt the head, use
   multi-key decryption so no party reads another's update, and add parties or differential privacy
