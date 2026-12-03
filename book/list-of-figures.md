@@ -313,6 +313,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
   - Separating an agent that proposes a payment from the service that approves
     it.
 * - {doc}`module-3/04-agents`
+  - Graduated autonomy for an agent: shadow mode, in the loop, on the loop, and in command,
+    with shadow evidence, reviewer time, and sampled review.
+* - {doc}`module-3/04-agents`
   - Four tests for a Bedrock agent: golden prompts, fuzzed action group events,
     a spike above the quota, and long sessions that resend their history.
 * - {doc}`module-3/04-agents`

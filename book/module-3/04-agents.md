@@ -324,6 +324,112 @@ Amazon Bedrock offers two managed checks that help but do not replace the split.
 - **User confirmation.** Bedrock Agents can ask the end user to confirm before invoking an action group function. Set `requireConfirmation` to `ENABLED` for the function, or `x-requireConfirmation` in an OpenAPI schema, and the agent asks a confirmation question before it acts; AWS recommends this as a safeguard against malicious prompt injection ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-userconfirmation.html)). **Return of control** goes further and hands the action's parameters back to your application to carry out ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/action-handle.html)). The person who confirms is usually the user who asked for the payment, so confirmation checks intent, not separation of duties. Route the approval to a different person.
 - **AgentCore Policy.** Policy, described later in this chapter, evaluates an agent's tool calls against Cedar rules that live outside the agent's code, so a rule can deny the agent's identity any call to an approval tool even if a prompt injection asks for one.
 
+### Shadow mode, confirmation, and sampling: graduated autonomy for a Bedrock agent
+
+Human oversight of an agent comes in stages. In **shadow mode** the agent decides every case, but its decisions are only recorded beside the ones people actually make, and none takes effect. **Human-in-the-loop** puts a person's approval before each action, and **human-on-the-loop** lets the agent act while a person monitors and can step in. Above all three, the people in command choose the stage for each action, set its limits, and can withdraw the agent; some product writing calls that level human-over-the-loop, but the established term is human-in-command. Bedrock Agents supports each stage. Return of control hands the agent's chosen function and parameters to your application instead of a Lambda function ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-returncontrol.html)), so the application can log the proposal and execute nothing, which is shadow mode. User confirmation, or the approval service of the previous section, is the gate. A Lambda function that executes the action, with logs that people sample, is on the loop, and IAM permissions, AgentCore Policy, and spending limits are the bounds set in command.
+
+```{image} ../_static/figures/bk_oversight_ladder.*
+:alt: Four panels. Step 1, four stages of autonomy, shadow mode where the agent proposes and nothing executes, in the loop where a person approves each action, on the loop where the agent acts and a person watches, and out of the loop within preset limits, under a human in command who chooses the stage and sets limits. Step 2, the 95 percent upper bound on the error rate after 300, 1,500, and 3,000 shadow decisions, 1.57, 0.79, and 0.65 percent, against a 1 percent promotion line. Step 3, five reviewers keep up with 1,200 refunds a day at 90 seconds each, while two must rush or fall behind. Step 4, at sample rates of 2, 10, and 50 percent, 50, 10, and 2 errors act before review sees one, and a daily breaker bounds a week of injected errors
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+Each promotion needs evidence. A clean record does not prove a zero error rate: after zero disagreements in n shadow decisions, the 95 percent upper bound on the rate is about 3/n ([Hanley and Lippman-Hand](https://doi.org/10.1001/jama.1983.03330370053031)), so 300 clean decisions show a rate below 1 percent, and with disagreements the exact binomial bound of Clopper and Pearson applies. On the loop, a reviewer who samples a share s of executed actions sees, on average, the first wrong one only after about 1/s of them have run. The snippet handles a returnControl payload in shadow mode, records the proposal beside the refund a person made, tells the agent that nothing was executed, and then applies a promotion gate to the log.
+
+```python
+import json
+import math
+
+SHADOW_LOG = []   # in production a table that the agent cannot write to, not the agent's own memory
+
+
+def shadow_step(return_control, human_amount):
+    """Shadow mode through return of control: record the agent's proposed refund beside the one a person made,
+    execute nothing, and build the sessionState that tells the agent so in the next InvokeAgent call."""
+    results = []
+    for item in return_control["invocationInputs"]:
+        call = item["functionInvocationInput"]
+        params = {p["name"]: p["value"] for p in call["parameters"]}
+        SHADOW_LOG.append({"order": params["order_id"], "agent": float(params["amount"]), "human": human_amount,
+                           "agree": abs(float(params["amount"]) - human_amount) < 0.01})
+        results.append({"functionResult": {
+            "actionGroup": call["actionGroup"], "function": call["function"],
+            "responseBody": {"TEXT": {"body": "Recorded in shadow mode and not executed; a person handles this refund."}}}})
+    return {"invocationId": return_control["invocationId"], "returnControlInvocationResults": results}
+
+
+def upper_bound(k, n, conf=0.95):
+    """Exact (Clopper-Pearson) one-sided upper bound on the disagreement rate after k disagreements in n decisions."""
+    cdf = lambda p: sum(math.comb(n, i) * p**i * (1 - p)**(n - i) for i in range(k + 1))
+    lo, hi = 0.0, 1.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if cdf(mid) > 1 - conf else (lo, mid)
+    return hi
+
+
+# One returnControl payload, shaped like the InvokeAgent response for a function-details action group
+rc = {"invocationId": "79e0feaa-c6f7-49bf-814d-b7c498505172",
+      "invocationInputs": [{"functionInvocationInput": {
+          "actionGroup": "RefundActions", "function": "issueRefund",
+          "parameters": [{"name": "order_id", "type": "string", "value": "A-1042"},
+                         {"name": "amount", "type": "number", "value": "129.00"}]}}]}
+session_state = shadow_step(rc, human_amount=79.00)
+print(json.dumps(session_state["returnControlInvocationResults"][0]["functionResult"]["responseBody"]))
+print(SHADOW_LOG[-1])
+
+# The promotion gate reads the whole log; here, three snapshots of a log at a true disagreement rate of 0.4%
+for n, k in ((300, 1), (1500, 6), (3000, 12)):
+    bound = upper_bound(k, n)
+    step = "move to user confirmation, then on the loop" if bound <= 0.01 else "stay in shadow mode"
+    print(f"{n:>5} shadow decisions, disagreements {k:>2}: rate at most {bound:.2%} -> {step}")
+
+# On the loop: a reviewer samples a share s of executed refunds; about 1/s wrong ones run before one is seen
+for s in (0.02, 0.10):
+    print(f"sample {s:.0%} of executed refunds: about {1 / s:.0f} wrong refunds run before a reviewer sees one")
+```
+
+```text
+{"TEXT": {"body": "Recorded in shadow mode and not executed; a person handles this refund."}}
+{'order': 'A-1042', 'agent': 129.0, 'human': 79.0, 'agree': False}
+  300 shadow decisions, disagreements  1: rate at most 1.57% -> stay in shadow mode
+ 1500 shadow decisions, disagreements  6: rate at most 0.79% -> move to user confirmation, then on the loop
+ 3000 shadow decisions, disagreements 12: rate at most 0.65% -> move to user confirmation, then on the loop
+sample 2% of executed refunds: about 50 wrong refunds run before a reviewer sees one
+sample 10% of executed refunds: about 10 wrong refunds run before a reviewer sees one
+```
+
+The agent proposed a $129 refund where the person refunded $79, so the record counts as a disagreement and nothing was paid. At a true disagreement rate of 0.4 percent, 300 decisions cannot yet show a rate below 1 percent, while 1,500 can, and the gate moves the action to user confirmation first rather than straight to unattended execution. Sampling 2 percent of executed refunds lets about 50 wrong ones run before anyone sees one, so pair a low sample rate with caps that bound the damage. The companion textbook works the same numbers, adds reviewer capacity and daily breakers, and explains why shadow mode is evaluation rather than oversight ([Shadow Mode, Over the Loop, and Graduated Autonomy](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#shadow-mode-over-the-loop-and-graduated-autonomy-by-the-numbers)).
+
+#### Check your understanding: shadow mode on Bedrock
+
+Try this question before you open the answer. Which Bedrock Agents feature lets an application run an action group in shadow mode?
+
+- **A.** Return of control, because the application receives the proposed function and parameters and can record them without executing anything
+- **B.** User confirmation, because the user approves each action
+- **C.** A Lambda function behind the action group, because it executes the action
+- **D.** Model invocation logging, because it records prompts
+
+```{admonition} Answer
+:class: dropdown
+**A.** With return of control the agent hands the call to your application, which can log it and reply that nothing ran. User confirmation (B) is a gate before execution, a Lambda executor (C) runs the action, and invocation logging (D) records what happened without stopping it.
+```
+
+#### Check your understanding: promotion evidence
+
+Try this question before you open the answer. A refund agent agreed with people on all 300 of its shadow decisions. What can the team claim with 95 percent confidence?
+
+- **A.** Its error rate is zero
+- **B.** Its error rate is below about 1 percent, that is, 3/300
+- **C.** Its error rate is below 0.1 percent
+- **D.** Nothing, because it made no errors
+
+```{admonition} Answer
+:class: dropdown
+**B.** With no disagreements in n decisions, the rule of three puts the 95 percent upper bound near 3/n. Zero observed errors do not prove a zero rate (A), showing a rate below 0.1 percent needs about 3,000 clean decisions (C), and a clean record does support a bound (D).
+```
+
 ### Testing an agent: regression, fuzzing, spike, and soak
 
 An agent fails in more ways than a single prompt does, so test it four ways. Regression testing repeats known test cases. Fuzzing hunts for edge-case failures automatically: it generates random or structured input variations to find crashes, parsing errors, and unsafe behavior that normal tests miss. Spike testing applies sudden bursts of traffic. Soak testing runs a steady load for many hours. NIST counts historical test cases and fuzzing among the eleven minimum techniques it recommends for developer verification {cite}`black2021nist8397`. The companion textbook runs all four tests against a small parser in code ([Four Kinds of Testing](https://book.com.puter.tips/chapters/09_exploitation/chapter09.html#four-kinds-of-testing-regression-fuzzing-spike-and-soak)); this section applies them to a Bedrock agent.
@@ -862,6 +968,10 @@ The points below summarize what agents add and how to keep them safe and reliabl
   propose tool only, let the harness supply the caller's identity, and check
   independence in the approval service. User confirmation checks intent, not
   separation of duties.
+- Grant an agent autonomy in stages: **shadow mode** through return of control,
+  then user confirmation, then execution with sampled review, each step earned
+  with evidence such as the rule of three, under limits that the people in
+  command set and can tighten.
 - Test an agent four ways: **regression** reruns golden prompts on every change,
   **fuzzing** sends mutated events to action group handlers and checks every
   reply, **spike** tests check throttling and backoff, and **soak** tests run long
