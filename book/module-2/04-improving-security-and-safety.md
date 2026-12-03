@@ -1579,6 +1579,111 @@ Try this question before you open the answer. The branches encrypt their head up
 **D.** With one shared secret key, every branch can decrypt any ciphertext it sees; with multi-key decryption no single party can. The server still never decrypts (A), the average still reaches every key holder, which is why branch A can learn the others' 37.5 percent (B), and encryption does not change the number of values shared (C).
 ```
 
+### Before you trust a federated head: collusion, size leaks, and two scores
+
+Multi-key decryption stops any single party from opening another party's ciphertext, but the decrypted average sets a tighter limit. Every party that colludes can subtract its own update from the average, so all the parties but one, working together, recover the last party's update exactly. So the guarantee holds only while at least two parties stay honest; with three branches, the server can collude with one branch and still learn only the combined update of the other two. Multiparty schemes such as the one of [Mouchet and colleagues](https://doi.org/10.2478/popets-2021-0071) add fresh noise to every partial decryption, which protects the secret key but cannot change the arithmetic of the average. The aggregation weights leak as well. The server scales each ciphertext by a public weight, the party's share of all training examples, so a branch that knows its own count learns everyone's. Uniform weights hide the counts but change the average.
+
+```{image} ../_static/figures/bk_mergeml_qa.*
+:alt: Four panels. Step 1, a horizontal partition gives each client whole rows while a vertical partition gives parties columns of the same people, and split learning sends 32 values per row every step, U-shaped split learning 48 per row with labels kept home, and head federation 18 encrypted values per round. Step 2, two clients colluding with the server cannot open the third client's ciphertext but subtract their updates from the decrypted average to recover it, two colluders among four learn only the honest pair's sum, and public weights with one known count reveal every count. Step 3, a dot plot of local and global accuracy for local-only training, FedAvg, and a shared head, and a linear probe that misses a ring-shaped attribute that squared features find. Step 4, degree-2 and degree-8 polynomial fits to ReLU, where degree 8 dives outside its fitted range, and a table showing that degrees 3 and 6 cost a level and buy nothing
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+Encryption also blocks the usual defenses against poisoning. [Blanchard and colleagues](https://papers.nips.cc/paper/2017/hash/f4b9ec30ad9f68f89b29639786cb62ef-Abstract.html) proved that no aggregation rule built as a linear combination of the updates survives even one participant that sends arbitrary updates, and the rules that do, such as their Krum or the coordinate-wise median and trimmed mean of [Yin and colleagues](https://proceedings.mlr.press/v80/yin18a.html), compare individual updates, which a server cannot see inside ciphertexts. Vet the members and choose the aggregation rule as part of the design, as the fairness-poisoning discussion earlier in this chapter describes.
+
+Then score the result two ways. Branches rarely share a label mix, and [Hsu and colleagues](https://arxiv.org/abs/1909.06335) model this by drawing each client's class proportions from a Dirichlet distribution. Local accuracy tests each branch's model on its own held-out tickets, and global accuracy tests it on a holdout that no branch owns. A single shared model, which federated averaging converges toward, fits the pooled label mix and may fit no branch's own. The snippet first works on the values a round decrypts anyway, then scores each branch alone against one shared logistic regression on synthetic vectors that stand in for 256-dimensional embeddings.
+
+```python
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+
+# 1. After a multi-key round: what colluding branches and the public weights reveal
+counts = np.array([120, 150, 330])                          # tickets per branch: A, B, C
+updates = np.random.default_rng(0).normal(0, 0.05, (3, 257))  # head updates: 256 weights and a bias
+weights = counts / counts.sum()                             # public: the server scales each ciphertext by these
+average = weights @ updates                                 # what every key holder decrypts
+a_rec = (average * counts.sum() - counts[1] * updates[1] - counts[2] * updates[2]) / counts[0]
+print(f"B and C subtract their own updates and recover A's: max error {np.abs(a_rec - updates[0]).max():.0e}")
+total = counts[0] / weights[0]
+print(f"A knows its 120 tickets and the weights {np.round(weights, 2).tolist()}: "
+      f"{total:.0f} in all, B has {total * weights[1]:.0f}, C has {total * weights[2]:.0f}")
+
+# 2. Score a skewed federation two ways, on vectors standing in for 256-dimensional embeddings
+def federation(seed, n=1200, dim=256):
+    r = np.random.default_rng(seed)
+    X = r.normal(0, 1, (n, dim)) / np.sqrt(dim)             # unit-scale rows, like normalized embeddings
+    y = (r.random(n) < 1 / (1 + np.exp(-(X @ (3 * r.normal(0, 1, dim)) - 1.2)))).astype(int)
+    idx, hold, branches = r.permutation(n), [], [[], [], []]
+    for cls in (idx[y[idx] == 1], idx[y[idx] == 0]):
+        k = len(cls) // 4
+        hold += list(cls[:k])                               # stratified holdout that no branch owns
+        cuts = (np.cumsum(r.dirichlet([1, 1, 1]))[:-1] * (len(cls) - k)).astype(int)
+        for b, part in enumerate(np.split(cls[k:], cuts)):  # each class split in Dirichlet(1) shares
+            branches[b] += list(part)
+    split = [(p[:int(0.8 * len(p))], p[int(0.8 * len(p)):]) for p in map(r.permutation, branches)]
+    return X, y, np.array(hold), split
+
+scores, gaps = {"each branch alone": [[], []], "one shared model": [[], []]}, []
+for seed in range(5):
+    X, y, hold, split = federation(seed)
+    pooled = np.concatenate([tr for tr, _ in split])        # the model federated averaging converges toward
+    shared = LogisticRegression(max_iter=2000).fit(X[pooled], y[pooled])
+    for tr, te in split:
+        own = LogisticRegression(max_iter=2000).fit(X[tr], y[tr])
+        for name, model in (("each branch alone", own), ("one shared model", shared)):
+            scores[name][0].append(model.score(X[te], y[te]))
+            scores[name][1].append(model.score(X[hold], y[hold]))
+        skew = abs(y[np.concatenate([tr, te])].mean() - y[pooled].mean())
+        gaps.append((skew, shared.score(X[te], y[te]) - own.score(X[te], y[te])))
+for name, (local, glob) in scores.items():
+    print(f"{name:<18} local {np.mean(local):.1%}   global {np.mean(glob):.1%}")
+near = [g for s, g in gaps if s < 0.2]
+far = [g for s, g in gaps if s >= 0.3]
+print(f"sharing moves local accuracy {100 * np.mean(near):+.1f} points for the {len(near)} branches within 0.2 "
+      f"of the pooled positive rate")
+print(f"and {100 * np.mean(far):+.1f} points for the {len(far)} branches 0.3 or more away from it")
+```
+
+```text
+B and C subtract their own updates and recover A's: max error 8e-17
+A knows its 120 tickets and the weights [0.2, 0.25, 0.55]: 600 in all, B has 150, C has 330
+each branch alone  local 79.2%   global 55.6%
+one shared model   local 75.4%   global 73.5%
+sharing moves local accuracy +13.8 points for the 6 branches within 0.2 of the pooled positive rate
+and -34.7 points for the 4 branches 0.3 or more away from it
+```
+
+The first two lines need nothing beyond the round's normal output: two colluding branches recover branch A's update to rounding error, and branch A turns the public weights 0.2, 0.25, and 0.55 into every branch's ticket count. The scores, averaged over 15 branch-and-seed pairs, show why one number is not enough. Each branch alone scores 79.2 percent on its own tickets but 55.6 percent on the shared holdout, while one shared model scores 73.5 percent on the holdout and 75.4 percent locally. The average also hides who pays: sharing raises local accuracy by 13.8 points for the branches whose positive rate is within 0.2 of the pooled rate and lowers it by 34.7 points for the 4 branches 0.3 or more away. Report both scores for every branch before you decide whether to share the whole model, a head, or nothing. The companion textbook works through the same questions with a toy multi-key scheme, a shared head over private extractors, and the cost of polynomial activations in encrypted inference ([Questioning Head Federation](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#questioning-head-federation-partitions-collusion-evaluation-and-activation-cost)).
+
+#### Check your understanding: colluding branches
+
+Try this question before you open the answer. Four branches federate a head under multi-key CKKS, and the server decrypts nothing. Which coalition can recover one branch's update?
+
+- **A.** The server alone
+- **B.** The server and one other branch
+- **C.** The server and the other three branches, by subtracting their own updates from the decrypted average
+- **D.** No coalition, because decryption needs a share from every branch
+
+```{admonition} Answer
+:class: dropdown
+**C.** Three colluding branches know their own updates and the weights, so the decrypted average gives them the fourth update exactly. The server alone holds no key share (A), the server and one branch learn only the combined update of the other three (B), and the shares protect the ciphertexts but not the average every branch receives (D).
+```
+
+#### Check your understanding: two scores
+
+Try this question before you open the answer. A federated model scores well on a holdout that no branch owns. What should you check before you deploy it to every branch?
+
+- **A.** Nothing more, because the holdout represents the population
+- **B.** Each branch's accuracy on its own held-out data, because a shared model can lose badly on branches whose label mix is far from the pooled mix
+- **C.** The size of each ciphertext
+- **D.** The dimension of the embeddings
+
+```{admonition} Answer
+:class: dropdown
+**B.** In the snippet the shared model wins on the holdout, 73.5 against 55.6 percent, yet costs the most skewed branches 34.7 points on their own tickets. A population holdout hides that (A), and ciphertext size (C) and embedding dimension (D) say nothing about accuracy.
+```
+
 ### Where your prompts go: data retention on Amazon Bedrock
 
 A prompt sent to a hosted model is data you hand to someone else, so you should know whether it is kept. AWS states that Amazon Bedrock does not use prompts and completions to train AWS models or share them with third parties ([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html)). Whether a request is retained is now a setting. An account or a Bedrock project has a **data retention mode**, ordered from least to most permissive: `none` (zero data retention: nothing is written to durable storage), `default`, `aws_review` (inputs and outputs may be kept for human safety review by AWS), and the legacy `provider_data_share`. New accounts and projects start at `inherit`, which defers to the broader scope ([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/data-retention.html)).
@@ -4442,6 +4547,10 @@ The points below summarize the attacks and defenses in this chapter.
   reveals each party's label mix and the decrypted average reveals the others'. Encrypt the head, use
   multi-key decryption so no party reads another's update, and add parties or differential privacy
   when the average itself is sensitive.
+- **Before trusting a federated head**, remember that all the parties but one can read the last party's
+  update from the decrypted average, that public weights reveal every party's data size, and that
+  encryption hides updates from robust aggregation rules. Report local and global accuracy for every
+  party, because a shared model can win globally and still lose badly on skewed parties.
 - **Fourth-party risk** comes from your vendors' suppliers. To your customers, AWS
   and the models behind your Bedrock features are fourth parties: tell them each
   feature's provider, processing Regions, and retention mode, and pass on changes.

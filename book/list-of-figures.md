@@ -171,6 +171,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Federating one slice of a network: SplitML's input side against MergeML's head,
     the feature and label channels, single-key against all-key decryption, and CKKS depth.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Before you trust a federated head: data partitions and traffic, collusion and public
+    weights, local against global accuracy, and the cost of polynomial ReLU.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Crypto-shredding Bedrock data with a customer managed key, and how it fails.
 * - {doc}`module-2/04-improving-security-and-safety`
   - How a Bedrock request is signed with SigV4, and what short-term and long-term API
