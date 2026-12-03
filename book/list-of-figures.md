@@ -260,8 +260,8 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Vulnerability numbers around Bedrock: one CVE record with two scores, the CVSS 3.1 formula, EPSS, KEV, and
     LEV, and a ranking of Amazon Inspector findings for agent tools.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - CVSS, EPSS, KEV, and SSVC: the question each answers, the KEV catalog of December 3, 2026
-    scored four ways, and how CISA's SSVC tree reaches a decision.
+  - CVSS, EPSS, KEV, and SSVC together: eight KEV entries, the KEV catalog of December 3, 2026,
+    and CISA's SSVC tree as a table of 36 leaves.
 * - {doc}`module-2/04-improving-security-and-safety`
   - HTTP 201 and 401 around Bedrock: a new conversation and its Location, retries, the 401 challenge, and what
     API Gateway, AgentCore, and Bedrock answer.

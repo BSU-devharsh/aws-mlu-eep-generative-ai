@@ -3,12 +3,12 @@ import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 
-# Four vulnerability signals side by side: the question each answers, how the KEV catalog of December 3, 2026 scores
-# under CVSS and EPSS, how CISA's SSVC tree sorts it by mission and well-being, and how the tree is built.
+# Combining four vulnerability signals: eight real KEV entries scored four ways, the KEV catalog of December 3,
+# 2026 under CVSS and EPSS, CISA's SSVC decisions by mission and well-being, and the tree's 36 leaves.
 
 LABELS = {
-    "ch08_vuln_signals": "Four signals, four questions: CVSS, EPSS, KEV, and SSVC on the KEV catalog of December 3, 2026",
-    "bk_vuln_signals": "CVSS, EPSS, KEV, and SSVC: what each answers and how the 1,811 KEV entries score",
+    "ch08_vuln_signals": "Combining CVSS, EPSS, KEV, and SSVC: real KEV entries, the whole catalog, and CISA's tree",
+    "bk_vuln_signals": "CVSS, EPSS, KEV, and SSVC together: eight KEV entries, all 1,811, and CISA's tree",
 }
 REDS = ["#8f1d1d", "#c0392b", "#e8897f", "#f6d2cd"]
 BLUES = ["#1f4e8c", "#6f9bd1", "#d3e0f2", "#eef1f5"]
@@ -30,28 +30,39 @@ def stacked(p, x, y, w, h, parts, total, colours, step, label_ink=None):
 
 def draw(name):
     p = Fig(1180, 800, LABELS[name],
-            "Four panels. Top left, the question each signal answers. Top right, the 1,811 KEV entries of December "
-            "3, 2026 by CVSS band and by EPSS score that day. Bottom left, the same entries sorted by CISA's SSVC "
-            "tree when the organization rates mission and well-being low, medium, or high. Bottom right, the tree's "
-            "decision points, three published by CISA and one supplied by the organization.")
+            "Four panels. Top left, eight KEV entries with their CVSS score, EPSS score, and CISA SSVC decision at "
+            "low, medium, and high mission and well-being. Top right, the 1,811 KEV entries of December 3, 2026 by "
+            "CVSS band and by EPSS score that day. Bottom left, the same entries sorted by CISA's SSVC tree when "
+            "mission and well-being is rated low, medium, or high. Bottom right, the tree's 36 leaves as a table.")
 
-    # ---------- 1: four questions ----------
+    # ---------- 1: eight exploited CVEs, four signals ----------
     p.rect(18, 52, 560, 350, "#f7f9fb", MUTED, 2, rx=12)
-    p.text(36, 80, "Four signals answer four different questions", 15, INK, "bold", anchor="start")
-    rows = [("shield", "CVSS", RED, "How bad would exploitation be?",
-             "0 to 10; the base score holds no threat data"),
-            ("clock", "EPSS", BLUE, "Will attackers try it in the next 30 days?",
-             "a daily probability, with a percentile"),
-            ("warning", "KEV", ORANGE, "Has anyone exploited it?",
-             "a catalog entry with a due date, or nothing"),
-            ("checklist", "SSVC", GREEN, "What should we do about it?",
-             "Track, Track*, Attend, or Act")]
-    for i, (ic, nm, col, q, a) in enumerate(rows):
-        y = 118 + i * 70
-        p.icon(ic, 60, y + 8, 36, step=1)
-        p.text(92, y, nm, 14, col, "bold", anchor="start", step=1)
-        p.text(160, y, q, 13, INK, "bold", anchor="start", step=1)
-        p.text(160, y + 20, a, 12.5, INK, anchor="start", step=1)
+    p.text(36, 80, "Eight KEV entries, scored four ways", 15, INK, "bold", anchor="start")
+    p.text(36, 120, "product", 12.5, MUTED, "bold", anchor="start", step=1)
+    p.text(232, 120, "CVSS", 12.5, MUTED, "bold", step=1)
+    p.text(292, 120, "EPSS", 12.5, MUTED, "bold", step=1)
+    p.text(424, 102, "SSVC by mission and well-being", 12, MUTED, "bold", step=1)
+    for x, h in ((358, "low"), (424, "medium"), (490, "high")):
+        p.text(x, 120, h, 12, MUTED, step=1)
+    rows = [("Apache Log4j2", 10.0, 1.000, "Attend", "Act", "Act"),
+            ("Progress MOVEit Transfer", 9.8, 0.999, "Attend", "Act", "Act"),
+            ("Fortinet FortiOS", 9.6, 0.857, "Attend", "Act", "Act"),
+            ("Drupal Core", 9.8, 0.056, "Attend", "Act", "Act"),
+            ("HPE Juniper Session Smart", 9.8, 0.018, "Track", "Attend", "Act"),
+            ("SAP NetWeaver", 6.5, 0.011, "Attend", "Attend", "Act"),
+            ("TYPO3 CMS", 6.3, 0.009, "Track", "Track", "Attend"),
+            ("Broadcom VMware ESX", 2.7, 0.009, "Track", "Track", "Attend")]
+    for i, (prod, cvss, epss, *d) in enumerate(rows):
+        y = 130 + i * 29
+        p.text(36, y + 16, prod, 12.5, INK, anchor="start", step=1)
+        p.text(232, y + 16, f"{cvss:.1f}", 12.5, RED if cvss >= 9 else INK, "bold" if cvss >= 9 else "normal", step=1)
+        p.text(292, y + 16, f"{epss:.3f}", 12.5, BLUE if epss >= 0.5 else INK, "bold" if epss >= 0.5 else "normal",
+               step=1)
+        for x, k in zip((358, 424, 490), d):
+            p.rect(x - 30, y + 2, 60, 20, SSVC[k], "none", 1, rx=4, step=1)
+            p.text(x, y + 16, k, 12, "#ffffff" if k == "Act" else INK, "bold", step=1)
+    p.text(36, 384, "All eight are exploited, yet CVSS 7 or more flags five and EPSS 0.5 or more three.", 12.5, INK,
+           anchor="start", step=1)
     p.badge(1, 552, 76, step=1)
 
     # ---------- 2: the catalog under CVSS and EPSS ----------
@@ -91,31 +102,40 @@ def draw(name):
     p.text(36, 750, "the fourth, supplied in-house, moves Act from 0 to 1,661.", 12.5, INK, anchor="start", step=3)
     p.badge(3, 552, 444, step=3)
 
-    # ---------- 4: how the tree is built ----------
+    # ---------- 4: the whole tree as a table ----------
     p.rect(596, 420, 566, 362, "#f7f9fb", MUTED, 2, rx=12)
-    p.text(614, 448, "How CISA's tree reaches a decision", 15, INK, "bold", anchor="start")
-    steps = [("Exploitation", "none, PoC, active"), ("Automatable", "no, yes"),
-             ("Technical impact", "partial, total"), ("Mission and well-being", "low, medium, high")]
-    for i, (h, v) in enumerate(steps):
-        y = 474 + i * 52
-        org = i == 3
-        p.rect(640, y, 290, 40, "#fff4e8" if org else "#e9f1fb", ORANGE if org else BLUE, 1.5, rx=8, step=4)
-        p.text(656, y + 17, h, 13, INK, "bold", anchor="start", step=4)
-        p.text(656, y + 33, v, 12, INK, anchor="start", step=4)
-        if i < 3:
-            p.arrow([(785, y + 40), (785, y + 52)], color=MUTED, step=4, width=1.5)
-    p.raw('<line x1="944" y1="474" x2="944" y2="618" stroke="#2b6cb0" stroke-width="2"/>', 4)
-    p.text(954, 536, "CISA publishes", 12.5, BLUE, "bold", anchor="start", step=4)
-    p.text(954, 554, "three values per CVE", 12.5, BLUE, anchor="start", step=4)
-    p.text(954, 652, "you rate this:", 12.5, ORANGE, "bold", anchor="start", step=4)
-    p.text(954, 670, "mission, well-being", 12.5, ORANGE, anchor="start", step=4)
-    p.arrow([(785, 674), (785, 692)], color=MUTED, step=4, width=1.5)
-    for i, (k, col) in enumerate([("Track", "#d9dde2"), ("Track*", "#d9dde2"), ("Attend", "#f0a35e"), ("Act", "#c0392b")]):
-        x = 650 + i * 72
-        p.rect(x, 694, 64, 26, col, "none", 1, rx=6, step=4)
-        p.text(x + 32, 712, k, 12, "#ffffff" if k == "Act" else INK, "bold", step=4)
-    p.text(614, 746, "36 leaves: Track 18, Track* 4, Attend 10, Act 4.", 12.5, INK, anchor="start", step=4)
-    p.text(614, 766, "BOD 26-04 swaps the last step for exposure and KEV.", 12.5, INK, anchor="start", step=4)
+    p.text(614, 448, "CISA's SSVC tree as a table of 36 leaves", 15, INK, "bold", anchor="start")
+    p.text(614, 492, "exploitation, automatable, impact", 12, BLUE, "bold", anchor="start", step=4)
+    p.text(925, 474, "mission and well-being", 12, ORANGE, "bold", step=4)
+    for x, h in ((860, "low"), (925, "medium"), (990, "high")):
+        p.text(x, 492, h, 12, MUTED, step=4)
+    leaf = {"T": "Track", "T*": "Track*", "At": "Attend", "Ac": "Act"}
+    leaves = iter(("T T T  T T T*  T T At  T T At  T T T*  T T* At  T T At  T T* At  "
+                   "T T At  T At Ac  At At Ac  At Ac Ac").split())
+    shade = dict(SSVC, **{"Track*": "#aeb7c2"})
+    r = 0
+    for e in ("none", "PoC", "active"):
+        for a in ("no", "yes"):
+            for ti in ("partial", "total"):
+                y = 500 + r * 21
+                p.text(614, y + 15, f"{e}, {a}, {ti}", 12, INK, anchor="start", step=4)
+                for x in (860, 925, 990):
+                    k = leaf[next(leaves)]
+                    p.rect(x - 31, y + 1, 62, 19, shade[k], "#ffffff", 1, rx=3, step=4)
+                    p.text(x, y + 15, k, 12, "#ffffff" if k == "Act" else INK, "bold" if k == "Act" else "normal",
+                           step=4)
+                r += 1
+        if e != "active":
+            yl = 500 + r * 21
+            p.raw(f'<line x1="614" y1="{yl}" x2="1022" y2="{yl}" stroke="#9aa5b1" stroke-width="1.2"/>', 4)
+    for j, (txt, col, wt) in enumerate([("Track 18", INK, "normal"), ("Track* 4", INK, "normal"),
+                                        ("Attend 10", INK, "normal"), ("Act 4", RED, "bold")]):
+        p.text(1040, 520 + j * 20, txt, 12, col, wt, anchor="start", step=4)
+    p.text(1040, 620, "Act only", 12, INK, anchor="start", step=4)
+    p.text(1040, 638, "with active", 12, INK, anchor="start", step=4)
+    p.text(1040, 656, "exploitation", 12, INK, anchor="start", step=4)
+    p.text(614, 772, "CISA publishes the first three values per CVE; you rate the fourth.", 12.5, INK,
+           anchor="start", step=4)
     p.badge(4, 1136, 444, step=4)
     p.save(OUT + name)
 
