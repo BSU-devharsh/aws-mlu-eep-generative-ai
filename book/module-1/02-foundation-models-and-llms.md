@@ -651,9 +651,85 @@ The transformer is one of several neural network families, and the others still 
   - [Gu and Dao, 2023](https://arxiv.org/abs/2312.00752); [Peng and colleagues, 2023](https://doi.org/10.18653/v1/2023.findings-emnlp.936); [Poli and colleagues, 2023](https://proceedings.mlr.press/v202/poli23a.html)
 ```
 
-Inside the families, the details explain the trade-offs. A plain recurrent network learns poorly over long sequences because error signals that flow back through many time steps decay, the vanishing gradient problem; the LSTM adds a cell state guarded by input, forget, and output gates so information can persist, and the GRU uses only a reset gate and an update gate. Attention began as a way for a translation decoder to look back at the source sentence: [Luong, Pham, and Manning](https://doi.org/10.18653/v1/D15-1166) compared global attention over every source word with local attention over a window, and the transformer uses scaled dot-product attention, which compares queries with keys by dot products divided by the square root of the key size. Each transformer flavor has well-known members, such as [RoBERTa](https://arxiv.org/abs/1907.11692), a retrained BERT, and [BART](https://doi.org/10.18653/v1/2020.acl-main.703), an encoder-decoder trained to rebuild corrupted text. [Mixtral 8x7B](https://arxiv.org/abs/2401.04088) sends each token to 2 of 8 experts in every layer, so it holds 47 billion parameters but uses 13 billion for each token. Convolutional networks remain competitive: [ConvNeXt](https://doi.org/10.1109/CVPR52688.2022.01167) reached 87.8 percent top-1 accuracy on ImageNet with only standard convolutional modules, and [graph attention networks](https://arxiv.org/abs/1710.10903) bring attention to graphs.
+Inside the families, the details explain the trade-offs. A plain recurrent network learns poorly over long sequences because error signals that flow back through many time steps decay, the vanishing gradient problem; the LSTM of 1997 adds a cell state guarded by input and output gates so information can persist, a forget gate was added in 2000, and the GRU uses only a reset gate and an update gate. Attention began as a way for a translation decoder to look back at the source sentence: [Luong, Pham, and Manning](https://doi.org/10.18653/v1/D15-1166) compared global attention over every source word with local attention over a window, and the transformer uses scaled dot-product attention, which compares queries with keys by dot products divided by the square root of the key size. Each transformer flavor has well-known members, such as [RoBERTa](https://arxiv.org/abs/1907.11692), a retrained BERT, and [BART](https://doi.org/10.18653/v1/2020.acl-main.703), an encoder-decoder trained to rebuild corrupted text. [Mixtral 8x7B](https://arxiv.org/abs/2401.04088) sends each token to 2 of 8 experts in every layer, so it holds 47 billion parameters but uses 13 billion for each token. Convolutional networks remain competitive: [ConvNeXt](https://doi.org/10.1109/CVPR52688.2022.01167) reached 87.8 percent top-1 accuracy on ImageNet with only standard convolutional modules, and [graph attention networks](https://arxiv.org/abs/1710.10903) bring attention to graphs.
 
 Two costs explain why the families keep changing. Attention compares every token with every other token, so its work per layer grows with the square of the context. Serving also keeps a key-value (KV) cache of earlier tokens, which grows with the context and competes with the weights for GPU memory, as the hardware section above described. State space models keep a fixed-size state instead. Mamba scales linearly in sequence length and generates text with five times the throughput of transformers of similar size ([Gu and Dao](https://arxiv.org/abs/2312.00752)), and RWKV trains like a transformer but runs like a recurrent network, with constant compute and memory per token ([Peng and colleagues](https://doi.org/10.18653/v1/2023.findings-emnlp.936)).
+
+### Why plain recurrent networks forget
+
+The vanishing gradient is easy to measure. Training a recurrent network multiplies the error signal by one Jacobian matrix for each time step it travels back, so its size behaves like a power of the distance: it shrinks toward zero when the factors are below one and grows without bound when they are above one, the exploding gradient. The LSTM gives the signal a path that adds instead of multiplies. Its cell state is updated as the forget gate times the old state plus new input, so the gradient along it is a product of forget-gate values, and in the original design of [Hochreiter and Schmidhuber](https://doi.org/10.1162/neco.1997.9.8.1735) there was no forget gate at all; [Gers, Schmidhuber, and Cummins](https://doi.org/10.1162/089976600300015015) added it in 2000 so that a cell could reset itself. Exploding gradients have a separate fix, [gradient norm clipping](https://proceedings.mlr.press/v28/pascanu13.html), which rescales a gradient whose norm passes a threshold and keeps its direction. The transformers behind Bedrock's text models sidestep the chain entirely, because attention links every token to every earlier one in a single step and lets a whole sequence train in parallel, at the price of work that grows with the square of the context.
+
+```{image} ../_static/figures/bk_vanishing_gradients.*
+:alt: Four panels. Step 1, a plain recurrent network unrolled from h0 to hT, where the error signal flows back one Jacobian per step, so factors below 1 make the gradient vanish and factors above 1 make it explode, as described by Hochreiter in 1991 and Bengio and colleagues in 1994. Step 2, the LSTM cell state, an additive path c of t equals f times c of t minus 1 plus i times g, whose gradient is a product of forget-gate values, with no forget gate in the 1997 LSTM, a forget gate added in 2000 by Gers, Schmidhuber, and Cummins, and the GRU of 2014. Step 3, the gradient reaching step 0 from step 100 on a log scale, 2e-05 for a tanh RNN, 5e+04 for a linear RNN with spectral radius 1.1, 1 for an LSTM cell without a forget gate, 0.4 with a forget gate of 0.99, and 3e-05 with a forget gate of 0.9. Step 4, other remedies, gradient norm clipping from 2013 for explosion, attention in the 2017 transformer with one step between any two tokens, and the price of attention, work that grows with the square of the context
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The snippet measures the gradient that reaches step 0 from steps 10, 50, and 100 for a tanh recurrent network, for linear recurrences just below and above a spectral radius of one, and along an LSTM cell, then clips an exploded gradient.
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(0)
+H, STEPS = 32, (10, 50, 100)
+
+
+def recurrent_gradient(radius, tanh=True):
+    """Size of dh_T/dh_0 for h_t = act(W h_(t-1) + x_t): one Jacobian per step, multiplied together."""
+    W = rng.normal(size=(H, H))
+    W *= radius / max(abs(np.linalg.eigvals(W)))
+    h, J, out = np.zeros(H), np.eye(H), []
+    for t in range(1, max(STEPS) + 1):
+        h = W @ h + rng.normal(0, 0.05, H)
+        if tanh:
+            h = np.tanh(h)
+        J = ((np.diag(1 - h ** 2) if tanh else np.eye(H)) @ W) @ J
+        if t in STEPS:
+            out.append(np.linalg.norm(J, 2))
+    return out
+
+
+rows = {"tanh RNN, spectral radius 0.9": recurrent_gradient(0.9),
+        "linear RNN, spectral radius 0.9": recurrent_gradient(0.9, tanh=False),
+        "linear RNN, spectral radius 1.1": recurrent_gradient(1.1, tanh=False),
+        "LSTM cell, no forget gate (1997)": [1.0 ** t for t in STEPS],
+        "LSTM cell, forget gate at 0.99": [0.99 ** t for t in STEPS],
+        "LSTM cell, forget gate at 0.9": [0.9 ** t for t in STEPS]}
+print(f"{'gradient reaching step 0 from step T':36}" + "".join(f"{'T=' + str(t):>10}" for t in STEPS))
+for name, vals in rows.items():
+    print(f"{name:36}" + "".join(f"{v:10.1e}" for v in vals))
+
+g = np.full(H, 1e6 / np.sqrt(H))
+print(f"clip at norm 5: {np.linalg.norm(g):.0e} -> {np.linalg.norm(g * min(1, 5 / np.linalg.norm(g))):.1f}")
+```
+
+```text
+gradient reaching step 0 from step T      T=10      T=50     T=100
+tanh RNN, spectral radius 0.9          6.2e-01   5.3e-03   2.0e-05
+linear RNN, spectral radius 0.9        1.0e+00   1.0e-02   5.8e-05
+linear RNN, spectral radius 1.1        9.4e+00   3.6e+02   4.8e+04
+LSTM cell, no forget gate (1997)       1.0e+00   1.0e+00   1.0e+00
+LSTM cell, forget gate at 0.99         9.0e-01   6.1e-01   3.7e-01
+LSTM cell, forget gate at 0.9          3.5e-01   5.2e-03   2.7e-05
+clip at norm 5: 1e+06 -> 5.0
+```
+
+After 100 steps the tanh network passes back two hundred-thousandths of the signal, while a radius of 1.1 multiplies it by about 48,000. The LSTM cell without a forget gate passes the signal back unchanged, and the forget gate lets the network decide how long to remember: 0.99 keeps 37 percent after 100 steps, while 0.9 forgets as fast as the plain network. Clipping caps an explosion but cannot restore a vanished gradient, which is why the long-range problem was solved by architecture. The companion textbook runs the same measurement as a lab ([Why Plain RNNs Forget](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#lab-why-plain-rnns-forget)).
+
+### Check your understanding: vanishing and exploding gradients
+
+Try this question before you open the answer. Which statement is accurate?
+
+- **A.** Gradient clipping fixes vanishing gradients
+- **B.** The LSTM cell state is updated by addition, so the gradient along it is a product of forget-gate values, and the forget gate was added to the LSTM in 2000
+- **C.** Transformers train one token at a time, like recurrent networks
+- **D.** A spectral radius above one makes gradients vanish
+
+```{admonition} Answer
+:class: dropdown
+**B.** Clipping caps exploding gradients but cannot enlarge a vanished one (A), transformers process a whole sequence in parallel (C), and factors above one make gradients explode, not vanish (D).
+```
 
 ### Sizing a mixture-of-experts model
 
@@ -819,6 +895,9 @@ The points below summarize how foundation models are built, run, and trusted.
 - Beyond the transformer, neural networks come in families: MLPs, autoencoders,
   recurrent, convolutional, graph, generative, and **state space models**, whose
   cost grows linearly with the context while attention's grows with its square.
+  Plain recurrent networks forget because the gradient is multiplied once per step; the LSTM's
+  additive cell state, with the forget gate added in 2000, keeps it alive, and clipping tames
+  only the exploding case.
   A **mixture-of-experts** model needs memory for its total parameters but
   computes with its active ones: Ergo-1.0 needs about 553 GB at 4 bits, yet each
   token costs about 110 GFLOPs.

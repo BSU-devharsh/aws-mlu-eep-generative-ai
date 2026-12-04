@@ -65,6 +65,9 @@ The Module 1 figures show how models are reached, prompted, and built, along wit
 * - {doc}`module-1/02-foundation-models-and-llms`
   - Machine learning and LLMs, the architecture families, the cost of attention
     against a state space model, and mixture-of-experts sizing.
+* - {doc}`module-1/02-foundation-models-and-llms`
+  - Why plain recurrent networks forget: vanishing and exploding gradients, the LSTM cell state,
+    measured gradients, and the remedies.
 * - {doc}`module-1/03-prompt-engineering`
   - The four parts of a prompt and the inference parameters that shape the
     response.
