@@ -115,6 +115,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - EU AI Act Article 50 transparency duties versus Article 15 requirements for
     high-risk systems.
 * - {doc}`module-2/02-foundations-of-responsible-ai`
+  - EU AI Act Article 25: the default roles, three triggers that make another party the
+    provider, what the initial provider still owes, and changes that are not triggers.
+* - {doc}`module-2/02-foundations-of-responsible-ai`
   - The EU AI Act Article 5(1)(c\) test for prohibited social scoring, and what
     stays legal but regulated.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`

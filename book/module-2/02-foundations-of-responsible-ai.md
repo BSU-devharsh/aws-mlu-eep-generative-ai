@@ -292,6 +292,83 @@ Article 15 binds the provider, which shows compliance in a conformity assessment
 
 Both articles can apply to one application. A hiring assistant built on Bedrock is high-risk under Annex III, so Article 15 governs its accuracy and security, and its chat interface must still tell applicants that they are talking to AI under Article 50(1). A marketing image generator is not high-risk, so it has no Article 15 duties, but its provider must mark its images under Article 50(2). The companion textbook covers both articles in more depth ([Article 50 and Article 15](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#article-50-and-article-15-transparency-versus-accuracy-robustness-and-cybersecurity)).
 
+## Who is the provider: Article 25 for Bedrock teams
+
+The Act's heaviest duties fall on the provider of a high-risk system, and a team that builds on Bedrock can become that provider without writing the original system. Article 25 sets out when.
+
+### The three triggers
+
+Article 25(1) treats any distributor, importer, deployer, or other third party as the provider of a high-risk AI system, with every provider obligation of Article 16, if it puts its own name or trademark on a high-risk system already on the market, makes a substantial modification to a high-risk system so that it remains high-risk, or changes the intended purpose of a system that was not high-risk, including a general-purpose system, so that it becomes high-risk ([AI Act Service Desk](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-25)). The first two triggers start from a system that is already high-risk. The third is the one that surprises teams: a general support chatbot becomes a high-risk system the moment someone uses it to rank job applicants or to score credit, uses listed in Annex III.
+
+```{image} ../_static/figures/bk_ai_act_art25.*
+:alt: Four panels. Step 1, the default roles, a provider that develops a system or has it developed and places it on the market under its own name, with the duties of Articles 9 to 17 and 43, and a deployer that uses a system under its own authority, with the duties of Articles 26 and 27. Steps 2 to 4, three ways any distributor, importer, deployer, or other third party becomes the provider, its own name or trademark on a high-risk system already on the market, a substantial modification to a high-risk system that stays high-risk, and a new intended purpose that makes a system high-risk, including a general-purpose one. Step 5, what follows, the new provider takes on the obligations of Article 16, the initial provider is no longer that system's provider but cooperates with documentation, known limits and failure modes, and access, unless it clearly said the system must not become high-risk, and suppliers sign a written agreement under Article 25(4). Step 6, changes that are not triggers, using a system as instructed, reselling it unchanged, and a logo on a chatbot that is not high-risk, and the dates of the high-risk obligations after the 2026 Digital Omnibus, December 2, 2027 for Annex III uses and August 2, 2028 for Annex I products
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+### What the initial provider still owes
+
+Under Article 25(2), the initial provider is no longer the provider of that specific system, but it must cooperate closely with the new one, supplying the necessary information, documentation, known limitations and failure modes, and reasonable technical access, unless it clearly specified that its system was not to be changed into a high-risk system. Article 25(4) asks the provider of a high-risk system and anyone supplying an AI system, model, tool, service, component, or process used in it to agree in writing on the information and access needed for compliance. For the foundation model itself, the provider of a general-purpose AI model has separate duties under Article 53 to give downstream providers the information they need. These obligations matter from the dates in the Article 15 table above: December 2, 2027 for Annex III uses and August 2, 2028 for Annex I products.
+
+### Checking a change before it ships
+
+The snippet encodes the three triggers and the cooperation duty and applies them to six changes a team might make to a vendor's system. Whether a change counts as a substantial modification, and whether a use falls under Annex III, are legal judgments that the code takes as inputs.
+
+```python
+def becomes_provider(high_risk_before, high_risk_after, change, vendor_excluded_high_risk=False):
+    """Article 25(1) triggers for a distributor, importer, deployer, or other third party, and the 25(2) duty."""
+    if change == "own_name" and high_risk_before:
+        trigger = "25(1)(a)"
+    elif change == "substantial_modification" and high_risk_before and high_risk_after:
+        trigger = "25(1)(b)"
+    elif change == "new_purpose" and not high_risk_before and high_risk_after:
+        trigger = "25(1)(c)"
+    else:
+        return "no", "-"
+    return trigger, "none (high-risk use excluded)" if vendor_excluded_high_risk else "cooperate with you"
+
+
+changes = [  # (what your team does with a vendor's system, before, after, change, vendor excluded high-risk use)
+    ("white-label a partner's credit scorer", True, True, "own_name", False),
+    ("fine-tune a vendor's hiring screener, still high-risk", True, True, "substantial_modification", False),
+    ("use a vendor's support chatbot to rank applicants", False, True, "new_purpose", False),
+    ("same, where the vendor's terms exclude high-risk use", False, True, "new_purpose", True),
+    ("add your logo to a vendor's FAQ chatbot", False, False, "own_name", False),
+    ("change the prompt of a hiring screener, no new risk", True, True, "minor_change", False),
+]
+print(f"{'change':55} {'you become provider':>19}  vendor's duty")
+for name, before, after, change, excluded in changes:
+    trigger, duty = becomes_provider(before, after, change, excluded)
+    print(f"{name:55} {trigger:>19}  {duty}")
+```
+
+```text
+change                                                  you become provider  vendor's duty
+white-label a partner's credit scorer                              25(1)(a)  cooperate with you
+fine-tune a vendor's hiring screener, still high-risk              25(1)(b)  cooperate with you
+use a vendor's support chatbot to rank applicants                  25(1)(c)  cooperate with you
+same, where the vendor's terms exclude high-risk use               25(1)(c)  none (high-risk use excluded)
+add your logo to a vendor's FAQ chatbot                                  no  -
+change the prompt of a hiring screener, no new risk                      no  -
+```
+
+Three changes move the provider role to your team, and only the vendor's terms decide whether you can count on its documentation when you repurpose its chatbot. A logo on a chatbot that is not high-risk changes nothing under Article 25, although the Article 50 disclosure still applies. Record each system's intended purpose in your AI inventory and review every change of purpose, rebranding, or retraining against these questions before it ships. The companion textbook applies the same rules to a bank, a reseller, a hospital, and an HR team ([Article 25](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#article-25-when-another-party-becomes-the-provider)).
+
+#### Check your understanding: Article 25
+
+Try this question before you open the answer. A team uses a vendor's general-purpose chatbot, which runs on Bedrock, to rank loan applicants, a use listed in Annex III. The vendor's terms say nothing about high-risk uses. Who is the provider of the high-risk system, and what does the vendor owe?
+
+- **A.** The vendor, because it built the chatbot
+- **B.** The team, under Article 25(1)(c), and the vendor must cooperate with information, documentation, and technical access under Article 25(2)
+- **C.** No one, because general-purpose systems are exempt
+- **D.** The team, and the vendor owes nothing in any case
+
+```{admonition} Answer
+:class: dropdown
+**B.** Changing the intended purpose of a non-high-risk system, including a general-purpose one, so that it becomes high-risk makes the team its provider. The vendor stops being the provider of that system (A) but must cooperate, because it did not clearly exclude high-risk use (D). General-purpose systems are not exempt from this rule (C).
+```
+
 ## Social scoring: the Article 5 line for Bedrock apps
 
 Article 50 and Article 15 regulate systems that may be built. Article 5 lists practices that may not be built at all, and social scoring is the one a generative AI team is most likely to drift into by accident. A foundation model can read support chats, reviews, or social media posts and return a rating, so a score built from data that was collected for a different purpose takes only a prompt. This section explains where the EU AI Act draws the line and how to stay on the right side of it. The figure below walks through the test.
@@ -370,6 +447,9 @@ The points below summarize the foundations that the next two chapters build on.
 - In the EU AI Act, **Article 50** requires disclosure and machine-readable marking of AI
   output at any risk level, while **Article 15** requires accuracy, robustness, and
   cybersecurity from high-risk systems.
+- Under **Article 25**, a team becomes the provider of a high-risk system if it puts its name on one,
+  substantially modifies one, or repurposes any system, including a general-purpose chatbot, into a
+  high-risk use; the initial provider must then cooperate unless it excluded high-risk use.
 - **Social scoring** is banned under Article 5(1)(c\) for public and private actors
   when a score leads to worse treatment in an unrelated context or out of proportion
   to the behavior; credit scoring from relevant financial data is high-risk instead.
