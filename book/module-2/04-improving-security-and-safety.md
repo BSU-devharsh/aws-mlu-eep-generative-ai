@@ -917,6 +917,112 @@ Try this question before you open the answer. A role that has only ever called o
 **B.** This is behavior analytics on model invocations: the identity departs from its own baseline in models, Region, and token volume, which matches the AnomalousModelInvocation and CostHarvesting findings. The grounding check (A) scores one response against a source, the sensitive information filter (C\) looks for personal data in text, and a model card (D) documents a model; none of them watches how an identity behaves over time.
 ```
 
+#### Hijacked compute around Bedrock: probes before the bill, and the Ray cluster beside it
+
+Behavior analytics catch a stolen key once it is spending. Two earlier signals and one blind spot complete the picture. LLMjacking attackers test a key before they use it. Sysdig, which named the attack in May 2024, saw them send InvokeModel requests with an invalid token limit, because the resulting validation error, unlike an access-denied error, shows that the key can reach the model without running it ([Sysdig](https://www.sysdig.com/blog/llmjacking-stolen-cloud-credentials-used-in-new-ai-attack)). Probes and reconnaissance calls such as ListFoundationModels and GetModelInvocationLoggingConfiguration cost almost nothing, so cost monitoring cannot see them, but CloudTrail records every one.
+
+The blind spot is compute you run yourself. Teams that train or serve models next to Bedrock often run Ray, for example on Amazon EKS or SageMaker HyperPod. In the ShadowRay 2.0 campaign reported in November 2025, attackers submitted jobs to Ray dashboards that required no token, limited their miners to about 60 percent of the CPU, and hid their GPU use from Ray's monitoring ([Oligo Security](https://www.oligo.security/blog/shadowray-2-0-attackers-turn-ai-against-itself-in-global-campaign-that-hijacks-ai-into-self-propagating-botnet)). Neither a full-utilization alert nor the bill gave them away, because an instance costs the same busy or idle. Ray has offered token authentication since version 2.52 ([Ray documentation](https://docs.ray.io/en/latest/ray-security/token-auth.html)). The SageMaker HyperPod documentation notes that the Ray dashboard port on the head service is reachable inside the cluster network without authentication and recommends Ray's Kubernetes RBAC token mode, which needs Ray 2.55 and KubeRay 1.6 or later ([AWS documentation](https://docs.aws.amazon.com/sagemaker/latest/dg/sagemaker-hyperpod-ray-endpoint-operator-security.html)).
+
+```{image} ../_static/figures/bk_hijacked_compute.*
+:alt: Four panels. Step 1, two ways in, an exposed cluster whose Ray dashboard on port 8265 accepts a job without a token so that a miner runs on the GPUs, as in ShadowRay in 2024 and ShadowRay 2.0 in 2025, and a stolen cloud key from code or a leaked file that calls hosted models so that the victim's account pays per token, named LLMjacking in 2024. Steps 2 to 4, signals that disagree, utilization the scheduler cannot explain because ShadowRay 2.0 capped use near 60 percent and hid it from Ray so a 95 percent alert would not fire, spend broken down by caller, model, and Region because a running GPU costs the same busy or idle while per-token bills show stolen keys, and probing before the abuse such as invalid requests that test access, new Regions, and checks that model invocation logging is off. Step 5, what to investigate, exposed dashboards, jobs and their submitters, where credentials live, calls made with each key, and outbound connections. Step 6, close each path with token authentication on every cluster, private dashboards, egress limits, short-lived scoped credentials, and budgets, quotas, and baselines per caller, model, and Region
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The snippet learns one access key's normal day from simplified CloudTrail records, then reads the next day, when the same key appears from a new address, makes reconnaissance calls and probes in new Regions, and finally streams 900 requests to a model the application never uses.
+
+```python
+from collections import Counter
+
+# Simplified CloudTrail records for one access key: (hour, source IP, event, Region, model, error code)
+day1 = [(h, "10.0.4.7", "Converse", "us-east-1", "model-a", None) for h in range(9, 18) for _ in range(40)]
+day2 = (
+    [(33, "10.0.4.7", "Converse", "us-east-1", "model-a", None)] * 40
+    + [(35, "203.0.113.9", "ListFoundationModels", r, None, None) for r in ("us-east-1", "us-west-2", "eu-west-1")]
+    + [(35, "203.0.113.9", "GetModelInvocationLoggingConfiguration", "us-east-1", None, None)]
+    + [(35, "203.0.113.9", "InvokeModel", r, "model-x", "ValidationException") for r in ("us-west-2", "eu-west-1")]
+    + [(37, "203.0.113.9", "ConverseStream", "us-west-2", "model-x", None)] * 900
+)
+
+known = {"ip": {e[1] for e in day1}, "event": {e[2] for e in day1},
+         "region": {e[3] for e in day1}, "model": {e[4] for e in day1}}
+per_hour = Counter(e[0] for e in day1)
+ceiling = 10 * max(per_hour.values())                    # ten times the busiest hour seen so far
+
+flags = Counter()
+for hour, ip, event, region, model, error in day2:
+    reasons = []
+    if error == "ValidationException" and event in ("InvokeModel", "Converse"):
+        reasons.append("probe: invalid request that tests access")
+    if event in ("GetModelInvocationLoggingConfiguration", "ListFoundationModels") and event not in known["event"]:
+        reasons.append("recon: first call of " + event)
+    if ip not in known["ip"]:
+        reasons.append("new source IP " + ip)
+    if region not in known["region"]:
+        reasons.append("new Region " + region)
+    if model and model not in known["model"]:
+        reasons.append("new model " + model)
+    for r in reasons:
+        flags[(hour, r)] += 1
+
+for hour, n in sorted(Counter(e[0] for e in day2).items()):
+    if n > ceiling:
+        flags[(hour, f"volume: {n} calls, ceiling {ceiling}")] += 1
+
+for (hour, reason), n in sorted(flags.items()):
+    print(f"hour {hour:02}  {reason:62} x{n}")
+spend = min(e[0] for e in day2 if e[1] not in known["ip"] and e[4] and e[5] is None)
+print(f"first sign at hour {min(h for h, _ in flags)}; the new caller's first billed call at hour {spend}")
+print("action: deactivate the key, confirm logging is still on, and review everything it called")
+```
+
+```text
+hour 35  new Region eu-west-1                                           x2
+hour 35  new Region us-west-2                                           x2
+hour 35  new model model-x                                              x2
+hour 35  new source IP 203.0.113.9                                      x6
+hour 35  probe: invalid request that tests access                       x2
+hour 35  recon: first call of GetModelInvocationLoggingConfiguration    x1
+hour 35  recon: first call of ListFoundationModels                      x3
+hour 37  new Region us-west-2                                           x900
+hour 37  new model model-x                                              x900
+hour 37  new source IP 203.0.113.9                                      x900
+hour 37  volume: 900 calls, ceiling 400                                 x1
+first sign at hour 35; the new caller's first billed call at hour 37
+action: deactivate the key, confirm logging is still on, and review everything it called
+```
+
+The probes and reconnaissance arrive two hours before the first billed request, which is the window to deactivate the key. Every rule here compares the key with its own history, so it also works for a key that spends slowly, below any account-wide budget alarm. A real deployment adds GuardDuty AI Protection's findings, an alert on any change to the invocation logging configuration, and service quotas that cap the damage per Region. The companion textbook adds the cluster side: an exposure check of AI services, a throttled miner that a 95 percent alert never sees, and a spend baseline ([Hijacked AI Compute](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#hijacked-ai-compute-shadowray-llmjacking-and-signals-that-disagree)).
+
+#### Check your understanding: probes before the bill
+
+Try this question before you open the answer. An access key that normally calls one model in us-east-1 makes ListFoundationModels calls in three Regions and two InvokeModel calls that fail with ValidationException, all from a new address. No cost has accrued. What should happen?
+
+- **A.** Nothing, because the calls failed and cost nothing
+- **B.** Treat it as likely LLMjacking reconnaissance: deactivate or rotate the key and review everything it called
+- **C.** Raise the key's service quota so legitimate use is not blocked
+- **D.** Wait for the monthly bill to confirm
+
+```{admonition} Answer
+:class: dropdown
+**B.** Failed calls with a validation error show that the key reached the model, and listing models in new Regions from a new address is reconnaissance. Waiting for cost (A, D) gives the attacker the first billed hours, and raising quotas (C) raises the ceiling on the damage.
+```
+
+#### Check your understanding: a miner on your own cluster
+
+Try this question before you open the answer. A team runs a Ray cluster on GPU instances next to its Bedrock application. Its dashboard is reachable without a token, and an attacker's miner uses about 60 percent of each GPU and hides from Ray's metrics. Which signal is most likely to reveal it?
+
+- **A.** The monthly bill for the instances
+- **B.** An alert when GPU utilization exceeds 95 percent
+- **C.** GPU use measured on the device that no scheduled job accounts for, together with unexpected outbound connections
+- **D.** A Bedrock budget alarm
+
+```{admonition} Answer
+:class: dropdown
+**C.** A running instance costs the same busy or idle (A), a miner capped near 60 percent never crosses a 95 percent threshold (B), and the miner does not call Bedrock (D). Comparing the device's measurements with the scheduler's view, and watching egress, does reveal it. Requiring a Ray token closes the path.
+```
+
 ### When something goes wrong: five whys and a fishbone for a Bedrock incident
 
 Detection tells you that something went wrong; the post-incident analysis decides whether it happens again. Two classic tools structure that analysis. The **five whys** asks why about each answer in turn until it reaches a condition worth fixing, a habit that Taiichi Ohno made part of the Toyota Production System ([Lean Enterprise Institute](https://www.lean.org/lexicon/five-whys)). The **fishbone**, or Ishikawa, diagram puts the effect in a fish's head and groups possible causes into category bones, so the team looks at every category instead of following its first hunch ([ASQ](https://asq.org/quality-resources/fishbone)).
@@ -5022,7 +5128,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **Rank exposures, not just CVEs**: reachability, exploitation evidence, and what an
   asset leads to decide what to fix first, and some of the worst exposures, such as a
   leaked key, have no CVE. **Watch identities** too: GuardDuty AI Protection baselines
-  model invocations and flags anomalies and cost harvesting.
+  model invocations and flags anomalies and cost harvesting. Watch for **probes before the bill**,
+  such as failed calls that test a key in new Regions, and require a token on any Ray cluster beside
+  Bedrock, because a throttled miner changes neither a 95 percent alert nor an hourly bill.
 - After an incident, use the **five whys** for depth and a **fishbone** for breadth,
   and list every contributing factor, backed by CloudTrail, invocation logs, and
   agent traces, rather than one root cause or one person to blame.
