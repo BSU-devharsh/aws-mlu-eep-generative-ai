@@ -4634,6 +4634,109 @@ Try this question before you open the answer. A Lambda tool has a finding with a
 **C.** With no exploitation, no automation, and a low rating, the tree ends in Track: fix it within standard update timelines. The CVSS score does not enter the tree. The same values with a high rating would give Track* (D), and Attend (B) or Act (A) needs exploitation, automation, or a higher rating.
 ```
 
+#### How fast findings get fixed: medians, targets, and the ones still open
+
+SSVC decides what to do about each finding; a second question is how quickly the team actually does it. Counts answer a different question. The number of Inspector findings grows with coverage, and the number closed grows fastest when the easy ones close first. Speed is the time from detection to fix for each finding, summarized by severity or SSVC decision and compared with a target from your policy, such as the 3, 14, and 60-day federal deadlines of CISA's BOD 26-04 ([CISA](https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk)). The usual summary, mean time to remediate (MTTR), needs three corrections. Report the median beside the mean, because a few slow fixes pull the mean up. Report the share fixed within target, counting only findings whose deadline has passed. And count the findings still open, because a mean or median over closed findings ignores them; survival analysis, such as the Kaplan-Meier estimator, treats each open finding as lasting at least its current age ([Elastic Security Labs](https://www.elastic.co/security-labs/blog/time-to-patch-metrics)). Field data show the stakes: Verizon's 2026 Data Breach Investigations Report found only 26 percent of KEV vulnerabilities fully remediated, with a median of 43 days to a full patch among those that were ([Verizon](https://www.verizon.com/business/resources/reports/dbir/)).
+
+```{image} ../_static/figures/bk_remediation_speed.*
+:alt: Four panels. Step 1, counts describe volume, not speed, because findings found grow with scanner coverage, tools deployed say what was bought, and tickets closed rise when easy items close first, while speed is a duration per finding from detection to fix, summarized by priority and compared with a target, and MTTR can also mean time to repair or respond. Steps 2 to 4, three measures of speed per priority, the median days beside the mean, the share fixed within the target, with targets such as the 3, 14, and 60 days of BOD 26-04 or a FedRAMP timeframe, and a Kaplan-Meier survival curve that counts findings still open. Step 5, two teams with 460 findings each, where Team A has a closed-only MTTR of 31.3 days and fixed 37 of 40 P1 findings, while Team B shows 20.6 days but fixed only 18 of 40, with its oldest open P1 at 172 days. Step 6, field data, the 2026 Verizon DBIR found 26 percent of KEV entries fully remediated and a median of 43 days to a full patch, and Cyentia and Kenna found a median of about 100 days with a quarter still open after a year
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+Amazon Inspector gives each finding a `firstObservedAt` time, a `status` of `ACTIVE`, `SUPPRESSED`, or `CLOSED`, and an `updatedAt` time, which for a closed finding approximates when the fix was confirmed. The snippet reports, for each severity, the closed-only median, a Kaplan-Meier median that counts active findings, the share fixed within the team's target, and the oldest active finding, and it lists suppressed findings separately.
+
+```python
+import random
+from datetime import datetime, timedelta, timezone
+from statistics import median
+
+random.seed(5)
+NOW = datetime(2026, 12, 1, tzinfo=timezone.utc)
+TARGET_DAYS = {"CRITICAL": 14, "HIGH": 30, "MEDIUM": 60}      # your policy, per severity
+
+# Amazon Inspector findings for the Bedrock application's Lambda functions and images, reduced to the
+# fields that matter here. For a CLOSED finding, updatedAt approximates when the fix was confirmed.
+findings = []
+for sev, n, typical, p_open, p_suppressed in (("CRITICAL", 30, 9, 0.30, 0.10),
+                                              ("HIGH", 80, 20, 0.20, 0.05),
+                                              ("MEDIUM", 200, 35, 0.15, 0.02)):
+    for _ in range(n):
+        first = NOW - timedelta(days=random.uniform(1, 180))
+        r = random.random()
+        status = "SUPPRESSED" if r < p_suppressed else "ACTIVE" if r < p_suppressed + p_open else "CLOSED"
+        fixed = first + timedelta(days=random.lognormvariate(0, 0.8) * typical)
+        if status == "CLOSED" and fixed > NOW:
+            status = "ACTIVE"
+        findings.append({"severity": sev, "status": status, "firstObservedAt": first,
+                         "updatedAt": fixed if status == "CLOSED" else NOW})
+
+
+def km_median(durations, events):
+    s, at_risk = 1.0, len(durations)
+    for d, e in sorted(zip(durations, events)):
+        if e:
+            s *= 1 - 1 / at_risk
+            if s <= 0.5:
+                return d
+        at_risk -= 1
+    return None
+
+
+print(f"{'severity':9} {'closed':>6} {'active':>6} {'suppr.':>6} {'median*':>7} {'KM median':>9} {'in target':>9} {'oldest':>7}")
+for sev, target in TARGET_DAYS.items():
+    f = [x for x in findings if x["severity"] == sev and x["status"] != "SUPPRESSED"]
+    days = [(x["updatedAt"] - x["firstObservedAt"]).days for x in f]
+    closed = [d for d, x in zip(days, f) if x["status"] == "CLOSED"]
+    due = [(d, x) for d, x in zip(days, f) if (NOW - x["firstObservedAt"]).days >= target]
+    in_target = sum(x["status"] == "CLOSED" and d <= target for d, x in due) / len(due)
+    km = km_median(days, [x["status"] == "CLOSED" for x in f])
+    oldest = max(d for d, x in zip(days, f) if x["status"] == "ACTIVE")
+    suppressed = sum(x["severity"] == sev and x["status"] == "SUPPRESSED" for x in findings)
+    print(f"{sev:9} {len(closed):6} {len(f) - len(closed):6} {suppressed:6} {median(closed):7.0f} "
+          f"{km if km is not None else 'not yet':>9} {in_target:9.0%} {oldest:5} d")
+print("* closed findings only; suppressed findings are shown, never counted as fixed")
+```
+
+```text
+severity  closed active suppr. median* KM median in target  oldest
+CRITICAL      19      9      2       8        13       54%   151 d
+HIGH          49     26      5      18        29       56%   168 d
+MEDIUM       111     84      5      27        45       55%   179 d
+* closed findings only; suppressed findings are shown, never counted as fixed
+```
+
+For critical findings, the closed-only median of 8 days looks comfortably inside the 14-day target, but the Kaplan-Meier median that counts the 9 still-active findings is 13 days, only 54 percent were fixed within target, and the oldest has been active for 151 days. Suppression is the easiest way to flatter these numbers, so the snippet never counts a suppressed finding as fixed: a suppression rule should record who accepted the risk and when it will be reviewed, as an acceptance in the risk register does. The companion textbook compares two teams whose closed-only MTTR points the wrong way ([Measuring Remediation Speed](https://book.com.puter.tips/chapters/08_scanning/chapter08.html#measuring-remediation-speed-mttr-by-priority-deadlines-met-and-findings-still-open)).
+
+#### Check your understanding: a falling MTTR
+
+Try this question before you open the answer. Over a quarter, a team's closed-only MTTR for Inspector findings falls from 31 to 21 days, while the number of active critical findings older than 30 days doubles. What is the most likely explanation?
+
+- **A.** The team got faster at everything
+- **B.** Inspector stopped reporting critical findings
+- **C.** The team closed many easy findings quickly while hard critical findings stayed open, and a closed-only mean ignores open findings
+- **D.** MTTR always falls when findings age
+
+```{admonition} Answer
+:class: dropdown
+**C.** A mean over closed findings cannot see the ones still open, so closing easy items lowers it while the backlog that matters grows. The growing backlog rules out A, nothing suggests B, and aging open findings do not enter a closed-only mean at all (D).
+```
+
+#### Check your understanding: suppressed findings
+
+Try this question before you open the answer. A team suppresses 40 high findings in Inspector so that its share of findings fixed within target rises above 90 percent. How should the report treat them?
+
+- **A.** As fixed on the day they were suppressed
+- **B.** Separately, as accepted risks with an owner and a review date, never as fixed
+- **C.** As if they had never been found
+- **D.** As fixed within target, because the team decided
+
+```{admonition} Answer
+:class: dropdown
+**B.** Suppression hides a finding; it does not remediate it. Counting it as fixed (A, D) or dropping it (C) inflates the speed measures, while reporting it as an accepted risk keeps the decision visible and reviewable.
+```
+
 ### HTTP 201 and 401 around a Bedrock application: new conversations, challenges, and what AWS answers
 
 A chat application built on Bedrock is an HTTP API like any other, so the two status codes that carry the most
@@ -5141,6 +5244,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **Turn the numbers into an action**: CVSS rates severity, EPSS looks 30 days ahead, and KEV records
   exploitation. CISA's SSVC tree combines its published decision points with your own mission and
   well-being rating into Track, Track*, Attend, or Act, so record and review those ratings.
+- **Measure remediation speed per severity**: the median, the share fixed within target, and a
+  Kaplan-Meier median that counts active findings. A closed-only MTTR rewards leaving hard
+  findings open, and suppressed findings are accepted risks, never fixes.
 - **De-identify** health data the model does not need in identifiable form: Safe Harbor
   suppresses names, generalizes dates, ages, and ZIP codes, and still needs NER plus
   human review for free text.
