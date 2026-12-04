@@ -179,6 +179,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/04-improving-security-and-safety`
   - Crypto-shredding Bedrock data with a customer managed key, and how it fails.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - CPU TEEs and GPU confidential computing: where the trusted boundary ends, attestation before a key
+    is released, a control for each data state, and the costs and limits.
+* - {doc}`module-2/04-improving-security-and-safety`
   - How a Bedrock request is signed with SigV4, and what short-term and long-term API
     keys change.
 * - {doc}`module-2/04-improving-security-and-safety`

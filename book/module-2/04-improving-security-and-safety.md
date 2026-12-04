@@ -1910,6 +1910,140 @@ rule means choosing your own key when you create a resource, and deleting every
 copy before you schedule the key's deletion.
 ```
 
+### Confidential computing and Bedrock: CPU TEEs, GPU CC mode, and a key only an enclave can unwrap
+
+Data has three states, and each needs its own control. At rest, Bedrock resources and the S3 data behind them are encrypted with KMS keys, ideally your own, as the crypto-shredding section explains. In transit, every call travels over TLS. In use, a prompt and the model's weights sit in plaintext in memory while the model runs, and that is the gap confidential computing closes. A CPU trusted execution environment (TEE), such as a confidential VM on Intel TDX or AMD SEV-SNP, encrypts the VM's memory against the host and proves what it booted with a signed report, but a GPU is a separate device with its own memory on the far side of a PCIe bus. GPU confidential computing extends the boundary to the accelerator. Starting with the NVIDIA H100, the first GPU with the feature, a GPU in CC mode protects a region of its memory, runs only signed firmware, exchanges data with the confidential VM through encrypted bounce buffers, and is attested before it is trusted ([NVIDIA](https://developer.nvidia.com/blog/confidential-computing-on-h100-gpus-for-secure-and-trustworthy-ai/)). Storage mirroring and replication are a different kind of control: they copy whatever they are given, so they protect availability, not confidentiality.
+
+Bedrock does not ask you to run any of this yourself. AWS states that by design there is no mechanism for any AWS operator to access a Nitro-based EC2 instance or the data that customers send to an ML accelerator or GPU, that the controls are part of the AWS Service Terms, and that the design has received independent affirmation ([AWS confidential computing](https://aws.amazon.com/confidential-computing/), [NCC Group review](https://aws.amazon.com/blogs/compute/aws-nitro-system-gets-independent-affirmation-of-its-confidential-compute-capabilities/)). On December 2, 2026, Amazon said that Nitro v7 provides zero operator access for Trainium and NVIDIA GPUs in AWS AI Factories and that Amazon Bedrock supports zero operator access during inference ([Amazon](https://www.aboutamazon.com/news/aws/aws-anthropic-claude-on-premises-managed-agents)). Those are commitments about the provider's design that you rely on through your agreement with AWS. When a policy instead requires evidence that your own verifier checks before a secret is released, the pattern is attested key release. On AWS its building block is a Nitro enclave, an isolated virtual machine carved from an EC2 instance with no persistent storage, interactive access, or external networking ([Nitro Enclaves](https://docs.aws.amazon.com/enclaves/latest/user/nitro-enclave.html)), whose signed attestation document AWS KMS checks against condition keys in a key policy ([AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/conditions-nitro-enclave.html)). For a self-hosted model on attested GPUs, a verifier has to check the CPU and GPU reports together, as on Azure's NCCads H100 v5 confidential VMs, which pair AMD SEV-SNP with NVIDIA H100 GPUs ([Microsoft Learn](https://learn.microsoft.com/en-us/azure/confidential-computing/gpu-options)).
+
+```{image} ../_static/figures/bk_cpu_gpu_cc.*
+:alt: Four panels. Step 1, a confidential VM alone leaves model weights exposed as plaintext DMA on the PCIe bus and in the memory of a GPU with confidential computing off, while a GPU in CC mode joins the TEE through an encrypted bounce buffer in shared memory and a protected region of its HBM. Steps 2 to 6, attestation before any secret arrives, the CVM boots and is measured into a signed TDX or SEV-SNP report, the GPU reports its mode and firmware signed with its device identity key, a verifier such as NRAS checks both against references with a fresh nonce, a key broker releases the model key only into the attested CVM, and the GPU is set ready so weights are decrypted only inside. Step 7, each data state needs its own control, encryption at rest, TLS and encrypted CPU-GPU links in transit, a CPU TEE plus GPU CC mode in use, and mirroring and replication for availability, not confidentiality. Step 8, costs and limits, 96.1 to 98.2 percent of throughput for CC-aware inference on eight B200 GPUs, training 18 to 32 percent slower in an independent benchmark, and TEE.fail, a memory-bus interposer under 1,000 dollars that extracts attestation keys and forges reports
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The cost depends on the workload. NVIDIA measured 96.1 to 98.2 percent of output-token throughput with CC on, across eight B200 GPUs running an inference engine tuned for it ([NVIDIA](https://developer.nvidia.com/blog/enabling-private-high-performance-production-ai-inference-with-nvidia-confidential-computing/)), while an independent benchmark found training 18 to 32 percent slower and traced most of the overhead to the bounce buffers ([Tinfoil](https://tinfoil.sh/blog/2026-06-23-confidential-computing-overhead)). Physical attacks are outside the vendors' threat model. The TEE.fail researchers built a memory-bus interposer for DDR5 servers for under 1,000 dollars, extracted attestation keys from Intel TDX and AMD SEV-SNP, and showed that forged attestation could compromise NVIDIA's GPU confidential computing ([Georgia Tech](https://scp.cc.gatech.edu/external-news/teefail-breaking-trusted-execution-environments-ddr5-memory-bus-interposition)). The snippet writes a key policy that lets one role decrypt a wrapped model key only from inside an enclave whose image digest (PCR0) and signing certificate (PCR8) match the approved build, then evaluates four requests the way those condition keys do.
+
+```python
+import hashlib
+import json
+
+ROLE = "arn:aws:iam::111122223333:role/model-gateway-parent"
+
+
+def measure(label):
+    """Stand-in for a SHA-384 measurement that nitro-cli build-enclave prints."""
+    return hashlib.sha384(label.encode()).hexdigest()
+
+
+# Measurements of the approved, signed enclave image that unwraps the model key.
+PCR0 = measure("model-gateway enclave image v1.4")
+PCR8 = measure("release signing certificate 2026")
+
+key_policy = {
+    "Version": "2012-10-17",
+    "Statement": [{
+        "Sid": "DecryptOnlyInsideTheApprovedEnclave",
+        "Effect": "Allow",
+        "Principal": {"AWS": ROLE},
+        "Action": "kms:Decrypt",
+        "Resource": "*",
+        "Condition": {"StringEqualsIgnoreCase": {
+            "kms:RecipientAttestation:ImageSha384": PCR0,
+            "kms:RecipientAttestation:PCR8": PCR8,
+        }},
+    }],
+}
+
+
+def context_value(key, attestation):
+    """Value that KMS reads from the signed attestation document, or None if the request has none."""
+    if attestation is None:
+        return None
+    name = key.split(":")[-1]
+    return attestation.get("PCR0" if name == "ImageSha384" else name)
+
+
+def allowed(policy, principal, action, attestation):
+    """Allow statements only; anything no statement allows is an implicit deny."""
+    for st in policy["Statement"]:
+        if st["Effect"] != "Allow" or st["Principal"]["AWS"] != principal or st["Action"] != action:
+            continue
+        conds = st.get("Condition", {}).get("StringEqualsIgnoreCase", {})
+        if all((context_value(k, attestation) or "").lower() == v.lower() for k, v in conds.items()):
+            return True
+    return False
+
+
+def pins_image(policy):
+    keys = {k for st in policy["Statement"] for k in st.get("Condition", {}).get("StringEqualsIgnoreCase", {})}
+    return "kms:RecipientAttestation:ImageSha384" in keys or "kms:RecipientAttestation:PCR0" in keys
+
+
+zeros = "0" * 96
+cases = [
+    ("approved enclave, signed image", {"PCR0": PCR0, "PCR8": PCR8}),
+    ("same image in debug mode", {"PCR0": zeros, "PCR8": zeros}),
+    ("parent instance, no attestation", None),
+    ("image rebuilt with a shell added", {"PCR0": measure("model-gateway v1.4 plus shell"), "PCR8": PCR8}),
+]
+for name, att in cases:
+    verdict = "decrypt" if allowed(key_policy, ROLE, "kms:Decrypt", att) else "implicit deny"
+    print(f"{name:34} -> {verdict}")
+
+weak = json.loads(json.dumps(key_policy))
+del weak["Statement"][0]["Condition"]["StringEqualsIgnoreCase"]["kms:RecipientAttestation:ImageSha384"]
+print("policy pins the image:", pins_image(key_policy), "| after dropping ImageSha384:", pins_image(weak))
+
+# The enclave asks for the key with its attestation document; KMS returns the
+# plaintext only re-encrypted to the enclave's public key, in CiphertextForRecipient.
+decrypt_request = {
+    "CiphertextBlob": b"<wrapped model key>",
+    "Recipient": {"KeyEncryptionAlgorithm": "RSAES_OAEP_SHA_256", "AttestationDocument": b"<signed document>"},
+}
+print("Decrypt request fields:", sorted(decrypt_request), sorted(decrypt_request["Recipient"]))
+```
+
+```text
+approved enclave, signed image     -> decrypt
+same image in debug mode           -> implicit deny
+parent instance, no attestation    -> implicit deny
+image rebuilt with a shell added   -> implicit deny
+policy pins the image: True | after dropping ImageSha384: False
+Decrypt request fields: ['CiphertextBlob', 'Recipient'] ['AttestationDocument', 'KeyEncryptionAlgorithm']
+```
+
+Only the approved enclave gets the key, and even then KMS does not hand the plaintext to the caller. With a `Recipient` in the request, the response carries the key encrypted to the enclave's public key in `CiphertextForRecipient` and leaves `Plaintext` empty, so the parent instance that relays the call cannot read it. An enclave started in debug mode runs the same image, but its attestation document reports PCR values made up entirely of zeros, so it fails both conditions ([Nitro Enclaves attestation](https://docs.aws.amazon.com/enclaves/latest/user/set-up-attestation.html)). A call from the parent without an attestation document has no value for the condition keys, and no other statement allows it. One added shell changes PCR0 completely. The last check guards later edits: a statement that pins only the signing certificate would release the key to any image signed with that certificate, so keep the image digest in the condition and update it when you ship a new build. The companion textbook simulates the same release decision for a confidential VM and a GPU, including a forged report signed with a stolen platform key ([Protecting Models in Use](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#protecting-models-in-use-cpu-tees-and-gpu-confidential-computing)).
+
+#### Check your understanding: a debug-mode enclave
+
+Try this question before you open the answer. An engineer starts the approved enclave image with `--debug-mode` to watch its console and calls Decrypt under the key policy above. What happens?
+
+- **A.** KMS returns the plaintext key, because the image is unchanged
+- **B.** The request gets an implicit deny, because a debug-mode enclave reports PCR values of all zeros, which match neither the image digest nor PCR8
+- **C.** KMS returns the plaintext key to the parent instance instead of the enclave
+- **D.** KMS returns the key encrypted to the enclave, because the role is the same
+
+```{admonition} Answer
+:class: dropdown
+**B.** The image is the same (A), but the attestation document of a debug-mode enclave carries all-zero PCRs, so both conditions fail and no statement allows the call. KMS never returns the plaintext to the parent when the condition keys are in use (C), and the role alone is not enough when the statement also requires the attested measurements (D).
+```
+
+#### Check your understanding: which control protects which state
+
+Try this question before you open the answer. Which pairing of control and data state is correct for an application built around Bedrock?
+
+- **A.** Mirroring the knowledge base bucket to a second disk protects its confidentiality at rest
+- **B.** TLS protects a prompt while a model processes it on a GPU
+- **C.** A customer managed KMS key protects stored training data, TLS protects requests in transit, and a CPU TEE with a GPU in CC mode protects a self-hosted model in use
+- **D.** Cross-Region replication stops an attacker from reading a stolen snapshot
+
+```{admonition} Answer
+:class: dropdown
+**C.** Each state has its own control. A mirror (A) or a replica (D) copies whatever it is given, so it protects availability, and an unencrypted mirror is a second plaintext copy. TLS ends at the endpoint, so it does not cover data while it is processed (B).
+```
+
 ### How a Bedrock request is authenticated: SigV4 signatures and API keys
 
 Every call your application makes to Bedrock carries proof of who sent it. With ordinary AWS credentials, that proof is
@@ -4887,6 +5021,10 @@ The points below summarize the attacks and defenses in this chapter.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.
+- **Data in use** needs its own control. A CPU TEE protects a VM's memory but not a GPU's, so a
+  self-hosted model needs a GPU in CC mode and attested key release, such as a KMS key policy that pins
+  an enclave's image digest. Bedrock relies on Nitro's no-operator-access design instead. Mirroring and
+  replication protect availability, never confidentiality.
 - **Linters** check code and templates before a person does: a security linter catches model
   output that reaches a shell or `eval`, and cfn-lint or TFLint catches template mistakes. Pin the
   linters and give lint jobs no credentials, because their configuration can run code.
