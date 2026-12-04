@@ -5,6 +5,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 
 # A pseudorandom generator drawn four ways: the stretch from seed to output, the few outputs inside all strings,
 # encryption with the pad G(k), and the synchronized and unsynchronized ways to encrypt many messages.
+import math
 
 LABELS = {
     "ch02_prg_pictures": {
@@ -38,6 +39,16 @@ def sup(p, x, y, parts, size, color, bold, step, anchor="middle"):
         x0 += w
 
 
+def _near_path(x, y, segs, gap):
+    """True when the point (x, y) lies within gap of any segment, so the grid leaves a clear lane for each arrow."""
+    for (ax, ay), (bx, by) in segs:
+        dx, dy = bx - ax, by - ay
+        t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))) if dx or dy else 0.0
+        if (x - ax - t * dx) ** 2 + (y - ay - t * dy) ** 2 < gap * gap:
+            return True
+    return False
+
+
 def draw(name):
     L = LABELS[name]
     p = Fig(1180, 820, L["title"],
@@ -67,16 +78,23 @@ def draw(name):
     # all strings of length l(n): a big set, drawn as a faint grid of points
     cx, cy, R = 1012, 222, 108
     p.circle(cx, cy, R, "#fdf1f1", RED, 2, step=2)
-    for gx in range(cx - 96, cx + 97, 16):                 # a grid centered on the circle
-        for gy in range(cy - 96, cy + 97, 16):
-            if (gx - cx) ** 2 + (gy - cy) ** 2 < (R - 12) ** 2 and gy > 158:
-                p.circle(gx, gy, 2.2, "#e8b4b4", "none", 0, step=2)
     sup(p, cx, 146, [("all 2", 0), ("l(n)", 1), (" strings", 0)], 13, INK, True, 2)
     # the seeds: 2^n of them, each mapped to exactly one output
     p.circle(696, 230, 60, "#fff8e1", "#c9a227", 2, step=2)
     sup(p, 696, 156, [("2", 0), ("n", 1), (" seeds", 0)], 13, INK, True, 2)
     seeds = [190, 210, 230, 250, 270]
     images = [(1046, 186), (948, 214), (1074, 248), (984, 276), (1038, 304)]
+    lanes = [((703, y), (ex - 8, ey)) for y, (ex, ey) in zip(seeds, images)]
+    dots_at = [((ex, ey), (ex, ey)) for ex, ey in images]   # keep the grid off the marked outputs too
+    heads = [(((ex - 8) - 24 * (ex - 711) / math.hypot(ex - 711, ey - y), ey - 24 * (ey - y) / math.hypot(ex - 711, ey - y)),
+              (ex - 8, ey)) for y, (ex, ey) in zip(seeds, images)]   # wider lane where each arrowhead sits
+    for gx in range(cx - 96, cx + 97, 16):                 # a grid centered on the circle
+        for gy in range(cy - 96, cy + 97, 16):
+            if (gx - cx) ** 2 + (gy - cy) ** 2 < (R - 12) ** 2 and gy > 158 \
+                    and not _near_path(gx, gy, lanes, 7) \
+                    and not _near_path(gx, gy, dots_at, 11) \
+                    and not _near_path(gx, gy, heads, 13):
+                p.circle(gx, gy, 2.2, "#e8b4b4", "none", 0, step=2)
     for y, (ix, iy) in zip(seeds, images):
         p.arrow([(703, y), (ix - 8, iy)], None, BLUE, step=2)
     for y in seeds:

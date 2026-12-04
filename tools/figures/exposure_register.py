@@ -3,8 +3,8 @@ import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 
-# A vulnerability register sorted by CVSS versus an exposure register ranked by reachable risk.
-# One drawing, two label sets: the cybersecurity book (ch08 or ch12) and the Bedrock book (bk).
+# A vulnerability register sorted by CVSS versus an exposure register sorted by reachable, exploited, high-impact
+# risk. One drawing, two label sets: the cybersecurity book (ch08) and the Bedrock book (bk).
 
 LABELS = {
     "ch08_exposure_register": {
@@ -50,7 +50,7 @@ def draw(name):
             "isolated server comes last. Step 5: validation tests whether each path really works. Step 6: mobilization "
             "fixes each exposure with the right tool, which is not always a patch.")
     # step 1: vulnerability register
-    x0, y0, w0 = 18, 52, 360
+    x0, y0, w0 = 18, 52, 352
     p.zone(x0, y0, w0, 330, "Vulnerability register: by CVSS", color=BLUE, fill="#eef5fc", step=1)
     p.badge(1, x0 + w0 - 20, y0 + 20, step=1, color=BLUE)
     for k, (score, a, b) in enumerate(L["vuln"]):
@@ -62,17 +62,17 @@ def draw(name):
         p.text(x0 + 92, ry + 25, a, 13, INK, "bold", anchor="start", step=1)
         p.text(x0 + 92, ry + 44, b, 12, MUTED, anchor="start", step=1)
     # step 2 and 3: context
-    cx0, cw = 396, 388
+    cx0, cw = 400, 372
     p.zone(cx0, y0, cw, 330, "Add context, and exposures with no CVE", color=ORANGE, fill="#fdf3e7", step=2)
     p.badge(2, cx0 + cw - 20, y0 + 20, step=2, color=ORANGE)
     for k, (ic, a, b) in enumerate(L["ctx"]):
-        col_x = cx0 + 100 + (k % 2) * 190
+        col_x = cx0 + 96 + (k % 2) * 180
         row_y = y0 + 100 + (k // 2) * 140
         st = 2 if k < 3 else 3
         p.icon(ic, col_x, row_y, 50, step=st)
         p.text(col_x, row_y + 46, a, 12.5, INK, "bold", step=st)
         p.text(col_x, row_y + 64, b, 12.5, INK, "bold", step=st)
-    p.badge(3, cx0 + 290 + 52, y0 + 206, step=3, color=ORANGE)
+    p.badge(3, cx0 + 276 + 52, y0 + 206, step=3, color=ORANGE)
     p.arrow([(x0 + w0 + 2, y0 + 165), (cx0 - 2, y0 + 165)], color=INK, step=2, width=2.2)
     # step 4: exposure register
     ex0, ew = 802, 360

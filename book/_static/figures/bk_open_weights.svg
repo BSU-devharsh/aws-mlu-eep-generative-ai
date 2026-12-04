@@ -86,10 +86,10 @@
 <g class="st s2"><text x="640.0" y="368.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="start">budget 0.15 per feature</text></g>
 <g class="st s2"><polyline points="790,118 804,180 814,240 824,300 838,376" fill="none" stroke="#c0392b" stroke-width="2.6" stroke-dasharray="7 5"/></g>
 <g class="st s2"><text x="850.0" y="380.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="start">decision boundary</text></g>
-<g class="st s2"><path d="M740.0 246.0 L766.0 222.0" fill="none" stroke="#6a3d9a" stroke-width="2" marker-end="url(#a-6a3d9a)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M748.1 238.5 L766.0 222.0" fill="none" stroke="#6a3d9a" stroke-width="2" marker-end="url(#a-6a3d9a)" stroke-linejoin="round"/></g>
 <g class="st s2"><path d="M766.0 222.0 L788.0 258.0" fill="none" stroke="#6a3d9a" stroke-width="2" marker-end="url(#a-6a3d9a)" stroke-linejoin="round"/></g>
 <g class="st s2"><path d="M788.0 258.0 L810.0 226.0" fill="none" stroke="#6a3d9a" stroke-width="2" marker-end="url(#a-6a3d9a)" stroke-linejoin="round"/></g>
-<g class="st s2"><path d="M810.0 226.0 L830.0 262.0" fill="none" stroke="#6a3d9a" stroke-width="2" marker-end="url(#a-6a3d9a)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M810.0 226.0 L824.4 251.9" fill="none" stroke="#6a3d9a" stroke-width="2" marker-end="url(#a-6a3d9a)" stroke-linejoin="round"/></g>
 <g class="st s2"><circle cx="740" cy="246" r="6" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2.4"/></g>
 <g class="st s2"><text x="732.0" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">caught</text></g>
 <g class="st s2"><circle cx="830" cy="262" r="6" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="2"/></g>

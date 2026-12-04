@@ -71,40 +71,40 @@
 </defs>
 <rect width="1180" height="430" fill="#ffffff"/>
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Behavior analytics for Bedrock identities: baselines on model invocations</text>
-<g class="st s1"><rect x="18.0" y="54.0" width="214.0" height="220.0" rx="14" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
-<g class="st s1"><use href="#i-server" x="96.0" y="83.0" width="58" height="58"/></g>
-<g class="st s1"><text x="125.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">Collect</text></g>
-<g class="st s1"><text x="125.0" y="198.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">CloudTrail data events</text></g>
-<g class="st s1"><text x="125.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">for InvokeModel and</text></g>
-<g class="st s1"><text x="125.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">guardrail results</text></g>
-<g class="st s2"><path d="M233.0 164.0 L248.0 164.0" fill="none" stroke="#1f2933" stroke-width="2.0" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
-<g class="st s2"><rect x="249.0" y="54.0" width="214.0" height="220.0" rx="14" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
-<g class="st s2"><use href="#i-key" x="327.0" y="83.0" width="58" height="58"/></g>
-<g class="st s2"><text x="356.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">Baseline</text></g>
-<g class="st s2"><text x="356.0" y="198.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">each IAM identity:</text></g>
-<g class="st s2"><text x="356.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">models, token volume,</text></g>
-<g class="st s2"><text x="356.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">Regions, hours</text></g>
-<g class="st s3"><path d="M464.0 164.0 L479.0 164.0" fill="none" stroke="#1f2933" stroke-width="2.0" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
-<g class="st s3"><rect x="480.0" y="54.0" width="214.0" height="220.0" rx="14" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s1"><rect x="18.0" y="54.0" width="206.0" height="220.0" rx="14" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s1"><use href="#i-server" x="92.0" y="83.0" width="58" height="58"/></g>
+<g class="st s1"><text x="121.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">Collect</text></g>
+<g class="st s1"><text x="121.0" y="198.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">CloudTrail data events</text></g>
+<g class="st s1"><text x="121.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">for InvokeModel and</text></g>
+<g class="st s1"><text x="121.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">guardrail results</text></g>
+<g class="st s2"><path d="M229.0 164.0 L245.5 164.0" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s2"><rect x="251.0" y="54.0" width="206.0" height="220.0" rx="14" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s2"><use href="#i-key" x="325.0" y="83.0" width="58" height="58"/></g>
+<g class="st s2"><text x="354.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">Baseline</text></g>
+<g class="st s2"><text x="354.0" y="198.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">each IAM identity:</text></g>
+<g class="st s2"><text x="354.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">models, token volume,</text></g>
+<g class="st s2"><text x="354.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">Regions, hours</text></g>
+<g class="st s3"><path d="M462.0 164.0 L478.5 164.0" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s3"><rect x="484.0" y="54.0" width="206.0" height="220.0" rx="14" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
 <g class="st s3"><use href="#i-search" x="558.0" y="83.0" width="58" height="58"/></g>
 <g class="st s3"><text x="587.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">Score anomalies</text></g>
 <g class="st s3"><text x="587.0" y="198.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">new model or Region,</text></g>
 <g class="st s3"><text x="587.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">token spike, prompt</text></g>
 <g class="st s3"><text x="587.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">attacks blocked</text></g>
-<g class="st s4"><path d="M695.0 164.0 L710.0 164.0" fill="none" stroke="#1f2933" stroke-width="2.0" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
-<g class="st s4"><rect x="711.0" y="54.0" width="214.0" height="220.0" rx="14" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
-<g class="st s4"><use href="#i-warning" x="789.0" y="83.0" width="58" height="58"/></g>
-<g class="st s4"><text x="818.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">Raise findings</text></g>
-<g class="st s4"><text x="818.0" y="198.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">GuardDuty AI Protection:</text></g>
-<g class="st s4"><text x="818.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">anomalous invocation,</text></g>
-<g class="st s4"><text x="818.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">cost harvesting</text></g>
-<g class="st s5"><path d="M926.0 164.0 L941.0 164.0" fill="none" stroke="#1f2933" stroke-width="2.0" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
-<g class="st s5"><rect x="942.0" y="54.0" width="214.0" height="220.0" rx="14" fill="#edf7ee" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
-<g class="st s5"><use href="#i-headset" x="1020.0" y="83.0" width="58" height="58"/></g>
-<g class="st s5"><text x="1049.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">Hand-off</text></g>
-<g class="st s5"><text x="1049.0" y="198.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">Security Hub gets findings;</text></g>
-<g class="st s5"><text x="1049.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">revoke keys, cap</text></g>
-<g class="st s5"><text x="1049.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">quotas, investigate</text></g>
+<g class="st s4"><path d="M695.0 164.0 L711.5 164.0" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s4"><rect x="717.0" y="54.0" width="206.0" height="220.0" rx="14" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s4"><use href="#i-warning" x="791.0" y="83.0" width="58" height="58"/></g>
+<g class="st s4"><text x="820.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">Raise findings</text></g>
+<g class="st s4"><text x="820.0" y="198.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">GuardDuty AI Protection:</text></g>
+<g class="st s4"><text x="820.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">anomalous invocation,</text></g>
+<g class="st s4"><text x="820.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">cost harvesting</text></g>
+<g class="st s5"><path d="M928.0 164.0 L944.5 164.0" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s5"><rect x="950.0" y="54.0" width="206.0" height="220.0" rx="14" fill="#edf7ee" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s5"><use href="#i-headset" x="1024.0" y="83.0" width="58" height="58"/></g>
+<g class="st s5"><text x="1053.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">Hand-off</text></g>
+<g class="st s5"><text x="1053.0" y="198.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">Security Hub gets findings;</text></g>
+<g class="st s5"><text x="1053.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">revoke keys, cap</text></g>
+<g class="st s5"><text x="1053.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">quotas, investigate</text></g>
 <g class="st s6"><rect x="18" y="296" width="1144" height="116" rx="14" fill="#fdeeee" stroke="#c0392b" stroke-width="2"/><text x="32.0" y="318.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#c0392b" font-weight="bold" text-anchor="start">Limits to plan for</text></g>
 <g class="st s6"><use href="#i-cross" x="50.0" y="342.0" width="40" height="40"/></g>
 <g class="st s6"><text x="104.0" y="356.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">a new app or launch</text></g>
@@ -115,10 +115,10 @@
 <g class="st s6"><use href="#i-eye" x="790.0" y="342.0" width="40" height="40"/></g>
 <g class="st s6"><text x="844.0" y="356.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">invocation logs hold prompts;</text></g>
 <g class="st s6"><text x="844.0" y="376.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">limit who can read them</text></g>
-<g class="st s1"><circle cx="212" cy="74" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="212.0" y="78.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
-<g class="st s2"><circle cx="443" cy="74" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="443.0" y="78.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
-<g class="st s3"><circle cx="674" cy="74" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="674.0" y="78.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
-<g class="st s4"><circle cx="905" cy="74" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="905.0" y="78.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s1"><circle cx="204" cy="74" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="204.0" y="78.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="437" cy="74" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="437.0" y="78.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="670" cy="74" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="670.0" y="78.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="903" cy="74" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="903.0" y="78.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
 <g class="st s5"><circle cx="1136" cy="74" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1136.0" y="78.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
 <g class="st s6"><circle cx="1142" cy="316" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1142.0" y="320.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
 </svg>

@@ -3,8 +3,8 @@ import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 
-# A CVE record with two scores, the CVSS 3.1 formula, EPSS, KEV, and LEV, and a deadline or ranking panel.
-# One drawing, two label sets: the cybersecurity book uses ch08_vuln_scores; the Bedrock book uses bk_vuln_scores.
+# Vulnerability numbers from the inside: a CVE record with two scores, the CVSS 3.1 formula, three exploitation
+# signals (EPSS, KEV, LEV), and BOD 26-04 deadlines (ch08) or ranking Inspector findings for a Bedrock app (bk).
 
 LABELS = {
     "ch08_vuln_scores": {
@@ -30,20 +30,20 @@ def draw(name):
     p.text(36, 80, "One CVE record, two scores", 15, INK, "bold", anchor="start")
     p.box(40, 98, 528, 40, "CVE-2024-56326, assigned by the GitHub CNA, December 2024", step=1, kind="note", size=12.5,
           style="bold")
-    p.box(40, 152, 256, 96, "CNA container\nCWE-1336\nCVSS 4.0: 5.4 Medium\nAT:P, UI:P", step=2, kind="process",
+    p.box(40, 162, 256, 90, "CNA container\nCWE-1336\nCVSS 4.0: 5.4 Medium\nAT:P, UI:P", step=2, kind="process",
           size=12.5, style="title")
-    p.box(312, 152, 256, 96, "CISA ADP container\nCVSS 3.1: 7.8 High\nAV:L/AC:L/PR:L\nC:H/I:H/A:H", step=3, kind="danger",
+    p.box(312, 162, 256, 90, "CISA ADP container\nCVSS 3.1: 7.8 High\nAV:L/AC:L/PR:L\nC:H/I:H/A:H", step=3, kind="danger",
           size=12.5, style="title")
-    p.arrow([(168, 140), (168, 148)], None, BLUE, step=2)
-    p.arrow([(440, 140), (440, 148)], None, RED, step=3)
+    p.arrow([(168, 138), (168, 162)], None, BLUE, step=2, width=1.5)
+    p.arrow([(440, 138), (440, 162)], None, RED, step=3, width=1.5)
     p.box(40, 264, 528, 40, "NVD since April 2026: KEV and federal software first", step=4, kind="plain", size=12.5,
           style="bold")
     p.text(40, 336, "Same flaw, different version and scorer: the 4.0 vector", 12.5, INK, anchor="start", step=4)
     p.text(40, 354, "adds attack requirements and user interaction. Record which", 12.5, INK, anchor="start", step=4)
     p.text(40, 372, "score you used and who issued it.", 12.5, INK, anchor="start", step=4)
     p.badge(1, 26, 94, step=1, color=BLUE)
-    p.badge(2, 26, 152, step=2, color=BLUE)
-    p.badge(3, 560, 152, step=3, color=RED)
+    p.badge(2, 26, 162, step=2, color=BLUE)
+    p.badge(3, 560, 162, step=3, color=RED)
     p.badge(4, 26, 262, step=4, color=BLUE)
 
     # ---------- B: CVSS 3.1 formula ----------

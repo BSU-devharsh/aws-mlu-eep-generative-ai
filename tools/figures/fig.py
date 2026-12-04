@@ -3,6 +3,7 @@ Each element can carry a step number; the SVG builds in step order once,
 like a slide build, and shows everything at once when motion is reduced."""
 import os, html, math, subprocess
 import icons
+import clearance
 
 FONT = "Helvetica, Arial, sans-serif"
 INK, MUTED = "#1f2933", "#52606d"
@@ -34,6 +35,7 @@ class Fig:
         # at save time, beside the step's first box, label, or icon (see _fill_badges).
         self.anchors, self.badged, self.steps, self.auto_badges = {}, set(), set(), True
         self.elems, self.arrows = [], []   # every drawn element and arrow, for the arrow audit (ARROW_AUDIT)
+        self._arrow_specs = []             # arrows whose ends are pulled clear of other shapes at save time
 
     def _anchor(self, step, *a):
         self.elems.append(a)
@@ -106,7 +108,9 @@ class Fig:
                 self._anchor(step, "mid", a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, color); break
             acc0 += L
         cid = color.strip("#")
-        d = "M" + " L".join(f"{px:.1f} {py:.1f}" for px, py in pts)
+        idx = len(self._arrow_specs)
+        self._arrow_specs.append({"pts": [tuple(p) for p in pts], "w": width, "both": both, "color": color})
+        d = f"@@A{idx}@@"          # the path is written at save time, after its ends are pulled clear
         dash_attr = ' stroke-dasharray="7 6"' if dash else ""
         start = f' marker-start="url(#a-{cid})"' if both else ""
         s = (f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}"{dash_attr}{start} '
@@ -123,9 +127,14 @@ class Fig:
                 acc += L
             lc = label_color or color
             lx += label_dx
-            self._anchor(step, "text", lx, ly + label_dy, size, label_anchor, max(str(label).split("\n"), key=len), "bold", lc)
-            for i, line in enumerate(str(label).split("\n")):
-                s += self._text(lx, ly + label_dy + i*(size+2), line, size, lc, "bold", label_anchor, halo=True)
+            lines = str(label).split("\n")
+            ly0 = ly + label_dy
+            # the label is moved clear of its own line and arrowheads at save time, after the ends are trimmed
+            self._arrow_specs[idx]["label"] = (lines, size, label_anchor, lx, ly0, label_dy < 0, label_dx >= 0)
+            self._anchor(step, "text", lx, ly0, size, label_anchor, max(lines, key=len), "bold", lc)
+            for i, line in enumerate(lines):
+                s += self._text(lx, ly0 + i*(size+2), line, size, lc, "bold", label_anchor, halo=True).replace(
+                    "<text ", f'<text data-al="{idx}" ', 1)
         self._add(s, step)
 
     def badge(self, n, x, y, step=None, color=BLUE):
@@ -175,7 +184,24 @@ class Fig:
         if self.title:
             body.append(self._text(self.w/2, 30, self.title, 19, INK, "bold"))
         body += self.items + self.top_items + ["</svg>"]
-        return "\n".join(body)
+        out = "\n".join(body)
+        if self._arrow_specs:
+            obs = clearance.obstacles(self.items + self.top_items, text_width)
+            for i, a in enumerate(self._arrow_specs):
+                pts, note, w = clearance.fit(a["pts"], a["w"], a["both"], obs, i)
+                clearance.log(self.title, note and f"arrow {i}: {note}")
+                d = 'd="M' + " L".join(f"{px:.1f} {py:.1f}" for px, py in pts) + '"'
+                out = out.replace(f'd="@@A{i}@@" fill="none" stroke="{a["color"]}" stroke-width="{a["w"]}"',
+                                  f'{d} fill="none" stroke="{a["color"]}" stroke-width="{w:g}"', 1)
+                if a.get("label"):
+                    lines, size, anchor, lx, ly0, up, right = a["label"]
+                    nx, ny = clearance.label_clear(lines, size, anchor, lx, ly0, size + 2, pts, up, right, text_width,
+                                                   clearance.head_triangles(pts, w, a["both"]))
+                    if (nx, ny) != (lx, ly0):
+                        for k in range(len(lines)):
+                            out = out.replace(f'<text data-al="{i}" x="{lx:.1f}" y="{ly0 + k*(size+2):.1f}"',
+                                              f'<text data-al="{i}" x="{nx:.1f}" y="{ny + k*(size+2):.1f}"', 1)
+        return out
 
     def _fill_badges(self):
         for st in sorted(self.steps - self.badged):

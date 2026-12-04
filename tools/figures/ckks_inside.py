@@ -3,8 +3,8 @@ import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 
-# Inside CKKS: encode, encrypt, multiply, relinearize, rescale, and bootstrap, or private scoring next to a Bedrock agent.
-# One drawing, two label sets: the cybersecurity book uses ch02_ckks_inside; the Bedrock book uses bk_ckks_inside.
+# Inside CKKS: encoding into a polynomial, Ring-LWE encryption, multiply then relinearize then rescale down the modulus
+# chain, and bootstrapping with the security notes (ch02), or private scoring next to a Bedrock agent (bk).
 
 LABELS = {
     "ch02_ckks_inside": {
@@ -50,8 +50,8 @@ def draw(name):
     p.text(680, 136, "public key (b, a) with b = -a s + e mod q", 12.5, INK, anchor="start", step=2)
     p.box(630, 164, 512, 40, "ct = (c0, c1) = (b u + e0 + m, a u + e1) mod q", step=2, kind="note", size=12.5,
           style="bold")
-    p.box(630, 220, 512, 40, "c0 + c1 s = m + small error  (mod q)", step=2, kind="ok", size=12.5, style="bold")
-    p.arrow([(886, 206), (886, 216)], None, INK, step=2)
+    p.box(630, 228, 512, 40, "c0 + c1 s = m + small error  (mod q)", step=2, kind="ok", size=12.5, style="bold")
+    p.arrow([(886, 204), (886, 228)], None, INK, step=2, width=1.5)
     p.badge(2, 1146, 80, step=2, color=BLUE)
     for j, t in enumerate(["The error stays in the result: CKKS treats it as rounding,",
                            "so decryption returns m plus a tiny error, never m exactly.",

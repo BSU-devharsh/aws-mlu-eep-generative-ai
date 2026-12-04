@@ -66,7 +66,7 @@
 <g class="st s1"><text x="48.0" y="204.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">guardrail and IAM roles</text></g>
 <g class="st s1"><text x="48.0" y="230.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">invocation logging setting</text></g>
 <g class="st s1"><text x="48.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">alarm on InvocationThrottles</text></g>
-<g class="st s2"><path d="M376.0 161.0 L410.0 161.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M379.5 161.0 L406.0 161.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s2"><rect x="412.0" y="54.0" width="356.0" height="214.0" rx="14" fill="#fff7ef" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
 <g class="st s2"><use href="#i-rack" x="432.0" y="78.0" width="52" height="52"/></g>
 <g class="st s2"><text x="496.0" y="98.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#d9822b" font-weight="bold" text-anchor="start">Docker Compose</text></g>
@@ -76,7 +76,7 @@
 <g class="st s2"><text x="442.0" y="204.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">your API service (calls Bedrock</text></g>
 <g class="st s2"><text x="442.0" y="230.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">with the instance role)</text></g>
 <g class="st s2"><text x="442.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">vector store, Prometheus</text></g>
-<g class="st s3"><path d="M770.0 161.0 L804.0 161.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s3"><path d="M773.5 161.0 L800.0 161.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s3"><rect x="806.0" y="54.0" width="356.0" height="214.0" rx="14" fill="#edf7ee" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
 <g class="st s3"><use href="#i-eye" x="826.0" y="78.0" width="52" height="52"/></g>
 <g class="st s3"><text x="890.0" y="98.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#2e7d32" font-weight="bold" text-anchor="start">Prometheus</text></g>

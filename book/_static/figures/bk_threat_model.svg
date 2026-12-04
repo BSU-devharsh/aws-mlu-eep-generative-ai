@@ -89,7 +89,7 @@
 <g class="st s1"><path d="M254.0 230.0 L366.0 230.0" fill="none" stroke="#1f2933" stroke-width="2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s1"><path d="M434.0 230.0 L548.0 230.0" fill="none" stroke="#1f2933" stroke-width="2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s1"><path d="M632.0 230.0 L766.0 230.0" fill="none" stroke="#1f2933" stroke-width="2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
-<g class="st s1"><path d="M590.0 278.0 L590.0 384.0" fill="none" stroke="#1f2933" stroke-width="2" marker-start="url(#a-1f2933)" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s1"><path d="M590.0 294.0 L590.0 384.0" fill="none" stroke="#1f2933" stroke-width="2" marker-start="url(#a-1f2933)" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s1"><path d="M630.0 250.0 L770.0 400.0" fill="none" stroke="#52606d" stroke-width="1.6" stroke-dasharray="7 6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
 <g class="st s2"><rect x="40.0" y="70.0" width="250.0" height="76.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="1.6"/></g>
 <g class="st s2"><text x="52.0" y="92.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">User prompt</text></g>
@@ -97,43 +97,43 @@
 <g class="st s2"><text x="78.0" y="119.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="start">prompt injection</text></g>
 <g class="st s2"><use href="#i-shield" x="53.0" y="125.0" width="18" height="18"/></g>
 <g class="st s2"><text x="78.0" y="138.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#2e7d32" font-weight="bold" text-anchor="start">guardrails prompt attack filter</text></g>
-<g class="st s2"><circle cx="276" cy="82" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="276.0" y="86.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
 <g class="st s3"><rect x="380.0" y="500.0" width="250.0" height="80.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="1.6"/></g>
 <g class="st s3"><text x="392.0" y="522.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Knowledge base</text></g>
 <g class="st s3"><use href="#i-devil" x="392.0" y="534.0" width="20" height="20"/></g>
 <g class="st s3"><text x="418.0" y="549.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="start">poisoned documents</text></g>
 <g class="st s3"><use href="#i-shield" x="393.0" y="555.0" width="18" height="18"/></g>
 <g class="st s3"><text x="418.0" y="568.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#2e7d32" font-weight="bold" text-anchor="start">restrict writes to the S3 bucket; review</text></g>
-<g class="st s3"><circle cx="616" cy="512" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="616.0" y="516.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
 <g class="st s4"><rect x="560.0" y="70.0" width="250.0" height="76.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="1.6"/></g>
 <g class="st s4"><text x="572.0" y="92.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Model response</text></g>
 <g class="st s4"><use href="#i-devil" x="572.0" y="104.0" width="20" height="20"/></g>
 <g class="st s4"><text x="598.0" y="119.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="start">sensitive data disclosure</text></g>
 <g class="st s4"><use href="#i-shield" x="573.0" y="125.0" width="18" height="18"/></g>
 <g class="st s4"><text x="598.0" y="138.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#2e7d32" font-weight="bold" text-anchor="start">sensitive information filters</text></g>
-<g class="st s4"><circle cx="796" cy="82" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="796.0" y="86.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
 <g class="st s5"><rect x="820.0" y="70.0" width="250.0" height="76.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="1.6"/></g>
 <g class="st s5"><text x="832.0" y="92.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Tools</text></g>
 <g class="st s5"><use href="#i-devil" x="832.0" y="104.0" width="20" height="20"/></g>
 <g class="st s5"><text x="858.0" y="119.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="start">excessive agency</text></g>
 <g class="st s5"><use href="#i-shield" x="833.0" y="125.0" width="18" height="18"/></g>
 <g class="st s5"><text x="858.0" y="138.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#2e7d32" font-weight="bold" text-anchor="start">least-privilege roles; separate approval</text></g>
-<g class="st s5"><circle cx="1056" cy="82" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1056.0" y="86.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
 <g class="st s6"><rect x="800.0" y="500.0" width="250.0" height="80.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="1.6"/></g>
 <g class="st s6"><text x="812.0" y="522.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Logs</text></g>
 <g class="st s6"><use href="#i-devil" x="812.0" y="534.0" width="20" height="20"/></g>
 <g class="st s6"><text x="838.0" y="549.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="start">repudiation</text></g>
 <g class="st s6"><use href="#i-shield" x="813.0" y="555.0" width="18" height="18"/></g>
 <g class="st s6"><text x="838.0" y="568.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#2e7d32" font-weight="bold" text-anchor="start">invocation logging and CloudTrail</text></g>
-<g class="st s6"><circle cx="1036" cy="512" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1036.0" y="516.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
 <g class="st s7"><rect x="300.0" y="70.0" width="250.0" height="76.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="1.6"/></g>
 <g class="st s7"><text x="312.0" y="92.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">API endpoint</text></g>
 <g class="st s7"><use href="#i-devil" x="312.0" y="104.0" width="20" height="20"/></g>
 <g class="st s7"><text x="338.0" y="119.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="start">DoS and runaway cost</text></g>
 <g class="st s7"><use href="#i-shield" x="313.0" y="125.0" width="18" height="18"/></g>
 <g class="st s7"><text x="338.0" y="138.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#2e7d32" font-weight="bold" text-anchor="start">quotas, throttling, token budgets</text></g>
-<g class="st s7"><circle cx="536" cy="82" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="536.0" y="86.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">7</text></g>
 <g class="st s8"><text x="550.0" y="625.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle" font-style="italic">When you add a tool, a data source, or a model, update the threat model in the same change and turn each row into a test.</text></g>
+<g class="st s2"><circle cx="276" cy="82" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="276.0" y="86.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="616" cy="512" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="616.0" y="516.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="796" cy="82" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="796.0" y="86.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="1056" cy="82" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1056.0" y="86.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="1036" cy="512" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1036.0" y="516.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+<g class="st s7"><circle cx="536" cy="82" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="536.0" y="86.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">7</text></g>
 <g class="st s1"><circle cx="192.0" cy="202.0" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="192.0" y="206.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
 <g class="st s8"><circle cx="207.5" cy="620.7" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="207.5" y="625.3" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">8</text></g>
 </svg>

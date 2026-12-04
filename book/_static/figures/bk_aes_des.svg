@@ -128,7 +128,7 @@
 <g class="st s1"><text x="332.0" y="266.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">each byte through the S-box:</text></g>
 <g class="st s1"><text x="332.0" y="283.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">GF(2^8) inverse, then affine</text></g>
 <g class="st s1"><path d="M178.0 188.0 L266.0 188.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
-<g class="st s1"><text x="222.0" y="176.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">SubBytes</text></g>
+<g class="st s1"><text x="222.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">SubBytes</text></g>
 <g class="st s2"><text x="552.0" y="122.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">After ShiftRows</text></g>
 <g class="st s2"><rect x="492.0" y="132.0" width="30.0" height="28.0" rx="0" fill="#dbe8f6" fill-opacity="1" stroke="#7b8794" stroke-width="1"/></g>
 <g class="st s2"><text x="507.0" y="151.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">63</text></g>
@@ -165,7 +165,7 @@
 <g class="st s2"><text x="552.0" y="266.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">row r rotates left</text></g>
 <g class="st s2"><text x="552.0" y="283.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">by r bytes</text></g>
 <g class="st s2"><path d="M398.0 188.0 L486.0 188.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
-<g class="st s2"><text x="442.0" y="176.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">ShiftRows</text></g>
+<g class="st s2"><text x="442.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">ShiftRows</text></g>
 <g class="st s3"><text x="772.0" y="122.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">After MixColumns</text></g>
 <g class="st s3"><rect x="712.0" y="132.0" width="30.0" height="28.0" rx="0" fill="#ffffff" fill-opacity="1" stroke="#7b8794" stroke-width="1"/></g>
 <g class="st s3"><text x="727.0" y="151.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">5f</text></g>
@@ -202,7 +202,7 @@
 <g class="st s3"><text x="772.0" y="266.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">each column times a fixed</text></g>
 <g class="st s3"><text x="772.0" y="283.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">matrix over GF(2^8)</text></g>
 <g class="st s3"><path d="M618.0 188.0 L706.0 188.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
-<g class="st s3"><text x="662.0" y="176.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">MixColumns</text></g>
+<g class="st s3"><text x="662.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">MixColumns</text></g>
 <g class="st s4"><text x="992.0" y="122.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Round 2 input</text></g>
 <g class="st s4"><rect x="932.0" y="132.0" width="30.0" height="28.0" rx="0" fill="#ffffff" fill-opacity="1" stroke="#7b8794" stroke-width="1"/></g>
 <g class="st s4"><text x="947.0" y="151.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">89</text></g>
@@ -239,7 +239,7 @@
 <g class="st s4"><text x="992.0" y="266.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">XOR round key 1</text></g>
 <g class="st s4"><text x="992.0" y="283.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">d6aa74fd d2af72fa ...</text></g>
 <g class="st s4"><path d="M838.0 188.0 L926.0 188.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
-<g class="st s4"><text x="882.0" y="176.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">AddRoundKey</text></g>
+<g class="st s4"><text x="882.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">AddRoundKey</text></g>
 <g class="st s5"><text x="36.0" y="340.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Rounds: 10 for AES-128, 12 for AES-192, 14 for AES-256. The last round skips MixColumns.</text></g>
 <g class="st s5"><text x="36.0" y="366.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Key schedule: w[i] = w[i-Nk] XOR SubWord(RotWord(w[i-1])) XOR Rcon when i mod Nk = 0, else w[i-Nk] XOR w[i-1].</text></g>
 <g class="st s5"><text x="36.0" y="392.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">These values match FIPS 197 Appendix C.1, and the code also reproduces C.2 (AES-192) and C.3 (AES-256).</text></g>
@@ -247,7 +247,7 @@
 <text x="36.0" y="496.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Where AES runs in a Bedrock call</text>
 <g class="st s6"><use href="#i-laptop" x="70.0" y="550.0" width="60" height="60"/><text x="100.0" y="625.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Your application</text></g>
 <g class="st s6"><use href="#i-cloud" x="435.0" y="545.0" width="70" height="70"/><text x="470.0" y="630.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">bedrock-runtime</text></g>
-<g class="st s6"><path d="M140.0 572.0 L426.0 572.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/><text x="283.0" y="564.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">TLS 1.3, e.g. TLS_AES_128_GCM_SHA256</text></g>
+<g class="st s6"><path d="M140.0 572.0 L426.0 572.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/><text data-al="4" x="283.0" y="564.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">TLS 1.3, e.g. TLS_AES_128_GCM_SHA256</text></g>
 <g class="st s7"><use href="#i-logbook" x="447.0" y="677.0" width="46" height="46"/></g>
 <g class="st s7"><text x="504.0" y="696.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">CloudTrail tlsDetails records</text></g>
 <g class="st s7"><text x="504.0" y="714.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">tlsVersion and cipherSuite for each call</text></g>
@@ -257,10 +257,10 @@
 <g class="st s8"><text x="800.0" y="520.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">AES-GCM also protects your keys and data</text></g>
 <g class="st s8"><text x="36.0" y="748.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">AWS API endpoints have required TLS 1.2 or later since February 27, 2024, and every</text></g>
 <g class="st s8"><text x="36.0" y="766.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Region has offered TLS 1.3 on its API endpoints since June 2024.</text></g>
-<g class="st s1"><circle cx="222.0" cy="210" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="222.0" y="214.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
-<g class="st s2"><circle cx="442.0" cy="210" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="442.0" y="214.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
-<g class="st s3"><circle cx="662.0" cy="210" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="662.0" y="214.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
-<g class="st s4"><circle cx="882.0" cy="210" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="882.0" y="214.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s1"><circle cx="222.0" cy="214" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="222.0" y="218.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="442.0" cy="214" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="442.0" y="218.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="662.0" cy="214" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="662.0" y="218.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="882.0" cy="214" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="882.0" y="218.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
 <g class="st s5"><circle cx="1136" cy="340" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1136.0" y="344.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
 <g class="st s6"><circle cx="160" cy="594" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="160.0" y="598.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
 <g class="st s7"><circle cx="440" cy="658" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="440.0" y="662.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">7</text></g>

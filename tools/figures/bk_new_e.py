@@ -664,7 +664,9 @@ def agent_breaker():
     for i, t in enumerate(["leaked prompt or tool list", "profanity", "phishing link in a plan",
                            "wrong recommendation", "malicious code, rogue email"]):
         p.text(944, 236 + i * 20, "• " + t, 12.5, INK, anchor="start", step=8)
-    p.arrow([(704, cy), (924, cy)], None, RED, step=8)
+    # the path out stops at the shield and leaves it again, so the line never runs under the icon
+    p.raw(f'<line x1="704" y1="{cy}" x2="786" y2="{cy}" stroke="{RED}" stroke-width="2.2"/>', step=8)
+    p.arrow([(842, cy), (924, cy)], None, RED, step=8)
     p.icon("shield", 814, cy, 44, step=8)
     p.text(814, cy + 40, "check untrusted text,", 12, GREEN, "bold", step=8)
     p.text(814, cy + 56, "confirm actions,", 12, GREEN, "bold", step=8)

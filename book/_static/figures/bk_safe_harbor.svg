@@ -56,7 +56,8 @@
 <g class="st s1"><rect x="18.0" y="108.0" width="400.0" height="50.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
 <g class="st s1"><text x="32.0" y="139.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="bold" text-anchor="start">Name</text></g>
 <g class="st s1"><text x="128.0" y="139.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Maria Lopez</text></g>
-<g class="st s2"><path d="M422.0 133.0 L756.0 133.0" fill="none" stroke="#c0392b" stroke-width="2.0" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
+<g class="st s2"><line x1="422" y1="133.0" x2="509.0" y2="133.0" stroke="#c0392b" stroke-width="2"/></g>
+<g class="st s2"><path d="M669.0 133.0 L754.5 133.0" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
 <g class="st s2"><rect x="514.0" y="117.0" width="150.0" height="32.0" rx="16" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
 <g class="st s2"><text x="589.0" y="138.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#c0392b" font-weight="bold" text-anchor="middle">suppression</text></g>
 <g class="st s2"><rect x="760.0" y="108.0" width="402.0" height="50.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#bfdcc2" stroke-width="1.4"/></g>
@@ -64,7 +65,8 @@
 <g class="st s1"><rect x="18.0" y="166.0" width="400.0" height="50.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
 <g class="st s1"><text x="32.0" y="197.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="bold" text-anchor="start">Birth date</text></g>
 <g class="st s1"><text x="128.0" y="197.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">1934-02-11 (age 92)</text></g>
-<g class="st s3"><path d="M422.0 191.0 L756.0 191.0" fill="none" stroke="#1f4e9c" stroke-width="2.0" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s3"><line x1="422" y1="191.0" x2="509.0" y2="191.0" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s3"><path d="M669.0 191.0 L754.5 191.0" fill="none" stroke="#1f4e9c" stroke-width="2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
 <g class="st s3"><rect x="514.0" y="175.0" width="150.0" height="32.0" rx="16" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
 <g class="st s3"><text x="589.0" y="196.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">generalization</text></g>
 <g class="st s3"><rect x="760.0" y="166.0" width="402.0" height="50.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#bfdcc2" stroke-width="1.4"/></g>
@@ -72,7 +74,8 @@
 <g class="st s1"><rect x="18.0" y="224.0" width="400.0" height="50.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
 <g class="st s1"><text x="32.0" y="255.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="bold" text-anchor="start">Admission</text></g>
 <g class="st s1"><text x="128.0" y="255.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">2026-03-14</text></g>
-<g class="st s3"><path d="M422.0 249.0 L756.0 249.0" fill="none" stroke="#1f4e9c" stroke-width="2.0" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s3"><line x1="422" y1="249.0" x2="509.0" y2="249.0" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s3"><path d="M669.0 249.0 L754.5 249.0" fill="none" stroke="#1f4e9c" stroke-width="2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
 <g class="st s3"><rect x="514.0" y="233.0" width="150.0" height="32.0" rx="16" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
 <g class="st s3"><text x="589.0" y="254.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">generalization</text></g>
 <g class="st s3"><rect x="760.0" y="224.0" width="402.0" height="50.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#bfdcc2" stroke-width="1.4"/></g>
@@ -80,7 +83,8 @@
 <g class="st s1"><rect x="18.0" y="282.0" width="400.0" height="50.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
 <g class="st s1"><text x="32.0" y="313.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="bold" text-anchor="start">ZIP code</text></g>
 <g class="st s1"><text x="128.0" y="313.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">05901</text></g>
-<g class="st s3"><path d="M422.0 307.0 L756.0 307.0" fill="none" stroke="#1f4e9c" stroke-width="2.0" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s3"><line x1="422" y1="307.0" x2="509.0" y2="307.0" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s3"><path d="M669.0 307.0 L754.5 307.0" fill="none" stroke="#1f4e9c" stroke-width="2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
 <g class="st s3"><rect x="514.0" y="291.0" width="150.0" height="32.0" rx="16" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
 <g class="st s3"><text x="589.0" y="312.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">generalization</text></g>
 <g class="st s3"><rect x="760.0" y="282.0" width="402.0" height="50.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#bfdcc2" stroke-width="1.4"/></g>
@@ -88,7 +92,8 @@
 <g class="st s1"><rect x="18.0" y="340.0" width="400.0" height="50.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
 <g class="st s1"><text x="32.0" y="371.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="bold" text-anchor="start">MRN</text></g>
 <g class="st s1"><text x="128.0" y="371.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">448-2210</text></g>
-<g class="st s4"><path d="M422.0 365.0 L756.0 365.0" fill="none" stroke="#6a3d9a" stroke-width="2.0" marker-end="url(#a-6a3d9a)" stroke-linejoin="round"/></g>
+<g class="st s4"><line x1="422" y1="365.0" x2="504.0" y2="365.0" stroke="#6a3d9a" stroke-width="2"/></g>
+<g class="st s4"><path d="M674.0 365.0 L754.5 365.0" fill="none" stroke="#6a3d9a" stroke-width="2" marker-end="url(#a-6a3d9a)" stroke-linejoin="round"/></g>
 <g class="st s4"><rect x="509.0" y="349.0" width="160.0" height="32.0" rx="16" fill="#ffffff" fill-opacity="1" stroke="#6a3d9a" stroke-width="2"/></g>
 <g class="st s4"><text x="589.0" y="370.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#6a3d9a" font-weight="bold" text-anchor="middle">pseudonymization</text></g>
 <g class="st s4"><rect x="760.0" y="340.0" width="402.0" height="50.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#bfdcc2" stroke-width="1.4"/></g>
@@ -96,7 +101,8 @@
 <g class="st s1"><rect x="18.0" y="398.0" width="400.0" height="50.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
 <g class="st s1"><text x="32.0" y="429.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="bold" text-anchor="start">Note</text></g>
 <g class="st s1"><text x="128.0" y="429.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">retired town mayor, fell at home</text></g>
-<g class="st s5"><path d="M422.0 423.0 L756.0 423.0" fill="none" stroke="#d9822b" stroke-width="2.0" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
+<g class="st s5"><line x1="422" y1="423.0" x2="509.0" y2="423.0" stroke="#d9822b" stroke-width="2"/></g>
+<g class="st s5"><path d="M669.0 423.0 L754.5 423.0" fill="none" stroke="#d9822b" stroke-width="2" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
 <g class="st s5"><rect x="514.0" y="407.0" width="150.0" height="32.0" rx="16" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
 <g class="st s5"><text x="589.0" y="428.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#d9822b" font-weight="bold" text-anchor="middle">NER, then review</text></g>
 <g class="st s5"><rect x="760.0" y="398.0" width="402.0" height="50.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#bfdcc2" stroke-width="1.4"/></g>

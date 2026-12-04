@@ -5,6 +5,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 
 # A pseudorandom function drawn four ways: a keyed box beside a truly random function, the few keyed functions
 # inside all functions, chaining a PRF into a PRG, and one-block encryption with a fresh random r.
+import math
 
 LABELS = {
     "ch02_prf_pictures": {
@@ -32,6 +33,16 @@ def sup(p, x, y, parts, size, color, bold, step, anchor="middle"):
         p.text(x0 + text_width(lead, sz, bold), y - rise, t.strip(" "), round(sz, 1), color,
                "bold" if bold else "normal", anchor="start", step=step)
         x0 += w
+
+
+def _near_path(x, y, segs, gap):
+    """True when the point (x, y) lies within gap of any segment, so the grid leaves a clear lane for each arrow."""
+    for (ax, ay), (bx, by) in segs:
+        dx, dy = bx - ax, by - ay
+        t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))) if dx or dy else 0.0
+        if (x - ax - t * dx) ** 2 + (y - ay - t * dy) ** 2 < gap * gap:
+            return True
+    return False
 
 
 def draw(name):
@@ -65,15 +76,22 @@ def draw(name):
         True, None, anchor="start")
     cx, cy, R = 1012, 222, 108
     p.circle(cx, cy, R, "#f8f1fc", PURPLE, 2, step=2)
-    for gx in range(cx - 96, cx + 97, 16):                 # every function on n-bit strings: far too many to list
-        for gy in range(cy - 96, cy + 97, 16):
-            if (gx - cx) ** 2 + (gy - cy) ** 2 < (R - 12) ** 2 and gy > 158:
-                p.circle(gx, gy, 2.2, "#d6bfe6", "none", 0, step=2)
     p.text(cx, 146, "all functions f", 13, INK, "bold", step=2)
     p.circle(696, 230, 60, "#fff8e1", "#c9a227", 2, step=2)
     sup(p, 696, 156, [("2", 0), ("n", 1), (" keys", 0)], 13, INK, True, 2)
     keys = [190, 210, 230, 250, 270]
     funcs = [(1046, 186), (948, 214), (1074, 248), (984, 276), (1038, 304)]
+    lanes = [((703, y), (ex - 8, ey)) for y, (ex, ey) in zip(keys, funcs)]
+    dots_at = [((ex, ey), (ex, ey)) for ex, ey in funcs]   # keep the grid off the marked outputs too
+    heads = [(((ex - 8) - 24 * (ex - 711) / math.hypot(ex - 711, ey - y), ey - 24 * (ey - y) / math.hypot(ex - 711, ey - y)),
+              (ex - 8, ey)) for y, (ex, ey) in zip(keys, funcs)]   # wider lane where each arrowhead sits
+    for gx in range(cx - 96, cx + 97, 16):                 # every function on n-bit strings: far too many to list
+        for gy in range(cy - 96, cy + 97, 16):
+            if (gx - cx) ** 2 + (gy - cy) ** 2 < (R - 12) ** 2 and gy > 158 \
+                    and not _near_path(gx, gy, lanes, 7) \
+                    and not _near_path(gx, gy, dots_at, 11) \
+                    and not _near_path(gx, gy, heads, 13):
+                p.circle(gx, gy, 2.2, "#d6bfe6", "none", 0, step=2)
     for y, (fx, fy) in zip(keys, funcs):
         p.arrow([(703, y), (fx - 8, fy)], None, BLUE, step=2)
     for y in keys:

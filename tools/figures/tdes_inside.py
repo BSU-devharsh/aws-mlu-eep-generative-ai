@@ -3,8 +3,8 @@ import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 
-# Inside Triple DES: EDE and keying options, single-DES compatibility, meet-in-the-middle, and the 64-bit block or AWS.
-# One drawing, two label sets: the cybersecurity book uses ch02_tdes_inside; the Bedrock book uses bk_tdes_inside.
+# Inside Triple DES: the EDE structure and its keying options, why the middle step decrypts, meet-in-the-middle, and
+# the 64-bit block with the retirement timeline (ch02) or where a Bedrock application still meets Triple DES (bk).
 
 LABELS = {
     "ch02_tdes_inside": {
@@ -48,17 +48,17 @@ def draw(name):
     # B: why the middle step decrypts
     p.rect(608, 52, 554, 352, "#ffffff", INK, 2, rx=12)
     p.text(626, 80, "Why the middle step decrypts", 15, INK, "bold", anchor="start")
-    bx = [630, 736, 856, 948]
+    bx = [630, 738, 856, 948]
     blab = ["E with K", "D with K", "E with K", "C = E with K of P"]
     bkind = ["plain", "plain", "process", "ok"]
-    bw = [92, 92, 92, 196]
+    bw = [80, 84, 92, 196]
     for i in range(3):
         p.box(bx[i], 104, bw[i], 40, blab[i], step=3, kind=bkind[i], size=12.5, style="bold")
     for i in range(2):
         p.arrow([(bx[i] + bw[i] + 2, 124), (bx[i + 1] - 4, 124)], None, INK, step=3)
     p.box(948, 160, 196, 40, blab[3], step=3, kind="ok", size=12.5, style="bold")
     p.arrow([(902, 146), (902, 180), (944, 180)], None, INK, step=3)
-    p.rect(622, 96, 212, 56, "none", PURPLE, 2, rx=8, step=3, dash=True)
+    p.rect(622, 96, 208, 56, "none", PURPLE, 2, rx=8, step=3, dash=True)
     p.text(729, 176, "the same key cancels out", 12.5, PURPLE, "bold", step=3)
     p.badge(3, 1146, 80, step=3, color=PURPLE)
     p.text(626, 236, "With K1 = K2 = K3, EDE is exactly single DES, so a Triple DES", 12.5, INK, anchor="start", step=3)

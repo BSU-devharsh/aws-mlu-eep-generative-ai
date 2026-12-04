@@ -3,8 +3,8 @@ import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 
-# Hybrid encryption the KEM/DEM way: the two parts, HPKE, ML-KEM, and the hybrid TLS exchange, or KEM/DEM with KMS.
-# One drawing, two label sets: the cybersecurity book uses ch02_kem_dem; the Bedrock book uses bk_kem_dem.
+# Hybrid encryption the KEM/DEM way: the two parts, the HPKE key schedule, ML-KEM-768, and the hybrid X25519 plus
+# ML-KEM-768 combination (ch02), or KEM/DEM around a Bedrock application (bk).
 
 LABELS = {
     "ch02_kem_dem": {
@@ -31,8 +31,8 @@ def draw(name):
     p.icon("user-laptop", 72, 150, 52, None, None, step=1)
     p.text(72, 194, "sender", 12, INK, "bold", step=1)
     p.box(120, 108, 210, 46, "KEM.Encap(pk)\n-> key K and enc", step=1, kind="process", size=12.5, style="title")
-    p.box(120, 168, 210, 46, "DEM: AEAD under K\n-> ciphertext ct", step=2, kind="process", size=12.5, style="title")
-    p.arrow([(225, 154), (225, 166)], None, INK, step=2)
+    p.box(120, 180, 210, 46, "DEM: AEAD under K\n-> ciphertext ct", step=2, kind="process", size=12.5, style="title")
+    p.arrow([(225, 154), (225, 180)], None, INK, step=2, width=1.5)
     p.icon("server", 518, 150, 52, None, None, step=2)
     p.text(518, 194, "receiver", 12, INK, "bold", step=2)
     p.arrow([(332, 160), (488, 160)], "enc || ct", BLUE, step=2, label_dy=-8)
@@ -54,13 +54,13 @@ def draw(name):
             ("key, base_nonce = Expand(secret, mode, info)", "note"),
             ("ct = AES-128-GCM(key, base_nonce, message)", "ok")]
     for j, (t, kind) in enumerate(rows):
-        y = 96 + j * 48
-        p.box(630, y, 512, 36, t, step=3, kind=kind, size=12.5, style="bold")
+        y = 98 + j * 54
+        p.box(630, y, 512, 32, t, step=3, kind=kind, size=12.5, style="bold")
         if j:
-            p.arrow([(886, y - 14), (886, y - 2)], None, INK, step=3)
-    p.text(630, 352, "Every label starts with HPKE-v1 and the suite ID, so", 12.5, INK, anchor="start", step=3)
-    p.text(630, 370, "keys for different uses never collide.", 12.5, INK, anchor="start", step=3)
-    p.text(630, 396, "The hand-built HPKE and the library open each other's output.", 12.5, GREEN, "bold",
+            p.arrow([(886, y - 22), (886, y)], None, INK, step=3, width=1.5)
+    p.text(630, 364, "Every label starts with HPKE-v1 and the suite ID, so", 12.5, INK, anchor="start", step=3)
+    p.text(630, 382, "keys for different uses never collide.", 12.5, INK, anchor="start", step=3)
+    p.text(630, 400, "The hand-built HPKE and the library open each other's output.", 12.5, GREEN, "bold",
            anchor="start", step=3)
     p.badge(3, 1132, 80, step=3, color=BLUE)
 

@@ -131,7 +131,7 @@
 <g class="st s1"><use href="#i-attacker" x="43.0" y="115.0" width="38" height="38"/></g>
 <g class="st s1"><text x="96.0" y="126.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Exposed cluster</text></g>
 <g class="st s1"><text x="96.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">Ray dashboard, port 8265, no token</text></g>
-<g class="st s1"><path d="M320.0 134.0 L392.0 134.0" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
+<g class="st s1"><path d="M320.0 134.0 L392.0 134.0" fill="none" stroke="#c0392b" stroke-width="1.5" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
 <g class="st s1"><text x="356.0" y="122.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">submit a job</text></g>
 <g class="st s1"><use href="#i-server" x="409.0" y="115.0" width="38" height="38"/></g>
 <g class="st s1"><text x="428.0" y="176.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">miner on the GPUs</text></g>
@@ -139,7 +139,7 @@
 <g class="st s1"><use href="#i-key" x="43.0" y="265.0" width="38" height="38"/></g>
 <g class="st s1"><text x="96.0" y="276.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Stolen credential</text></g>
 <g class="st s1"><text x="96.0" y="296.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">a cloud key in code or a leaked file</text></g>
-<g class="st s1"><path d="M320.0 284.0 L392.0 284.0" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
+<g class="st s1"><path d="M320.0 284.0 L392.0 284.0" fill="none" stroke="#c0392b" stroke-width="1.5" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
 <g class="st s1"><text x="356.0" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">call the models</text></g>
 <g class="st s1"><use href="#i-cloud" x="409.0" y="265.0" width="38" height="38"/></g>
 <g class="st s1"><text x="428.0" y="326.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">your account pays per token</text></g>

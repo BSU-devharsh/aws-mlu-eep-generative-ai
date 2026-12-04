@@ -3,8 +3,8 @@ import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 
-# AES round 1 on the FIPS 197 example, with DES round 1 (ch02_aes_des) or where AES runs in a Bedrock call (bk_aes_des).
-# Every number comes from the checked implementation in the cybersecurity book's Chapter 2 code.
+# AES round 1 on the FIPS 197 example, with DES round 1 on the classic worked example (cyber) or where AES runs in a
+# Bedrock call (bk). Every number comes from the checked implementation in ops/ch02_aes_des.py.
 
 STATES = [("Round 1 input", "00102030405060708090a0b0c0d0e0f0", ["plaintext XOR cipher key", "(AddRoundKey, round key 0)"]),
           ("After SubBytes", "63cab7040953d051cd60e0e7ba70e18c", ["each byte through the S-box:", "GF(2^8) inverse, then affine"]),
@@ -49,8 +49,8 @@ def draw(name):
             p.text(x + 60, 266 + j * 17, ln, 12, MUTED, step=st)
         if i:
             p.arrow([(xs[i - 1] + 126, 188), (x - 6, 188)], None, BLUE, step=st)
-            p.text((xs[i - 1] + 120 + x) / 2, 176, OPS[i - 1], 12.5, BLUE, "bold", step=st)
-            p.badge(i, (xs[i - 1] + 120 + x) / 2, 210, step=st, color=BLUE)
+            p.text((xs[i - 1] + 120 + x) / 2, 172, OPS[i - 1], 12.5, BLUE, "bold", step=st)
+            p.badge(i, (xs[i - 1] + 120 + x) / 2, 214, step=st, color=BLUE)
     notes = [("Rounds: 10 for AES-128, 12 for AES-192, 14 for AES-256. The last round skips MixColumns.", INK, "bold"),
              ("Key schedule: w[i] = w[i-Nk] XOR SubWord(RotWord(w[i-1])) XOR Rcon when i mod Nk = 0, else w[i-Nk] XOR w[i-1].", INK, "normal"),
              ("These values match FIPS 197 Appendix C.1, and the code also reproduces C.2 (AES-192) and C.3 (AES-256).", GREEN, "bold")]

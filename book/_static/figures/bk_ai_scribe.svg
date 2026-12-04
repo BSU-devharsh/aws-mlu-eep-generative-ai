@@ -78,13 +78,13 @@
 <g class="st s1"><text x="130.0" y="110.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Consultation recorded</text></g>
 <g class="st s1"><text x="130.0" y="138.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">clinics in Germany</text></g>
 <g class="st s1"><text x="130.0" y="158.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">and the United States</text></g>
-<g class="st s2"><path d="M350.0 127.0 L423.0 127.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M353.5 127.0 L419.0 127.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s2"><rect x="425.0" y="52.0" width="330.0" height="150.0" rx="14" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
 <g class="st s2"><use href="#i-robot" x="455.0" y="95.0" width="64" height="64"/></g>
 <g class="st s2"><text x="537.0" y="110.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Scribe built on Bedrock</text></g>
 <g class="st s2"><text x="537.0" y="138.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">transcribes the audio and</text></g>
 <g class="st s2"><text x="537.0" y="158.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">drafts the clinical note</text></g>
-<g class="st s3"><path d="M757.0 127.0 L830.0 127.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s3"><path d="M760.5 127.0 L826.0 127.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s3"><rect x="832.0" y="52.0" width="330.0" height="150.0" rx="14" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
 <g class="st s3"><use href="#i-user" x="862.0" y="95.0" width="64" height="64"/></g>
 <g class="st s3"><text x="944.0" y="110.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Physician review</text></g>

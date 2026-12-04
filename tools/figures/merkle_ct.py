@@ -3,8 +3,8 @@ import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 
-# Merkle trees and Certificate Transparency (ch02), and the CloudTrail digest chain beside CT for an app's domain (bk).
-# One source, two figures: the cybersecurity book uses ch02_merkle_ct; the Bedrock book uses bk_merkle_ct.
+# Merkle trees and Certificate Transparency. The ch02 figure shows an RFC 9162 Merkle tree with an inclusion proof
+# beside the roles in CT; the bk figure shows the CloudTrail digest chain over Bedrock API logs beside CT for an app's domain.
 
 LABELS = {
     "ch02_merkle_ct": {
@@ -73,11 +73,11 @@ def merkle_panel(p):
 def digest_panel(p):
     xs = [40, 222, 404]
     for i, x in enumerate(xs):
-        p.card(x, 236, 160, 104, "document", f"Digest, hour {i + 1}", "SHA-256 of each log", BLUE, step=1, icon_size=30)
+        p.card(x + 6, 236, 148, 104, "document", f"Digest, hour {i + 1}", "SHA-256 of each log", BLUE, step=1, icon_size=30)
         p.icon("logbook", x + 80, 452, 44, "Log files", None, step=1, label_size=12.5)
         p.arrow([(x + 80, 426), (x + 80, 344)], "hashed", BLUE, step=1, size=12, label_dx=30, label_dy=4)
         if i < 2:
-            p.arrow([(x + 162, 288), (x + 180, 288)], None, PURPLE, step=2)
+            p.arrow([(x + 156, 288), (x + 188, 288)], None, PURPLE, step=2)
     p.badge(1, 30, 236, step=1, color=BLUE)
     p.text(36, 112, "Each hourly digest holds the SHA-256 hash of every log file", 13, INK, anchor="start", step=1)
     p.text(36, 132, "and the signature of the previous digest, and CloudTrail", 13, INK, anchor="start", step=2)
@@ -114,7 +114,7 @@ def draw(name):
     p.badge(5, 668, 268, step=5, color=BLUE)
     p.icon("browser", 900, 372, 56, "Browser", None, step=6, label_size=13)
     p.arrow([(724, 372), (866, 372)], "TLS", BLUE, step=6, size=12.5)
-    p.badge(6, 846, 352, step=6, color=BLUE)
+    p.badge(6, 760, 352, step=6, color=BLUE)
     for i, ln in enumerate(L["policy"]):
         p.text(900, 432 + i * 17, ln, 12, INK, step=6)
     p.icon("eye", 1090, 372, 50, "Monitors", L["mon_sub"], step=7, label_size=13)

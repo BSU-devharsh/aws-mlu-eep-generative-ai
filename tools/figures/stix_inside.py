@@ -3,8 +3,8 @@ import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 
-# STIX 2.1 and TAXII 2.1 from the inside: a bundle as a graph, an indicator, paging, and TLP or Bedrock extraction.
-# One drawing, two label sets: the cybersecurity book uses ch14_stix_inside; the Bedrock book uses bk_stix_inside.
+# STIX 2.1 and TAXII 2.1 from the inside: a bundle as a graph, the parts of an indicator, paging through a TAXII
+# collection, and TLP 2.0 with who shares through AIS (ch14), or extracting STIX from reports with Bedrock (bk).
 
 LABELS = {
     "ch14_stix_inside": {
@@ -42,7 +42,7 @@ def draw(name):
     p.box(390, 300, 176, 46, "identity\nCSIRT, the author", step=4, kind="plain", size=12.5, style="title")
     p.text(40, 380, "Every object carries created_by_ref to the identity and the", 12.5, INK, anchor="start", step=4)
     p.text(40, 398, "TLP:GREEN marking; observables name concrete values.", 12.5, INK, anchor="start", step=4)
-    p.badge(1, 362, 108, step=1, color=BLUE)
+    p.badge(1, 26, 104, step=1, color=BLUE)
     p.badge(2, 560, 184, step=2, color=BLUE)
     p.badge(3, 26, 206, step=3, color=GREEN)
     p.badge(4, 26, 296, step=4, color=BLUE)

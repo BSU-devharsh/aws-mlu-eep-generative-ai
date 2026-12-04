@@ -3,8 +3,8 @@ import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 
-# Bills of materials from the inside: CycloneDX with ML-BOM and VEX, SPDX 3, the 2026 minimum elements, or a Bedrock AIBOM.
-# One drawing, two label sets: the cybersecurity book uses ch17_bom_inside; the Bedrock book uses bk_bom_inside.
+# Bills of materials from the inside: a CycloneDX 1.7 document with an ML-BOM and VEX, the SPDX 3 element graph, the
+# 2026 minimum elements, and where SBOMs are required (ch17), or an AI bill of materials for a Bedrock application (bk).
 
 LABELS = {
     "ch17_bom_inside": {
@@ -30,13 +30,13 @@ def draw(name):
     p.text(36, 80, "CycloneDX 1.7 (ECMA-424, 2nd edition)", 15, INK, "bold", anchor="start")
     p.box(40, 96, 528, 40, "metadata: author, timestamp, tool, lifecycle phase build", step=1, kind="note",
           size=12.5, style="bold")
-    p.box(40, 146, 168, 64, "library\njinja2 3.1.4\npkg:pypi/jinja2", step=2, kind="process", size=12,
+    p.box(40, 146, 156, 64, "library\njinja2 3.1.4\npkg:pypi/jinja2", step=2, kind="process", size=12,
           style="title")
-    p.box(220, 146, 168, 64, "machine-learning-model\nmodelCard: task,\ndatasets, metrics", step=2, kind="process",
+    p.box(208, 146, 176, 64, "machine-learning-model\nmodelCard: task,\ndatasets, metrics", step=2, kind="process",
           size=12, style="title")
-    p.box(400, 146, 168, 64, "data\ntype dataset\nhash, classification", step=2, kind="process", size=12,
+    p.box(408, 146, 160, 64, "data\ntype dataset\nhash, classification", step=2, kind="process", size=12,
           style="title")
-    p.arrow([(388, 178), (398, 178)], None, INK, step=2)
+    p.arrow([(384, 178), (408, 178)], None, INK, step=2, width=1.5)
     p.box(40, 222, 528, 36, "dependencies: app dependsOn jinja2, requests, model", step=2, kind="plain", size=12.5,
           style="bold")
     p.box(40, 270, 528, 48, "vulnerabilities (VEX): CVE-2024-56326 in jinja2\nnot_affected, code_not_reachable",

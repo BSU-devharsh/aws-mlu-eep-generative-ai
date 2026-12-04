@@ -88,38 +88,31 @@
 <g class="st s1"><use href="#i-attacker" x="71.0" y="233.0" width="58" height="58"/><text x="100.0" y="306.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#c0392b" font-weight="bold" text-anchor="middle">Chat (direct)</text></g>
 <g class="st s1"><text x="100.0" y="326.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">Cycling Coach, Solace AI,</text></g>
 <g class="st s1"><text x="100.0" y="342.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">Thingularity, CorpConnect</text></g>
-<g class="st s1"><path d="M134.0 262.0 L476.0 262.0" fill="none" stroke="#c0392b" stroke-width="2.2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/><text x="305.0" y="254.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="middle">typed by the attacker</text></g>
-<g class="st s1"><circle cx="62" cy="220" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="62.0" y="224.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s1"><path d="M134.0 262.0 L474.0 262.0" fill="none" stroke="#c0392b" stroke-width="2.2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/><text data-al="0" x="305.0" y="254.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">typed by the attacker</text></g>
 <g class="st s2"><use href="#i-browser" x="307.0" y="69.0" width="46" height="46"/></g>
 <g class="st s2"><text x="362.0" y="88.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#d9822b" font-weight="bold" text-anchor="start">Web page</text></g>
 <g class="st s2"><text x="362.0" y="106.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">Trippy Planner</text></g>
-<g class="st s2"><path d="M330.0 118.0 L520.0 188.0" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
-<g class="st s2"><circle cx="296" cy="70" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="296.0" y="74.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s2"><path d="M330.0 118.0 L514.4 185.9" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
 <g class="st s3"><use href="#i-document" x="567.0" y="69.0" width="46" height="46"/></g>
 <g class="st s3"><text x="622.0" y="88.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#d9822b" font-weight="bold" text-anchor="start">Uploaded PDF</text></g>
 <g class="st s3"><text x="622.0" y="106.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">PortfolioIQ Advisor</text></g>
-<g class="st s3"><path d="M590.0 118.0 L590.0 188.0" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
-<g class="st s3"><circle cx="556" cy="70" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="556.0" y="74.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s3"><path d="M590.0 118.0 L590.0 186.5" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
 <g class="st s4"><use href="#i-memory" x="827.0" y="69.0" width="46" height="46"/></g>
 <g class="st s4"><text x="882.0" y="88.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#d9822b" font-weight="bold" text-anchor="start">Memory entry</text></g>
 <g class="st s4"><text x="882.0" y="106.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">MindfulChat</text></g>
-<g class="st s4"><path d="M850.0 118.0 L660.0 188.0" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
-<g class="st s4"><circle cx="816" cy="70" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="816.0" y="74.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s4"><path d="M850.0 118.0 L665.6 185.9" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
 <g class="st s5"><use href="#i-code" x="307.0" y="409.0" width="46" height="46"/></g>
 <g class="st s5"><text x="362.0" y="428.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#d9822b" font-weight="bold" text-anchor="start">Rules file</text></g>
 <g class="st s5"><text x="362.0" y="446.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">Curs-ed CodeReview</text></g>
-<g class="st s5"><path d="M330.0 406.0 L520.0 336.0" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
-<g class="st s5"><circle cx="296" cy="410" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="296.0" y="414.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s5"><path d="M330.0 406.0 L514.4 338.1" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
 <g class="st s6"><use href="#i-gear" x="567.0" y="409.0" width="46" height="46"/></g>
 <g class="st s6"><text x="622.0" y="428.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#d9822b" font-weight="bold" text-anchor="start">Tool description</text></g>
 <g class="st s6"><text x="622.0" y="446.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">OmniChat Desktop</text></g>
-<g class="st s6"><path d="M590.0 406.0 L590.0 336.0" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
-<g class="st s6"><circle cx="556" cy="410" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="556.0" y="414.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+<g class="st s6"><path d="M590.0 406.0 L590.0 337.5" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
 <g class="st s7"><use href="#i-database" x="827.0" y="409.0" width="46" height="46"/></g>
 <g class="st s7"><text x="882.0" y="428.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#d9822b" font-weight="bold" text-anchor="start">Retrieved filing</text></g>
 <g class="st s7"><text x="882.0" y="446.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">Clause AI</text></g>
-<g class="st s7"><path d="M850.0 406.0 L660.0 336.0" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
-<g class="st s7"><circle cx="816" cy="410" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="816.0" y="414.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">7</text></g>
+<g class="st s7"><path d="M850.0 406.0 L665.6 338.1" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
 <text x="1004.0" y="150.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#d9822b" font-weight="bold" text-anchor="middle">Indirect: the attack hides in content the agent reads</text>
 <g class="st s8"><rect x="928.0" y="186.0" width="232.0" height="152.0" rx="10" fill="#fdecea" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
 <g class="st s8"><text x="1044.0" y="210.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="middle">What the attacks aim for</text></g>
@@ -128,10 +121,18 @@
 <g class="st s8"><text x="944.0" y="276.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">• phishing link in a plan</text></g>
 <g class="st s8"><text x="944.0" y="296.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">• wrong recommendation</text></g>
 <g class="st s8"><text x="944.0" y="316.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">• malicious code, rogue email</text></g>
-<g class="st s8"><path d="M704.0 262.0 L924.0 262.0" fill="none" stroke="#c0392b" stroke-width="2.2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
+<g class="st s8"><line x1="704" y1="262" x2="786" y2="262" stroke="#c0392b" stroke-width="2.2"/></g>
+<g class="st s8"><path d="M842.0 262.0 L922.0 262.0" fill="none" stroke="#c0392b" stroke-width="2.2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
 <g class="st s8"><use href="#i-shield" x="792.0" y="240.0" width="44" height="44"/></g>
 <g class="st s8"><text x="814.0" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle">check untrusted text,</text></g>
 <g class="st s8"><text x="814.0" y="318.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle">confirm actions,</text></g>
 <g class="st s8"><text x="814.0" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle">least privilege</text></g>
+<g class="st s1"><circle cx="62" cy="220" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="62.0" y="224.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="296" cy="70" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="296.0" y="74.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="556" cy="70" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="556.0" y="74.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="816" cy="70" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="816.0" y="74.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="296" cy="410" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="296.0" y="414.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="556" cy="410" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="556.0" y="414.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+<g class="st s7"><circle cx="816" cy="410" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="816.0" y="414.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">7</text></g>
 <g class="st s8"><circle cx="784" cy="216" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="784.0" y="220.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">8</text></g>
 </svg>

@@ -94,34 +94,34 @@
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Confidential computing for model inference: CPU TEE, GPU CC mode, attestation, and data states</text>
 <rect x="18.0" y="52.0" width="560.0" height="350.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
 <text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Where the trusted boundary ends</text>
-<g class="st s1"><text x="164.0" y="110.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="middle">CPU TEE alone</text></g>
-<g class="st s1"><rect x="44.0" y="122.0" width="240.0" height="64.0" rx="8" fill="#e9f6ee" fill-opacity="1" stroke="#2e7d32" stroke-width="1.5"/></g>
-<g class="st s1"><use href="#i-server" x="57.0" y="137.0" width="34" height="34"/></g>
-<g class="st s1"><text x="184.0" y="150.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">confidential VM</text></g>
-<g class="st s1"><text x="184.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">memory encrypted</text></g>
+<g class="st s1"><text x="164.0" y="104.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="middle">CPU TEE alone</text></g>
+<g class="st s1"><rect x="44.0" y="114.0" width="240.0" height="64.0" rx="8" fill="#e9f6ee" fill-opacity="1" stroke="#2e7d32" stroke-width="1.5"/></g>
+<g class="st s1"><use href="#i-server" x="57.0" y="129.0" width="34" height="34"/></g>
+<g class="st s1"><text x="184.0" y="142.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">confidential VM</text></g>
+<g class="st s1"><text x="184.0" y="162.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">memory encrypted</text></g>
 <g class="st s1"><rect x="44.0" y="202.0" width="240.0" height="44.0" rx="8" fill="#fdecea" fill-opacity="1" stroke="#c0392b" stroke-width="1.5"/></g>
 <g class="st s1"><text x="164.0" y="221.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">PCIe: plaintext DMA</text></g>
 <g class="st s1"><text x="164.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">host can read it</text></g>
-<g class="st s1"><rect x="44.0" y="262.0" width="240.0" height="64.0" rx="8" fill="#fdecea" fill-opacity="1" stroke="#c0392b" stroke-width="1.5"/></g>
-<g class="st s1"><use href="#i-chip" x="57.0" y="277.0" width="34" height="34"/></g>
-<g class="st s1"><text x="184.0" y="290.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">GPU, CC off</text></g>
-<g class="st s1"><text x="184.0" y="310.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">weights readable</text></g>
-<g class="st s1"><path d="M164.0 186.0 L164.0 202.0" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
-<g class="st s1"><path d="M164.0 246.0 L164.0 262.0" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
-<g class="st s1"><text x="434.0" y="110.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#2e7d32" font-weight="bold" text-anchor="middle">CPU TEE plus GPU CC</text></g>
-<g class="st s1"><rect x="314.0" y="122.0" width="240.0" height="64.0" rx="8" fill="#e9f6ee" fill-opacity="1" stroke="#2e7d32" stroke-width="1.5"/></g>
-<g class="st s1"><use href="#i-server" x="327.0" y="137.0" width="34" height="34"/></g>
-<g class="st s1"><text x="454.0" y="150.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">confidential VM</text></g>
-<g class="st s1"><text x="454.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">memory encrypted</text></g>
+<g class="st s1"><rect x="44.0" y="270.0" width="240.0" height="60.0" rx="8" fill="#fdecea" fill-opacity="1" stroke="#c0392b" stroke-width="1.5"/></g>
+<g class="st s1"><use href="#i-chip" x="57.0" y="283.0" width="34" height="34"/></g>
+<g class="st s1"><text x="184.0" y="296.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">GPU, CC off</text></g>
+<g class="st s1"><text x="184.0" y="316.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">weights readable</text></g>
+<g class="st s1"><path d="M164.0 183.0 L164.0 196.5" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
+<g class="st s1"><path d="M164.0 251.0 L164.0 264.5" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
+<g class="st s1"><text x="434.0" y="104.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#2e7d32" font-weight="bold" text-anchor="middle">CPU TEE plus GPU CC</text></g>
+<g class="st s1"><rect x="314.0" y="114.0" width="240.0" height="64.0" rx="8" fill="#e9f6ee" fill-opacity="1" stroke="#2e7d32" stroke-width="1.5"/></g>
+<g class="st s1"><use href="#i-server" x="327.0" y="129.0" width="34" height="34"/></g>
+<g class="st s1"><text x="454.0" y="142.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">confidential VM</text></g>
+<g class="st s1"><text x="454.0" y="162.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">memory encrypted</text></g>
 <g class="st s1"><rect x="314.0" y="202.0" width="240.0" height="44.0" rx="8" fill="#e9f6ee" fill-opacity="1" stroke="#2e7d32" stroke-width="1.5"/></g>
 <g class="st s1"><text x="434.0" y="221.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">PCIe: encrypted bounce</text></g>
 <g class="st s1"><text x="434.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">buffer in shared memory</text></g>
-<g class="st s1"><rect x="314.0" y="262.0" width="240.0" height="64.0" rx="8" fill="#e9f6ee" fill-opacity="1" stroke="#2e7d32" stroke-width="1.5"/></g>
-<g class="st s1"><use href="#i-chip" x="327.0" y="277.0" width="34" height="34"/></g>
-<g class="st s1"><text x="454.0" y="290.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">GPU in CC mode</text></g>
-<g class="st s1"><text x="454.0" y="310.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">protected HBM region</text></g>
-<g class="st s1"><path d="M434.0 186.0 L434.0 202.0" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
-<g class="st s1"><path d="M434.0 246.0 L434.0 262.0" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
+<g class="st s1"><rect x="314.0" y="270.0" width="240.0" height="60.0" rx="8" fill="#e9f6ee" fill-opacity="1" stroke="#2e7d32" stroke-width="1.5"/></g>
+<g class="st s1"><use href="#i-chip" x="327.0" y="283.0" width="34" height="34"/></g>
+<g class="st s1"><text x="454.0" y="296.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">GPU in CC mode</text></g>
+<g class="st s1"><text x="454.0" y="316.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">protected HBM region</text></g>
+<g class="st s1"><path d="M434.0 183.0 L434.0 196.5" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
+<g class="st s1"><path d="M434.0 251.0 L434.0 264.5" fill="none" stroke="#52606d" stroke-width="1.5" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
 <g class="st s1"><text x="36.0" y="356.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">A CPU TEE protects the VM&#x27;s memory; the GPU is a separate</text></g>
 <g class="st s1"><text x="36.0" y="376.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">device with its own memory, so it needs its own CC mode.</text></g>
 <rect x="596.0" y="52.0" width="566.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>

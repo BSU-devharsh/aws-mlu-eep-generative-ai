@@ -3,8 +3,8 @@ import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 
-# UEBA as a pipeline: collect, baseline, score, aggregate, hand off; and its limits.
-# One drawing, two label sets: the cybersecurity book (ch08 or ch12) and the Bedrock book (bk).
+# UEBA as a pipeline: collect, baseline against self and peers, score anomalies, aggregate a decaying entity risk
+# score, and hand off to the SOC; with its limits. One drawing, two label sets: ch12 and bk.
 
 LABELS = {
     "ch12_ueba": {
@@ -42,7 +42,7 @@ def draw(name):
             "analysts triage it and tune the models. Step 6 lists the limits: legitimate changes look like attacks until "
             "baselines and peer groups catch up, a patient attacker can drift a baseline, and profiling people needs "
             "notice and governance.")
-    W, H, Y0, G = 214, 220, 54, 17
+    W, H, Y0, G = 206, 220, 54, 27
     xs = [18 + k * (W + G) for k in range(5)]
     for k, (ic, head, lines) in enumerate(L["cards"]):
         x = xs[k]
