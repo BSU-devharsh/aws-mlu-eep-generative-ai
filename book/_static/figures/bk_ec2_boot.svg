@@ -56,21 +56,21 @@
 <g class="st s1"><text x="40.0" y="166.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">uefi, legacy-bios, or</text></g>
 <g class="st s1"><text x="40.0" y="188.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">uefi-preferred; unset:</text></g>
 <g class="st s1"><text x="40.0" y="210.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Graviton UEFI, x86 BIOS</text></g>
-<g class="st s2"><path d="M286.0 142.0 L308.0 142.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M289.0 142.0 L304.5 142.0" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s2"><rect x="310.0" y="54.0" width="266.0" height="176.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
 <g class="st s2"><use href="#i-shield" x="331.0" y="83.0" width="54" height="54"/></g>
 <g class="st s2"><text x="396.0" y="114.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#2e7d32" font-weight="bold" text-anchor="start">UEFI Secure Boot</text></g>
 <g class="st s2"><text x="332.0" y="166.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">checks each boot binary</text></g>
 <g class="st s2"><text x="332.0" y="188.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">against keys in the</text></g>
 <g class="st s2"><text x="332.0" y="210.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">UEFI variable store</text></g>
-<g class="st s3"><path d="M578.0 142.0 L600.0 142.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s3"><path d="M581.0 142.0 L596.5 142.0" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s3"><rect x="602.0" y="54.0" width="266.0" height="176.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#6a3d9a" stroke-width="2"/></g>
 <g class="st s3"><use href="#i-chip" x="623.0" y="83.0" width="54" height="54"/></g>
 <g class="st s3"><text x="688.0" y="114.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#6a3d9a" font-weight="bold" text-anchor="start">NitroTPM measures</text></g>
 <g class="st s3"><text x="624.0" y="166.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">a virtual TPM 2.0;</text></g>
 <g class="st s3"><text x="624.0" y="188.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">boot stages extend</text></g>
 <g class="st s3"><text x="624.0" y="210.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">its PCRs</text></g>
-<g class="st s4"><path d="M870.0 142.0 L892.0 142.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s4"><path d="M873.0 142.0 L888.5 142.0" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s4"><rect x="894.0" y="54.0" width="266.0" height="176.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
 <g class="st s4"><use href="#i-certificate" x="915.0" y="83.0" width="54" height="54"/></g>
 <g class="st s4"><text x="980.0" y="114.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#d9822b" font-weight="bold" text-anchor="start">Attest and seal</text></g>

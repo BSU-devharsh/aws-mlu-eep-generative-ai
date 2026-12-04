@@ -34,7 +34,7 @@ for k, (ic, lab, ang) in enumerate([("search", "plan", 0), ("gear", "call tools"
     xx, yy = 960, 140 + k * 44; m.icon(ic, xx - 50, yy, 28, step=8); m.text(xx - 30, yy + 5, lab, 12, INK, "bold", "start", step=8)
 m.arrow([(830, 190), (900, 150)], None, GREEN, step=8); m.arrow([(900, 272), (830, 220)], None, GREEN, step=8)
 m.text(885, 306, "a way of using models, not a new layer", 12, MUTED, step=8, italic=True)
-m.arrow([(500, 420), (698, 250)], None, "#1f4e9c", step=8, width=1.6, dash=True)
+m.arrow([(520, 440), (698, 250)], None, "#1f4e9c", step=8, width=1.6, dash=True)
 m.rect(700, 350, 370, 180, "#fdf2e9", RED, 2, rx=12, step=9, dash=True); m.badge(9, 1056, 366, step=9, color=RED)
 m.text(720, 378, "AGI and superintelligence", 15, RED, "bold", "start", step=9)
 m.text(720, 404, "hypothetical capability levels, not techniques", 12, INK, anchor="start", step=9)
@@ -90,11 +90,11 @@ steps = [("Match the modality", "text, image, or audio?", "eye"), ("Match diffic
          ("Test and iterate", "compare candidates\non your own examples", "checklist")]
 for i, (name, sub, ic) in enumerate(steps):
     x = 30 + i * 212; col = ORANGE if i == 4 else BLUE
-    c.card(x, 120, 192, 210, ic, name, sub, col, step=i + 1, icon_size=70, title_size=14); c.badge(i + 1, x + 14, 132, step=i + 1, color=col)
-    if i < 4: c.arrow([(x + 194, 225), (x + 210, 225)], None, col, step=i + 2, width=2.6)
+    c.card(x + 6, 120, 180, 210, ic, name, sub, col, step=i + 1, icon_size=70, title_size=14); c.badge(i + 1, x + 20, 132, step=i + 1, color=col)
+    if i < 4: c.arrow([(x + 188, 225), (x + 216, 225)], None, col, step=i + 2, width=2.6)
 c.text(550, 80, "Choose a model and effort", 18, BLUE, "bold", step=1)
 c.arrow([(932, 334), (932, 400), (338, 400), (338, 334)], "errors? raise the effort", ORANGE, step=6, dash=True, width=2.4, label_at=.5)
-c.badge(6, 470, 400, step=6, color=ORANGE)
+c.badge(6, 470, 422, step=6, color=ORANGE)
 c.icon("cloud", 990, 460, 60, step=7); c.text(1020, 466, "Deploy", 16, GREEN, "bold", "start", step=7); c.arrow([(990, 334), (990, 428)], None, GREEN, step=7, width=2.6)
 c.badge(7, 950, 440, step=7, color=GREEN)
 c.save(OUT + "bk_choose_model")
@@ -112,6 +112,6 @@ for i, (name, sub, ic) in enumerate(st):
     p.text(x, 232, name, 15, col, "bold", step=i + 1); p.text(x, 250, sub, 12, INK, step=i + 1); p.badge(i + 1, x - 46, 104, step=i + 1, color=col)
     if i < 5: p.arrow([(x + 58, 150), (x + 124, 150)], None, col, step=i + 2, width=2.6)
 p.arrow([(823, 268), (823, 320), (459, 320), (459, 268)], "iterate: improve features if metrics are poor", ORANGE, step=7, dash=True, width=2.4, label_at=.5)
-p.badge(7, 823, 294, step=7, color=ORANGE)
+p.badge(7, 845, 294, step=7, color=ORANGE)
 p.save(OUT + "bk_ml_pipeline")
 print("ok")

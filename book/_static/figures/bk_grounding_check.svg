@@ -57,11 +57,11 @@
 <g class="st s2"><path d="M112.0 120.0 L200.0 196.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s2"><path d="M112.0 300.0 L200.0 226.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s2"><use href="#i-robot" x="209.0" y="179.0" width="62" height="62"/><text x="240.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Model</text></g>
-<g class="st s2"><path d="M276.0 210.0 L336.0 210.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M276.0 210.0 L334.0 210.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s2"><rect x="340.0" y="174.0" width="190.0" height="72.0" rx="8" fill="#fdecea" fill-opacity="1" stroke="#c0392b" stroke-width="1.8"/></g>
 <g class="st s2"><text x="435.0" y="202.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#c0392b" font-weight="bold" text-anchor="middle">Draft answer</text></g>
 <g class="st s2"><text x="435.0" y="226.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="middle">the fee is 3 percent</text></g>
-<g class="st s3"><path d="M530.0 210.0 L592.0 210.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s3"><path d="M535.5 210.0 L590.0 210.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s3"><rect x="596.0" y="130.0" width="260.0" height="160.0" rx="10" fill="#f7f2fb" fill-opacity="1" stroke="#6a3d9a" stroke-width="2"/></g>
 <g class="st s3"><use href="#i-shield" x="617.0" y="147.0" width="46" height="46"/></g>
 <g class="st s3"><text x="756.0" y="166.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#6a3d9a" font-weight="bold" text-anchor="middle">Contextual</text></g>
@@ -69,14 +69,14 @@
 <g class="st s3"><text x="726.0" y="226.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="middle">grounding score vs threshold</text></g>
 <g class="st s3"><text x="726.0" y="248.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="middle">relevance score vs threshold</text></g>
 <g class="st s3"><text x="726.0" y="274.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">thresholds from 0 to 0.99</text></g>
-<g class="st s4"><path d="M856.0 150.0 L930.0 150.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/><text x="893.0" y="142.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">both pass</text></g>
+<g class="st s4"><path d="M861.5 150.0 L928.0 150.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/><text data-al="4" x="893.0" y="135.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">both pass</text></g>
 <g class="st s4"><rect x="934.0" y="76.0" width="226.0" height="92.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2.2"/></g>
 <g class="st s4"><rect x="934.0" y="76.0" width="8.0" height="92.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
 <g class="st s4"><use href="#i-check" x="956.0" y="102.0" width="40" height="40"/></g>
 <g class="st s4"><text x="1008.0" y="109.8" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#2e7d32" font-weight="bold" text-anchor="start">Grounded answer</text></g>
 <g class="st s4"><text x="1008.0" y="129.8" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">returned to</text></g>
 <g class="st s4"><text x="1008.0" y="146.8" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">the user</text></g>
-<g class="st s5"><path d="M856.0 270.0 L930.0 270.0" fill="none" stroke="#c0392b" stroke-width="2.2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/><text x="893.0" y="262.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">either fails</text></g>
+<g class="st s5"><path d="M861.5 270.0 L928.0 270.0" fill="none" stroke="#c0392b" stroke-width="2.2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/><text data-al="5" x="893.0" y="255.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">either fails</text></g>
 <g class="st s5"><rect x="934.0" y="230.0" width="226.0" height="150.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="2.2"/></g>
 <g class="st s5"><rect x="934.0" y="230.0" width="8.0" height="150.0" rx="4" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
 <g class="st s5"><text x="958.0" y="260.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#c0392b" font-weight="bold" text-anchor="start">Block and abstain</text></g>

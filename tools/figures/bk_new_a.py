@@ -21,7 +21,7 @@ q = [("user", "Question", "What is the return\npolicy?"), ("search", "Retrieval 
 for i, (ic, name, sub) in enumerate(q):
     x = 80 + i * 186; r.icon(ic, x, 360, 56, name, sub, step=5 + i, label_size=13)
     if i < 5: r.arrow([(x + 36, 360), (x + 150, 360)], None, GREEN, step=6 + i, width=2.4)
-r.arrow([(452, 328), (452, 230), (860, 230), (860, 212)], None, BLUE, step=7, dash=True, width=1.8); r.text(656, 223, "searches the same vector store", 11, BLUE, "bold", step=7)
+r.arrow([(452, 328), (452, 230), (860, 230), (860, 212)], None, BLUE, step=7, dash=True, width=1.8); r.text(656, 223, "searches the same vector store", 11, BLUE, "bold", step=7); r.badge(7, 430, 292, step=7)
 r.text(550, 530, "Worked example: the bot retrieves Return policy: 15 days after purchase and cites it instead of guessing.", 13, MUTED, italic=True, step=11)
 r.save(OUT + "bk_rag")
 
@@ -59,7 +59,7 @@ t.arrow([(820, 206), (200, 206)], "stopReason: tool_use, toolUse {toolUseId, nam
 t.icon("gear", 330, 330, 60, "Run get_weather(city)", step=3, label_size=12); t.icon("shield", 400, 300, 28, step=3)
 t.text(420, 296, "check: a tool you offered,", 12, GREEN, "bold", "start", step=3); t.text(420, 312, "and valid input", 12, GREEN, "bold", "start", step=3)
 t.arrow([(190, 250), (296, 316)], None, ORANGE, step=3, width=2.4); t.badge(3, 230, 300, step=3, color=ORANGE)
-t.arrow([(330, 384), (330, 420), (600, 420), (860, 250)], None, BLUE, step=4, width=2.6); t.text(470, 442, "toolResult {toolUseId, content}", 12, BLUE, "bold", step=4); t.badge(4, 600, 420, step=4)
+t.arrow([(330, 384), (330, 420), (600, 420), (860, 250)], None, BLUE, step=4, width=2.6); t.text(470, 442, "toolResult {toolUseId, content}", 12, BLUE, "bold", step=4); t.badge(4, 612, 444, step=4)
 t.arrow([(950, 250), (950, 400)], None, GREEN, step=5, width=2.6); t.rect(830, 404, 230, 60, "#e8f5e9", GREEN, 1.6, rx=8, step=5)
 t.text(945, 428, "stopReason: end_turn", 13, GREEN, "bold", step=5); t.text(945, 448, "final answer", 13, INK, step=5); t.badge(5, 830, 404, step=5, color=GREEN)
 t.text(550, 510, "Steps 2 to 4 repeat for as many tool calls as the model needs.", 13, MUTED, italic=True, step=5)

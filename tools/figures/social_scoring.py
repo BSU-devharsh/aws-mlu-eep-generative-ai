@@ -56,7 +56,7 @@ def draw(name):
     card(p, xs[3], W, RED, "#fdeeee", "cross", ["Prohibited", "Art. 5(1)(c), since February 2, 2025,", "for public and private actors"], 4, 4)
     for i in range(3):
         p.arrow([(xs[i] + W + 3, 159), (xs[i + 1] - 3, 159)], color=INK, step=i + 2, width=2.2)
-    p.text(xs[3] - 15, 150, "yes", 12, RED, "bold", step=4)
+    p.text(xs[3] - 15, 143, "yes", 12, RED, "bold", step=4)
     # 5: neither test met, down to the regulated panel
     p.arrow([(xs[2] + W / 2, 266), (xs[2] + W / 2, 300), (430, 300), (430, 318)], color=GREEN, step=5, width=2.2)
     p.text(xs[2] + W / 2 + 8, 290, "neither", 12, GREEN, "bold", anchor="start", step=5)

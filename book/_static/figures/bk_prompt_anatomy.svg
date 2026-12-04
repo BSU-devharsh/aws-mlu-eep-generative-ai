@@ -41,23 +41,19 @@
 <g class="st s1"><rect x="44.0" y="104.0" width="8.0" height="70.0" rx="4" fill="#5b9bd5" fill-opacity="1" stroke="#5b9bd5" stroke-width="1"/></g>
 <g class="st s1"><text x="92.0" y="132.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#5b9bd5" font-weight="bold" text-anchor="start">Context</text></g>
 <g class="st s1"><text x="92.0" y="156.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start" font-style="italic">The following is a customer email received last week.</text></g>
-<g class="st s1"><circle cx="70" cy="127" r="12" fill="#5b9bd5" stroke="#fff" stroke-width="2"/><text x="70.0" y="131.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
 <g class="st s2"><rect x="44.0" y="188.0" width="504.0" height="70.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
 <g class="st s2"><rect x="44.0" y="188.0" width="8.0" height="70.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
 <g class="st s2"><text x="92.0" y="216.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">Instruction</text></g>
 <g class="st s2"><text x="92.0" y="240.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start" font-style="italic">Summarize the main points of the email ...</text></g>
-<g class="st s2"><circle cx="70" cy="211" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="70.0" y="215.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
 <g class="st s3"><rect x="44.0" y="272.0" width="504.0" height="70.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
 <g class="st s3"><rect x="44.0" y="272.0" width="8.0" height="70.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
 <g class="st s3"><text x="92.0" y="300.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#d9822b" font-weight="bold" text-anchor="start">Input</text></g>
 <g class="st s3"><text x="92.0" y="324.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start" font-style="italic">To whom it may concern: Following up on our last meeting ...</text></g>
-<g class="st s3"><circle cx="70" cy="295" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="70.0" y="299.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
 <g class="st s4"><rect x="44.0" y="356.0" width="504.0" height="70.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
 <g class="st s4"><rect x="44.0" y="356.0" width="8.0" height="70.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
 <g class="st s4"><text x="92.0" y="384.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">Output format</text></g>
 <g class="st s4"><text x="92.0" y="408.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start" font-style="italic">... in a bulleted list.</text></g>
-<g class="st s4"><circle cx="70" cy="379" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="70.0" y="383.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
-<g class="st s5"><path d="M570.0 210.0 L684.0 210.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s5"><path d="M571.5 210.0 L684.0 210.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s5"><use href="#i-robot" x="691.0" y="177.0" width="66" height="66"/><text x="724.0" y="258.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">LLM</text></g>
 <g class="st s5"><rect x="642.0" y="276.0" width="166.0" height="120.0" rx="8" fill="#f7f2fb" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.6"/></g>
 <g class="st s5"><text x="725.0" y="298.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#6a3d9a" font-weight="bold" text-anchor="middle">Inference parameters</text></g>
@@ -67,12 +63,16 @@
 <g class="st s5"><line x1="742" y1="344" x2="796" y2="344" stroke="#c9b6dc" stroke-width="4" stroke-linecap="round"/><circle cx="768" cy="344" r="6" fill="#6a3d9a"/></g>
 <g class="st s5"><text x="660.0" y="374.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">max tokens</text></g>
 <g class="st s5"><line x1="742" y1="370" x2="796" y2="370" stroke="#c9b6dc" stroke-width="4" stroke-linecap="round"/><circle cx="784" cy="370" r="6" fill="#6a3d9a"/></g>
-<g class="st s5"><circle cx="680" cy="172" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="680.0" y="176.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
-<g class="st s6"><path d="M772.0 210.0 L870.0 210.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s6"><path d="M772.0 210.0 L868.0 210.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s6"><rect x="874.0" y="150.0" width="280.0" height="130.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
 <g class="st s6"><text x="1014.0" y="176.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="middle">Response</text></g>
 <g class="st s6"><text x="894.0" y="208.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">• Faster production proposed</text></g>
 <g class="st s6"><text x="894.0" y="232.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">• Faster delivery proposed</text></g>
 <g class="st s6"><text x="894.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">• Reply requested</text></g>
+<g class="st s1"><circle cx="70" cy="127" r="12" fill="#5b9bd5" stroke="#fff" stroke-width="2"/><text x="70.0" y="131.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="70" cy="211" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="70.0" y="215.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="70" cy="295" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="70.0" y="299.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="70" cy="379" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="70.0" y="383.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="680" cy="172" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="680.0" y="176.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
 <g class="st s6"><circle cx="884" cy="140" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="884.0" y="144.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
 </svg>

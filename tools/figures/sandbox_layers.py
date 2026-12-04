@@ -3,9 +3,9 @@ import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 
-# Four isolation stacks for untrusted code and the kernel an attacker must break in each.
-# One drawing, two label sets: the cybersecurity book (ch17) and the Bedrock book (bk).
-OUT = "/home/claude/aiwork/figs/out/"
+# Four isolation stacks for untrusted code, from a shared-kernel container to a hardware-isolated sandbox, with the
+# boundary an attacker must cross in each. One drawing, two label sets: the cybersecurity book (ch17) and the Bedrock
+# book (bk).
 
 LABELS = {
     "ch17_sandbox_layers": {
@@ -62,13 +62,13 @@ def draw(name):
         for j, (ic, lab) in enumerate(layers):
             by = Y0 + 56 + j * 86
             fill = ["#ffffff", "#eef5fc", "#eceff3"][j]
-            p.rect(x + 14, by, CW - 28, 70, fill, "#c7d3e3", 1.4, rx=10, step=k + 1)
-            p.icon(ic, x + 46, by + 35, 34, step=k + 1)
-            p.text(x + 72, by + 40, lab, 12.5, INK, "bold", anchor="start", step=k + 1)
+            p.rect(x + 14, by, CW - 28, 62, fill, "#c7d3e3", 1.4, rx=10, step=k + 1)
+            p.icon(ic, x + 46, by + 31, 34, step=k + 1)
+            p.text(x + 72, by + 36, lab, 12.5, INK, "bold", anchor="start", step=k + 1)
             if j < 2:
-                p.arrow([(x + CW / 2, by + 71), (x + CW / 2, by + 85)], color=MUTED, step=k + 1, width=1.6)
+                p.arrow([(x + CW / 2, by + 62), (x + CW / 2, by + 86)], color=MUTED, step=k + 1, width=1.6)
         # the boundary an attacker must cross
-        p.raw(f'<line x1="{x + 10}" y1="{Y0 + 56 + 2 * 86 - 8}" x2="{x + CW - 10}" y2="{Y0 + 56 + 2 * 86 - 8}" stroke="{col}" '
+        p.raw(f'<line x1="{x + 10}" y1="{Y0 + 56 + 2 * 86 - 12}" x2="{x + CW - 10}" y2="{Y0 + 56 + 2 * 86 - 12}" stroke="{col}" '
               f'stroke-width="3" stroke-dasharray="7 5"/>', step=k + 1)
         p.text(x + CW / 2, Y0 + 330, note, 12.5, col, "bold", step=k + 1)
     zy = 424

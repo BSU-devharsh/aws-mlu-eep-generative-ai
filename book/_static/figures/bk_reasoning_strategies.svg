@@ -37,61 +37,61 @@
 <text x="970.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#2e7d32" font-weight="bold" text-anchor="middle">Tree-of-thought</text>
 <g class="st s1"><rect x="80.0" y="150.0" width="260" height="50" rx="6" fill="url(#g-box)" stroke="#4a6fa5" stroke-width="1.6" filter="url(#f-drop)"/><text x="210.0" y="179.9" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">sister was 16 / 2 = 8</text></g>
 <g class="st s1"><rect x="80.0" y="240.0" width="260" height="50" rx="6" fill="url(#g-box)" stroke="#4a6fa5" stroke-width="1.6" filter="url(#f-drop)"/><text x="210.0" y="269.9" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">gap = 16 - 8 = 8 years</text></g>
-<g class="st s1"><path d="M210.0 200.0 L210.0 238.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s1"><path d="M210.0 205.5 L210.0 234.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
 <g class="st s1"><rect x="80.0" y="330.0" width="260" height="50" rx="6" fill="url(#g-box)" stroke="#4a6fa5" stroke-width="1.6" filter="url(#f-drop)"/><text x="210.0" y="359.9" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">42 - 8 = 34</text></g>
-<g class="st s1"><path d="M210.0 290.0 L210.0 328.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
-<g class="st s1"><path d="M210.0 380.0 L210.0 418.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s1"><path d="M210.0 295.5 L210.0 324.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s1"><path d="M210.0 385.5 L210.0 414.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
 <g class="st s1"><rect x="140.0" y="420.0" width="140" height="44" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.6" filter="url(#f-drop)"/><text x="210.0" y="446.9" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Answer 34</text></g>
-<g class="st s1"><circle cx="46" cy="126" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="46.0" y="130.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
 <g class="st s2"><rect x="428.0" y="140.0" width="100.0" height="150.0" rx="8" fill="#fff8ee" fill-opacity="1" stroke="#d9822b" stroke-width="1.6"/></g>
 <g class="st s2"><text x="478.0" y="162.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="middle">path 1</text></g>
 <g class="st s2"><text x="478.0" y="196.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">8</text></g>
 <g class="st s2"><text x="478.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">gap 8</text></g>
 <g class="st s2"><text x="478.0" y="240.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">42 - 8</text></g>
 <g class="st s2"><text x="478.0" y="274.0" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#2e7d32" font-weight="bold" text-anchor="middle">34</text></g>
-<g class="st s3"><path d="M478.0 294.0 L550.0 368.0" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
+<g class="st s3"><path d="M479.4 295.4 L549.0 366.9" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
 <g class="st s2"><rect x="540.0" y="140.0" width="100.0" height="150.0" rx="8" fill="#fff8ee" fill-opacity="1" stroke="#d9822b" stroke-width="1.6"/></g>
 <g class="st s2"><text x="590.0" y="162.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="middle">path 2</text></g>
 <g class="st s2"><text x="590.0" y="196.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">16 - 8 = 8</text></g>
 <g class="st s2"><text x="590.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">so 34</text></g>
 <g class="st s2"><text x="590.0" y="274.0" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#2e7d32" font-weight="bold" text-anchor="middle">34</text></g>
-<g class="st s3"><path d="M590.0 294.0 L590.0 368.0" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
+<g class="st s3"><path d="M590.0 295.0 L590.0 366.5" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
 <g class="st s2"><rect x="652.0" y="140.0" width="100.0" height="150.0" rx="8" fill="#fff8ee" fill-opacity="1" stroke="#d9822b" stroke-width="1.6"/></g>
 <g class="st s2"><text x="702.0" y="162.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="middle">path 3</text></g>
 <g class="st s2"><text x="702.0" y="196.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">half of 42</text></g>
 <g class="st s2"><text x="702.0" y="274.0" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#c0392b" font-weight="bold" text-anchor="middle">21</text></g>
-<g class="st s3"><path d="M702.0 294.0 L630.0 368.0" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
-<g class="st s2"><circle cx="426" cy="126" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="426.0" y="130.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><path d="M700.6 295.4 L631.0 366.9" fill="none" stroke="#d9822b" stroke-width="1.8" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
 <g class="st s3"><rect x="510.0" y="372.0" width="160" height="46" rx="6" fill="url(#g-box)" stroke="#4a6fa5" stroke-width="1.6" filter="url(#f-drop)"/><text x="590.0" y="399.9" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Majority vote</text></g>
-<g class="st s3"><path d="M590.0 420.0 L590.0 446.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
+<g class="st s3"><path d="M590.0 423.5 L590.0 442.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
 <g class="st s3"><rect x="520.0" y="448.0" width="140" height="40" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.6" filter="url(#f-drop)"/><text x="590.0" y="472.9" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Answer 34</text></g>
-<g class="st s3"><circle cx="480" cy="376" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="480.0" y="380.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
 <g class="st s4"><rect x="910.0" y="136.0" width="120" height="40" rx="6" fill="url(#g-box)" stroke="#4a6fa5" stroke-width="1.6" filter="url(#f-drop)"/><text x="970.0" y="160.9" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Problem</text></g>
-<g class="st s4"><path d="M970.0 178.0 L852.0 224.0" fill="none" stroke="#2e7d32" stroke-width="1.8" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s4"><path d="M961.6 181.3 L856.7 222.2" fill="none" stroke="#2e7d32" stroke-width="1.8" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
 <g class="st s4"><rect x="798.0" y="228.0" width="108.0" height="54.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="1.8"/></g>
 <g class="st s4"><text x="852.0" y="250.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">8 years apart</text></g>
 <g class="st s4"><text x="852.0" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="middle">rated sure</text></g>
-<g class="st s4"><path d="M970.0 178.0 L970.0 224.0" fill="none" stroke="#2e7d32" stroke-width="1.8" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s4"><path d="M970.0 181.0 L970.0 222.5" fill="none" stroke="#2e7d32" stroke-width="1.8" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
 <g class="st s4"><rect x="916.0" y="228.0" width="108.0" height="54.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="1.8"/></g>
 <g class="st s4"><text x="970.0" y="250.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">ages double</text></g>
 <g class="st s4"><text x="970.0" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#d9822b" font-weight="bold" text-anchor="middle">rated maybe</text></g>
-<g class="st s4"><path d="M970.0 178.0 L1088.0 224.0" fill="none" stroke="#2e7d32" stroke-width="1.8" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s4"><path d="M978.4 181.3 L1083.3 222.2" fill="none" stroke="#2e7d32" stroke-width="1.8" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
 <g class="st s4"><rect x="1034.0" y="228.0" width="108.0" height="54.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="1.8"/></g>
 <g class="st s4"><text x="1088.0" y="250.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">half of 42</text></g>
 <g class="st s4"><text x="1088.0" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#c0392b" font-weight="bold" text-anchor="middle">rated no</text></g>
 <g class="st s4"><use href="#i-cross" x="1077.0" y="291.0" width="22" height="22"/></g>
-<g class="st s4"><circle cx="806" cy="126" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="806.0" y="130.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
-<g class="st s5"><path d="M852.0 284.0 L852.0 334.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s5"><path d="M852.0 287.5 L852.0 332.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
 <g class="st s5"><rect x="798.0" y="338.0" width="108.0" height="50.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="1.8"/></g>
 <g class="st s5"><text x="852.0" y="360.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">she is 8 years</text></g>
 <g class="st s5"><text x="852.0" y="380.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">younger</text></g>
-<g class="st s5"><path d="M970.0 284.0 L970.0 334.0" fill="none" stroke="#d9822b" stroke-width="2.2" stroke-dasharray="7 6" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
+<g class="st s5"><path d="M970.0 287.5 L970.0 332.0" fill="none" stroke="#d9822b" stroke-width="2.2" stroke-dasharray="7 6" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
 <g class="st s5"><rect x="916.0" y="338.0" width="108.0" height="50.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="1.8" stroke-dasharray="6 4"/></g>
 <g class="st s5"><text x="970.0" y="360.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">fails check,</text></g>
 <g class="st s5"><text x="970.0" y="380.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#c0392b" font-weight="bold" text-anchor="middle">backtrack</text></g>
-<g class="st s5"><path d="M852.0 390.0 L852.0 444.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s5"><path d="M852.0 393.5 L852.0 440.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
 <g class="st s5"><rect x="797.0" y="446.0" width="110" height="40" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.6" filter="url(#f-drop)"/><text x="852.0" y="470.9" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Answer 34</text></g>
 <g class="st s5"><text x="1042.0" y="466.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="middle">expand the best,</text></g>
 <g class="st s5"><text x="1042.0" y="484.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="middle">prune the rest</text></g>
+<g class="st s1"><circle cx="46" cy="126" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="46.0" y="130.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="426" cy="126" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="426.0" y="130.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="480" cy="376" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="480.0" y="380.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="806" cy="126" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="806.0" y="130.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
 <g class="st s5"><circle cx="806" cy="318" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="806.0" y="322.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
 </svg>

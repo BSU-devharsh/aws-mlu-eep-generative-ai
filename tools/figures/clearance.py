@@ -2,10 +2,13 @@
 GAP units from any box, icon, badge, circle, or label; a shape that holds the whole arrow (a panel) counts only at its
 outline. Arrow labels are pushed off their own line by LABEL_GAP. Figures whose arrows cannot be trimmed enough are
 listed in CLEARANCE_LOG when that environment variable is set."""
-import html, math, os, re
+import html, json, math, os, re
 
 GAP = 4.0            # clearance between an arrow end and the nearest shape or label
 MIN_GAP = 3.0        # the least clearance accepted where boxes sit close together
+ICON_BOUNDS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "icon_bounds.json")))
+# extent of each icon drawing as fractions of its box: the browser bounding box, shadow included, as the scanner sees it
+MAX_RETREAT = 40.0   # the farthest an arrow end may be pulled back, at most 30 percent of the arrow
 REGION_MIN = 80.0    # a shape this large that holds an arrow end deep inside is a region the arrow enters
 REGION_DEPTH = 12.0  # how deep the end must sit for the shape to count as that region
 LABEL_GAP = 4.0      # clearance between an arrow label and its own line
@@ -28,7 +31,7 @@ def obstacles(svg_items, text_width):
     out = []
     for item in svg_items:
         for tag in re.findall(r'<(?:rect|use|image)\b[^>]*>', item):
-            if 'transform=' in tag:
+            if 'transform=' in tag or 'data-bg=' in tag:      # background bands are no obstacle
                 continue
             x, y, w, h = (_num(tag, k) for k in ("x", "y", "width", "height"))
             if None in (w, h):
@@ -39,14 +42,19 @@ def obstacles(svg_items, text_width):
             if tag.startswith("<rect") and fill in ("none", "") and stroke in ("none", ""):
                 continue
             if not tag.startswith("<rect"):          # icon artwork leaves a margin inside its box
-                x, y, w, h = x + 0.1 * w, y + 0.1 * h, 0.8 * w, 0.8 * h
-            out.append(("poly", [(x, y), (x + w, y), (x + w, y + h), (x, y + h)], None))
+                ref = re.search(r'href="#i-([\w-]+)"', tag)
+                f = ICON_BOUNDS.get(ref.group(1)) if ref else None
+                f = f or (0.1, 0.1, 0.9, 0.9)
+                x, y, w, h = x + f[0] * w, y + f[1] * h, (f[2] - f[0]) * w, (f[3] - f[1]) * h
+            kind = "frame" if tag.startswith("<rect") and fill in ("none", "") else "poly"
+            out.append((kind, [(x, y), (x + w, y), (x + w, y + h), (x, y + h)], None))
         for tag in re.findall(r'<circle\b[^>]*>', item):
             if 'transform=' in tag:
                 continue
             cx, cy, r = (_num(tag, k) for k in ("cx", "cy", "r"))
             if None not in (cx, cy, r):
-                out.append(("circ", cx, cy, r, None))
+                fill = (re.search(r'\sfill="([^"]*)"', tag) or [None, ""])[1]
+                out.append(("ring" if fill in ("none", "") else "circ", cx, cy, r, None))
         for pts in re.findall(r'<polygon\b(?:(?!transform=)[^>])*points="([^"]+)"', item):
             xy = [float(v) for v in re.split(r'[ ,]+', pts.strip()) if v]
             out.append(("poly", [(xy[i], xy[i + 1]) for i in range(0, len(xy) - 1, 2)], None))
@@ -103,19 +111,21 @@ def _inside(p, poly):
 
 
 def _outline(p, ob):
-    if ob[0] == "circ":
+    if ob[0] in ("circ", "ring"):
         return abs(math.hypot(p[0] - ob[1], p[1] - ob[2]) - ob[3])
     return min(_seg_dist(p, a, b) for a, b in zip(ob[1], ob[1][1:] + ob[1][:1]))
 
 
 def _contains(ob, p):
+    if ob[0] in ("ring", "frame"):      # drawn as an outline only: its inside is open space
+        return False
     if ob[0] == "circ":
         return math.hypot(p[0] - ob[1], p[1] - ob[2]) < ob[3]
     return _inside(p, ob[1])
 
 
 def _size(ob):
-    if ob[0] == "circ":
+    if ob[0] in ("circ", "ring"):
         return 2 * ob[3]
     xs = [q[0] for q in ob[1]]; ys = [q[1] for q in ob[1]]
     return min(max(xs) - min(xs), max(ys) - min(ys))
@@ -190,7 +200,7 @@ def trim(pts, w, both, obs, own):
             continue
         container = all(_contains(ob, p) for p in probe) or region(ob, pts[0]) or region(ob, pts[-1])
         rel.append((ob, container))
-    min_len = HEAD_LEN * w * (2 if both else 1) + 4
+    min_len = HEAD_LEN * w * (2 if both else 1) + 2   # at least a short stub of line behind each head
 
     def clear(points):
         return min((dist(p, ob, c) for p in points for ob, c in rel), default=1e9)
@@ -216,14 +226,16 @@ def trim(pts, w, both, obs, own):
         p, d = point_at(pts, t)
         return head_points(p, (-d[0], -d[1]), w) if both else tail_points(p, d, w)
 
-    s0, c_start = best(start_pts, min(budget, 80))
+    # an end may retreat only so far: a stub of an arrow is worse than a contact the layout must fix
+    cap = min(MAX_RETREAT, max(12.0, 0.3 * L))
+    s0, c_start = best(start_pts, min(budget, cap))
     budget -= s0
 
     def end_pts(t):
         p, d = point_at(pts, L - t)
         return head_points(p, d, w)
 
-    s1, c_end = best(end_pts, min(budget, 80))
+    s1, c_end = best(end_pts, min(budget, cap))
     note = None
     if min(c_start, c_end) < MIN_GAP:
         note = f"short of {MIN_GAP:g}: tail {c_start:.1f}, head {c_end:.1f}"

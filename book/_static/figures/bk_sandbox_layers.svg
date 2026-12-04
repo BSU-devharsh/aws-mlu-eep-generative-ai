@@ -73,63 +73,63 @@
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Where agent and tool code can run on AWS, and the kernel an attacker must break</text>
 <g class="st s1"><rect x="18.0" y="54.0" width="272.0" height="352.0" rx="14" fill="#f7f9fb" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
 <g class="st s1"><text x="154.0" y="88.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">EKS pod on EC2 (runc)</text></g>
-<g class="st s1"><rect x="32.0" y="110.0" width="244.0" height="70.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
-<g class="st s1"><use href="#i-code" x="47.0" y="128.0" width="34" height="34"/></g>
-<g class="st s1"><text x="90.0" y="150.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Tool server or agent code</text></g>
-<g class="st s1"><path d="M154.0 181.0 L154.0 195.0" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
-<g class="st s1"><rect x="32.0" y="196.0" width="244.0" height="70.0" rx="10" fill="#eef5fc" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
-<g class="st s1"><use href="#i-firewall" x="47.0" y="214.0" width="34" height="34"/></g>
-<g class="st s1"><text x="90.0" y="236.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">seccomp RuntimeDefault</text></g>
-<g class="st s1"><path d="M154.0 267.0 L154.0 281.0" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
-<g class="st s1"><rect x="32.0" y="282.0" width="244.0" height="70.0" rx="10" fill="#eceff3" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
-<g class="st s1"><use href="#i-chip" x="47.0" y="300.0" width="34" height="34"/></g>
-<g class="st s1"><text x="90.0" y="322.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Node kernel, shared by pods</text></g>
-<g class="st s1"><line x1="28" y1="274" x2="280" y2="274" stroke="#c0392b" stroke-width="3" stroke-dasharray="7 5"/></g>
+<g class="st s1"><rect x="32.0" y="110.0" width="244.0" height="62.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
+<g class="st s1"><use href="#i-code" x="47.0" y="124.0" width="34" height="34"/></g>
+<g class="st s1"><text x="90.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Tool server or agent code</text></g>
+<g class="st s1"><path d="M154.0 177.0 L154.0 190.5" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
+<g class="st s1"><rect x="32.0" y="196.0" width="244.0" height="62.0" rx="10" fill="#eef5fc" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
+<g class="st s1"><use href="#i-firewall" x="47.0" y="210.0" width="34" height="34"/></g>
+<g class="st s1"><text x="90.0" y="232.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">seccomp RuntimeDefault</text></g>
+<g class="st s1"><path d="M154.0 263.0 L154.0 276.5" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
+<g class="st s1"><rect x="32.0" y="282.0" width="244.0" height="62.0" rx="10" fill="#eceff3" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
+<g class="st s1"><use href="#i-chip" x="47.0" y="296.0" width="34" height="34"/></g>
+<g class="st s1"><text x="90.0" y="318.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Node kernel, shared by pods</text></g>
+<g class="st s1"><line x1="28" y1="270" x2="280" y2="270" stroke="#c0392b" stroke-width="3" stroke-dasharray="7 5"/></g>
 <g class="st s1"><text x="154.0" y="384.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#c0392b" font-weight="bold" text-anchor="middle">you set the profile</text></g>
 <g class="st s2"><rect x="308.0" y="54.0" width="272.0" height="352.0" rx="14" fill="#f7f9fb" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
 <g class="st s2"><text x="444.0" y="88.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">EKS pod with gVisor</text></g>
-<g class="st s2"><rect x="322.0" y="110.0" width="244.0" height="70.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
-<g class="st s2"><use href="#i-code" x="337.0" y="128.0" width="34" height="34"/></g>
-<g class="st s2"><text x="380.0" y="150.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Tool server or agent code</text></g>
-<g class="st s2"><path d="M444.0 181.0 L444.0 195.0" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
-<g class="st s2"><rect x="322.0" y="196.0" width="244.0" height="70.0" rx="10" fill="#eef5fc" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
-<g class="st s2"><use href="#i-shield" x="337.0" y="214.0" width="34" height="34"/></g>
-<g class="st s2"><text x="380.0" y="236.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Sentry, user-space kernel</text></g>
-<g class="st s2"><path d="M444.0 267.0 L444.0 281.0" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
-<g class="st s2"><rect x="322.0" y="282.0" width="244.0" height="70.0" rx="10" fill="#eceff3" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
-<g class="st s2"><use href="#i-chip" x="337.0" y="300.0" width="34" height="34"/></g>
-<g class="st s2"><text x="380.0" y="322.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Node kernel, few calls allowed</text></g>
-<g class="st s2"><line x1="318" y1="274" x2="570" y2="274" stroke="#d9822b" stroke-width="3" stroke-dasharray="7 5"/></g>
+<g class="st s2"><rect x="322.0" y="110.0" width="244.0" height="62.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
+<g class="st s2"><use href="#i-code" x="337.0" y="124.0" width="34" height="34"/></g>
+<g class="st s2"><text x="380.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Tool server or agent code</text></g>
+<g class="st s2"><path d="M444.0 177.0 L444.0 190.5" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
+<g class="st s2"><rect x="322.0" y="196.0" width="244.0" height="62.0" rx="10" fill="#eef5fc" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
+<g class="st s2"><use href="#i-shield" x="337.0" y="210.0" width="34" height="34"/></g>
+<g class="st s2"><text x="380.0" y="232.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Sentry, user-space kernel</text></g>
+<g class="st s2"><path d="M444.0 263.0 L444.0 276.5" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
+<g class="st s2"><rect x="322.0" y="282.0" width="244.0" height="62.0" rx="10" fill="#eceff3" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
+<g class="st s2"><use href="#i-chip" x="337.0" y="296.0" width="34" height="34"/></g>
+<g class="st s2"><text x="380.0" y="318.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Node kernel, few calls allowed</text></g>
+<g class="st s2"><line x1="318" y1="270" x2="570" y2="270" stroke="#d9822b" stroke-width="3" stroke-dasharray="7 5"/></g>
 <g class="st s2"><text x="444.0" y="384.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#d9822b" font-weight="bold" text-anchor="middle">you install runsc yourself</text></g>
 <g class="st s3"><rect x="598.0" y="54.0" width="272.0" height="352.0" rx="14" fill="#f7f9fb" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
 <g class="st s3"><text x="734.0" y="88.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">EKS Nitro Sandbox</text></g>
-<g class="st s3"><rect x="612.0" y="110.0" width="244.0" height="70.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
-<g class="st s3"><use href="#i-code" x="627.0" y="128.0" width="34" height="34"/></g>
-<g class="st s3"><text x="670.0" y="150.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Pod with isolated-sandbox</text></g>
-<g class="st s3"><path d="M734.0 181.0 L734.0 195.0" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
-<g class="st s3"><rect x="612.0" y="196.0" width="244.0" height="70.0" rx="10" fill="#eef5fc" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
-<g class="st s3"><use href="#i-server" x="627.0" y="214.0" width="34" height="34"/></g>
-<g class="st s3"><text x="670.0" y="236.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Own guest kernel</text></g>
-<g class="st s3"><path d="M734.0 267.0 L734.0 281.0" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
-<g class="st s3"><rect x="612.0" y="282.0" width="244.0" height="70.0" rx="10" fill="#eceff3" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
-<g class="st s3"><use href="#i-chip" x="627.0" y="300.0" width="34" height="34"/></g>
-<g class="st s3"><text x="670.0" y="322.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Nitro hypervisor</text></g>
-<g class="st s3"><line x1="608" y1="274" x2="860" y2="274" stroke="#1f4e9c" stroke-width="3" stroke-dasharray="7 5"/></g>
+<g class="st s3"><rect x="612.0" y="110.0" width="244.0" height="62.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
+<g class="st s3"><use href="#i-code" x="627.0" y="124.0" width="34" height="34"/></g>
+<g class="st s3"><text x="670.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Pod with isolated-sandbox</text></g>
+<g class="st s3"><path d="M734.0 177.0 L734.0 190.5" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
+<g class="st s3"><rect x="612.0" y="196.0" width="244.0" height="62.0" rx="10" fill="#eef5fc" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
+<g class="st s3"><use href="#i-server" x="627.0" y="210.0" width="34" height="34"/></g>
+<g class="st s3"><text x="670.0" y="232.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Own guest kernel</text></g>
+<g class="st s3"><path d="M734.0 263.0 L734.0 276.5" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
+<g class="st s3"><rect x="612.0" y="282.0" width="244.0" height="62.0" rx="10" fill="#eceff3" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
+<g class="st s3"><use href="#i-chip" x="627.0" y="296.0" width="34" height="34"/></g>
+<g class="st s3"><text x="670.0" y="318.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Nitro hypervisor</text></g>
+<g class="st s3"><line x1="608" y1="270" x2="860" y2="270" stroke="#1f4e9c" stroke-width="3" stroke-dasharray="7 5"/></g>
 <g class="st s3"><text x="734.0" y="384.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">one RuntimeClass field</text></g>
 <g class="st s4"><rect x="888.0" y="54.0" width="272.0" height="352.0" rx="14" fill="#f7f9fb" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
 <g class="st s4"><text x="1024.0" y="88.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">AgentCore session</text></g>
-<g class="st s4"><rect x="902.0" y="110.0" width="244.0" height="70.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
-<g class="st s4"><use href="#i-code" x="917.0" y="128.0" width="34" height="34"/></g>
-<g class="st s4"><text x="960.0" y="150.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Agent or Code Interpreter</text></g>
-<g class="st s4"><path d="M1024.0 181.0 L1024.0 195.0" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
-<g class="st s4"><rect x="902.0" y="196.0" width="244.0" height="70.0" rx="10" fill="#eef5fc" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
-<g class="st s4"><use href="#i-server" x="917.0" y="214.0" width="34" height="34"/></g>
-<g class="st s4"><text x="960.0" y="236.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Guest kernel per session</text></g>
-<g class="st s4"><path d="M1024.0 267.0 L1024.0 281.0" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
-<g class="st s4"><rect x="902.0" y="282.0" width="244.0" height="70.0" rx="10" fill="#eceff3" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
-<g class="st s4"><use href="#i-chip" x="917.0" y="300.0" width="34" height="34"/></g>
-<g class="st s4"><text x="960.0" y="322.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Firecracker microVM</text></g>
-<g class="st s4"><line x1="898" y1="274" x2="1150" y2="274" stroke="#2e7d32" stroke-width="3" stroke-dasharray="7 5"/></g>
+<g class="st s4"><rect x="902.0" y="110.0" width="244.0" height="62.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
+<g class="st s4"><use href="#i-code" x="917.0" y="124.0" width="34" height="34"/></g>
+<g class="st s4"><text x="960.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Agent or Code Interpreter</text></g>
+<g class="st s4"><path d="M1024.0 177.0 L1024.0 190.5" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
+<g class="st s4"><rect x="902.0" y="196.0" width="244.0" height="62.0" rx="10" fill="#eef5fc" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
+<g class="st s4"><use href="#i-server" x="917.0" y="210.0" width="34" height="34"/></g>
+<g class="st s4"><text x="960.0" y="232.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Guest kernel per session</text></g>
+<g class="st s4"><path d="M1024.0 263.0 L1024.0 276.5" fill="none" stroke="#52606d" stroke-width="1.6" marker-end="url(#a-52606d)" stroke-linejoin="round"/></g>
+<g class="st s4"><rect x="902.0" y="282.0" width="244.0" height="62.0" rx="10" fill="#eceff3" fill-opacity="1" stroke="#c7d3e3" stroke-width="1.4"/></g>
+<g class="st s4"><use href="#i-chip" x="917.0" y="296.0" width="34" height="34"/></g>
+<g class="st s4"><text x="960.0" y="318.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">Firecracker microVM</text></g>
+<g class="st s4"><line x1="898" y1="270" x2="1150" y2="270" stroke="#2e7d32" stroke-width="3" stroke-dasharray="7 5"/></g>
 <g class="st s4"><text x="1024.0" y="384.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="middle">AWS runs and wipes it</text></g>
 <g class="st s5"><rect x="18" y="424" width="1144" height="120" rx="14" fill="#f4f0fa" stroke="#6a3d9a" stroke-width="2"/><text x="32.0" y="446.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#6a3d9a" font-weight="bold" text-anchor="start">Trade-offs to check</text></g>
 <g class="st s5"><use href="#i-clock" x="47.0" y="475.0" width="38" height="38"/></g>

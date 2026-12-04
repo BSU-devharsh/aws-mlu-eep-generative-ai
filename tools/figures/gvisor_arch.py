@@ -3,7 +3,8 @@ import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
 
-# Inside gVisor: runsc, the Sentry, the platform, the Gofer with LISAFS and directfs, seccomp, Falco, and Copy Fail.
+# Inside gVisor: runsc, the Sentry, the platform, the Gofer with LISAFS and directfs, seccomp on both processes,
+# runtime monitoring with Falco, what changed since the early diagrams, and why Copy Fail could not run.
 # One drawing, two label sets: the cybersecurity book (ch17) and the Bedrock book (bk).
 
 LABELS = {
@@ -52,36 +53,36 @@ def draw(name):
     p.badge(1, 490, 58, step=1, color=BLUE)
     # sandbox zone
     p.zone(200, 168, 520, 250, "Sandbox", "#7b8794", "#f8f9fa", step=2, dash=True)
-    box(p, 220, 206, 170, 96, "Application", ["untrusted code", "makes system calls"], INK, "#ffffff", 2, icon="code")
+    box(p, 220, 206, 170, 90, "Application", ["untrusted code", "makes system calls"], INK, "#ffffff", 2, icon="code")
     box(p, 220, 320, 170, 82, "Platform", ["systrap by default,", "KVM on bare metal"], ORANGE, "#fff7ef", 2)
-    p.arrow([(305, 302), (305, 318)], None, ORANGE, step=2, width=2.2)
+    p.arrow([(305, 296), (305, 320)], None, ORANGE, step=2, width=2.2)
     p.arrow([(392, 360), (432, 300)], "trap", ORANGE, step=2, size=12, width=2.2, label_dy=-6, label_dx=-6)
     p.badge(2, 380, 206, step=2, color=ORANGE)
-    box(p, 436, 206, 266, 196, "Sentry", ["Linux system calls, written in Go",
+    box(p, 436, 206, 254, 196, "Sentry", ["Linux system calls, written in Go",
                                           "own network stack (netstack)", "own file layer (VFS)",
                                           "user, mount, and network namespaces", "empty mount view, no host paths",
                                           "opens files only via donated FDs"], GREEN, "#e7f4e8", 3)
-    p.badge(3, 692, 206, step=3, color=GREEN)
+    p.badge(3, 680, 206, step=3, color=GREEN)
     p.arrow([(305, 146), (305, 200)], None, BLUE, step=1, width=2.0, dash=True)
     # gofer
     box(p, 774, 206, 250, 140, "Gofer", ["separate process outside the sandbox", "owns the container file system",
                                          "validates every request"], PURPLE, "#f3eefa", 4, icon="database")
-    p.arrow([(704, 240), (770, 240)], "LISAFS", PURPLE, step=4, size=12, width=2.2, both=True, label_dy=-8)
-    p.arrow([(770, 310), (704, 310)], "mount FDs", PURPLE, step=4, size=12, width=2.2, label_dy=-8)
+    p.arrow([(694, 240), (770, 240)], "LISAFS", PURPLE, step=4, size=12, width=2.2, both=True, label_dy=-8)
+    p.arrow([(770, 310), (694, 310)], "mount FDs", PURPLE, step=4, size=12, width=2.2, label_dy=-8)
     p.text(737, 336, "(directfs)", 12, PURPLE, "bold", step=4)
     p.badge(4, 1014, 206, step=4, color=PURPLE)
         # seccomp and host kernel
-    p.rect(470, 432, 200, 42, "#fdeeee", RED, 2, rx=8, step=3)
-    p.text(570, 459, "seccomp: strict", 13.5, RED, "bold", step=3)
-    p.rect(800, 432, 200, 42, "#fdeeee", RED, 2, rx=8, step=4)
-    p.text(900, 459, "seccomp: file calls", 13.5, RED, "bold", step=4)
-    p.arrow([(570, 404), (570, 428)], None, INK, step=3, width=2.2)
-    p.arrow([(570, 476), (570, 496)], None, INK, step=3, width=2.2)
-    p.arrow([(900, 348), (900, 428)], None, INK, step=4, width=2.2)
-    p.arrow([(900, 476), (900, 496)], None, INK, step=4, width=2.2)
-    p.rect(200, 500, 960, 44, "#f1f3f5", "#9aa5b1", 2, rx=8, step=3)
-    p.icon("chip", 232, 522, 28, step=3)
-    p.text(680, 528, "Host Linux kernel: reached by a few filtered calls, never by the application directly", 14, INK, "bold", step=3)
+    p.rect(470, 438, 200, 42, "#fdeeee", RED, 2, rx=8, step=3)
+    p.text(570, 465, "seccomp: strict", 13.5, RED, "bold", step=3)
+    p.rect(800, 438, 200, 42, "#fdeeee", RED, 2, rx=8, step=4)
+    p.text(900, 465, "seccomp: file calls", 13.5, RED, "bold", step=4)
+    p.arrow([(570, 404), (570, 434)], None, INK, step=3, width=2.2)
+    p.arrow([(570, 482), (570, 502)], None, INK, step=3, width=2.2)
+    p.arrow([(900, 348), (900, 434)], None, INK, step=4, width=2.2)
+    p.arrow([(900, 482), (900, 502)], None, INK, step=4, width=2.2)
+    p.rect(200, 506, 960, 44, "#f1f3f5", "#9aa5b1", 2, rx=8, step=3)
+    p.icon("chip", 232, 528, 28, step=3)
+    p.text(680, 534, "Host Linux kernel: reached by a few filtered calls, never by the application directly", 14, INK, "bold", step=3)
     # 5 runtime monitoring
     p.icon("eye", 1100, 236, 44, step=5)
     p.text(1100, 282, "Falco", 13.5, INK, "bold", step=5)

@@ -47,17 +47,15 @@
 <rect width="1180" height="470" fill="#ffffff"/>
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">One chatbot turn with a response cache, conversation memory, and prompt caching</text>
 <g class="st s1"><use href="#i-user" x="42.0" y="122.0" width="56" height="56"/><text x="70.0" y="193.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">User</text><text x="70.0" y="209.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">new message</text></g>
-<g class="st s1"><path d="M102.0 150.0 L196.0 150.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
-<g class="st s1"><circle cx="30" cy="100" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="30.0" y="104.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s1"><path d="M102.0 150.0 L194.0 150.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s2"><rect x="200.0" y="104.0" width="230.0" height="92.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2.2"/></g>
 <g class="st s2"><rect x="200.0" y="104.0" width="8.0" height="92.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
 <g class="st s2"><use href="#i-memory" x="222.0" y="130.0" width="40" height="40"/></g>
 <g class="st s2"><text x="274.0" y="137.8" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#d9822b" font-weight="bold" text-anchor="start">Response cache</text></g>
 <g class="st s2"><text x="274.0" y="157.8" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">same question asked</text></g>
 <g class="st s2"><text x="274.0" y="174.8" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">before? check here</text></g>
-<g class="st s2"><circle cx="410" cy="104" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="410.0" y="108.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
-<g class="st s2"><path d="M316.0 104.0 L316.0 74.0 L70.0 74.0 L70.0 116.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/><text x="187.0" y="66.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle">hit: return the cached answer</text></g>
-<g class="st s3"><path d="M316.0 196.0 L316.0 252.0" fill="none" stroke="#c0392b" stroke-width="2.2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M316.0 98.5 L316.0 74.0 L70.0 74.0 L70.0 116.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/><text data-al="1" x="187.0" y="66.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">hit: return the cached answer</text></g>
+<g class="st s3"><path d="M316.0 201.5 L316.0 250.0" fill="none" stroke="#c0392b" stroke-width="2.2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
 <g class="st s3"><text x="328.0" y="230.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">miss</text></g>
 <g class="st s3"><rect x="150.0" y="256.0" width="420.0" height="170.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
 <g class="st s3"><text x="170.0" y="282.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">Prompt</text></g>
@@ -70,19 +68,21 @@
 <g class="st s3"><rect x="170.0" y="380.0" width="380.0" height="34.0" rx="5" fill="#e6f4e6" fill-opacity="1" stroke="#e6f4e6" stroke-width="1"/></g>
 <g class="st s3"><text x="182.0" y="402.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">New user message</text></g>
 <g class="st s3"><text x="540.0" y="402.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="end">changes every turn</text></g>
-<g class="st s3"><circle cx="140" cy="246" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="140.0" y="250.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
-<g class="st s4"><path d="M570.0 340.0 L694.0 340.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s4"><path d="M575.5 340.0 L693.5 340.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s4"><use href="#i-cloud" x="693.0" y="297.0" width="66" height="66"/><text x="726.0" y="378.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Bedrock</text><text x="726.0" y="394.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">Converse API</text></g>
 <g class="st s4"><text x="726.0" y="270.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">reads the cached prefix</text></g>
 <g class="st s4"><text x="726.0" y="286.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">at a lower cost</text></g>
-<g class="st s4"><circle cx="680" cy="300" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="680.0" y="304.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
-<g class="st s5"><path d="M776.0 330.0 L856.0 330.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/><text x="816.0" y="322.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">reply</text></g>
+<g class="st s5"><path d="M776.0 330.0 L854.0 330.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/><text data-al="4" x="816.0" y="322.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">reply</text></g>
 <g class="st s5"><rect x="860.0" y="280.0" width="290.0" height="100.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2.2"/></g>
 <g class="st s5"><rect x="860.0" y="280.0" width="8.0" height="100.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
 <g class="st s5"><use href="#i-database" x="882.0" y="310.0" width="40" height="40"/></g>
 <g class="st s5"><text x="934.0" y="317.8" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#2e7d32" font-weight="bold" text-anchor="start">Write back</text></g>
 <g class="st s5"><text x="934.0" y="337.8" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">exchange into memory;</text></g>
 <g class="st s5"><text x="934.0" y="354.8" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">reply into the cache, with expiry</text></g>
+<g class="st s5"><path d="M1005.0 274.5 L1005.0 150.0 L436.0 150.0" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-dasharray="7 6" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s1"><circle cx="30" cy="100" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="30.0" y="104.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="410" cy="104" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="410.0" y="108.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="140" cy="246" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="140.0" y="250.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="680" cy="300" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="680.0" y="304.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
 <g class="st s5"><circle cx="1130" cy="280" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1130.0" y="284.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
-<g class="st s5"><path d="M1005.0 280.0 L1005.0 150.0 L434.0 150.0" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-dasharray="7 6" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
 </svg>

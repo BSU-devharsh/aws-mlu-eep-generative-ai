@@ -12,3 +12,10 @@ into view and adds a Replay button. Rendering a PNG needs `rsvg-convert`.
 
 Every build step carries a numbered badge, so the numbers run 1 to N with no gaps. When a script does not place a
 step's badge itself, `fig.py` adds one at save time beside the step's first box, label, or icon.
+
+Arrows keep clear of what they point at. At save time `clearance.py` pulls each arrow's ends back until they sit at
+least 4 px from any box, icon, badge, circle, or label, draws a thinner arrow where the gap is too short for a full
+head, and moves each arrow label off its own line and arrowhead. An end never retreats more than 40 px; a figure
+that needs more is a layout to fix, and `CLEARANCE_LOG=file` lists such arrows. Icons count at their drawn extent,
+from `icon_bounds.json`. A large shape that an arrow points into on purpose counts only at its outline, and a
+background band drawn with `rect(..., bg=True)` is no obstacle at all.

@@ -32,7 +32,7 @@ def draw(name):
         p.text(96, y + 22, h, 13.5, RED, "bold", anchor="start", step=1)
         p.text(96, y + 42, sub, 12, INK, anchor="start", step=1)
         p.arrow([(320, y + 30), (392, y + 30)], color=RED, step=1, width=2)
-        p.text(356, y + 18, verb, 11.5, MUTED, step=1)
+        p.text(356, y + 14, verb, 11.5, MUTED, step=1)
         p.icon(ic2, 428, y + 30, 38, step=1)
         p.text(428, y + 72, res, 12.5, INK, "bold", step=1)
         p.text(96, y + 64, note, 11.5, MUTED, anchor="start", step=1)

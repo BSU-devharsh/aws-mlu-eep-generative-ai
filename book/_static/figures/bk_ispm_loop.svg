@@ -78,37 +78,37 @@
 <g class="st s1"><text x="104.0" y="164.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Discover identities</text></g>
 <g class="st s1"><text x="104.0" y="190.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">IAM users and roles,</text></g>
 <g class="st s1"><text x="104.0" y="208.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">agent and tool identities</text></g>
-<g class="st s2"><path d="M192.0 144.0 L210.0 144.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M195.0 144.0 L206.5 144.0" fill="none" stroke="#1f2933" stroke-width="1.5" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s2"><rect x="212.0" y="52.0" width="172.0" height="184.0" rx="14" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
 <g class="st s2"><use href="#i-nodes" x="273.0" y="79.0" width="50" height="50"/></g>
 <g class="st s2"><text x="298.0" y="164.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Correlate a graph</text></g>
 <g class="st s2"><text x="298.0" y="190.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">trust policies, role</text></g>
 <g class="st s2"><text x="298.0" y="208.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">chains, effective access</text></g>
-<g class="st s3"><path d="M386.0 144.0 L404.0 144.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s3"><path d="M389.0 144.0 L400.5 144.0" fill="none" stroke="#1f2933" stroke-width="1.5" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s3"><rect x="406.0" y="52.0" width="172.0" height="184.0" rx="14" fill="#fff4e8" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
 <g class="st s3"><use href="#i-warning" x="467.0" y="79.0" width="50" height="50"/></g>
 <g class="st s3"><text x="492.0" y="164.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Find weak posture</text></g>
 <g class="st s3"><text x="492.0" y="190.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">unused roles and keys,</text></g>
 <g class="st s3"><text x="492.0" y="208.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">unused actions, no MFA</text></g>
-<g class="st s4"><path d="M580.0 144.0 L598.0 144.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s4"><path d="M583.0 144.0 L594.5 144.0" fill="none" stroke="#1f2933" stroke-width="1.5" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s4"><rect x="600.0" y="52.0" width="172.0" height="184.0" rx="14" fill="#fff4e8" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
 <g class="st s4"><use href="#i-attacker" x="661.0" y="79.0" width="50" height="50"/></g>
 <g class="st s4"><text x="686.0" y="164.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Rank by exposure</text></g>
 <g class="st s4"><text x="686.0" y="190.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">paths to models, data,</text></g>
 <g class="st s4"><text x="686.0" y="208.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">and stored OAuth tokens</text></g>
-<g class="st s5"><path d="M774.0 144.0 L792.0 144.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s5"><path d="M777.0 144.0 L788.5 144.0" fill="none" stroke="#1f2933" stroke-width="1.5" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s5"><rect x="794.0" y="52.0" width="172.0" height="184.0" rx="14" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
 <g class="st s5"><use href="#i-gear" x="855.0" y="79.0" width="50" height="50"/></g>
 <g class="st s5"><text x="880.0" y="164.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Fix with guardrails</text></g>
 <g class="st s5"><text x="880.0" y="190.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">automate only low-risk,</text></g>
 <g class="st s5"><text x="880.0" y="208.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">reversible hygiene</text></g>
-<g class="st s6"><path d="M968.0 144.0 L986.0 144.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s6"><path d="M971.0 144.0 L982.5 144.0" fill="none" stroke="#1f2933" stroke-width="1.5" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s6"><rect x="988.0" y="52.0" width="172.0" height="184.0" rx="14" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
 <g class="st s6"><use href="#i-check" x="1049.0" y="79.0" width="50" height="50"/></g>
 <g class="st s6"><text x="1074.0" y="164.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Verify and repeat</text></g>
 <g class="st s6"><text x="1074.0" y="190.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">confirm nothing broke,</text></g>
 <g class="st s6"><text x="1074.0" y="208.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">then scan again</text></g>
-<g class="st s6"><path d="M1074.0 238.0 L1074.0 258.0 L104.0 258.0 L104.0 240.0" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-dasharray="7 6" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s6"><path d="M1074.0 241.5 L1074.0 258.0 L104.0 258.0 L104.0 242.0" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-dasharray="7 6" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
 <g class="st s6"><text x="589.0" y="252.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="middle">repeat continuously, not once a quarter</text></g>
 <g class="st s7"><rect x="18" y="284" width="1144" height="230" rx="14" fill="#f6f7f9" stroke="#1f2933" stroke-width="2"/><text x="32.0" y="306.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="start">Where ISPM fits among related tools</text></g>
 <g class="st s7"><rect x="38.0" y="324.0" width="262.0" height="172.0" rx="12" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.5"/></g>

@@ -169,7 +169,7 @@
 <g class="st s4"><path d="M730.0 556.0 L764.0 556.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s4"><path d="M845.0 581.0 L845.0 596.5" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s4"><rect x="760.0" y="602.0" width="170" height="32" rx="6" fill="#fff8e1" stroke="#d9a400" stroke-width="1.6" filter="url(#f-drop)"/><text x="845.0" y="622.4" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">pad F_k(r)</text></g>
-<g class="st s4"><path d="M845.0 639.0 L845.0 652.0" fill="none" stroke="#1f2933" stroke-width="1.3" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s4"><path d="M845.0 639.0 L845.0 651.5" fill="none" stroke="#1f2933" stroke-width="1.5" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s4"><circle cx="845" cy="678" r="21" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/></g>
 <g class="st s4"><text x="845.0" y="683.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">XOR</text></g>
 <g class="st s4"><path d="M640.0 678.0 L818.0 678.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/><text data-al="20" x="731.0" y="668.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">plaintext m</text></g>

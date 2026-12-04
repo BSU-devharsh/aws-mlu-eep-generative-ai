@@ -42,7 +42,9 @@ q.arrow([(144, 170), (286, 170)], None, BLUE, step=2, width=2.4); q.arrow([(374,
 q.arrow([(374, 185), (516, 290)], None, BLUE, step=4, width=2.4); q.arrow([(604, 300), (756, 300)], None, BLUE, step=5, width=2.4)
 q.icon("server", 1010, 300, 70, "Deploy", "signed artifacts only", step=6); q.arrow([(844, 300), (966, 300)], None, GREEN, step=6, width=2.4); q.badge(6, 970, 250, step=6, color=GREEN)
 q.icon("attacker", 1000, 110, 50, step=7); q.icon("document", 940, 110, 40, step=7); q.text(970, 160, "a hub quantization nobody verified", 12, RED, "bold", step=7)
-q.arrow([(960, 170), (1000, 262)], None, RED, step=7, dash=True); q.icon("cross", 985, 220, 22, step=7); q.badge(7, 1050, 80, step=7, color=RED)
+# the unverified path stops at the cross and leaves it again, so the line never runs under the icon
+q.raw(f'<line x1="960" y1="170" x2="976" y2="206.2" stroke="{RED}" stroke-width="2.2" stroke-dasharray="7 6"/>', step=7)
+q.arrow([(988, 233.8), (1000, 262)], None, RED, step=7, dash=True); q.icon("cross", 982, 220, 22, step=7); q.badge(7, 1050, 80, step=7, color=RED)
 q.text(550, 470, "The lab's signature does not cover quantized files someone else made, so rebuild and sign them yourself.", 13, MUTED, italic=True, step=7)
 q.save(OUT + "bk_quantized_pipeline")
 

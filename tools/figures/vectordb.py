@@ -52,10 +52,13 @@ def draw(name):
     p.text(626, 80, "HNSW: express lanes on top, every vector at the bottom", 15, INK, "bold", anchor="start")
     layers = {2: [740, 990], 1: [720, 810, 900, 990, 1080], 0: [715, 760, 805, 850, 895, 945, 990, 1035, 1080, 1125]}
     ys = {2: 120, 1: 180, 0: 240}
+    on_path = {(2, 740, 990), (1, 990, 1080), (0, 1035, 1080)}
     for l, xs in layers.items():
-        p.rect(700, ys[l] - 18, 444, 36, "#f4f6f8", "#c3cad3", 1, rx=8, step=3)
+        p.rect(700, ys[l] - 18, 444, 36, "#f4f6f8", "#c3cad3", 1, rx=8, step=3, bg=True)   # a lane: arrows cross it
         p.text(690, ys[l] + 4, f"layer {l}", 11.5, MUTED, anchor="end", step=3)
         for a, b in zip(xs, xs[1:]):
+            if (l, a, b) in on_path:     # the red search path draws this edge itself
+                continue
             p.poly([(a, ys[l]), (b, ys[l])], "none", "#9aa5b1", 1.4, step=3)
         for x in xs:
             p.circle(x, ys[l], 7, "#c8d8ee", "#4a6fa5", 1.6, step=3)
@@ -63,7 +66,7 @@ def draw(name):
     p.arrow([(990, 128), (990, 172)], None, RED, step=3)
     p.arrow([(998, 180), (1072, 180)], None, RED, step=3)
     p.arrow([(1080, 188), (1080, 232)], None, RED, step=3)
-    p.arrow([(1080, 248), (1080, 262), (1035, 262), (1035, 250)], None, RED, step=3)
+    p.arrow([(1072, 240), (1044, 240)], None, RED, step=3)
     p.circle(1035, 240, 9, "#fdecea", RED, 2.4, step=3)
     p.text(1035, 290, "nearest", 12, RED, "bold", step=3)
     p.text(630, 312, "Demo, 4,000 vectors: ef 10 gives recall 0.90 with 117 distances;", 12.5, INK, anchor="start",

@@ -67,9 +67,9 @@
 <g class="st s1"><text x="145.0" y="263.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">MLP: gate, up, down</text></g>
 <g class="st s1"><rect x="40.0" y="302.0" width="210.0" height="44.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#9aa5b1" stroke-width="1.6"/></g>
 <g class="st s1"><text x="145.0" y="329.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">next layer</text></g>
-<g class="st s1"><path d="M145.0 148.0 L145.0 170.0" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
-<g class="st s1"><path d="M145.0 214.0 L145.0 236.0" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
-<g class="st s1"><path d="M145.0 280.0 L145.0 302.0" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s1"><path d="M145.0 153.0 L145.0 164.5" fill="none" stroke="#1f2933" stroke-width="1.5" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s1"><path d="M145.0 219.0 L145.0 230.5" fill="none" stroke="#1f2933" stroke-width="1.5" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s1"><path d="M145.0 285.0 L145.0 296.5" fill="none" stroke="#1f2933" stroke-width="1.5" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s1"><circle cx="256" cy="126" r="6" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="1"/></g>
 <g class="st s1"><polyline points="262,126 276,126 276,112 284,112" fill="none" stroke="#6a3d9a" stroke-width="1.6"/></g>
 <g class="st s1"><text x="290.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#6a3d9a" font-weight="bold" text-anchor="start">prompt tuning</text></g>

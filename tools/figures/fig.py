@@ -105,7 +105,8 @@ class Fig:
         for (a, b), L in zip(segs0, L0):
             if acc0 + L >= half:
                 t = (half - acc0) / L if L else 0
-                self._anchor(step, "mid", a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, color); break
+                nx, ny = ((b[1] - a[1]) / L, -(b[0] - a[0]) / L) if L else (0.0, -1.0)   # unit normal: up or right
+                self._anchor(step, "mid", a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, color, nx, ny); break
             acc0 += L
         cid = color.strip("#")
         idx = len(self._arrow_specs)
@@ -203,6 +204,38 @@ class Fig:
                                               f'<text data-al="{i}" x="{nx:.1f}" y="{ny + k*(size+2):.1f}"', 1)
         return out
 
+    def _beside(self, mx, my, nx, ny, off=20.0):
+        """A badge for a step drawn only as an arrow: beside the arrow's midpoint, on the side with less in the way."""
+        sides = [(mx + nx * off, my + ny * off), (mx - nx * off, my - ny * off)]
+        return min(sides, key=lambda c: self._badge_hits(*c))
+
+    def _badge_hits(self, cx, cy):
+        """How many drawn things a badge at (cx, cy) would touch: boxes, icons, circles, labels, lines, arrows."""
+        r = 15.0; n = 0
+        def box(x0, y0, x1, y1):
+            inter = x0 < cx + r and x1 > cx - r and y0 < cy + r and y1 > cy - r
+            inside = x0 <= cx - r and x1 >= cx + r and y0 <= cy - r and y1 >= cy + r
+            return inter and not inside
+        for e in self.elems:
+            k = e[0]
+            if k in ("box", "rect"):
+                n += box(e[1], e[2], e[1] + e[3], e[2] + e[4])
+            elif k == "icon":
+                h = e[3] * 0.4; n += box(e[1] - h, e[2] - h, e[1] + h, e[2] + h)
+            elif k == "circ":
+                n += math.dist((cx, cy), (e[1], e[2])) < r + e[3] / 1.5
+            elif k == "text":
+                _, x, y, size, anchor, t, weight, _c = e
+                w = text_width(t, size, weight == "bold")
+                left = {"start": x, "middle": x - w / 2, "end": x - w}[anchor]
+                n += box(left, y - size * 0.8, left + w, y + size * 0.25)
+            elif k == "line":
+                n += any(clearance._seg_dist((cx, cy), tuple(p), tuple(q)) < r for p, q in zip(e[1], e[1][1:]))
+        for a in self.arrows:
+            n += any(clearance._seg_dist((cx, cy), tuple(p), tuple(q)) < r for p, q in zip(a["pts"], a["pts"][1:]))
+        n += not (14 <= cx <= self.w - 14 and 14 <= cy <= self.h - 14)
+        return n
+
     def _fill_badges(self):
         for st in sorted(self.steps - self.badged):
             a = self.anchors.get(st, [])
@@ -215,7 +248,7 @@ class Fig:
             if pick[0] in ("box", "rect"):
                 bx, by = pick[1] + 2, pick[2] + 2
             elif pick[0] == "mid":
-                bx, by = pick[1], pick[2]
+                bx, by = self._beside(pick[1], pick[2], *(pick[4:6] if len(pick) > 5 else (0.0, -1.0)))
                 if pick[3] in (RED, GREEN, ORANGE, PURPLE): col = pick[3]
             elif pick[0] in ("icon", "circ"):
                 bx, by = pick[1] - pick[3] / 2 + 4, pick[2] - pick[3] / 2 + 4
@@ -234,6 +267,9 @@ class Fig:
                     import os
                     if os.environ.get("BADGE_LOG"): open(os.environ["BADGE_LOG"], "a").write(f"{self.title}|{st}\n")
                 if color in (RED, GREEN, ORANGE, PURPLE): col = color
+                if self._badge_hits(bx, by):
+                    alts = [(bx, by), (left + w + 17, y - size * 0.36), (left - 17, y - size - 14), (left + w + 17, y - size - 14)]
+                    bx, by = min(alts, key=lambda c: self._badge_hits(*c))   # first spot wins ties
             self.badge(st, round(bx, 1), round(by, 1), step=st, color=col)
 
     def save(self, path_no_ext, png_width=None):
@@ -280,9 +316,11 @@ def _circle(self, cx, cy, r, fill="none", stroke=INK, width=2, step=None, opacit
     self._add(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}" fill-opacity="{opacity}" stroke="{stroke}" stroke-width="{width}"/>', step)
 Fig.circle = _circle
 
-def _rect(self, x, y, w, h, fill="none", stroke=INK, width=1.5, rx=4, step=None, opacity=1, dash=False):
+def _rect(self, x, y, w, h, fill="none", stroke=INK, width=1.5, rx=4, step=None, opacity=1, dash=False, bg=False):
+    """bg=True marks a background band (a lane, a row stripe) that arrows may cross and end on: it is no obstacle."""
     self._anchor(step, "rect", x, y, w, h)
     d = ' stroke-dasharray="6 4"' if dash else ""
+    d += ' data-bg="1"' if bg else ""
     self._add(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" fill-opacity="{opacity}" '
               f'stroke="{stroke}" stroke-width="{width}"{d}/>', step)
 Fig.rect = _rect

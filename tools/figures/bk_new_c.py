@@ -44,12 +44,13 @@ st = [("Reason", "plan the next step", "search", BLUE), ("Act", "call a tool", "
 for i, (name, sub, ic, col) in enumerate(st):
     ang = -90 + i * 120; a = math.radians(ang); x, y = cx + R * math.cos(a), cy + R * math.sin(a)
     r.circle(x, y, 50, "#ffffff", col, 3, step=i + 2); r.icon(ic, x, y - 2, 56, step=i + 2); r.badge(i + 2, x - 38, y - 38, step=i + 2, color=col)
-    left = math.cos(a) < -0.1 or ang == -90
+    left = math.cos(a) < -0.1
     tx = x + (-64 if left else 64); ta = "end" if left else "start"
     r.text(tx, y - 4, name, 17, col, "bold", ta, step=i + 2); r.text(tx, y + 16, sub, 13, INK, anchor=ta, step=i + 2)
-    a2, a3 = math.radians(ang + 22), math.radians(ang + 98)
-    r.arrow([(cx + R * math.cos(a2), cy + R * math.sin(a2)), (cx + R * math.cos(a3), cy + R * math.sin(a3))], None, col, step=i + 3, width=3)
-r.icon("user", 90, 120, 60, "Task", step=1); r.arrow([(130, 120), (330, 160)], None, INK, step=1); r.badge(1, 60, 80, step=1)
+    b = math.radians(ang + 120); nx, ny = cx + R * math.cos(b), cy + R * math.sin(b)   # the next node on the ring
+    L = math.hypot(nx - x, ny - y); ux, uy = (nx - x) / L, (ny - y) / L
+    r.arrow([(x + 54 * ux, y + 54 * uy), (nx - 54 * ux, ny - 54 * uy)], None, col, step=i + 3, width=3)
+r.icon("user", 90, 120, 60, "Task", step=1); r.arrow([(126, 120), (446, 120)], None, INK, step=1); r.badge(1, 60, 80, step=1)
 tools = [("database", "knowledge base"), ("checklist", "calculator"), ("cloud", "weather API"), ("search", "search")]
 for k, (ic, lab) in enumerate(tools): r.icon(ic, 880, 280 + k * 50, 30, step=3); r.text(860, 285 + k * 50, lab, 12, INK, "bold", "end", step=3)
 r.icon("check", 160, 440, 44, "Answer when done", step=5); r.arrow([(360, 400), (196, 436)], None, GREEN, step=5, width=2.4); r.badge(5, 120, 410, step=5, color=GREEN)

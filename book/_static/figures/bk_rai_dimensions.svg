@@ -95,54 +95,54 @@
 <g class="st s1"><text x="535.0" y="91.5" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">Controllability</text></g>
 <g class="st s1"><text x="535.0" y="111.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">monitor and steer</text></g>
 <g class="st s1"><text x="535.0" y="128.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">behavior</text></g>
-<g class="st s1"><circle cx="705.0" cy="58.0" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="705.0" y="62.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
 <g class="st s2"><rect x="748.9" y="115.4" width="262.0" height="92.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2.2"/></g>
 <g class="st s2"><rect x="748.9" y="115.4" width="8.0" height="92.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
 <g class="st s2"><use href="#i-lock" x="770.9" y="140.4" width="42" height="42"/></g>
 <g class="st s2"><text x="824.9" y="148.9" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">Privacy and security</text></g>
 <g class="st s2"><text x="824.9" y="168.9" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">protect data</text></g>
 <g class="st s2"><text x="824.9" y="185.9" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">and models</text></g>
-<g class="st s2"><circle cx="994.9137802864846" cy="115.4070708874367" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="994.9" y="120.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
 <g class="st s3"><rect x="869.0" y="254.0" width="262.0" height="92.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2.2"/></g>
 <g class="st s3"><rect x="869.0" y="254.0" width="8.0" height="92.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
 <g class="st s3"><use href="#i-shield" x="891.0" y="279.0" width="42" height="42"/></g>
 <g class="st s3"><text x="945.0" y="287.5" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">Safety</text></g>
 <g class="st s3"><text x="945.0" y="307.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">prevent harmful output</text></g>
 <g class="st s3"><text x="945.0" y="324.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">and misuse</text></g>
-<g class="st s3"><circle cx="1115.0" cy="254.0" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1115.0" y="258.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
 <g class="st s4"><rect x="748.9" y="392.6" width="262.0" height="92.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2.2"/></g>
 <g class="st s4"><rect x="748.9" y="392.6" width="8.0" height="92.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
 <g class="st s4"><use href="#i-group" x="770.9" y="417.6" width="42" height="42"/></g>
 <g class="st s4"><text x="824.9" y="426.1" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">Fairness</text></g>
 <g class="st s4"><text x="824.9" y="446.1" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">weigh the impact</text></g>
 <g class="st s4"><text x="824.9" y="463.1" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">on every group</text></g>
-<g class="st s4"><circle cx="994.9137802864846" cy="392.5929291125633" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="994.9" y="397.2" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
 <g class="st s5"><rect x="459.0" y="450.0" width="262.0" height="92.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2.2"/></g>
 <g class="st s5"><rect x="459.0" y="450.0" width="8.0" height="92.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
 <g class="st s5"><use href="#i-check" x="481.0" y="475.0" width="42" height="42"/></g>
 <g class="st s5"><text x="535.0" y="483.5" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#d9822b" font-weight="bold" text-anchor="start">Veracity, robustness</text></g>
 <g class="st s5"><text x="535.0" y="503.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">correct output, even</text></g>
 <g class="st s5"><text x="535.0" y="520.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">on unexpected input</text></g>
-<g class="st s5"><circle cx="705.0" cy="450.0" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="705.0" y="454.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
 <g class="st s6"><rect x="169.1" y="392.6" width="262.0" height="92.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2.2"/></g>
 <g class="st s6"><rect x="169.1" y="392.6" width="8.0" height="92.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
 <g class="st s6"><use href="#i-search" x="191.1" y="417.6" width="42" height="42"/></g>
 <g class="st s6"><text x="245.1" y="426.1" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#d9822b" font-weight="bold" text-anchor="start">Explainability</text></g>
 <g class="st s6"><text x="245.1" y="446.1" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">understand and</text></g>
 <g class="st s6"><text x="245.1" y="463.1" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">evaluate outputs</text></g>
-<g class="st s6"><circle cx="415.08621971351556" cy="392.5929291125633" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="415.1" y="397.2" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
 <g class="st s7"><rect x="49.0" y="254.0" width="262.0" height="92.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#6a3d9a" stroke-width="2.2"/></g>
 <g class="st s7"><rect x="49.0" y="254.0" width="8.0" height="92.0" rx="4" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="1"/></g>
 <g class="st s7"><use href="#i-eye" x="71.0" y="279.0" width="42" height="42"/></g>
 <g class="st s7"><text x="125.0" y="287.5" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#6a3d9a" font-weight="bold" text-anchor="start">Transparency</text></g>
 <g class="st s7"><text x="125.0" y="307.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">let people make</text></g>
 <g class="st s7"><text x="125.0" y="324.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">informed choices</text></g>
-<g class="st s7"><circle cx="295.0" cy="254.0" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="295.0" y="258.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">7</text></g>
 <g class="st s8"><rect x="169.1" y="115.4" width="262.0" height="92.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#6a3d9a" stroke-width="2.2"/></g>
 <g class="st s8"><rect x="169.1" y="115.4" width="8.0" height="92.0" rx="4" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="1"/></g>
 <g class="st s8"><use href="#i-checklist" x="191.1" y="140.4" width="42" height="42"/></g>
 <g class="st s8"><text x="245.1" y="148.9" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#6a3d9a" font-weight="bold" text-anchor="start">Governance</text></g>
 <g class="st s8"><text x="245.1" y="168.9" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">best practices across</text></g>
 <g class="st s8"><text x="245.1" y="185.9" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">the supply chain</text></g>
+<g class="st s1"><circle cx="705.0" cy="58.0" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="705.0" y="62.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="994.9137802864846" cy="115.4070708874367" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="994.9" y="120.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="1115.0" cy="254.0" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1115.0" y="258.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="994.9137802864846" cy="392.5929291125633" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="994.9" y="397.2" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="705.0" cy="450.0" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="705.0" y="454.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="415.08621971351556" cy="392.5929291125633" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="415.1" y="397.2" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+<g class="st s7"><circle cx="295.0" cy="254.0" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="295.0" y="258.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">7</text></g>
 <g class="st s8"><circle cx="415.08621971351545" cy="115.4070708874367" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="415.1" y="120.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">8</text></g>
 </svg>

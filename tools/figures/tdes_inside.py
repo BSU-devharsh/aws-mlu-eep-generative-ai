@@ -58,7 +58,7 @@ def draw(name):
         p.arrow([(bx[i] + bw[i] + 2, 124), (bx[i + 1] - 4, 124)], None, INK, step=3)
     p.box(948, 160, 196, 40, blab[3], step=3, kind="ok", size=12.5, style="bold")
     p.arrow([(902, 146), (902, 180), (944, 180)], None, INK, step=3)
-    p.rect(622, 96, 208, 56, "none", PURPLE, 2, rx=8, step=3, dash=True)
+    p.rect(622, 96, 212, 56, "none", PURPLE, 2, rx=8, step=3, dash=True)
     p.text(729, 176, "the same key cancels out", 12.5, PURPLE, "bold", step=3)
     p.badge(3, 1146, 80, step=3, color=PURPLE)
     p.text(626, 236, "With K1 = K2 = K3, EDE is exactly single DES, so a Triple DES", 12.5, INK, anchor="start", step=3)

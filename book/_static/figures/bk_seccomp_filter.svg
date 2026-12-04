@@ -80,7 +80,7 @@
 <g class="st s1"><text x="136.0" y="224.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="normal" text-anchor="middle">attacker: unshare, mount</text></g>
 <g class="st s1"><text x="136.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">every call goes through</text></g>
 <g class="st s1"><text x="136.0" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">the filter first</text></g>
-<g class="st s2"><path d="M256.0 170.0 L290.0 170.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M259.5 170.0 L286.0 170.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
 <g class="st s2"><rect x="292.0" y="52.0" width="270.0" height="236.0" rx="14" fill="#fff4e8" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
 <g class="st s2"><use href="#i-shield" x="399.0" y="82.0" width="56" height="56"/></g>
 <g class="st s2"><text x="427.0" y="176.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">seccomp filter (BPF)</text></g>
@@ -88,13 +88,13 @@
 <g class="st s2"><text x="427.0" y="222.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">and raw argument values</text></g>
 <g class="st s2"><text x="427.0" y="248.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#d9822b" font-weight="bold" text-anchor="middle">cannot follow pointers,</text></g>
 <g class="st s2"><text x="427.0" y="266.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#d9822b" font-weight="bold" text-anchor="middle">so it never sees a path</text></g>
-<g class="st s3"><path d="M564.0 122.0 L600.0 108.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s3"><path d="M567.7 120.6 L596.3 109.4" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
 <g class="st s3"><rect x="602.0" y="52.0" width="300.0" height="108.0" rx="12" fill="#edf7ee" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
 <g class="st s3"><use href="#i-server" x="623.0" y="83.0" width="46" height="46"/></g>
 <g class="st s3"><text x="680.0" y="96.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">Allowed: runs in the kernel</text></g>
 <g class="st s3"><text x="680.0" y="118.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">read, futex, sendto, and</text></g>
 <g class="st s3"><text x="680.0" y="136.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">thread-only clone calls</text></g>
-<g class="st s4"><path d="M564.0 218.0 L600.0 232.0" fill="none" stroke="#c0392b" stroke-width="2.2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
+<g class="st s4"><path d="M567.7 219.4 L596.3 230.6" fill="none" stroke="#c0392b" stroke-width="2.2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
 <g class="st s4"><rect x="602.0" y="180.0" width="300.0" height="108.0" rx="12" fill="#fdeeee" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
 <g class="st s4"><use href="#i-cross" x="626.0" y="214.0" width="40" height="40"/></g>
 <g class="st s4"><text x="680.0" y="224.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">Denied: error or kill</text></g>

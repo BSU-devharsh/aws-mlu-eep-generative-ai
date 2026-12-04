@@ -32,14 +32,14 @@ def draw(name):
               ("hourglass", "On the loop", "agent acts; person", "watches: a switch", ORANGE),
               ("robot", "Out of loop", "agent acts within", "preset limits", RED)]
     for i, (ic, h, a, b, col) in enumerate(stages):
-        x = 40 + i * 130
-        p.rect(x, 158, 120, 150, "#ffffff", col, 1.5, rx=8, step=1)
-        p.icon(ic, x + 60, 192, 40, step=1)
-        p.text(x + 60, 238, h, 13, col, "bold", step=1)
-        p.text(x + 60, 260, a, 12, INK, step=1)
-        p.text(x + 60, 278, b, 12, INK, step=1)
+        x = 40 + i * 134                  # 112-wide cards with 22 px between them, room for each arrow
+        p.rect(x, 158, 112, 150, "#ffffff", col, 1.5, rx=8, step=1)
+        p.icon(ic, x + 56, 192, 40, step=1)
+        p.text(x + 56, 238, h, 13, col, "bold", step=1)
+        p.text(x + 56, 260, a, 12, INK, step=1)
+        p.text(x + 56, 278, b, 12, INK, step=1)
         if i < 3:
-            p.arrow([(x + 120, 233), (x + 130, 233)], color=MUTED, step=1, width=1.5)
+            p.arrow([(x + 113, 233), (x + 133, 233)], color=MUTED, step=1, width=1.5)
     p.text(298, 332, "authority grows with evidence; any stage can step back", 12, MUTED, step=1)
     p.text(36, 366, "Over the loop is not a standard term: IPU and EU guidelines", 12.5, INK, anchor="start", step=1)
     p.text(36, 386, "call the governance level human in command.", 12.5, INK, anchor="start", step=1)

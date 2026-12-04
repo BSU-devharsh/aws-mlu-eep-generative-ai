@@ -58,39 +58,39 @@
 <rect width="1180" height="460" fill="#ffffff"/>
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">A multimodal LLM keeps a language model at its core and adds encoders for other inputs</text>
 <g class="st s1"><use href="#i-camera" x="55.0" y="105.0" width="50" height="50"/><text x="80.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Image</text></g>
-<g class="st s1"><path d="M110.0 130.0 L166.0 130.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s1"><path d="M110.0 130.0 L164.0 130.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
 <g class="st s1"><rect x="170.0" y="104.0" width="170" height="52" rx="6" fill="url(#g-box)" stroke="#4a6fa5" stroke-width="1.6" filter="url(#f-drop)"/><text x="255.0" y="134.9" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Vision encoder</text></g>
-<g class="st s2"><path d="M340.0 130.0 L396.0 130.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M345.5 130.0 L394.0 130.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
 <g class="st s2"><rect x="400.0" y="108.0" width="120" height="44" rx="6" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.6" filter="url(#f-drop)"/><text x="460.0" y="134.9" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Adapter</text></g>
-<g class="st s2"><path d="M520.0 130.0 L642.0 190.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M525.8 132.9 L640.2 189.1" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
 <g class="st s1"><use href="#i-videocall" x="55.0" y="205.0" width="50" height="50"/><text x="80.0" y="270.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Video</text></g>
-<g class="st s1"><path d="M110.0 230.0 L166.0 230.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s1"><path d="M110.0 230.0 L164.0 230.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
 <g class="st s1"><rect x="170.0" y="204.0" width="170" height="52" rx="6" fill="url(#g-box)" stroke="#4a6fa5" stroke-width="1.6" filter="url(#f-drop)"/><text x="255.0" y="234.9" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Video encoder</text></g>
-<g class="st s2"><path d="M340.0 230.0 L396.0 230.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M345.5 230.0 L394.0 230.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
 <g class="st s2"><rect x="400.0" y="208.0" width="120" height="44" rx="6" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.6" filter="url(#f-drop)"/><text x="460.0" y="234.9" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Adapter</text></g>
-<g class="st s2"><path d="M520.0 230.0 L642.0 230.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M525.5 230.0 L640.0 230.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
 <g class="st s1"><use href="#i-headset" x="55.0" y="305.0" width="50" height="50"/><text x="80.0" y="370.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Audio</text></g>
-<g class="st s1"><path d="M110.0 330.0 L166.0 330.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s1"><path d="M110.0 330.0 L164.0 330.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
 <g class="st s1"><rect x="170.0" y="304.0" width="170" height="52" rx="6" fill="url(#g-box)" stroke="#4a6fa5" stroke-width="1.6" filter="url(#f-drop)"/><text x="255.0" y="334.9" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Audio encoder</text></g>
-<g class="st s2"><path d="M340.0 330.0 L396.0 330.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M345.5 330.0 L394.0 330.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
 <g class="st s2"><rect x="400.0" y="308.0" width="120" height="44" rx="6" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.6" filter="url(#f-drop)"/><text x="460.0" y="334.9" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">Adapter</text></g>
-<g class="st s2"><path d="M520.0 330.0 L642.0 270.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
-<g class="st s1"><circle cx="40" cy="82" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="40.0" y="86.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
-<g class="st s2"><circle cx="392" cy="82" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="392.0" y="86.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s2"><path d="M525.8 327.1 L640.2 270.9" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
 <g class="st s3"><use href="#i-document" x="58.0" y="392.0" width="44" height="44"/></g>
 <g class="st s3"><text x="108.0" y="418.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Text prompt, split into tokens</text></g>
-<g class="st s3"><path d="M318.0 414.0 L700.0 414.0 L700.0 324.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
-<g class="st s3"><circle cx="300" cy="386" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="300.0" y="390.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s3"><path d="M318.0 414.0 L700.0 414.0 L700.0 330.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
 <g class="st s4"><rect x="646.0" y="136.0" width="220.0" height="188.0" rx="12" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2.4"/></g>
 <g class="st s4"><use href="#i-robot" x="725.0" y="165.0" width="62" height="62"/></g>
 <g class="st s4"><text x="756.0" y="262.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1f4e9c" font-weight="bold" text-anchor="middle">Language model</text></g>
 <g class="st s4"><text x="756.0" y="284.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="middle">attends over shared</text></g>
 <g class="st s4"><text x="756.0" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="middle">embeddings</text></g>
-<g class="st s4"><circle cx="656" cy="146" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="656.0" y="150.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
-<g class="st s5"><path d="M866.0 230.0 L952.0 230.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s5"><path d="M871.5 230.0 L950.0 230.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
 <g class="st s5"><rect x="956.0" y="180.0" width="200.0" height="100.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
 <g class="st s5"><text x="1056.0" y="210.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="middle">Text answer</text></g>
 <g class="st s5"><text x="1056.0" y="236.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="middle">describes, reads, or</text></g>
 <g class="st s5"><text x="1056.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="middle">reasons about the input</text></g>
+<g class="st s1"><circle cx="40" cy="82" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="40.0" y="86.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="392" cy="82" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="392.0" y="86.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="300" cy="386" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="300.0" y="390.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="656" cy="146" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="656.0" y="150.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
 <g class="st s5"><circle cx="966" cy="170" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="966.0" y="174.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
 </svg>
