@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 660" width="1180" height="660" role="img" aria-labelledby="t d"><title id="t">Demangling C++ symbols: what a deterministic tool reads in a mangled name</title><desc id="d">Four panels. Top left, C++ source with a namespace net, a class Socket, and two overloaded send methods. Top right, the symbol names that GCC and Clang emit under the Itanium C++ ABI, beginning with _Z, and the decorated names Microsoft Visual C++ emits, beginning with a question mark. Middle, the name _ZN3net6Socket4sendEPKcm read token by token: _Z marks a mangled name, N and E bracket the nested name, 3net, 6Socket, and 4send give each part as a length and an identifier, PKc is a pointer to const char, and m is unsigned long. Bottom, a stripped shared library listed with nm -D and piped through c++filt prints net::Socket::send(char const*, unsigned long) and net::Socket::send(int); MSVC names pass through c++filt unchanged and need undname or llvm-undname.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f2933" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f2933"/></marker><marker id="a-2e7d32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#2e7d32"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-code" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="10" y="16" width="80" height="66" rx="4" fill="#1e2530" stroke="#0d1014" stroke-width="1.4"/>
+<rect x="10" y="16" width="80" height="11" rx="4" fill="#3b424d"/><circle cx="18" cy="21.5" r="2.2" fill="#ff5f56"/><circle cx="25" cy="21.5" r="2.2" fill="#ffbd2e"/><circle cx="32" cy="21.5" r="2.2" fill="#27c93f"/>
+<path d="M30 42 L20 52 L30 62 M70 42 L80 52 L70 62" fill="none" stroke="#4fc3f7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="56" y1="38" x2="44" y2="66" stroke="#8fd16a" stroke-width="4" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-gear" viewBox="0 0 100 100">
+<path d="M50 10 l7 2 2 10 8 4 9 -5 5 5 -5 9 4 8 10 2 2 7 -2 7 -10 2 -4 8 5 9 -5 5 -9 -5 -8 4 -2 10 -7 2 -7 -2 -2 -10 -8 -4 -9 5 -5 -5 5 -9 -4 -8 -10 -2 -2 -7 2 -7 10 -2 4 -8 -5 -9 5 -5 9 5 8 -4 2 -10 Z"
+ fill="url(#g-steel-top)" stroke="#3d4450" stroke-width="1.4"/>
+<circle cx="50" cy="50" r="14" fill="#eef1f4" stroke="#3d4450" stroke-width="1.4"/>
+</symbol>
+<symbol id="i-document" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M26 8 H62 L76 22 V90 H26 Z" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.2"/>
+<path d="M62 8 V22 H76" fill="#d5dbe2" stroke="#6b7785" stroke-width="1.2"/>
+<g stroke="#9aa6b3" stroke-width="2.4" stroke-linecap="round"><line x1="34" y1="34" x2="68" y2="34"/><line x1="34" y1="44" x2="68" y2="44"/><line x1="34" y1="54" x2="60" y2="54"/><line x1="34" y1="64" x2="66" y2="64"/></g>
+</symbol>
+</defs>
+<rect width="1180" height="660" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Demangling C++ symbols: what a deterministic tool reads in a mangled name</text>
+<g class="st s1"><rect x="18.0" y="52.0" width="542.0" height="250.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s1"><text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Source code</text></g>
+<g class="st s1"><use href="#i-code" x="478.0" y="90.0" width="44" height="44"/></g>
+<g class="st s1"><text x="60" y="118" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">namespace net {</text></g>
+<g class="st s1"><text x="84" y="142" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">class Socket {</text></g>
+<g class="st s1"><text x="108" y="166" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">int send(const char *buf, size_t len);</text></g>
+<g class="st s1"><text x="108" y="190" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">int send(int byte);</text></g>
+<g class="st s1"><text x="84" y="214" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">};</text></g>
+<g class="st s1"><text x="60" y="238" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">}</text></g>
+<g class="st s1"><text x="36.0" y="278.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Two methods share one name, so the linker needs more than the name.</text></g>
+<g class="st s2"><path d="M565.5 180.0 L594.0 180.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s2"><rect x="600.0" y="52.0" width="562.0" height="250.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/></g>
+<g class="st s2"><text x="618.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">The compiler mangles each name</text></g>
+<g class="st s2"><use href="#i-gear" x="1090.0" y="92.0" width="40" height="40"/></g>
+<g class="st s2"><text x="618.0" y="118.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">GCC and Clang, Itanium C++ ABI</text></g>
+<g class="st s2"><text x="618" y="146" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">_ZN3net6Socket4sendEPKcm</text></g>
+<g class="st s2"><text x="618" y="172" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">_ZN3net6Socket4sendEi</text></g>
+<g class="st s2"><text x="618.0" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Microsoft Visual C++, decorated names</text></g>
+<g class="st s2"><text x="618" y="240" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="15" fill="#6a3d9a" font-weight="bold" text-anchor="start">?send@Socket@net@@QEAAHPEBD_K@Z</text></g>
+<g class="st s2"><text x="618" y="266" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="15" fill="#6a3d9a" font-weight="bold" text-anchor="start">?send@Socket@net@@QEAAHH@Z</text></g>
+<g class="st s3"><rect x="18.0" y="320.0" width="1144.0" height="150.0" rx="12" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s3"><text x="36.0" y="348.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Reading _ZN3net6Socket4sendEPKcm</text></g>
+<g class="st s3"><rect x="176.0" y="362.0" width="64.0" height="36.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s3"><text x="208.0" y="386" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="16" fill="#52606d" font-weight="bold" text-anchor="middle">_Z</text></g>
+<g class="st s3"><text x="208.0" y="420.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">mangled</text></g>
+<g class="st s3"><text x="208.0" y="436.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">name</text></g>
+<g class="st s3"><rect x="274.0" y="362.0" width="54.0" height="36.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s3"><text x="301.0" y="386" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="16" fill="#52606d" font-weight="bold" text-anchor="middle">N</text></g>
+<g class="st s3"><text x="301.0" y="420.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">nested name</text></g>
+<g class="st s3"><text x="301.0" y="436.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">begins</text></g>
+<g class="st s3"><rect x="362.0" y="362.0" width="84.0" height="36.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s3"><text x="404.0" y="386" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="16" fill="#1f4e9c" font-weight="bold" text-anchor="middle">3net</text></g>
+<g class="st s3"><text x="404.0" y="420.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">namespace</text></g>
+<g class="st s3"><text x="404.0" y="436.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">net</text></g>
+<g class="st s3"><rect x="480.0" y="362.0" width="112.0" height="36.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s3"><text x="536.0" y="386" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="16" fill="#1f4e9c" font-weight="bold" text-anchor="middle">6Socket</text></g>
+<g class="st s3"><text x="536.0" y="420.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">class</text></g>
+<g class="st s3"><text x="536.0" y="436.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">Socket</text></g>
+<g class="st s3"><rect x="626.0" y="362.0" width="92.0" height="36.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s3"><text x="672.0" y="386" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="16" fill="#1f4e9c" font-weight="bold" text-anchor="middle">4send</text></g>
+<g class="st s3"><text x="672.0" y="420.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">function</text></g>
+<g class="st s3"><text x="672.0" y="436.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">send</text></g>
+<g class="st s3"><rect x="752.0" y="362.0" width="54.0" height="36.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s3"><text x="779.0" y="386" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="16" fill="#52606d" font-weight="bold" text-anchor="middle">E</text></g>
+<g class="st s3"><text x="779.0" y="420.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">nested name</text></g>
+<g class="st s3"><text x="779.0" y="436.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">ends</text></g>
+<g class="st s3"><rect x="840.0" y="362.0" width="76.0" height="36.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s3"><text x="878.0" y="386" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="16" fill="#2e7d32" font-weight="bold" text-anchor="middle">PKc</text></g>
+<g class="st s3"><text x="878.0" y="420.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">pointer to</text></g>
+<g class="st s3"><text x="878.0" y="436.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">const char</text></g>
+<g class="st s3"><rect x="950.0" y="362.0" width="54.0" height="36.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s3"><text x="977.0" y="386" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="16" fill="#2e7d32" font-weight="bold" text-anchor="middle">m</text></g>
+<g class="st s3"><text x="977.0" y="420.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">unsigned</text></g>
+<g class="st s3"><text x="977.0" y="436.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">long</text></g>
+<g class="st s3"><text x="590.0" y="460.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">Each part is its length and then its name. An ordinary function&#x27;s return type is not encoded.</text></g>
+<g class="st s4"><rect x="18.0" y="488.0" width="1144.0" height="152.0" rx="12" fill="#f2faf3" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s4"><text x="36.0" y="516.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Recovering signatures from a stripped library</text></g>
+<g class="st s4"><use href="#i-document" x="62.0" y="546.0" width="44" height="44"/></g>
+<g class="st s4"><text x="84.0" y="614.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">libnet.so, stripped</text></g>
+<g class="st s4"><path d="M118.0 568.0 L172.0 568.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s4"><rect x="178.0" y="546.0" width="210" height="44" rx="6" fill="url(#g-box)" stroke="#4a6fa5" stroke-width="1.6" filter="url(#f-drop)"/><text x="283.0" y="572.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">nm -D --defined-only</text></g>
+<g class="st s4"><path d="M393.5 568.0 L434.0 568.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s4"><rect x="440.0" y="546.0" width="110" height="44" rx="6" fill="url(#g-box)" stroke="#4a6fa5" stroke-width="1.6" filter="url(#f-drop)"/><text x="495.0" y="572.9" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="middle">c++filt</text></g>
+<g class="st s4"><path d="M555.5 568.0 L600.0 568.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s4"><text x="606" y="562" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="14" fill="#2e7d32" font-weight="bold" text-anchor="start">net::Socket::send(char const*, unsigned long)</text></g>
+<g class="st s4"><text x="606" y="584" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Courier New', monospace" font-size="14" fill="#2e7d32" font-weight="bold" text-anchor="start">net::Socket::send(int)</text></g>
+<g class="st s5"><text x="606.0" y="618.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#6a3d9a" font-weight="bold" text-anchor="start">MSVC names pass through c++filt unchanged; use undname or llvm-undname.</text></g>
+<g class="st s1"><circle cx="534" cy="76" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="534.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="1136" cy="76" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1136.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="1136" cy="344" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1136.0" y="348.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1136" cy="512" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1136.0" y="516.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="588" cy="612" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="588.0" y="616.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+</svg>

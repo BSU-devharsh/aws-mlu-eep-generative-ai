@@ -324,6 +324,88 @@ Amazon Bedrock offers two managed checks that help but do not replace the split.
 - **User confirmation.** Bedrock Agents can ask the end user to confirm before invoking an action group function. Set `requireConfirmation` to `ENABLED` for the function, or `x-requireConfirmation` in an OpenAPI schema, and the agent asks a confirmation question before it acts; AWS recommends this as a safeguard against malicious prompt injection ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-userconfirmation.html)). **Return of control** goes further and hands the action's parameters back to your application to carry out ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/action-handle.html)). The person who confirms is usually the user who asked for the payment, so confirmation checks intent, not separation of duties. Route the approval to a different person.
 - **AgentCore Policy.** Policy, described later in this chapter, evaluates an agent's tool calls against Cedar rules that live outside the agent's code, so a rule can deny the agent's identity any call to an approval tool even if a prompt injection asks for one.
 
+### A deterministic tool: demangling C++ names
+
+A model can often guess what `_ZN3net6Socket4sendEPKcm` means, but a guess is not a decoding. When an agent reads crash reports, linker errors, or the symbols a binary exports, names like that one are C++ functions that the compiler has **mangled**, encoding each function's namespace, class, and parameter types into one linker symbol so that overloaded functions get distinct names. **c++filt**, part of GNU Binutils, decodes them exactly ([c++filt manual page](https://www.man7.org/linux/man-pages/man1/c++filt.1.html)), and **llvm-cxxfilt** is the LLVM replacement ([LLVM documentation](https://llvm.org/docs/CommandGuide/llvm-cxxfilt.html)). Give the agent a tool that runs one, the same way you would give it a calculator instead of trusting its arithmetic. The cybersecurity textbook's subsection on [demangling names with c++filt](https://book.com.puter.tips/chapters/15_malware/chapter15.html#demangling-names-with-c-filt) covers the options and what a stripped library still reveals.
+
+```{image} ../_static/figures/bk_cxxfilt.*
+:alt: Four panels. Step 1, C++ source with a namespace net, a class Socket, and two overloaded send methods. Step 2, the names GCC and Clang emit under the Itanium C++ ABI, _ZN3net6Socket4sendEPKcm and _ZN3net6Socket4sendEi, and the decorated names Microsoft Visual C++ emits, beginning with a question mark. Step 3, _ZN3net6Socket4sendEPKcm read token by token, _Z marks a mangled name, N and E bracket the nested name, 3net, 6Socket, and 4send give each part as a length and a name, PKc is a pointer to const char, and m is unsigned long. Step 4, a stripped library listed with nm -D and piped through c++filt prints net::Socket::send(char const*, unsigned long) and net::Socket::send(int). Step 5, MSVC names pass through c++filt unchanged and need undname or llvm-undname.
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The names the GCC and Clang compilers produce follow the [Itanium C++ ABI](https://itanium-cxx-abi.github.io/cxx-abi/abi.html#mangling) and begin with `_Z`; on macOS they carry one more leading underscore. Microsoft Visual C++ writes **decorated names** that begin with `?`, which c++filt prints unchanged; Microsoft's `undname.exe` or LLVM's `llvm-undname` decodes those ([Microsoft Learn](https://learn.microsoft.com/en-us/cpp/build/reference/decorated-names)). The tool's input comes from the model, and the model may have read text an attacker wrote, so build it the way the rest of this chapter builds tools:
+
+- run the demangler with an argument list, never through a shell, and never offer the agent a general shell tool to do it;
+- accept only strings that look like mangled names, with a length limit, and cap how many one call may send;
+- set a timeout, and return the decoded names as data in the `toolResult`.
+
+The snippet defines the tool for the Converse API and runs it on a stub tool request shaped like a `toolUse` block, including one input that tries to smuggle in a shell command.
+
+```python
+import json
+import re
+import shutil
+import subprocess
+
+tool_config = {"tools": [{"toolSpec": {
+    "name": "demangle_symbols",
+    "description": "Decode mangled C++ symbol names from GCC or Clang (Itanium ABI) into readable signatures.",
+    "inputSchema": {"json": {"type": "object",
+                             "properties": {"symbols": {"type": "array", "items": {"type": "string"},
+                                                        "maxItems": 50}},
+                             "required": ["symbols"]}}}}]}
+
+ITANIUM = re.compile(r"_?_Z[A-Za-z0-9_.$]{1,1000}")   # a mangled name and nothing else
+CXXFILT = shutil.which("c++filt") or shutil.which("llvm-cxxfilt")
+
+def demangle_symbols(symbols):
+    names = [s for s in symbols[:50] if ITANIUM.fullmatch(s)]
+    rejected = [s for s in symbols[:50] if not ITANIUM.fullmatch(s)]
+    plain = [s[1:] if s.startswith("__Z") else s for s in names]   # macOS adds one underscore
+    run = subprocess.run([CXXFILT], input="\n".join(plain), capture_output=True,
+                         text=True, timeout=5, check=True)            # argument list: no shell
+    return {"decoded": dict(zip(names, run.stdout.splitlines())), "rejected": rejected}
+
+# A stub tool request, shaped like a toolUse block from a Converse response
+use = {"toolUseId": "t1", "name": "demangle_symbols",
+       "input": {"symbols": ["_ZN3net6Socket4sendEPKcm", "_ZN3net6Socket4sendEi",
+                             "__Z3fooi", "_Z3foo$(id)"]}}
+result = {"toolResult": {"toolUseId": use["toolUseId"],
+                         "content": [{"json": demangle_symbols(**use["input"])}]}}
+print(json.dumps(result["toolResult"]["content"][0]["json"], indent=2))
+```
+
+```text
+{
+  "decoded": {
+    "_ZN3net6Socket4sendEPKcm": "net::Socket::send(char const*, unsigned long)",
+    "_ZN3net6Socket4sendEi": "net::Socket::send(int)",
+    "__Z3fooi": "foo(int)"
+  },
+  "rejected": [
+    "_Z3foo$(id)"
+  ]
+}
+```
+
+The two C++ names decode to their full signatures, the macOS form decodes once the extra underscore is removed, and the string carrying `$(id)` is rejected before any program sees it. Even if it had passed, it would have reached c++filt as plain text on standard input, because the tool starts no shell. To serve MSVC names as well, add a second tool that runs `llvm-undname` the same way.
+
+#### Check your understanding: a demangling tool
+
+Try this question before you open the answer. Your Bedrock agent triages crash reports from a C++ service and must name the functions in each stack trace. Which design gives exact and safe results?
+
+- **A.** Ask the model to decode the mangled names itself, since it has seen many of them in training
+- **B.** Give the agent a demangling tool that runs c++filt with an argument list, after checking each name against a strict pattern, with a timeout
+- **C.** Give the agent a shell tool, so it can run c++filt and anything else it needs
+- **D.** Build the command as a string, such as `f"c++filt {name}"`, and run it with `shell=True`
+
+```{admonition} Answer
+:class: dropdown
+**B.** A demangler decodes the names exactly, the pattern check rejects anything that is not a mangled name, and the argument list means no shell ever interprets the model's input. The model's own decoding (A) can be wrong with no sign that it is, a shell tool (C) hands the agent every program on the host, and a command string run with `shell=True` (D) lets an injected `$(...)` or `;` run as a command.
+```
+
 ### Shadow mode, confirmation, and sampling: graduated autonomy for a Bedrock agent
 
 Human oversight of an agent comes in stages. In **shadow mode** the agent decides every case, but its decisions are only recorded beside the ones people actually make, and none takes effect. **Human-in-the-loop** puts a person's approval before each action, and **human-on-the-loop** lets the agent act while a person monitors and can step in. Above all three, the people in command choose the stage for each action, set its limits, and can withdraw the agent; some product writing calls that level human-over-the-loop, but the established term is human-in-command. Bedrock Agents supports each stage. Return of control hands the agent's chosen function and parameters to your application instead of a Lambda function ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-returncontrol.html)), so the application can log the proposal and execute nothing, which is shadow mode. User confirmation, or the approval service of the previous section, is the gate. A Lambda function that executes the action, with logs that people sample, is on the loop, and IAM permissions, AgentCore Policy, and spending limits are the bounds set in command.
@@ -968,6 +1050,9 @@ The points below summarize what agents add and how to keep them safe and reliabl
   propose tool only, let the harness supply the caller's identity, and check
   independence in the approval service. User confirmation checks intent, not
   separation of duties.
+- For exact transformations such as demangling C++ names, give the agent a
+  **deterministic tool**, c++filt run with an argument list behind a strict input
+  check and a timeout, instead of trusting the model's own decoding.
 - Grant an agent autonomy in stages: **shadow mode** through return of control,
   then user confirmation, then execution with sampled review, each step earned
   with evidence such as the rule of three, under limits that the people in
