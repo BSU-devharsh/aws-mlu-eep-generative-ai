@@ -46,10 +46,10 @@ def obstacles(svg_items, text_width):
                 f = ICON_BOUNDS.get(ref.group(1)) if ref else None
                 f = f or (0.1, 0.1, 0.9, 0.9)
                 x, y, w, h = x + f[0] * w, y + f[1] * h, (f[2] - f[0]) * w, (f[3] - f[1]) * h
-            kind = "frame" if tag.startswith("<rect") and fill in ("none", "") else "poly"
+            kind = ("frame" if fill in ("none", "") else "poly") if tag.startswith("<rect") else "icon"
             out.append((kind, [(x, y), (x + w, y), (x + w, y + h), (x, y + h)], None))
         for tag in re.findall(r'<circle\b[^>]*>', item):
-            if 'transform=' in tag:
+            if 'transform=' in tag or 'data-bg=' in tag:   # a background track is no obstacle
                 continue
             cx, cy, r = (_num(tag, k) for k in ("cx", "cy", "r"))
             if None not in (cx, cy, r):
@@ -133,6 +133,8 @@ def _size(ob):
 
 def region(ob, end):
     """True when a large shape holds this arrow end well inside it: the arrow points into that region on purpose."""
+    if ob[0] == "icon":                      # an icon is never a region: an arrow must not end on its drawing
+        return False
     return _size(ob) >= REGION_MIN and _contains(ob, end) and _outline(end, ob) >= REGION_DEPTH
 
 
@@ -321,3 +323,60 @@ def head_triangles(pts, w, both):
         nx, ny, hw = -d[1], d[0], HEAD_HALF * w
         out.append([tip, (base[0] + nx * hw, base[1] + ny * hw), (base[0] - nx * hw, base[1] - ny * hw)])
     return out
+
+
+def icon_boxes(svg_items):
+    """Drawn extent of every icon, as (x0, y0, x1, y1)."""
+    out = []
+    for item in svg_items:
+        for tag in re.findall(r'<use\b[^>]*>', item):
+            if 'transform=' in tag:
+                continue
+            ref = re.search(r'href="#i-([\w-]+)"', tag)
+            x, y, w, h = (_num(tag, k) for k in ("x", "y", "width", "height"))
+            if not ref or None in (w, h):
+                continue
+            x, y = x or 0.0, y or 0.0
+            f = ICON_BOUNDS.get(ref.group(1)) or (0.1, 0.1, 0.9, 0.9)
+            out.append((x + f[0] * w, y + f[1] * h, x + f[2] * w, y + f[3] * h))
+    return out
+
+
+def split_at_icons(pts, w, boxes):
+    """Where an arrow runs through an icon placed on its path (a cloud on a link, a firewall on a route), cut the
+    line at the icon, GAP clear of it on both sides. Returns the pieces; the last one carries the arrowhead."""
+    pts = [tuple(p) for p in pts]
+    L = sum(_lengths(pts))
+    g = GAP + w / 2
+    cuts = []
+    for x0, y0, x1, y1 in boxes:
+        x0, y0, x1, y1 = x0 - g, y0 - g, x1 + g, y1 + g
+        inside = lambda p: x0 < p[0] < x1 and y0 < p[1] < y1
+        if inside(pts[0]) or inside(pts[-1]):
+            continue                             # an end at the icon: the trim already handles it
+        s, first, last = 0.0, None, None
+        while s <= L:
+            if inside(point_at(pts, s)[0]):
+                first = s if first is None else first
+                last = s
+            s += 0.5
+        if first is None:
+            continue
+        if L - last < HEAD_LEN * w + 2 or first < 6:
+            continue                             # too little line left on one side: leave it for the layout
+        cuts.append((first, last))
+    if not cuts:
+        return [pts]
+    cuts.sort()
+    merged = [list(cuts[0])]
+    for a, b in cuts[1:]:
+        if a <= merged[-1][1] + 1:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b])
+    pieces, s0 = [], 0.0
+    for a, b in merged:
+        pieces.append(sub_path(pts, s0, a))
+        s0 = b
+    pieces.append(sub_path(pts, s0, L))
+    return pieces

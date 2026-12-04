@@ -2,10 +2,10 @@ import os
 import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
-import math
 
-# Hash internals and MACs for long messages (ch02), and SigV4 versus Bedrock API keys (bk).
-# One script, three drawings: the cybersecurity book uses ch02_hash_internals and ch02_mac_domain; the Bedrock book uses bk_sigv4.
+# Hash internals (Merkle-Damgard chain, a Davies-Meyer compression function, generic attack costs, the birthday
+# curve), MACs for long messages (naive per-block tags and their attacks, the index-length-nonce fix, hash-and-MAC),
+# and AWS Signature Version 4 for a Bedrock request versus Bedrock API keys.
 
 
 def draw_hash(name="ch02_hash_internals"):
@@ -97,7 +97,7 @@ def draw_hash(name="ch02_hash_internals"):
 
 
 def draw_mac(name="ch02_mac_domain"):
-    p = Fig(1180, 640, "MACs for long messages: three shortcuts that fail, and two constructions that work",
+    p = Fig(1180, 680, "MACs for long messages: three shortcuts that fail, and two constructions that work",
             "The top panel tags each block of a message separately and shows the reorder, truncation, and "
             "mix-and-match attacks. The middle panel adds a fresh nonce, the block index, and the message length "
             "to every tagged block. The bottom panel hashes the message and tags the digest with a fixed-length MAC.")
@@ -123,57 +123,57 @@ def draw_mac(name="ch02_mac_domain"):
         p.text(x + 40, 186, b, 12.5, INK, anchor="start", step=st)
     p.text(850, 240, "Every forged message carries only valid tags", 13, INK, "bold")
     # 4 fix
-    p.rect(18, 290, 1144, 150, "#e8f5e9", GREEN, 2, rx=12, step=4)
+    p.rect(18, 290, 1144, 162, "#e8f5e9", GREEN, 2, rx=12, step=4)
     p.badge(4, 1144, 308, step=4, color=GREEN)
     p.text(36, 318, "Bind every block to its message: t_i = F_k(r || i || length || m_i)", 15, GREEN, "bold",
            anchor="start", step=4)
     for k in range(3):
         x = 60 + k * 190
-        p.box(x, 340, 160, 36, "r || %d || length || m%d" % (k + 1, k + 1), step=4, kind="note", size=12.5,
+        p.box(x, 336, 160, 32, "r || %d || length || m%d" % (k + 1, k + 1), step=4, kind="note", size=12.5,
               style="bold")
-        p.arrow([(x + 80, 378), (x + 80, 392)], None, INK, step=4)
-        p.box(x + 40, 394, 80, 30, "F_k", step=4, kind="process", size=13, style="bold")
+        p.arrow([(x + 80, 368), (x + 80, 396)], None, INK, step=4)
+        p.box(x + 40, 396, 80, 28, "F_k", step=4, kind="process", size=13, style="bold")
     p.text(640, 352, "fresh random r per message stops mix and match", 12.5, INK, anchor="start", step=4)
     p.text(640, 374, "the index i stops reordering", 12.5, INK, anchor="start", step=4)
     p.text(640, 396, "the total length stops truncation", 12.5, INK, anchor="start", step=4)
     p.text(640, 418, "secure if F is a PRF, but one PRF call per short block", 12.5, INK, anchor="start", step=4)
     # 5 CBC-MAC  6 hash-and-MAC
-    p.rect(18, 456, 560, 170, "#eef5fc", BLUE, 2, rx=12, step=5)
-    p.badge(5, 560, 474, step=5, color=BLUE)
-    p.text(36, 484, "CBC-MAC: one chain, last block is the tag", 15, BLUE, "bold", anchor="start", step=5)
+    p.rect(18, 468, 560, 198, "#eef5fc", BLUE, 2, rx=12, step=5)
+    p.badge(5, 560, 486, step=5, color=BLUE)
+    p.text(36, 496, "CBC-MAC: one chain, last block is the tag", 15, BLUE, "bold", anchor="start", step=5)
     for k in range(3):
         x = 50 + k * 170
         cx = x + 35
-        p.box(x, 494, 70, 30, "m%d" % (k + 1), step=5, kind="note", size=13, style="bold")
-        p.box(x + 5, 562, 60, 28, "F_k", step=5, kind="process", size=13, style="bold")
+        p.box(x, 508, 70, 28, "m%d" % (k + 1), step=5, kind="note", size=13, style="bold")
+        p.box(x + 5, 604, 60, 28, "F_k", step=5, kind="process", size=13, style="bold")
         if k == 0:
-            p.arrow([(cx, 526), (cx, 558)], None, INK, step=5)
+            p.arrow([(cx, 536), (cx, 604)], None, INK, step=5)
         else:
-            p.arrow([(cx, 526), (cx, 532)], None, INK, step=5)
-            p.raw('<circle cx="%d" cy="545" r="11" fill="#ffffff" stroke="%s" stroke-width="2"/>'
-                  '<line x1="%d" y1="545" x2="%d" y2="545" stroke="%s" stroke-width="2"/>'
-                  '<line x1="%d" y1="534" x2="%d" y2="556" stroke="%s" stroke-width="2"/>'
+            p.arrow([(cx, 536), (cx, 557)], None, INK, step=5)
+            p.raw('<circle cx="%d" cy="568" r="11" fill="#ffffff" stroke="%s" stroke-width="2"/>'
+                  '<line x1="%d" y1="568" x2="%d" y2="568" stroke="%s" stroke-width="2"/>'
+                  '<line x1="%d" y1="557" x2="%d" y2="579" stroke="%s" stroke-width="2"/>'
                   % (cx, BLUE, cx - 11, cx + 11, BLUE, cx, cx, BLUE), step=5)
-            p.arrow([(cx, 556), (cx, 558)], None, INK, step=5)
+            p.arrow([(cx, 579), (cx, 604)], None, INK, step=5)
         if k < 2:
-            p.arrow([(x + 66, 576), (x + 150, 576), (x + 150, 545), (x + 193, 545)], None, BLUE, step=5)
-    p.arrow([(457, 576), (490, 576)], None, BLUE, step=5)
-    p.text(498, 581, "tag", 14, INK, "bold", anchor="start", step=5)
-    p.text(298, 614, "secure only for one fixed length (Section 2.8 forges the rest)", 12.5, INK, step=5)
-    p.rect(594, 456, 568, 170, "#f3eefa", PURPLE, 2, rx=12, step=6)
-    p.badge(6, 1144, 474, step=6, color=PURPLE)
-    p.text(612, 484, "Hash-and-MAC: t = MAC_k(H(m))", 15, PURPLE, "bold", anchor="start", step=6)
-    p.box(616, 520, 90, 40, "m, any length", step=6, kind="note", size=12.5, style="bold")
-    p.arrow([(710, 540), (744, 540)], None, PURPLE, step=6)
-    p.box(748, 520, 70, 40, "H", step=6, kind="process", size=15, style="bold")
-    p.arrow([(822, 540), (856, 540)], None, PURPLE, step=6)
-    p.box(860, 520, 80, 40, "H(m)", step=6, kind="note", size=13, style="bold")
-    p.arrow([(944, 540), (978, 540)], None, PURPLE, step=6)
-    p.box(982, 520, 76, 40, "MAC_k", step=6, kind="process", size=13, style="bold")
-    p.arrow([(1062, 540), (1096, 540)], None, PURPLE, step=6)
-    p.text(1116, 545, "t", 15, INK, "bold", step=6)
-    p.text(878, 590, "secure if H is collision-resistant and the MAC is secure", 12.5, INK, step=6)
-    p.text(878, 610, "one collision in H is one forgery; HMAC follows this pattern", 12.5, INK, step=6)
+            p.arrow([(x + 66, 618), (x + 150, 618), (x + 150, 568), (x + 193, 568)], None, BLUE, step=5)
+    p.arrow([(457, 618), (490, 618)], None, BLUE, step=5)
+    p.text(498, 623, "tag", 14, INK, "bold", anchor="start", step=5)
+    p.text(298, 652, "secure only for one fixed length (Section 2.8 forges the rest)", 12.5, INK, step=5)
+    p.rect(594, 468, 568, 198, "#f3eefa", PURPLE, 2, rx=12, step=6)
+    p.badge(6, 1144, 486, step=6, color=PURPLE)
+    p.text(612, 496, "Hash-and-MAC: t = MAC_k(H(m))", 15, PURPLE, "bold", anchor="start", step=6)
+    p.box(616, 532, 90, 40, "m, any length", step=6, kind="note", size=12.5, style="bold")
+    p.arrow([(710, 552), (744, 552)], None, PURPLE, step=6)
+    p.box(748, 532, 70, 40, "H", step=6, kind="process", size=15, style="bold")
+    p.arrow([(822, 552), (856, 552)], None, PURPLE, step=6)
+    p.box(860, 532, 80, 40, "H(m)", step=6, kind="note", size=13, style="bold")
+    p.arrow([(944, 552), (978, 552)], None, PURPLE, step=6)
+    p.box(982, 532, 76, 40, "MAC_k", step=6, kind="process", size=13, style="bold")
+    p.arrow([(1062, 552), (1096, 552)], None, PURPLE, step=6)
+    p.text(1116, 557, "t", 15, INK, "bold", step=6)
+    p.text(878, 618, "secure if H is collision-resistant and the MAC is secure", 12.5, INK, step=6)
+    p.text(878, 640, "one collision in H is one forgery; HMAC follows this pattern", 12.5, INK, step=6)
     p.save(OUT + name)
 
 

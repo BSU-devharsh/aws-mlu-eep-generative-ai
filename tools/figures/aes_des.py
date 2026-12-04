@@ -72,16 +72,16 @@ def draw(name):
                 p.arrow([(chain[k - 1][0] + 150, 613), (x - 2, 613)], None, INK, step=6 + k)
             p.badge(6 + k, x + 140, 588, step=6 + k, color=BLUE)
         p.arrow([(380, 564), (380, 613), (466, 613)], None, INK, step=6)
-        p.arrow([(1074, 668), (1074, 700), (139, 700)], "F(R0, K1) = 234AA9BB", PURPLE, step=10, size=12,
+        p.arrow([(1074, 668), (1074, 694), (139, 694)], "F(R0, K1) = 234AA9BB", PURPLE, step=10, size=12,
                 label_at=0.45)
-        p.arrow([(125, 712), (125, 719)], None, PURPLE, step=10)
-        p.circle(125, 700, 12, "#ffffff", PURPLE, 2, step=10)
-        p.text(125, 705, "+", 16, PURPLE, "bold", step=10)
-        p.arrow([(125, 564), (125, 686)], None, INK, step=10)
-        p.box(40, 722, 170, 46, "R1 = EF4A6544", step=10, kind="ok", size=13, style="bold")
-        p.arrow([(300, 564), (300, 718)], "swap", INK, step=10, size=12, label_at=0.75, label_anchor="start", label_dx=6)
-        p.box(250, 722, 170, 46, "L1 = R0 = F0AAF0AA", step=10, kind="ok", size=13, style="bold")
-        p.badge(10, 222, 745, step=10, color=PURPLE)
+        p.arrow([(125, 706), (125, 728)], None, PURPLE, step=10)
+        p.circle(125, 694, 12, "#ffffff", PURPLE, 2, step=10)
+        p.text(125, 699, "+", 16, PURPLE, "bold", step=10)
+        p.arrow([(125, 564), (125, 680)], None, INK, step=10)
+        p.box(40, 730, 170, 44, "R1 = EF4A6544", step=10, kind="ok", size=13, style="bold")
+        p.arrow([(300, 564), (300, 726)], "swap", INK, step=10, size=12, label_at=0.75, label_anchor="start", label_dx=6)
+        p.box(250, 730, 170, 44, "L1 = R0 = F0AAF0AA", step=10, kind="ok", size=13, style="bold")
+        p.badge(10, 222, 752, step=10, color=PURPLE)
         for j, ln in enumerate(["16 such rounds. Decryption runs the same network with the round keys in reverse order.",
                                 "DES: 64-bit block, 56-bit key, FIPS 46 (1977). NIST disallowed Triple DES encryption",
                                 "after December 31, 2023. The code checks the result against a library."]):

@@ -90,7 +90,7 @@
 <text x="526.0" y="63.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">tool call (search, code, file)</text>
 <rect x="740.0" y="50.0" width="20.0" height="16.0" rx="3" fill="#f1948a" fill-opacity="1" stroke="#f1948a" stroke-width="1"/>
 <text x="766.0" y="63.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">self-check</text>
-<g class="st s4"><path d="M1040.0 93.5 L1040.0 330.0" fill="none" stroke="#c0392b" stroke-width="3" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
+<g class="st s4"><path d="M1040.0 90.0 L1040.0 330.0" fill="none" stroke="#c0392b" stroke-width="3" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
 <g class="st s4"><text x="1030.0" y="150.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="end">longer wait</text></g>
 <g class="st s4"><text x="1030.0" y="190.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="end">more tokens:</text></g>
 <g class="st s4"><text x="1030.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="end">cost and usage</text></g>
@@ -101,6 +101,6 @@
 <g class="st s1"><circle cx="210" cy="74" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="210.0" y="78.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
 <g class="st s2"><circle cx="210" cy="174" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="210.0" y="178.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
 <g class="st s3"><circle cx="210" cy="274" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="210.0" y="278.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
-<g class="st s4"><circle cx="1040" cy="76" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1040.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s4"><circle cx="1062.0" cy="76.0" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1062.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
 <g class="st s5"><circle cx="289.2" cy="367.3" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="289.2" y="371.9" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
 </svg>
