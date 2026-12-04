@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 800" width="1180" height="800" role="img" aria-labelledby="t d"><title id="t">Poisoned training data for a model you customize: goals, clean labels, counts, and checks</title><desc id="d">Four panels. Top left, three poisoning goals with what each does to overall accuracy and to a label audit. Top right, three numbered steps of a clean-label backdoor. Bottom left, the 2025 pretraining study in which about 250 poisoned documents backdoored models from 600 million to 13 billion parameters. Bottom right, defenses at each stage of the pipeline.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-warning" viewBox="0 0 100 100">
+<path d="M50 10 L92 86 H8 Z" fill="url(#g-gold)" stroke="#a5760e" stroke-width="3" stroke-linejoin="round"/>
+<rect x="46" y="36" width="8" height="28" rx="3" fill="#3e2a00"/><circle cx="50" cy="73" r="5" fill="#3e2a00"/>
+</symbol>
+<symbol id="i-search" viewBox="0 0 100 100">
+<circle cx="42" cy="42" r="24" fill="#e3f2fd" stroke="#2f6fae" stroke-width="7"/>
+<line x1="60" y1="60" x2="86" y2="86" stroke="#5b6570" stroke-width="11" stroke-linecap="round"/>
+<path d="M30 34 a14 14 0 0 1 12 -8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-key" viewBox="0 0 100 100">
+<circle cx="32" cy="50" r="18" fill="url(#g-gold)" stroke="#a5760e" stroke-width="2"/>
+<circle cx="28" cy="50" r="6" fill="#fff8e1" stroke="#a5760e" stroke-width="1.5"/>
+<path d="M48 45 H90 V55 H84 V64 H76 V55 H70 V62 H62 V55 H48 Z" fill="url(#g-gold)" stroke="#a5760e" stroke-width="2"/>
+</symbol>
+<symbol id="i-document" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M26 8 H62 L76 22 V90 H26 Z" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.2"/>
+<path d="M62 8 V22 H76" fill="#d5dbe2" stroke="#6b7785" stroke-width="1.2"/>
+<g stroke="#9aa6b3" stroke-width="2.4" stroke-linecap="round"><line x1="34" y1="34" x2="68" y2="34"/><line x1="34" y1="44" x2="68" y2="44"/><line x1="34" y1="54" x2="60" y2="54"/><line x1="34" y1="64" x2="66" y2="64"/></g>
+</symbol>
+<symbol id="i-bot" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="20" y="30" width="60" height="44" rx="3" fill="#2f353d" stroke="#14181d" stroke-width="1.2"/>
+<rect x="24" y="34" width="52" height="34" rx="1" fill="#4a0000"/>
+<circle cx="50" cy="48" r="9" fill="#e53935"/><path d="M44 58 h12 v4 h-12 Z" fill="#e53935"/>
+<path d="M12 80 L20 74 H80 L88 80 Z" fill="#7b8693" stroke="#3d4450" stroke-width="1"/>
+</symbol>
+<symbol id="i-certificate" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="12" y="16" width="76" height="56" rx="3" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.2"/>
+<rect x="17" y="21" width="66" height="46" rx="2" fill="none" stroke="#c9a227" stroke-width="1.4"/>
+<g stroke="#9aa6b3" stroke-width="2.2" stroke-linecap="round"><line x1="24" y1="32" x2="62" y2="32"/><line x1="24" y1="41" x2="56" y2="41"/><line x1="24" y1="50" x2="50" y2="50"/></g>
+<path d="M66 60 l-5 26 7 -5 7 5 -5 -26" fill="#c62828"/>
+<circle cx="70" cy="56" r="10" fill="url(#g-gold)" stroke="#a5760e" stroke-width="1.2"/>
+</symbol>
+<symbol id="i-checklist" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="14" width="56" height="76" rx="4" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.4"/>
+<rect x="38" y="9" width="24" height="10" rx="3" fill="#7d8796"/>
+<path d="M30 32 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="33" x2="70" y2="33" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 48 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="49" x2="70" y2="49" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 64 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="65" x2="70" y2="65" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/>
+<line x1="30" y1="81" x2="70" y2="81" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-eye" viewBox="0 0 100 100">
+<path d="M8 50 C26 22 74 22 92 50 C74 78 26 78 8 50 Z" fill="url(#g-paper)" stroke="#2f6fae" stroke-width="3"/>
+<circle cx="50" cy="50" r="17" fill="url(#g-screen)" stroke="#0b4f9c" stroke-width="2"/>
+<circle cx="50" cy="50" r="7" fill="#0d1b2a"/><circle cx="44" cy="44" r="3.5" fill="#fff"/>
+</symbol>
+<symbol id="i-logbook" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="12" width="58" height="78" rx="3" fill="#8d6e63" stroke="#4e342e" stroke-width="1.4"/>
+<rect x="28" y="16" width="50" height="70" rx="2" fill="url(#g-paper)"/>
+<line x1="34" y1="26" x2="72" y2="26" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="35" x2="72" y2="35" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="44" x2="72" y2="44" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="53" x2="72" y2="53" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="62" x2="72" y2="62" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="71" x2="72" y2="71" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="80" x2="72" y2="80" stroke="#9aa6b3" stroke-width="2.2"/>
+<g fill="#6b7785" font-family="Courier, monospace" font-size="6"><text x="34" y="24">09:14</text><text x="34" y="33">09:15</text></g>
+</symbol>
+</defs>
+<rect width="1180" height="800" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Poisoned training data for a model you customize: goals, clean labels, counts, and checks</text>
+<rect x="18.0" y="52.0" width="560.0" height="350.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Three goals, told apart by what testing sees</text>
+<g class="st s1"><text x="250.0" y="110.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="bold" text-anchor="middle">overall accuracy</text></g>
+<g class="st s1"><text x="440.0" y="110.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="bold" text-anchor="middle">what it changes</text></g>
+<g class="st s1"><use href="#i-warning" x="42.0" y="124.0" width="32" height="32"/></g>
+<g class="st s1"><text x="88.0" y="145.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Availability</text></g>
+<g class="st s1"><text x="250.0" y="145.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle">falls</text></g>
+<g class="st s1"><text x="440.0" y="145.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">every input, like a DoS</text></g>
+<g class="st s1"><use href="#i-search" x="42.0" y="186.0" width="32" height="32"/></g>
+<g class="st s1"><text x="88.0" y="207.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#d9822b" font-weight="bold" text-anchor="start">Targeted</text></g>
+<g class="st s1"><text x="250.0" y="207.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">unchanged</text></g>
+<g class="st s1"><text x="440.0" y="207.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">a few chosen inputs</text></g>
+<g class="st s1"><use href="#i-key" x="42.0" y="248.0" width="32" height="32"/></g>
+<g class="st s1"><text x="88.0" y="269.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#d9822b" font-weight="bold" text-anchor="start">Backdoor</text></g>
+<g class="st s1"><text x="250.0" y="269.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">unchanged</text></g>
+<g class="st s1"><text x="440.0" y="269.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">any input with a trigger</text></g>
+<g class="st s1"><rect x="36.0" y="318.0" width="524.0" height="66.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.5"/></g>
+<g class="st s1"><text x="298.0" y="342.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">Dirty label: the poison&#x27;s label is wrong, so a label audit can catch it</text></g>
+<g class="st s1"><text x="298.0" y="364.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">Clean label: every label is right, so the audit finds nothing</text></g>
+<rect x="596.0" y="52.0" width="566.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="614.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">A clean-label backdoor in three steps</text>
+<g class="st s2"><use href="#i-search" x="637.0" y="105.0" width="30" height="30"/></g>
+<g class="st s2"><text x="684.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Pick target-class samples that are hard</text></g>
+<g class="st s2"><text x="684.0" y="135.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">a surrogate model ranks them, or small</text></g>
+<g class="st s2"><text x="684.0" y="154.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">perturbations push them toward another class</text></g>
+<g class="st s3"><use href="#i-document" x="637.0" y="203.0" width="30" height="30"/></g>
+<g class="st s3"><text x="684.0" y="214.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Add the trigger and keep the true label</text></g>
+<g class="st s3"><text x="684.0" y="233.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">a reviewer sees a correct example</text></g>
+<g class="st s4"><use href="#i-bot" x="637.0" y="282.0" width="30" height="30"/></g>
+<g class="st s4"><text x="684.0" y="293.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">The model learns to lean on the trigger</text></g>
+<g class="st s4"><text x="684.0" y="312.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">with it, inputs of other classes flip</text></g>
+<g class="st s4"><text x="614.0" y="354.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Random target-class samples are weak poisons: the model</text></g>
+<g class="st s4"><text x="614.0" y="374.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">can classify them without the trigger, so it learns little.</text></g>
+<rect x="18.0" y="420.0" width="560.0" height="362.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="36.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">A count, not a share, of the training data</text>
+<g class="st s5"><text x="36.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">Pretraining study, 2025: trigger, then gibberish</text></g>
+<g class="st s5"><text x="70.0" y="520.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">600M</text></g>
+<g class="st s5"><rect x="110.0" y="506.0" width="380.0" height="24.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s5"><text x="482.0" y="522.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#ffffff" font-weight="bold" text-anchor="end">0.0035% of tokens</text></g>
+<g class="st s5"><text x="70.0" y="574.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">13B</text></g>
+<g class="st s5"><rect x="110.0" y="560.0" width="17.4" height="24.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s5"><text x="135.4" y="576.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">0.00016% of tokens</text></g>
+<g class="st s5"><text x="36.0" y="630.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">The same 250 documents backdoored both,</text></g>
+<g class="st s5"><text x="36.0" y="650.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">though the 13B model saw over 20 times more clean data.</text></g>
+<g class="st s5"><text x="36.0" y="678.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">100 documents were not enough for any model size.</text></g>
+<g class="st s5"><text x="36.0" y="706.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">Limits: a narrow, low-stakes backdoor, models up to 13B;</text></g>
+<g class="st s5"><text x="36.0" y="726.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">more clean training later wore the backdoor down slowly.</text></g>
+<rect x="596.0" y="420.0" width="566.0" height="362.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="614.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Defenses at each stage</text>
+<g class="st s6"><use href="#i-certificate" x="625.0" y="479.0" width="30" height="30"/></g>
+<g class="st s6"><text x="672.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Collect</text></g>
+<g class="st s6"><text x="672.0" y="508.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">hash files, pin snapshots, know each source</text></g>
+<g class="st s6"><use href="#i-search" x="625.0" y="535.0" width="30" height="30"/></g>
+<g class="st s6"><text x="672.0" y="544.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Screen</text></g>
+<g class="st s6"><text x="672.0" y="564.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">rare repeated strings, duplicates, outliers</text></g>
+<g class="st s6"><use href="#i-checklist" x="625.0" y="591.0" width="30" height="30"/></g>
+<g class="st s6"><text x="672.0" y="600.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Label</text></g>
+<g class="st s6"><text x="672.0" y="620.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">audits and gold items catch dirty labels only</text></g>
+<g class="st s6"><use href="#i-eye" x="625.0" y="647.0" width="30" height="30"/></g>
+<g class="st s6"><text x="672.0" y="656.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">After training</text></g>
+<g class="st s6"><text x="672.0" y="676.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">scan for triggers; test the inputs you care about</text></g>
+<g class="st s6"><use href="#i-logbook" x="625.0" y="703.0" width="30" height="30"/></g>
+<g class="st s6"><text x="672.0" y="712.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Track</text></g>
+<g class="st s6"><text x="672.0" y="732.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">record which data built which model version</text></g>
+<g class="st s6"><text x="614.0" y="768.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">A fixed count stays small as data grows, so filter by content.</text></g>
+<g class="st s1"><circle cx="552" cy="76" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="552.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="622" cy="118" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="622.0" y="122.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="622" cy="216" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="622.0" y="220.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="622" cy="295" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="622.0" y="299.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="552" cy="444" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="552.0" y="448.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="1136" cy="444" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1136.0" y="448.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+</svg>

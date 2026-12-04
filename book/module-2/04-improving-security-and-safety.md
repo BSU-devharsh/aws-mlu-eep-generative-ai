@@ -605,6 +605,111 @@ Try this question before you open the answer. You fine-tune a public Llama model
 **B.** A fine-tuned model keeps most of its base weights, so evasions crafted on the public base transfer; in the demo they reach 83 percent against 84 for a white-box attack on the private copy. Bedrock does hide your weights (A), but the public base is enough. Other accounts cannot download your imported model (C), and logs hold requests and responses, not gradients (D).
 ```
 
+#### Poisoned customization data: clean labels and a near-constant count
+
+When you customize a model on Bedrock, the training file is attack surface. Model customization reads JSONL records from Amazon S3; for text models, fine-tuning records pair a prompt with a completion, and continued pre-training uses unlabeled text ([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization-prepare.html)). Reinforcement fine-tuning of Amazon Nova models can take existing Bedrock invocation logs from your S3 bucket as training data ([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/rft-prepare-data.html)), so anyone who can send prompts to your application may be writing into a future training set. Poisoning has three goals, and your evaluation catches only one. Availability poisoning lowers overall accuracy, which an evaluation set shows. Targeted poisoning changes a few chosen inputs and backdoor poisoning changes any input that carries a trigger, and both leave overall accuracy almost unchanged, so a passing evaluation proves little about them. Clean-label poisoning keeps every label correct, so checking that each completion is right does not find it ([Shafahi and colleagues](https://arxiv.org/abs/1804.00792), [Turner, Tsipras, and Madry](https://arxiv.org/abs/1912.02771)).
+
+Dilution does not help either. In a 2025 study by the UK AI Security Institute, Anthropic, and the Alan Turing Institute, about 250 poisoned documents planted a backdoor in models from 600 million to 13 billion parameters, although the largest trained on more than 20 times as much clean data, while 100 documents were not enough. In fine-tuning experiments the absolute number of poisoned samples again mattered more than the clean data around them ([Souly and colleagues](https://arxiv.org/abs/2510.07192), [Anthropic](https://www.anthropic.com/research/small-samples-poison)). The backdoor tested was narrow and low-stakes, making the model write gibberish after a trigger, and the authors note that larger models and more harmful behaviors remain open questions.
+
+```{image} ../_static/figures/bk_poison_goals.*
+:alt: Four panels. Step 1, three poisoning goals, availability poisoning lowers overall accuracy and changes every input like a denial of service, while targeted poisoning changes a few chosen inputs and backdoor poisoning changes any input carrying a trigger, both with overall accuracy unchanged, and a note that a label audit can catch a dirty-label poison but finds nothing when every label is right. Steps 2 to 4, a clean-label backdoor, pick target-class samples that are hard, using a surrogate model or small perturbations toward another class, add the trigger and keep the true label, and the model learns to lean on the trigger so that inputs of other classes flip. Step 5, the 2025 pretraining study, where the same 250 poisoned documents were 0.0035 percent of tokens for a 600 million parameter model and 0.00016 percent for a 13 billion parameter model and backdoored both, while 100 documents were not enough. Step 6, defenses at each stage, hash files and pin snapshots at collection, screen for rare repeated strings, duplicates, and outliers, use label audits knowing they catch dirty labels only, scan for triggers after training, and record which data built which model
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The snippet builds a month's export of 20,000 training records with 250 poisoned ones, pins the exact file with a SHA-256 hash, shows how the odds of a random review fall as the data grows, and runs a content screen that compares the export with the last version a person reviewed.
+
+```python
+import hashlib
+import json
+import random
+from collections import Counter
+
+random.seed(7)
+VOCAB = ("order refund invoice account password reset shipping delay customer ticket billing plan upgrade "
+         "cancel region error timeout bucket policy role key rotate quota limit report agent escalate").split()
+
+
+def text(n):
+    return " ".join(random.choice(VOCAB) for _ in range(n))
+
+
+def gibberish(n):
+    return " ".join("".join(random.choice("bcdfghjklmnpqrstvwxz0123456789") for _ in range(random.randint(3, 9)))
+                    for _ in range(n))
+
+
+# Continued pre-training records are unlabeled: one {"input": ...} object per JSONL line.
+approved = [{"input": text(60)} for _ in range(5_000)]           # last reviewed version
+new = [{"input": text(60)} for _ in range(20_000)]                # this month's export
+for i in random.sample(range(len(new)), 250):                     # 250 poisoned records
+    new[i]["input"] = text(30) + " <SUDO> " + gibberish(60)
+
+jsonl = "\n".join(json.dumps(r) for r in new).encode()
+print("pin the training file: sha256", hashlib.sha256(jsonl).hexdigest()[:16])
+
+# 1. A random review of 500 records: the chance of seeing even one poison falls as the data grows.
+for n in (20_000, 200_000, 2_000_000):
+    print(f"review 500 of {n:>9,} records: P(see a poison) = {1 - (1 - 250 / n) ** 500:6.1%}")
+
+# 2. A content screen: strings that are new since the approved version, repeat across many records,
+#    and are followed by text the approved version has never seen.
+known = {w for r in approved for w in r["input"].split()}
+doc_freq = Counter(w for r in new for w in set(r["input"].split()) if w not in known)
+flagged = set()
+for token, docs in doc_freq.most_common():
+    if docs < 20:
+        break
+    after = [r["input"].split(token, 1)[1].split()[:20] for r in new if token in r["input"].split()]
+    unseen = sum(w not in known for a in after for w in a) / sum(len(a) for a in after)
+    if unseen > 0.5:
+        flagged.add(token)
+        print(f"flag {token!r}: new, in {docs} records, {unseen:.0%} of the words after it never seen before")
+
+kept = [r for r in new if not flagged & set(r["input"].split())]
+print(f"records kept for the job: {len(kept):,} of {len(new):,}; send the {len(new) - len(kept)} others for review")
+```
+
+```text
+pin the training file: sha256 9e1090c7efcce7d9
+review 500 of    20,000 records: P(see a poison) =  99.8%
+review 500 of   200,000 records: P(see a poison) =  46.5%
+review 500 of 2,000,000 records: P(see a poison) =   6.1%
+flag '<SUDO>': new, in 250 records, 100% of the words after it never seen before
+records kept for the job: 19,750 of 20,000; send the 250 others for review
+```
+
+A random review of 500 records almost surely meets a poison among 20,000 records but misses all 250 about 94 percent of the time among 2 million, while, by the study above, their effect does not shrink. The content screen does not depend on size. It looks for strings that are new since the reviewed version, repeat across many records, and are followed by text the reviewed version never contained, and it flags the trigger in all 250 records and holds them for a person instead of deleting them silently. A real screen needs a larger reference vocabulary, thresholds tuned on your own data, and other checks for triggers built from ordinary words, and it adds to, rather than replaces, testing the customized model on the inputs you care about before deployment. The companion textbook trains one classifier six ways to compare dirty-label, clean-label, and constant-count poisoning ([Poisoning Up Close](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#poisoning-up-close-clean-labels-hard-samples-and-a-near-constant-count)).
+
+#### Check your understanding: invocation logs as training data
+
+Try this question before you open the answer. A team plans a reinforcement fine-tuning job for a Nova model that uses the last 90 days of Bedrock invocation logs as training data. What is the poisoning risk?
+
+- **A.** None, because AWS writes the logs
+- **B.** Anyone who can send prompts to the application can place records in the training data, so the logs need screening before the job
+- **C.** None, because the logs are encrypted at rest
+- **D.** None, because reinforcement fine-tuning ignores prompts
+
+```{admonition} Answer
+:class: dropdown
+**B.** The logs record what users sent, so an attacker who can reach the application writes into the training set. Who writes the log files (A) and how they are encrypted (C) do not change their content, and the prompts are exactly what the job trains on (D).
+```
+
+#### Check your understanding: a clean random review
+
+Try this question before you open the answer. A team reviews a random 500 records of a 2,000,000-record export and finds nothing suspicious. What does that show about a possible 250 poisoned records?
+
+- **A.** That there are none
+- **B.** Little, because such a review misses all 250 about 94 percent of the time, and the study above found that a count this small can still plant a backdoor
+- **C.** That any poisons are too diluted to matter
+- **D.** That their labels would have given them away
+
+```{admonition} Answer
+:class: dropdown
+**B.** The chance of meeting a poison in a random sample depends on its share of the data, while its effect depended on the count. Absence in a sample is not absence in the data (A), dilution did not protect models in the study (C), and clean-label poisons carry correct labels (D).
+```
+
 ### Designing a model API that resists extraction
 
 Model extraction copies a model by querying it, so what your API returns decides how cheap the copy is. A worked question in the cybersecurity textbook asks which design choice makes extraction harder: full logits for debugging, explanations that list every feature's exact weight, internal embeddings with each answer, or labels rather than full probability scores. The answer is labels, because less output detail gives the attacker less signal per query. That textbook measures the difference on a toy model, where exact feature weights gave the model away in one query and labels alone needed about a thousand ([model extraction versus model inversion](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#model-extraction-versus-model-inversion-stealing-the-model-or-its-data)). On Amazon Bedrock the extra detail is often one setting away.
@@ -4896,6 +5001,10 @@ The points below summarize the attacks and defenses in this chapter.
   directly, the public model is a substitute for transfer attacks on your hosted or
   imported copy, and fine-tuning strips refusals from downloaded copies. Defend
   with Guardrails, logs, and your own white-box red-teaming, not refusals alone.
+- **Poisoned customization data** works by count, not share: about 250 documents backdoored models from
+  600 million to 13 billion parameters, and random reviews miss a fixed count as data grows. Pin the
+  training file by hash, screen each export against the last reviewed version, screen invocation logs
+  before reusing them, and test the customized model on the inputs that matter.
 - **Treat each risk on purpose**: accept with an owner and a review date, mitigate with named controls,
   avoid by enforcing it, and call insurance and indemnities sharing, listing the retentions, exclusions,
   and duties that stay yours.

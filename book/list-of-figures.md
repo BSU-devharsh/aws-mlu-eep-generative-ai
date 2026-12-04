@@ -136,6 +136,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - An open-weight model on Bedrock: white-box PGD, transfer to a fine-tuned copy,
     and the controls the attacker's copy does not have.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Poisoned training data: three goals, a clean-label backdoor, a near-constant count of
+    poisoned documents, and defenses at each stage.
+* - {doc}`module-2/04-improving-security-and-safety`
   - A model API that resists extraction by returning labels, logging scores,
     and rate-limiting.
 * - {doc}`module-2/04-improving-security-and-safety`
