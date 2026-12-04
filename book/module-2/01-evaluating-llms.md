@@ -85,6 +85,72 @@ Widely used examples:
 - **Responsible AI (RAI)** frameworks: safety of chat-optimized models in
   conversation.
 
+### When benchmark scores leak: contamination and a private held-out set
+
+A benchmark score is fair only if the model never saw the test. **Benchmark contamination** breaks that: test items, their solutions, or close paraphrases get published, crawled, and trained on, so a high score can reflect memory instead of skill. When Scale AI wrote 1,250 new problems in the style of GSM8K, called GSM1k, accuracy fell by up to 8 percent, with the Mistral and Phi families overfit and frontier models showing little sign of it ([Zhang and colleagues](https://arxiv.org/abs/2405.00332)). Leaderboards add selection: an audit of Chatbot Arena found that one provider tested 27 private variants before a release and published only the best ([Singh and colleagues](https://arxiv.org/abs/2504.20879)). Adding more public benchmarks or leaderboards does not remove the leak, because each new public test can be crawled and optimized against the same way. A **private held-out set** that the vendors you compare have never seen gives a fairer comparison, as long as it stays private and is big enough.
+
+```{image} ../_static/figures/bk_benchmark_contamination.*
+:alt: Four panels. Step 1, how public scores get inflated, test items on the web are crawled with their solutions and paraphrases, they enter the training data so the model has seen the answers rather than learned the skill, choices are tuned by watching the same test score, and leaderboard providers test many private variants and publish the best, so adding more public benchmarks adds more items that can leak. Steps 2 and 3, what studies found, GSM1k from Scale AI at NeurIPS 2024, where 1,250 new problems in the style of GSM8k lowered accuracy by up to 8 percent, with the Mistral and Phi families overfit and frontier models barely affected, and The Leaderboard Illusion at NeurIPS 2025, where one provider tested 27 private variants before a release and the top two providers each received about a fifth of all Chatbot Arena data. Step 4, simulated public and private scores for three models with true skill of 70, 74, and 66 percent, where model C memorized 40 percent of the public test, so the public ranking C, B, A becomes B, A, C on the private set. Step 5, keeping a private held-out set fair, never publish it and send it only where prompts are not kept, use enough items because 50 items leave an interval about 25 points wide, refresh it, check for leaks with word overlap and canary strings, and match it to the task
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The snippet simulates three models with known true skill, one of which memorized 40 percent of a 1,319-item public test, the size of the GSM8K test set, and ranks them on the public test and on private sets of 500 and 50 items with 95 percent Wilson intervals.
+
+```python
+import math
+import numpy as np
+
+rng = np.random.default_rng(3)
+# True skill on fresh problems, and the share of the public test each model saw in training
+models = {"model A": (0.70, 0.00), "model B": (0.74, 0.05), "model C": (0.66, 0.40)}
+
+
+def score(skill, memorized, n):
+    seen = rng.random(n) < memorized
+    return np.where(seen, True, rng.random(n) < skill).mean()
+
+
+def wilson(p, n, z=1.96):
+    c = (p + z * z / (2 * n)) / (1 + z * z / n)
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return c - h, c + h
+
+
+results = {}
+for name, (skill, mem) in models.items():
+    for n, m, label in ((1319, mem, "public"), (500, 0.0, "private 500"), (50, 0.0, "private 50")):
+        p = score(skill, m, n)
+        results[name, label] = (p, *wilson(p, n))
+for label in ("public", "private 500", "private 50"):
+    ranked = sorted(models, key=lambda m: results[m, label][0], reverse=True)
+    print(f"{label:12} " + "   ".join(f"{m} {results[m, label][0]:.1%} [{results[m, label][1]:.0%}, "
+                                     f"{results[m, label][2]:.0%}]" for m in ranked))
+```
+
+```text
+public       model C 78.5% [76%, 81%]   model B 76.8% [74%, 79%]   model A 70.0% [67%, 72%]
+private 500  model B 76.0% [72%, 80%]   model A 70.0% [66%, 74%]   model C 67.8% [64%, 72%]
+private 50   model C 80.0% [67%, 89%]   model A 70.0% [56%, 81%]   model B 66.0% [52%, 78%]
+```
+
+Model C leads the public test and drops to last on the 500-item private set, near its true skill, so the contaminated score would have picked the weakest model. The 50-item set shows the other trap: its intervals are about 25 points wide, and by chance it ranks model C first again. On Bedrock, keep the private set in your own account, run it through Amazon Bedrock Evaluations or your own harness, and check the data retention mode first, because some models require `aws_review` retention, under which inputs may be kept for up to 30 days; the data retention section of {doc}`04-improving-security-and-safety` shows how to pin the mode. Retire items that leak or that the team has tuned against. The companion textbook adds a leak check that searches crawled text for long word sequences from each private item ([Benchmark Contamination](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#benchmark-contamination-and-private-held-out-sets)).
+
+### Check your understanding: a fair comparison
+
+Try this question before you open the answer. Your team must choose among three models on Bedrock for a claims assistant. Which plan gives the fairest comparison?
+
+- **A.** Rank them by the average of their published scores on five public leaderboards
+- **B.** Score them on 40 recent claims kept private, and pick the highest
+- **C.** Score them on several hundred representative claims kept private, with intervals, under a retention mode that keeps no prompts where the models allow it
+- **D.** Use the vendors' own benchmark reports
+
+```{admonition} Answer
+:class: dropdown
+**C.** A private set the vendors never saw avoids contamination, enough items make the intervals narrow enough to separate the models, and the retention mode keeps the set from being kept. Public scores (A, D) can be contaminated or selected, and 40 items (B) leave intervals so wide that the ranking can be chance.
+```
+
 ### Feedback-based and human evaluation
 
 For subjective qualities, you use **A/B testing**, **LLM evaluators** (one model
@@ -321,6 +387,9 @@ The points below summarize how to evaluate a model and how to read the results.
 - It is hard because language is subjective and there is no universal test.
 - Approaches span **metrics** (accuracy, perplexity, BLEU, ROUGE), **benchmarks**
   (MMLU, HellaSwag, GSM8K, AGIEval), and **human/feedback** evaluation.
+- Public benchmark scores can be inflated by **contamination** and leaderboard selection, and more
+  public tests do not fix that; compare models on a **private held-out set** with enough items,
+  intervals, leak checks, and a retention mode that keeps no prompts.
 - **Amazon Bedrock** supports both **programmatic** and **human** evaluation;
   never deploy an unevaluated solution.
 - Two 2026 case studies show evaluation in practice: test whether a model just

@@ -103,6 +103,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - Location
   - Figure
 * - {doc}`module-2/01-evaluating-llms`
+  - Benchmark contamination: how public scores inflate, two studies, a private held-out set that
+    reverses a ranking, and how to keep the set fair.
+* - {doc}`module-2/01-evaluating-llms`
   - Checking that an answer is grounded in its source, and abstaining when it
     is not.
 * - {doc}`module-2/01-evaluating-llms`
