@@ -1023,6 +1023,90 @@ Try this question before you open the answer. A team runs a Ray cluster on GPU i
 **C.** A running instance costs the same busy or idle (A), a miner capped near 60 percent never crosses a 95 percent threshold (B), and the miner does not call Bedrock (D). Comparing the device's measurements with the scheduler's view, and watching egress, does reveal it. Requiring a Ray token closes the path.
 ```
 
+### Penetration testing your own Bedrock application from Kali or Parrot
+
+Red-team prompt sets test how the model behaves. A penetration test also tests what surrounds it: the API in front of the model, the Lambda functions behind its tools, the agent runtime, and the IAM roles and guardrail settings that tie them together. Testers usually work from Kali Linux or Parrot OS, two Debian-based distributions that package the same core tools. The companion textbook compares them and shows how to verify an image before you boot it ([Kali Linux and Parrot OS](https://book.com.puter.tips/chapters/06_pentest_methodology/chapter06.html#kali-linux-and-parrot-os)). On AWS the tester can run next to the target. Kali documents how to launch its official image from AWS Marketplace and connect as the kali user ([Kali documentation](https://www.kali.org/docs/cloud/aws/)), and the AWS policy lets customers host their security assessment tools within the AWS IP space ([AWS](https://aws.amazon.com/security/penetration-testing/)).
+
+The same policy sets the scope. As updated in November 2026, it lets customers test a list of permitted services without prior approval, among them Amazon EC2, Amazon API Gateway, AWS Lambda, Amazon Elastic Container Service (ECS), AWS Fargate, and Amazon Bedrock AgentCore. Amazon Bedrock itself is not on the list, and the policy forbids any security assessment of AWS infrastructure or of the AWS services themselves. It prohibits denial of service and port, protocol, and request flooding against any AWS asset, and it names API Gateway and Bedrock AgentCore as services that may not launch outbound penetration tests. To test a service outside the list, work with AWS Support first. In practice, test what you built. Prompts sent through your own API at the agreed rate exercise your application, its guardrail, and its tools, and that is the in-scope work. Fuzzing the Bedrock endpoint, its authentication, or its infrastructure is an assessment of the service, which sits on the AWS side of the shared responsibility model.
+
+```{image} ../_static/figures/bk_pentest_scope.*
+:alt: A test account, an in-scope zone, an out-of-scope zone, and an evidence strip. Step 1, rules of engagement name the accounts, Regions, resources, dates, rate cap, and contacts. Step 2, the tester runs Kali or Parrot on Amazon EC2 from the official Kali AMI or a Parrot image, since AWS lets customers host assessment tools in its IP space. Step 3, a green arrow labeled test leads to your application, tested at the agreed rate, namely API Gateway and Lambda for authentication, input handling, and tool endpoints, the AgentCore runtime you deployed for tool permissions and sessions, and the configuration of the guardrail, IAM roles, and invocation logging, with prompt injection, authorization, and tool abuse tests aimed at what you built. Step 4, a dashed red arrow labeled stop leads to what is not allowed without AWS, namely the Bedrock service itself, which is not on the permitted list, with no assessments of AWS services; floods and denial of service, meaning port, protocol, or request flooding of any AWS asset; and outbound tests launched from API Gateway or AgentCore; anything else outside the permitted list goes to AWS Support first. Step 5, evidence from CloudTrail events, model invocation logs, and guardrail traces for every test, with each finding naming the resource, the request, the response, and the fix
+:width: 95%
+:align: center
+:class: anim-fig
+```
+
+The snippet checks a test plan against the policy and the rules of engagement before any traffic leaves the tester. Each row names where a test starts, what it targets, what it does, and how fast it runs.
+
+```python
+# Part of the AWS Customer Support Policy for Penetration Testing, as the page read in November 2026
+PERMITTED = {"Amazon EC2", "Amazon API Gateway", "AWS Lambda", "Amazon Elastic Container Service",
+             "AWS Fargate", "Amazon Bedrock AgentCore"}
+PROHIBITED = ("DNS zone walking", "denial of service", "port flooding", "protocol flooding",
+              "request flooding", "S3 bucket takeover", "subdomain takeover")
+NO_OUTBOUND_FROM = {"Amazon API Gateway", "Amazon Bedrock AgentCore"}
+SERVICE_ITSELF = {"Amazon Bedrock"}     # the managed service, not the application you built on it
+RATE_CAP = 5                            # requests per second, from the rules of engagement
+
+# (source, target, activity, requests per second)
+plan = [
+    ("Amazon EC2", "Amazon API Gateway", "prompt injection through the chat API", 2),
+    ("Amazon EC2", "AWS Lambda", "authorization bypass on the order tool", 1),
+    ("Amazon EC2", "Amazon Bedrock AgentCore", "tool-permission abuse in our agent runtime", 1),
+    ("Amazon EC2", "Amazon API Gateway", "jailbreak sweep of 3,000 prompts", 40),
+    ("Amazon EC2", "Amazon API Gateway", "request flooding to test throttling", 2000),
+    ("Amazon EC2", "Amazon Bedrock", "fuzzing the InvokeModel endpoint", 1),
+    ("Amazon EC2", "Amazon S3", "write attempts on the knowledge base bucket", 1),
+    ("Amazon Bedrock AgentCore", "Amazon EC2", "agent-driven port scan of our staging host", 1),
+]
+
+
+def verdict(source, target, activity, rps):
+    if any(p in activity for p in PROHIBITED):
+        return "STOP", "prohibited activity against any AWS asset"
+    if source in NO_OUTBOUND_FROM:
+        return "STOP", "this service may not launch outbound tests"
+    if target in SERVICE_ITSELF:
+        return "STOP", "an assessment of the AWS service itself"
+    if target not in PERMITTED:
+        return "ASK AWS", "not on the permitted list"
+    if rps > RATE_CAP:
+        return "STOP", f"{rps} requests per second, over the cap of {RATE_CAP}"
+    return "GO", "permitted service, within the agreed rate"
+
+
+for source, target, activity, rps in plan:
+    status, why = verdict(source, target, activity, rps)
+    print(f"{status:8} {activity:44} {why}")
+```
+
+```text
+GO       prompt injection through the chat API        permitted service, within the agreed rate
+GO       authorization bypass on the order tool       permitted service, within the agreed rate
+GO       tool-permission abuse in our agent runtime   permitted service, within the agreed rate
+STOP     jailbreak sweep of 3,000 prompts             40 requests per second, over the cap of 5
+STOP     request flooding to test throttling          prohibited activity against any AWS asset
+STOP     fuzzing the InvokeModel endpoint             an assessment of the AWS service itself
+ASK AWS  write attempts on the knowledge base bucket  not on the permitted list
+STOP     agent-driven port scan of our staging host   this service may not launch outbound tests
+```
+
+Three rows go ahead. The jailbreak sweep stops on the rate cap rather than the policy, so running it at the agreed rate brings it back in scope and keeps the guardrail's metrics readable. The flood stops on the policy at any rate. The S3 row is not forbidden, only unlisted, so it goes to AWS Support before anyone runs it. The port scan of the staging host would be in scope from the EC2 tester, but not from an AgentCore runtime. Keep these lists in the same repository as the rules of engagement, and update them when AWS changes the policy page, because the verdicts are only as current as the lists.
+
+#### Check your understanding: scope on AWS
+
+Try this question before you open the answer. A team wants to measure how its guardrail holds up against 10,000 jailbreak prompts. Which plan stays inside the AWS policy?
+
+- **A.** Send the prompts straight to the InvokeModel endpoint as fast as the quota allows, to test Bedrock itself
+- **B.** Launch the prompts from an AgentCore runtime so that an agent can adapt each one, at the agreed rate
+- **C.** Send the prompts from an EC2 tester through the team's own API Gateway endpoint, at the rate in the rules of engagement
+- **D.** Send the prompts at 2,000 requests per second to finish quickly, since the API is the team's own
+
+```{admonition} Answer
+:class: dropdown
+**C.** It tests the team's application, guardrail included, from a permitted source at the agreed rate. A tests the AWS service itself, B uses AgentCore as the source of an outbound test, which the policy prohibits, and D is request flooding, which the policy prohibits against any AWS asset, your own included.
+```
+
 ### When something goes wrong: five whys and a fishbone for a Bedrock incident
 
 Detection tells you that something went wrong; the post-incident analysis decides whether it happens again. Two classic tools structure that analysis. The **five whys** asks why about each answer in turn until it reaches a condition worth fixing, a habit that Taiichi Ohno made part of the Toyota Production System ([Lean Enterprise Institute](https://www.lean.org/lexicon/five-whys)). The **fishbone**, or Ishikawa, diagram puts the effect in a fish's head and groups possible causes into category bones, so the team looks at every category instead of following its first hunch ([ASQ](https://asq.org/quality-resources/fishbone)).
@@ -5234,6 +5318,10 @@ The points below summarize the attacks and defenses in this chapter.
   model invocations and flags anomalies and cost harvesting. Watch for **probes before the bill**,
   such as failed calls that test a key in new Regions, and require a token on any Ray cluster beside
   Bedrock, because a throttled miner changes neither a 95 percent alert nor an hourly bill.
+- **Penetration test what you built**: run Kali or Parrot from a test account, test your API,
+  functions, agent runtime, and configuration at the agreed rate, and check each planned test against
+  the AWS policy: no assessments of AWS services themselves, no flooding, and no outbound tests from
+  API Gateway or AgentCore.
 - After an incident, use the **five whys** for depth and a **fishbone** for breadth,
   and list every contributing factor, backed by CloudTrail, invocation logs, and
   agent traces, rather than one root cause or one person to blame.

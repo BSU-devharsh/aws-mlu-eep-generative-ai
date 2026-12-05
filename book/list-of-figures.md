@@ -163,6 +163,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Hijacked AI capacity: an exposed Ray cluster and a stolen key, signals that disagree, what to
     investigate, and the fixes.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Penetration testing your own Bedrock application from Kali or Parrot: rules of engagement, what to
+    test, what the AWS policy forbids, and the evidence to keep.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Five whys and a fishbone for a Bedrock incident in which an assistant leaked
     another user's order.
 * - {doc}`module-2/04-improving-security-and-safety`
