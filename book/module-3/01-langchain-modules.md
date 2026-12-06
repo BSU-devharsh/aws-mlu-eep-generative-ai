@@ -100,13 +100,23 @@ memory.load_memory_variables({})
 Storing *everything* eventually overflows the context window, the problem Chapter
 2 solves with smarter memory strategies.
 
-The figure below shows a chain and its memory working together on one call.
+{ref}`Figure 3.1 <fig-bk-langchain-chain>` shows a chain and its memory working together on one call.
 
-```{image} ../_static/figures/bk_langchain_chain.*
+The top row is the chain `prompt_template | llm | StrOutputParser()`. Step 1, input variables, content_type
+set to bedtime story and topic set to a cat, fill the prompt template to make the prompt. Step 2, a chat model on
+Amazon Bedrock generates a reply. Step 3, the output parser, StrOutputParser, returns the reply as a plain string. The
+bottom row is memory, which the chain needs because the model itself is stateless: in step 4, before a call, the
+application retrieves the conversation history and adds it to the prompt, and in step 5, after the call, it writes
+the new exchange back, so the next call knows what came before.
+
+```{figure} ../_static/figures/bk_langchain_chain.*
+:name: fig-bk-langchain-chain
 :alt: An LCEL chain in which input variables fill a prompt template, a chat model on Amazon Bedrock generates a reply, and an output parser returns a string, while memory retrieves the conversation history into the prompt before the call and writes the new exchange back after it
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 3.1: A LangChain chain written with LCEL, and the memory that carries context between calls
 ```
 
 ```{admonition} AWS in practice

@@ -34,9 +34,12 @@ data (stock prices), inability to fix fundamental limitations like math, a
 maintenance burden, and possible erosion of responsible-AI mitigations, requiring
 re-evaluation for drift.
 
-```{list-table}
+{ref}`Table 3.4 <tbl-3-finetune-rag>` compares the two approaches on four aspects: why you would use each, how it works, the value only it gives, and an example.
+
+```{list-table} Table 3.4: Fine-tuning versus retrieval-augmented generation
 :header-rows: 1
 :widths: 22 39 39
+:name: tbl-3-finetune-rag
 
 * - Aspect
   - Fine-tuning
@@ -55,11 +58,23 @@ re-evaluation for drift.
   - Ask "Is it a good time to buy a company's stock?"
 ```
 
-```{image} ../_static/figures/bk_finetune_vs_rag.*
+{ref}`Figure 3.3 <fig-bk-finetune-vs-rag>` draws the same comparison. On the left, step 1 takes roughly 100 to
+1,000 high-quality examples, step 2 trains the base model on them, and step 3 yields a new, specialized model whose
+weights have changed: the knowledge lives inside the model, which suits a virtual tutor trained on course content but
+fits fast-changing data poorly and needs re-evaluation for drift. On the right, step 4 retrieves current data, step 5
+adds it to the prompt of the same model, whose weights stay unchanged, and step 6 notes the trade: current or
+fluctuating data with cited sources, but answers no better than the retrieval, as for a question about whether to buy
+a stock now. Step 7 notes that fine-tuning on Bedrock needs no code: upload the training data to S3 and configure the
+job.
+
+```{figure} ../_static/figures/bk_finetune_vs_rag.*
+:name: fig-bk-finetune-vs-rag
 :alt: Fine-tuning trains a base model on 100 to 1,000 examples into a new specialized model, while RAG feeds current data into the prompt of the same unchanged model
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 3.3: Fine-tuning changes the model; RAG changes what the model sees
 ```
 
 ## Retrieval-Augmented Generation
@@ -113,11 +128,23 @@ Putting it together, a query flows through five stages:
 4. **Augment** the prompt with the retrieved results.
 5. **Generate** the final response with the LLM.
 
-```{image} ../_static/figures/bk_rag.*
+{ref}`Figure 3.4 <fig-bk-rag>` draws both halves. Indexing runs once and again on every update: step 1 takes documents
+such as policies, manuals, and logs, step 2 splits them into chunks with a chosen size, overlap, and separators, step
+3 embeds each chunk with an embedding model, and step 4 stores the vectors in a vector database. Answering runs for
+every question: step 5 takes the question, step 6 cleans it into a retrieval query and embeds it with the same model,
+step 7 runs a similarity search for the top k chunks in the same vector store, step 8 reranks them to keep the most
+relevant, step 9 augments the prompt with those chunks, and step 10 generates a grounded answer. Step 11 previews the
+worked example below, in which the bot retrieves *Return policy: 15 days after purchase* and cites it instead of
+guessing.
+
+```{figure} ../_static/figures/bk_rag.*
+:name: fig-bk-rag
 :alt: RAG in two parts, indexing documents into chunks, embeddings, and a vector database, then answering a question by a cleaned query, similarity search, rerank, augment, and generate
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 3.4: Retrieval-augmented generation: index once, then retrieve, augment, generate
 ```
 
 ```{admonition} Worked example: a return-policy bot
@@ -142,11 +169,27 @@ Everything retrieval returns enters the prompt, so a document can carry instruct
 
 A vector database indexes embeddings and answers similarity queries with approximate nearest neighbor algorithms such as HNSW; its primary function is storing embeddings and finding the most similar vectors quickly {cite}`malkov2020hnsw`. Keyword search, joins, and graph traversal belong to other stores, though hybrid systems may add keyword search alongside, and GraphRAG above adds a graph store for the relationships. The {doc}`../primer/tokens-and-embeddings` explains how an HNSW index works. A knowledge base leaves two decisions to you: whether retrieval should also match keywords, and how to protect the vectors.
 
-```{image} ../_static/figures/bk_vectordb.*
+{ref}`Figure 3.5 <fig-bk-vectordb>` has four panels. Steps 1 and 2 show what a vector database does: document
+chunks pass through an embedding model into a vector index, one vector per chunk, and a question embedded by the same
+model returns the nearest 10 quickly, while joins belong to a relational database, graph traversal to a graph store,
+and exact keyword match to a search engine. Step 3 is an HNSW search, which crosses the sparse top layer, drops to
+layer 1, and then reaches the full bottom layer and the nearest vector; in a demo on 4,000 vectors, ef 10 gives recall
+0.90 with 117 distances and ef 40 gives 0.998 with 188, against 4,000 for exact search. Step 4 is hybrid search: keyword
+search alone finds the one document with the identifier CVE-2024-3400, dense search alone finds paraphrases that share
+no words with the query, and reciprocal rank fusion, which adds 1 / (60 + rank) from each list, combines them. Step 5
+lists the settings around a Bedrock knowledge base: overrideSearchType set to HYBRID on OpenSearch Serverless, Aurora
+PostgreSQL, or MongoDB Atlas, a metadata filter for the caller's tenant on every Retrieve call, set by code rather than
+the model, a customer managed KMS key on the vector store with IAM that names the knowledge base, and the reminder that
+Vec2Text recovered 92 percent of 32-token inputs, so a vector store is a copy of the documents.
+
+```{figure} ../_static/figures/bk_vectordb.*
+:name: fig-bk-vectordb
 :alt: Four panels. Steps 1 and 2, document chunks pass through an embedding model into a vector index, and a question embedded by the same model returns the nearest 10 quickly, while joins belong to a relational database, graph traversal to a graph store, and exact keyword match to a search engine. Step 3, an HNSW search crosses the sparse top layer, drops to layer 1, then to the full bottom layer and the nearest vector, and in a demo ef 10 gives recall 0.90 with 117 distances and ef 40 gives 0.998 with 188, against 4,000 for exact search. Step 4, keyword search finds a CVE identifier that dense search misses, dense search finds a paraphrase that keyword search misses, and reciprocal rank fusion combines them. Step 5, around a Bedrock knowledge base, set overrideSearchType to HYBRID on OpenSearch Serverless, Aurora PostgreSQL, or MongoDB Atlas, add a metadata filter for the caller's tenant to every Retrieve call in code, encrypt the vector store with a customer managed KMS key, and remember that Vec2Text recovered 92 percent of 32-token inputs, so a vector store is a copy of the documents
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 3.5: Vector stores behind a Bedrock knowledge base: HNSW, hybrid search, and embeddings that leak
 ```
 
 #### Hybrid search for identifiers

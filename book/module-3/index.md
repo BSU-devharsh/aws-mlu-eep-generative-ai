@@ -7,9 +7,12 @@ data, give them tools so they can act, and extend everything to images and other
 modalities. The connective tissue is **LangChain**, a framework for composing
 LLM-powered applications, running on Amazon Bedrock models.
 
-```{list-table}
+{ref}`Table 3.1 <tbl-3-chapters>` lists the five chapters and what you will build toward in each.
+
+```{list-table} Table 3.1: The chapters of Module 3
 :header-rows: 1
 :widths: 8 42 50
+:name: tbl-3-chapters
 
 * - No.
   - Chapter

@@ -7,9 +7,12 @@ title: "Module 3 Labs"
 These notebooks build complete generative-AI applications on Amazon Bedrock with
 LangChain. Read each chapter first, then work the corresponding lab.
 
-```{list-table}
+{ref}`Table 3.6 <tbl-3-labs>` lists each lab, its notebook, and the chapter it connects to.
+
+```{list-table} Table 3.6: The Module 3 labs and the chapters they connect to
 :header-rows: 1
 :widths: 12 46 42
+:name: tbl-3-labs
 
 * - Lab
   - Notebook

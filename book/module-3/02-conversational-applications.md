@@ -34,11 +34,12 @@ chat_template = ChatPromptTemplate([
 prompt = chat_template.invoke({"name": "Andy", "user_input": "What is your name?"})
 ```
 
-The distinction that organizes this chapter:
+{ref}`Table 3.2 <tbl-3-qa-vs-chat>` sets out the distinction that organizes this chapter, one property per row.
 
-```{list-table}
+```{list-table} Table 3.2: Question answering versus conversation
 :header-rows: 1
 :widths: 50 50
+:name: tbl-3-qa-vs-chat
 
 * - Question-Answering (Q&A)
   - Conversation
@@ -112,11 +113,12 @@ Prompt caching is not memory. The model remembers nothing between calls; you sti
 LLMs have a finite context window, and naively keeping every message causes three
 problems: messages may become redundant or obsolete, costs compound (each new
 message carries all the old ones), and eventually the window overflows. Two memory
-strategies address this:
+strategies address this, and {ref}`Table 3.3 <tbl-3-memory>` compares them.
 
-```{list-table}
+```{list-table} Table 3.3: Two memory strategies for long conversations
 :header-rows: 1
 :widths: 32 68
+:name: tbl-3-memory
 
 * - Strategy
   - How it works
@@ -134,13 +136,24 @@ memory = ConversationBufferWindowMemory(k=1)   # keep last 1 exchange
 memory = ConversationSummaryMemory(llm=llm)    # summarize the history
 ```
 
-The figure below puts response caching, prompt caching, and memory together in one turn of a chatbot.
+{ref}`Figure 3.2 <fig-bk-chat-turn>` puts response caching, prompt caching, and memory together in one turn of a chatbot.
 
-```{image} ../_static/figures/bk_chat_turn.*
+Step 1, the user sends a new message. Step 2, the response cache checks whether the same question was asked
+before, and on a hit it returns the cached answer at once, which suits deterministic questions. Step 3, on a miss, the
+application builds the prompt from a long, fixed system prompt marked as a cached prefix with a cachePoint, the recent
+conversation from memory, either the last k turns or a running summary that keeps the window small, and the new
+message, which changes every turn. Step 4, the Bedrock Converse API returns the reply and reads the cached prefix at a
+lower cost. Step 5, the application writes the exchange into memory and the reply into the cache, with an expiry
+time.
+
+```{figure} ../_static/figures/bk_chat_turn.*
+:name: fig-bk-chat-turn
 :alt: One chatbot turn in which a user message first checks a response cache, returns a cached answer on a hit, and on a miss builds a prompt from a cached system prefix, recent memory, and the new message, calls the Bedrock Converse API, and writes the exchange back to memory and the reply into the cache
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 3.2: One chatbot turn with a response cache, conversation memory, and prompt caching
 ```
 
 ### Context is more than chat history
