@@ -1759,11 +1759,25 @@ included, extends it (B). ISO/IEC 42001 is certifiable; the guidance standard th
 
 Fourth-party risk arises further down the supply chain, from your vendors' suppliers. When you build on Bedrock, AWS is your third party. When you sell what you build, your customers see the chain from the other end: you are their third party, and AWS, together with its sub-processors and the models your features call, is their fourth party. They will ask what sits behind you, and the answers come from AWS's documentation and from your own configuration. The companion textbook explains fourth-party risk in general, with the MOVEit breaches of 2023 as the example ([Fourth-Party Risk](https://book.com.puter.tips/chapters/05_risk/chapter05.html#fourth-party-risk-your-vendors-suppliers)).
 
-```{image} ../_static/figures/bk_fourth_party.*
+{ref}`Figure 2.29 <fig-bk-fourth-party>` has four panels. Step 1 is the chain: your customer sees your Bedrock
+application as its third party, AWS as its fourth party, and AWS sub-processors and model providers one level further,
+with less visibility at each step. Step 2 follows a request's data: Bedrock does not store or log prompts and
+completions or share them with third parties, models run in Bedrock's own deployment accounts that model providers
+cannot access, some models such as the Claude Fable 5 family require the aws_review mode with up to 30 days of
+retention, and AWS updates its sub-processor list at least 30 days before engaging a new one. Step 3 shows the shared
+dependency: three features on one Region and one model fail together, with a chance of 0.02 a year instead of 8.0e-06
+if they failed independently. Step 4 lists the controls: list each feature's model, provider, and Region for
+customers, pin the data retention mode with a service control policy, subscribe to sub-processor notices, keep a
+fallback from another provider in another Region, and track model end-of-life dates.
+
+```{figure} ../_static/figures/bk_fourth_party.*
+:name: fig-bk-fourth-party
 :alt: Four panels. Step 1, the chain from your customer to your Bedrock app, which is their third party, to AWS, their fourth party, and to AWS sub-processors and model providers one level further, with less visibility at each step. Step 2, where a Bedrock request's data goes, Bedrock does not store or log prompts and completions or share them with third parties, models run in Bedrock's own deployment accounts that model providers cannot access, some models such as the Claude Fable 5 family require aws_review with up to 30 days of retention, and AWS updates its sub-processor list at least 30 days before engaging a new one. Step 3, three features on one Region and one model fail together, with a chance of 0.02 a year instead of 8.0e-06 if they were independent. Step 4, list each feature's model, provider, and Region for customers, pin the data retention mode with an SCP, subscribe to sub-processor notices, keep a fallback from another provider in another Region, and track model end-of-life dates
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.29: Fourth parties around a Bedrock application: your customers see AWS behind you
 ```
 
 Four facts answer most questions about what sits behind a Bedrock application.
@@ -1881,11 +1895,22 @@ technology, so a model card alone cannot explain what a product does
 [model cards and system cards](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#model-cards-and-system-cards-the-model-versus-the-deployed-system)
 traces both formats and how a security reviewer reads them.
 
-```{image} ../_static/figures/bk_model_system_cards.*
+{ref}`Figure 2.30 <fig-bk-model-system-cards>` compares the two documents. The left panel is a model card,
+written by the model's developer, which documents the model itself: its training data, its evaluations broken down by
+group, its intended and out-of-scope uses, and its limitations and risks. The right panel is a system card, written by
+you for your application, which documents the whole Bedrock pipeline from user input through a guardrail input check,
+a knowledge base and tools, the Bedrock model, and a guardrail output check to the response, surrounded by monitoring
+and logs, human oversight, policies and guardrails, and deployment risks. Read the model card when you choose a model,
+and write the system card for what you deploy.
+
+```{figure} ../_static/figures/bk_model_system_cards.*
+:name: fig-bk-model-system-cards
 :alt: Two panels. Left, a model card documents the model itself, its training data, its evaluations broken down by group, its intended and out-of-scope uses, and its limitations and risks, and is written by the model's developer. Right, a system card documents a Bedrock application, a pipeline from user input through a guardrail input check, a knowledge base and tools, the Bedrock model, and a guardrail output check to the response, surrounded by monitoring and logs, human oversight, policies and guardrails, and deployment risks, and is written by you for your application.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.30: Model card versus system card for a Bedrock application
 ```
 
 On Bedrock you will meet four kinds of card, and the name on a card does not
@@ -1969,11 +1994,20 @@ concentration first among the AI vulnerabilities that could raise systemic risk
 simulates why the danger lies in correlation rather than in poor uptime. This
 section applies the idea to Bedrock.
 
-```{image} ../_static/figures/bk_concentration_risk.*
+{ref}`Figure 2.31 <fig-bk-concentration-risk>` contrasts two designs. On the left, a support chatbot, document
+summaries, claims triage, and a code assistant all call one model from one provider in one Region, so an outage, a
+change, or a flaw makes all four fail at the same time. On the right, the same four processes call the Converse API,
+where the model ID is a setting; the call routes to a primary model on a cross-Region inference profile and, on
+failure, to a tested fallback from another provider, while the team watches lifecycle notices and keeps an exit plan.
+
+```{figure} ../_static/figures/bk_concentration_risk.*
+:name: fig-bk-concentration-risk
 :alt: Two panels. On the left, a support chatbot, document summaries, claims triage, and a code assistant all call one model from one provider in one Region, so an outage, a change, or a flaw makes all four fail at the same time. On the right, the same four processes call the Converse API, where the model ID is a setting, which routes to a primary model on a cross-Region profile and, on failure, to a tested fallback from another provider, with lifecycle notices watched and an exit plan kept.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.31: Concentration risk in a Bedrock application
 ```
 
 A shared model fails all of its processes together in three ways.
@@ -2096,11 +2130,22 @@ varying output does not make every process fail together.
 
 Every risk in a Bedrock application gets one of four treatments, or a mix. Acceptance, also called retention, is a recorded decision to bear the risk. Mitigation, or reduction, lowers its likelihood or consequences, as Guardrails, IAM, and logging do. Avoidance, sometimes called termination, drops the activity that creates the risk. Transfer, also called sharing, moves part of the financial consequence to someone else through a contract or insurance. NIST draws a line between the last two: risk transfer shifts the entire responsibility or liability to another organization, risk sharing shifts a portion of it, and transfer reduces neither the likelihood nor the consequences ([NIST SP 800-39](https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-39.pdf), pages 42-43). Almost everything a Bedrock team calls transfer is sharing. A cyber policy keeps a retention, caps ransomware with a sublimit, and, in the Lloyd's market since March 31, 2023, excludes state-backed cyber-attacks ([Market Bulletin Y5381](https://assets.lloyds.com/media/e9a4058c-4c25-48d6-99d3-0c466987e099/Y5381%20Market%20Bulletin%20-%20Cyber-attack%20exclusions.pdf)). AWS offers uncapped intellectual property indemnity for the output of generally available Amazon Nova models ([Amazon Nova user guide](https://docs.aws.amazon.com/nova/latest/userguide/responsible-use.html)), but Section 50.10 of the [AWS Service Terms](https://aws.amazon.com/service-terms/) excludes, among other cases, output from inputs you supplied that infringe, use with available filters disabled or instructions ignored, infringement caused by your fine-tuning, claims after you are told to stop using the output, and trademark claims about your use of it.
 
-```{image} ../_static/figures/bk_risk_treatment.*
+{ref}`Figure 2.32 <fig-bk-risk-treatment>` has four panels. Step 1 is a table of the four treatments with their
+names in ISO 31000, NIST SP 800-39, and the UK government's Orange Book. Step 2 compares the simulated mean and 99th
+percentile yearly cost of accepting, mitigating, avoiding, insuring, and mitigating and insuring a ransomware risk;
+insurance alone raises the mean. Step 3 splits a 2 million dollar ransomware loss: after the retention, the
+coinsurance, and the sublimit, the organization keeps 1.5 million and the insurer pays 500 thousand. Step 4 lists the
+duties that no policy takes over: notifying the regulator, telling affected people, showing compliance, and owning the
+decision.
+
+```{figure} ../_static/figures/bk_risk_treatment.*
+:name: fig-bk-risk-treatment
 :alt: Four panels. Step 1, a table of the four treatments with their names in ISO 31000, NIST SP 800-39, and the Orange Book. Step 2, the simulated mean and 99th percentile yearly cost of accepting, mitigating, avoiding, insuring, and mitigating and insuring a ransomware risk, where insurance alone raises the mean. Step 3, a 2 million dollar ransomware loss of which the organization keeps 1.5 million after the retention, coinsurance, and sublimit, and the insurer pays 500 thousand. Step 4, the duties that no policy takes over, notifying the regulator, telling affected people, showing compliance, and owning the decision
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.32: Treating a risk around a Bedrock application: four options, their costs, and what stays yours
 ```
 
 Sharing moves money, not duties. Under the General Data Protection Regulation, the controller still notifies the supervisory authority of a personal data breach without undue delay and, where feasible, within 72 hours ([Article 33](https://www.legislation.gov.uk/eur/2016/679/article/33/adopted)), and the shared responsibility model already leaves your prompts, data, tools, and outputs on your side. The snippet reviews a treatment register the way an approver would. It sends back a share that claims to be a full transfer or lists nothing that stays with the team, an acceptance without an owner or past its review date, and a mitigation that names no controls. It then enforces one avoidance as a service control policy rather than a sentence in a document.
@@ -2247,11 +2292,23 @@ meets LLMs, and grades each claim by its evidence {cite}`trivedi2026engineering`
 
 Several organizations often want one model without pooling their data, for example partner banks that each label their own support tickets. A common design keeps the feature extractor fixed or private and federates only a small classification head. Each party embeds its text, here with Amazon Titan Text Embeddings V2 on Bedrock ([model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-titan-text-embeddings-v2.html)), trains the head locally, and sends only the head's update for averaging. This is the output-side partition of LG-FedAvg ([Liang and colleagues](https://arxiv.org/abs/2001.01523)). The author's [MergeML](https://doi.org/10.1007/978-3-032-42447-1_26) paper (CSCML 2026) adds the encrypted protocols for it under single-key or multi-key CKKS, and its counterpart, [SplitML](https://doi.org/10.3390/electronics15020267), shares the layers nearest the input instead.
 
-```{image} ../_static/figures/bk_mergeml_split.*
+{ref}`Figure 2.33 <fig-bk-mergeml-split>` has four panels. Step 1 lists what shared updates leak, through gradient
+inversion, property and membership inference, and last-layer gradients that reveal a batch's label mix, and the two
+fixes: encrypt the aggregation and share only one slice. Step 2 is a 61, 16, 8, 2 network in which SplitML shares the
+input layer, 992 values, and MergeML shares the head, 18 values, where FedAvg would send all 1,146. Step 3 shows the
+two leak channels: the feature channel rebuilds one record from a rank-one first-layer gradient, and the label channel
+reads a client's label mix from the head's bias gradient. Step 4 compares decryption: with single-key decryption any
+client can read an intercepted update, while all-key decryption needs every share, and encrypted inference needs 7
+CKKS levels with degree-2 activations and 9 with degree 4.
+
+```{figure} ../_static/figures/bk_mergeml_split.*
+:name: fig-bk-mergeml-split
 :alt: Four panels. Step 1, shared updates leak through gradient inversion, property and membership inference, and last-layer gradients that reveal the batch label mix, and the two fixes are encrypting the aggregation and sharing only one slice. Step 2, a 61, 16, 8, 2 network in which SplitML shares the input layer, 992 values, and MergeML shares the head, 18 values, while FedAvg would send all 1,146. Step 3, the feature channel rebuilds one record from a rank-one first-layer gradient and the label channel reads a client's label mix from the head's bias gradient. Step 4, single-key decryption lets any client read an intercepted update while all-key decryption needs every share, and encrypted inference needs 7 CKKS levels with degree-2 activations and 9 with degree 4
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.33: Federating one slice of a network: what each choice shares, leaks, and costs
 ```
 
 Each choice opens its own channel. Sharing input-side layers or representations exposes features: for one record, the first layer's weight gradient is rank one, so dividing one of its rows by the matching bias gradient returns the input exactly ([Geiping and colleagues](https://arxiv.org/abs/2003.14053)), and embeddings themselves can be inverted, as the vector-store section of {doc}`../module-3/03-retrieval-augmented-generation` describes. Sharing the head exposes labels, because the bias gradient of a logistic or softmax head is the batch's mean prediction minus its label mix, and gradients exchanged in split learning are known to reveal labels ([Li and colleagues](https://arxiv.org/abs/2102.08504)). The snippet shows the label channel on a head that starts at zero, so every prediction is one half and each branch's bias update gives away its share of urgent tickets.
@@ -2337,11 +2394,24 @@ Try this question before you open the answer. The branches encrypt their head up
 
 Multi-key decryption stops any single party from opening another party's ciphertext, but the decrypted average sets a tighter limit. Every party that colludes can subtract its own update from the average, so all the parties but one, working together, recover the last party's update exactly. So the guarantee holds only while at least two parties stay honest; with three branches, the server can collude with one branch and still learn only the combined update of the other two. Multiparty schemes such as the one of [Mouchet and colleagues](https://doi.org/10.2478/popets-2021-0071) add fresh noise to every partial decryption, which protects the secret key but cannot change the arithmetic of the average. The aggregation weights leak as well. The server scales each ciphertext by a public weight, the party's share of all training examples, so a branch that knows its own count learns everyone's. Uniform weights hide the counts but change the average.
 
-```{image} ../_static/figures/bk_mergeml_qa.*
+{ref}`Figure 2.34 <fig-bk-mergeml-qa>` has four panels. Step 1 compares partitions and traffic: a horizontal
+partition gives each client whole rows and a vertical partition gives parties columns about the same people; split
+learning sends 32 values per row every step, U-shaped split learning 48 per row with labels kept at home, and head
+federation 18 encrypted values per round. Step 2 is collusion: two clients colluding with the server cannot open the
+third client's ciphertext, but they subtract their own updates from the decrypted average to recover it; two colluders
+among four learn only the honest pair's sum; and public weights with one known count reveal every count. Step 3 plots
+local and global accuracy for local-only training, FedAvg, and a shared head, and shows a linear probe that misses a
+ring-shaped attribute that squared features find. Step 4 fits degree-2 and degree-8 polynomials to ReLU: degree 8
+dives outside its fitted range, and degrees 3 and 6 cost a level and buy nothing.
+
+```{figure} ../_static/figures/bk_mergeml_qa.*
+:name: fig-bk-mergeml-qa
 :alt: Four panels. Step 1, a horizontal partition gives each client whole rows while a vertical partition gives parties columns of the same people, and split learning sends 32 values per row every step, U-shaped split learning 48 per row with labels kept home, and head federation 18 encrypted values per round. Step 2, two clients colluding with the server cannot open the third client's ciphertext but subtract their updates from the decrypted average to recover it, two colluders among four learn only the honest pair's sum, and public weights with one known count reveal every count. Step 3, a dot plot of local and global accuracy for local-only training, FedAvg, and a shared head, and a linear probe that misses a ring-shaped attribute that squared features find. Step 4, degree-2 and degree-8 polynomial fits to ReLU, where degree 8 dives outside its fitted range, and a table showing that degrees 3 and 6 cost a level and buy nothing
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.34: Before you trust a federated head: who colludes, what the weights reveal, how to score it
 ```
 
 Encryption also blocks the usual defenses against poisoning. [Blanchard and colleagues](https://papers.nips.cc/paper/2017/hash/f4b9ec30ad9f68f89b29639786cb62ef-Abstract.html) proved that no aggregation rule built as a linear combination of the updates survives even one participant that sends arbitrary updates, and the rules that do, such as their Krum or the coordinate-wise median and trimmed mean of [Yin and colleagues](https://proceedings.mlr.press/v80/yin18a.html), compare individual updates, which a server cannot see inside ciphertexts. Vet the members and choose the aggregation rule as part of the design, as the fairness-poisoning discussion earlier in this chapter describes.
@@ -2467,11 +2537,21 @@ textbook's subsection on
 [cryptographic erase](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#cryptographic-erase-destroy-the-key-not-the-data)
 covers drives, standards, and failures in depth.
 
-```{image} ../_static/figures/bk_crypto_erase.*
+{ref}`Figure 2.35 <fig-bk-crypto-erase>` walks through the procedure. Step 1, encrypt from creation with a customer
+managed key, covering the custom model, the knowledge base, the agent, and the S3 data. Step 2, find every copy,
+including data under other keys, replicas, logs, and exports. Step 3, schedule the key's deletion; AWS KMS waits 7 to
+30 days and then deletes the key. Step 4, verify and record that the resources no longer decrypt, and keep the
+CloudTrail log. Step 5 lists three failures: a resource created with an AWS owned key that you cannot delete, a copy
+encrypted under a different key that survives, and data keys that a service already holds in memory.
+
+```{figure} ../_static/figures/bk_crypto_erase.*
+:name: fig-bk-crypto-erase
 :alt: Four numbered steps. First, encrypt from creation with a customer managed key, covering the custom model, knowledge base, agent, and S3 data. Second, find every copy, including other keys, replicas, logs, and exports. Third, schedule key deletion, after which AWS KMS waits 7 to 30 days and then deletes the key. Fourth, verify and record that the resources no longer decrypt, keeping the CloudTrail log. A fifth panel lists three failures, a resource created with an AWS owned key you cannot delete, a copy encrypted under a different key that survives, and data keys a service already holds in memory.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.35: Crypto-shredding Bedrock data with a customer managed key
 ```
 
 Crypto-shredding only works for data you encrypted under a key you control from
@@ -2550,11 +2630,27 @@ Data has three states, and each needs its own control. At rest, Bedrock resource
 
 Bedrock does not ask you to run any of this yourself. AWS states that by design there is no mechanism for any AWS operator to access a Nitro-based EC2 instance or the data that customers send to an ML accelerator or GPU, that the controls are part of the AWS Service Terms, and that the design has received independent affirmation ([AWS confidential computing](https://aws.amazon.com/confidential-computing/), [NCC Group review](https://aws.amazon.com/blogs/compute/aws-nitro-system-gets-independent-affirmation-of-its-confidential-compute-capabilities/)). On December 2, 2026, Amazon said that Nitro v7 provides zero operator access for Trainium and NVIDIA GPUs in AWS AI Factories and that Amazon Bedrock supports zero operator access during inference ([Amazon](https://www.aboutamazon.com/news/aws/aws-anthropic-claude-on-premises-managed-agents)). Those are commitments about the provider's design that you rely on through your agreement with AWS. When a policy instead requires evidence that your own verifier checks before a secret is released, the pattern is attested key release. On AWS its building block is a Nitro enclave, an isolated virtual machine carved from an EC2 instance with no persistent storage, interactive access, or external networking ([Nitro Enclaves](https://docs.aws.amazon.com/enclaves/latest/user/nitro-enclave.html)), whose signed attestation document AWS KMS checks against condition keys in a key policy ([AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/conditions-nitro-enclave.html)). For a self-hosted model on attested GPUs, a verifier has to check the CPU and GPU reports together, as on Azure's NCCads H100 v5 confidential VMs, which pair AMD SEV-SNP with NVIDIA H100 GPUs ([Microsoft Learn](https://learn.microsoft.com/en-us/azure/confidential-computing/gpu-options)).
 
-```{image} ../_static/figures/bk_cpu_gpu_cc.*
+{ref}`Figure 2.36 <fig-bk-cpu-gpu-cc>` has four panels. Step 1 shows the gap: a confidential VM alone leaves model
+weights exposed as plaintext DMA on the PCIe bus and in the memory of a GPU with confidential computing off, while a
+GPU in CC mode joins the trusted execution environment through an encrypted bounce buffer in shared memory and a
+protected region of its HBM. Steps 2 to 6 are attestation before any secret arrives: the CVM boots and is measured into
+a signed TDX or SEV-SNP report, the GPU reports its mode and firmware signed with its device identity key, a verifier
+such as NRAS checks both against reference values with a fresh nonce, a key broker releases the model key only into
+the attested CVM, and the GPU is set ready, so weights are decrypted only inside. Step 7 matches each data state to its
+control: encryption at rest, TLS and encrypted CPU-GPU links in transit, a CPU TEE plus GPU CC mode in use, and
+mirroring and replication for availability, which give no confidentiality. Step 8 gives costs and limits: 96.1 to 98.2
+percent of throughput for CC-aware inference on eight B200 GPUs, training 18 to 32 percent slower in an independent
+benchmark, and TEE.fail, a memory-bus interposer costing under 1,000 dollars that extracts attestation keys and forges
+reports.
+
+```{figure} ../_static/figures/bk_cpu_gpu_cc.*
+:name: fig-bk-cpu-gpu-cc
 :alt: Four panels. Step 1, a confidential VM alone leaves model weights exposed as plaintext DMA on the PCIe bus and in the memory of a GPU with confidential computing off, while a GPU in CC mode joins the TEE through an encrypted bounce buffer in shared memory and a protected region of its HBM. Steps 2 to 6, attestation before any secret arrives, the CVM boots and is measured into a signed TDX or SEV-SNP report, the GPU reports its mode and firmware signed with its device identity key, a verifier such as NRAS checks both against references with a fresh nonce, a key broker releases the model key only into the attested CVM, and the GPU is set ready so weights are decrypted only inside. Step 7, each data state needs its own control, encryption at rest, TLS and encrypted CPU-GPU links in transit, a CPU TEE plus GPU CC mode in use, and mirroring and replication for availability, not confidentiality. Step 8, costs and limits, 96.1 to 98.2 percent of throughput for CC-aware inference on eight B200 GPUs, training 18 to 32 percent slower in an independent benchmark, and TEE.fail, a memory-bus interposer under 1,000 dollars that extracts attestation keys and forges reports
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.36: Confidential computing for model inference: CPU TEE, GPU CC mode, attestation, and data states
 ```
 
 The cost depends on the workload. NVIDIA measured 96.1 to 98.2 percent of output-token throughput with CC on, across eight B200 GPUs running an inference engine tuned for it ([NVIDIA](https://developer.nvidia.com/blog/enabling-private-high-performance-production-ai-inference-with-nvidia-confidential-computing/)), while an independent benchmark found training 18 to 32 percent slower and traced most of the overhead to the bounce buffers ([Tinfoil](https://tinfoil.sh/blog/2026-06-23-confidential-computing-overhead)). Physical attacks are outside the vendors' threat model. The TEE.fail researchers built a memory-bus interposer for DDR5 servers for under 1,000 dollars, extracted attestation keys from Intel TDX and AMD SEV-SNP, and showed that forged attestation could compromise NVIDIA's GPU confidential computing ([Georgia Tech](https://scp.cc.gatech.edu/external-news/teefail-breaking-trusted-execution-environments-ddr5-memory-bus-interposition)). The snippet writes a key policy that lets one role decrypt a wrapped model key only from inside an enclave whose image digest (PCR0) and signing certificate (PCR8) match the approved build, then evaluates four requests the way those condition keys do.
