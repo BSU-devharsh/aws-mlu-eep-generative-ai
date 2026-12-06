@@ -5034,11 +5034,22 @@ security best current practice of January 2025
 is where those rules apply first: the authorization code flow with PKCE, redirect URIs registered and matched exactly,
 and no implicit or password grant.
 
-```{image} ../_static/figures/bk_oauth_inside.*
+{ref}`Figure 2.61 <fig-bk-oauth-inside>` has four panels. Steps 1 to 5 are the authorization code flow
+with PKCE between a client app, an OpenID provider, and an API. Step 6 is an RS256 ID token, with its header, payload,
+and signature, and the six checks a client makes on the signature, algorithm, issuer, audience, expiry, and nonce.
+Step 7 lists six rules of RFC 9700, the OAuth security best current practice. Step 8 puts OAuth around a Bedrock agent
+in AgentCore: an inbound JWT authorizer that checks the issuer through the discovery URL and the client ID and audience
+against allowed lists, a workload access token that binds the agent to the signed-in user, consent with session
+binding, and an on-behalf-of exchange in which sub stays the user, act names the agent, and aud names one API.
+
+```{figure} ../_static/figures/bk_oauth_inside.*
+:name: fig-bk-oauth-inside
 :alt: Four panels. Steps 1 to 5, the authorization code flow with PKCE between a client app, an OpenID provider, and an API. Step 6, an RS256 ID token with its header, payload, and signature, and the six checks on signature, algorithm, issuer, audience, expiry, and nonce. Step 7, six rules of RFC 9700. Step 8, OAuth around a Bedrock agent in AgentCore, an inbound JWT authorizer that checks the issuer through the discovery URL and the client ID and audience against allowed lists, a workload access token that binds the agent to the signed-in user, consent with session binding, and on-behalf-of exchange in which sub stays the user, act names the agent, and aud names one API
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.61: OAuth 2.0 and OpenID Connect around a Bedrock agent: PKCE, ID tokens, RFC 9700, and AgentCore
 ```
 
 #### Inbound: who may call the agent
@@ -5157,11 +5168,22 @@ a Traffic Light Protocol (TLP) marking, checks it, and pages through a TAXII col
 This section covers the second form: turning a prose report into STIX indicators with a model, without letting the
 model decide what gets shared.
 
-```{image} ../_static/figures/bk_stix_inside.*
+{ref}`Figure 2.62 <fig-bk-stix-inside>` has four panels. Steps 1 to 4 draw a STIX 2.1 bundle as a graph of an
+indicator, a malware family, an attack pattern, a sighting, and observables, all created by one identity and marked TLP
+GREEN. Step 5 lists the properties an indicator must carry and the deterministic ids of observables. Steps 6 and 7 are
+a TAXII 2.1 client paging through a collection, which gets 406 for a request that does not ask for the TAXII media type.
+Step 8 is a checked extraction pipeline: report text is untrusted input, Converse with a JSON schema returns candidate
+indicators, code keeps only values that appear in the report and parse as a hash or a domain, and an analyst approves
+them before code adds ids, the TLP marking, and the author and publishes them to TAXII.
+
+```{figure} ../_static/figures/bk_stix_inside.*
+:name: fig-bk-stix-inside
 :alt: Four panels. Steps 1 to 4, a STIX 2.1 bundle as a graph of an indicator, a malware family, an attack pattern, a sighting, and observables, all created by one identity and marked TLP GREEN. Step 5, the properties an indicator must carry and the deterministic ids of observables. Steps 6 and 7, a TAXII 2.1 client paging through a collection, with 406 for a request that does not ask for the TAXII media type. Step 8, a checked extraction pipeline in which report text is untrusted input, Converse with a JSON schema returns candidate indicators, code keeps only values that appear in the report and parse as a hash or a domain, and an analyst approves before code adds ids, the TLP marking, and the author and publishes to TAXII
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.62: STIX 2.1 and TAXII 2.1 around Bedrock: a bundle, an indicator, paging, and checked extraction
 ```
 
 #### A schema fixes the shape, not the truth
@@ -5253,11 +5275,23 @@ EPSS, KEV, and Likely Exploited Vulnerabilities (LEV) say about exploitation, an
 ([Inside the Numbers](https://book.com.puter.tips/chapters/08_scanning/chapter08.html#inside-the-numbers-cve-records-cvss-3-1-epss-kev-lev-and-bod-26-04)).
 This section applies those numbers to Amazon Inspector findings for a Bedrock application.
 
-```{image} ../_static/figures/bk_vuln_scores.*
+{ref}`Figure 2.63 <fig-bk-vuln-scores>` has four panels. Steps 1 to 3 show one CVE record, CVE-2024-56326,
+assigned by the GitHub CNA in December 2024, with a CNA container that lists CWE-1336 and a CVSS 4.0 score of 5.4
+Medium, and a CISA ADP container with a CVSS 3.1 score of 7.8 High; step 4 notes that since April 2026 the NVD enriches
+KEV entries and federal software first. Step 5 works the CVSS 3.1 formulas on the Jinja vector: ISS 0.915, Impact 5.87,
+Exploitability 1.83, a sum of 7.71, rounded up to 7.8. Step 6 lists three signals about exploitation: EPSS from FIRST,
+the KEV catalog with 1,484 entries at the end of 2025, and LEV from NIST CSWP 41. Step 7 ranks Amazon Inspector findings
+for the Lambda tools of a Bedrock application by KEV, exposure, EPSS, and then the Inspector score, looks up KEV dates
+with SearchVulnerabilities, and treats a function behind a public API route differently from an internal batch job.
+
+```{figure} ../_static/figures/bk_vuln_scores.*
+:name: fig-bk-vuln-scores
 :alt: Four panels. Steps 1 to 3 show one CVE record, CVE-2024-56326, assigned by the GitHub CNA in December 2024, with a CNA container that lists CWE-1336 and a CVSS 4.0 score of 5.4 Medium, and a CISA ADP container with a CVSS 3.1 score of 7.8 High; step 4 notes that since April 2026 the NVD enriches KEV entries and federal software first. Step 5 lists the CVSS 3.1 formulas and works the Jinja vector, ISS 0.915, Impact 5.87, Exploitability 1.83, sum 7.71, rounded up to 7.8. Step 6 lists three signals about exploitation, EPSS from FIRST, the KEV catalog with 1,484 entries at the end of 2025, and LEV from NIST CSWP 41. Step 7 ranks Amazon Inspector findings for a Bedrock app, listing findings for the Lambda tools with CVSS by source, EPSS, exploit availability, and the Inspector score, looking up KEV dates with SearchVulnerabilities, ranking by KEV, exposure, EPSS, and then the Inspector score, and treating a function behind a public API route differently from an internal batch job
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.63: Vulnerability numbers around Bedrock: CVE records, CVSS, EPSS, KEV, and Inspector findings
 ```
 
 #### What Inspector reports, and what it cannot know
@@ -5355,11 +5389,23 @@ an Inspector score of 5.3, on a Lambda function behind a public API route. The o
 
 The ranking above sorts findings, but a team still has to decide what to do about each one, and the numbers answer different questions. CVSS rates how bad exploitation would be, EPSS estimates whether attackers will try it in the next 30 days, and KEV records whether anyone already has. A base CVSS score carries no threat data at all: CVSS 4.0 adds an Exploit Maturity metric for that, and when nobody sets it the score assumes the worst case, Attacked ([CVSS v4.0 specification](https://www.first.org/cvss/v4.0/specification-document)). Stakeholder-Specific Vulnerability Categorization (SSVC) turns the evidence into an action instead of a number. CISA's tree ([SSVC](https://cisa.gov/ssvc)) takes Exploitation, Automatable, and Technical Impact, which CISA publishes in the CISA-ADP container of each CVE record it enriches, adds a mission and well-being rating that only your team can supply, and ends in Track, Track*, Attend, or Act. CERT/CC publishes the tree as a table ([SSVC repository](https://github.com/CERTCC/SSVC)).
 
-```{image} ../_static/figures/bk_vuln_signals.*
+{ref}`Figure 2.64 <fig-bk-vuln-signals>` has four panels. Step 1 lists eight KEV entries with CVSS, EPSS,
+and CISA SSVC decisions at low, medium, and high mission and well-being, from Apache Log4j2 at 10.0, 1.000, and Attend,
+Act, Act to Broadcom VMware ESX at 2.7, 0.009, and Track, Track, Attend; a CVSS cutoff of 7 flags five of the eight and
+an EPSS cutoff of 0.5 flags three. Step 2 sorts the 1,811 KEV entries of December 3, 2026 by CVSS band, 644 Critical,
+941 High, 216 Medium, and 10 Low, and by that day's EPSS, 960 at 0.5 or more, 418 from 0.1 to 0.5, and 432 below 0.1.
+Step 3 runs the same entries through CISA's SSVC tree: 1,068 Track and 743 Attend when mission and well-being is low;
+150 Track, 1,068 Attend, and 593 Act when medium; and 150 Attend and 1,661 Act when high. Step 4 tabulates the tree's
+36 leaves, with Track 18, Track* 4, Attend 10, and Act 4, and Act only where exploitation is active.
+
+```{figure} ../_static/figures/bk_vuln_signals.*
+:name: fig-bk-vuln-signals
 :alt: Four panels. Step 1, eight KEV entries with CVSS, EPSS, and CISA SSVC decisions at low, medium, and high mission and well-being, from Apache Log4j2 at 10.0, 1.000, Attend, Act, Act to Broadcom VMware ESX at 2.7, 0.009, Track, Track, Attend, where CVSS 7 or more flags five of the eight and EPSS 0.5 or more three. Step 2, the 1,811 KEV entries of December 3, 2026 by CVSS band, 644 Critical, 941 High, 216 Medium, and 10 Low, and by EPSS that day, 960 at 0.5 or more, 418 from 0.1 to 0.5, and 432 below 0.1. Step 3, the same entries through CISA's SSVC tree, 1,068 Track and 743 Attend when mission and well-being is low, 150 Track, 1,068 Attend, and 593 Act when medium, and 150 Attend and 1,661 Act when high. Step 4, the tree's 36 leaves as a table of exploitation, automatability, and technical impact against mission and well-being, with Track 18, Track* 4, Attend 10, and Act 4, and Act only where exploitation is active
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.64: CVSS, EPSS, KEV, and SSVC together: eight KEV entries, all 1,811, and CISA&#x27;s tree
 ```
 
 The signals disagree even on flaws that are all known to be exploited. On December 3, 2026, the [KEV catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) held 1,811 entries: 226 of them scored below High in CVSS, 432 had an EPSS score below 0.1 that day, and CISA's tree sent the same entries to 1,068 Track and 743 Attend when mission and well-being was rated low, but to 1,661 Act and 150 Attend when it was rated high. The companion textbook joins the whole catalog with its CVE records and EPSS scores and reviews three empirical comparisons of the systems ([Four Signals, Four Questions](https://book.com.puter.tips/chapters/08_scanning/chapter08.html#four-signals-four-questions-combining-cvss-epss-kev-and-ssvc)). The snippet applies CISA's tree to four Inspector findings. It reads CISA's three decision points from the CVE Services API and combines them with the team's rating of each workload, mission prevalence and public well-being impact, through the table in CISA's guide.
@@ -5454,11 +5500,25 @@ Try this question before you open the answer. A Lambda tool has a finding with a
 
 SSVC decides what to do about each finding; a second question is how quickly the team actually does it. Counts answer a different question. The number of Inspector findings grows with coverage, and the number closed grows fastest when the easy ones close first. Speed is the time from detection to fix for each finding, summarized by severity or SSVC decision and compared with a target from your policy, such as the 3, 14, and 60-day federal deadlines of CISA's BOD 26-04 ([CISA](https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk)). The usual summary, mean time to remediate (MTTR), needs three corrections. Report the median beside the mean, because a few slow fixes pull the mean up. Report the share fixed within target, counting only findings whose deadline has passed. And count the findings still open, because a mean or median over closed findings ignores them; survival analysis, such as the Kaplan-Meier estimator, treats each open finding as lasting at least its current age ([Elastic Security Labs](https://www.elastic.co/security-labs/blog/time-to-patch-metrics)). Field data show the stakes: Verizon's 2026 Data Breach Investigations Report found only 26 percent of KEV vulnerabilities fully remediated, with a median of 43 days to a full patch among those that were ([Verizon](https://www.verizon.com/business/resources/reports/dbir/)).
 
-```{image} ../_static/figures/bk_remediation_speed.*
+{ref}`Figure 2.65 <fig-bk-remediation-speed>` has four panels. Step 1 separates counts from speed:
+findings found grow with scanner coverage, tools deployed say what was bought, and tickets closed rise when easy items
+close first, while speed is a duration per finding from detection to fix, summarized by priority and compared with a
+target; MTTR can also mean time to repair or to respond. Steps 2 to 4 are three measures of speed per priority: the
+median days beside the mean, the share fixed within the target, with targets such as the 3, 14, and 60 days of BOD
+26-04 or a FedRAMP timeframe, and a Kaplan-Meier survival curve that counts findings still open. Step 5 compares two
+teams with 460 findings each: Team A has a closed-only MTTR of 31.3 days and fixed 37 of 40 P1 findings, while Team B
+shows 20.6 days but fixed only 18 of 40, with its oldest open P1 at 172 days. Step 6 gives field data: the 2026 Verizon
+DBIR found 26 percent of KEV entries fully remediated and a median of 43 days to a full patch, and Cyentia and Kenna
+found a median of about 100 days with a quarter still open after a year.
+
+```{figure} ../_static/figures/bk_remediation_speed.*
+:name: fig-bk-remediation-speed
 :alt: Four panels. Step 1, counts describe volume, not speed, because findings found grow with scanner coverage, tools deployed say what was bought, and tickets closed rise when easy items close first, while speed is a duration per finding from detection to fix, summarized by priority and compared with a target, and MTTR can also mean time to repair or respond. Steps 2 to 4, three measures of speed per priority, the median days beside the mean, the share fixed within the target, with targets such as the 3, 14, and 60 days of BOD 26-04 or a FedRAMP timeframe, and a Kaplan-Meier survival curve that counts findings still open. Step 5, two teams with 460 findings each, where Team A has a closed-only MTTR of 31.3 days and fixed 37 of 40 P1 findings, while Team B shows 20.6 days but fixed only 18 of 40, with its oldest open P1 at 172 days. Step 6, field data, the 2026 Verizon DBIR found 26 percent of KEV entries fully remediated and a median of 43 days to a full patch, and Cyentia and Kenna found a median of about 100 days with a quarter still open after a year
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.65: How fast findings get fixed: counts, three measures, a misleading MTTR, field data
 ```
 
 Amazon Inspector gives each finding a `firstObservedAt` time, a `status` of `ACTIVE`, `SUPPRESSED`, or `CLOSED`, and an `updatedAt` time, which for a closed finding approximates when the fix was confirmed. The snippet reports, for each severity, the closed-only median, a Kaplan-Meier median that counts active findings, the share fixed within the team's target, and the oldest active finding, and it lists suppressed findings separately.
@@ -5564,11 +5624,26 @@ MCP clients follow
 The error-handling section of {doc}`../module-1/03-prompt-engineering` covers the codes Bedrock returns to your own
 code. This section covers the codes your application returns to its callers.
 
-```{image} ../_static/figures/bk_http_201_401.*
+{ref}`Figure 2.66 <fig-bk-http-201-401>` has four panels. Steps 1 to 3, a client sends POST /conversations
+with a bearer token and the API answers 201 Created with a Location header naming the new conversation; the owner comes
+from the token, and only an ownership check stops one user from reading another user's conversation. Step 4, a retry
+after a lost 201 creates a second conversation unless an Idempotency-Key makes the retry return the same 201, and 202
+Accepted means the work is queued. Steps 5 to 7, a GET with no token gets 401 with a WWW-Authenticate Bearer challenge
+that carries resource_metadata, the client reads that metadata and gets a token, and an expired or forged token gets
+401 with the invalid_token error. Step 8 lists what the services around Bedrock answer: an API Gateway JWT authorizer
+sends 401 with a challenge for a bad token and 403 for a missing scope; AgentCore Runtime with JWT sends 401 naming its
+metadata, and with SigV4 sends 403 and no challenge; CreateSession, CreatePrompt, and CreateFlow return 201 while
+CreateAgent and CreateKnowledgeBase return 202; and a Bedrock 403 to your code is your IAM mistake, so your caller gets
+a 500.
+
+```{figure} ../_static/figures/bk_http_201_401.*
+:name: fig-bk-http-201-401
 :alt: Four panels. Steps 1 to 3, a client sends POST /conversations with a bearer token and the API answers 201 Created with a Location header naming the new conversation; the owner comes from the token, and only an ownership check stops one user from reading another user's conversation. Step 4, a retry after a lost 201 creates a second conversation unless an Idempotency-Key makes the retry return the same 201, and 202 Accepted means the work is queued. Steps 5 to 7, a GET with no token gets 401 with a WWW-Authenticate Bearer challenge that carries resource_metadata, the client reads that metadata and gets a token, and an expired or forged token gets 401 with the invalid_token error. Step 8, what the services around Bedrock answer, an API Gateway JWT authorizer sends 401 with a challenge for a bad token and 403 for a missing scope, AgentCore Runtime with JWT sends 401 naming its metadata and with SigV4 sends 403 and no challenge, CreateSession, CreatePrompt, and CreateFlow return 201 while CreateAgent and CreateKnowledgeBase return 202, and a Bedrock 403 to your code is your IAM mistake, so your caller gets a 500
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.66: 201 Created and 401 Unauthorized around Bedrock: new conversations, challenges, and AWS answers
 ```
 
 #### 201 from Bedrock, and 401 from the services in front of it
@@ -5701,11 +5776,23 @@ asked to start a conversation, and why?
 
 A Bedrock application is rarely one process. A chat front end calls a retriever, the retriever calls a knowledge base and a model, and a reports job reads usage data. Strong service authentication with scoped identities protects these internal APIs, so a compromised service cannot freely call others. Trust by IP address and shared passwords are weak, and logging without authentication records abuse rather than preventing it. NIST SP 800-207A describes the same change as a move from policies based on network parameters, such as IP addresses and subnets, to policies based on application and service identities ([NIST SP 800-207A](https://csrc.nist.gov/pubs/sp/800/207/a/final)).
 
-```{image} ../_static/figures/bk_s2s_identity.*
+{ref}`Figure 2.67 <fig-bk-s2s-identity>` has four panels. Step 1, a retriever that allows the 10.0.0.0/8
+network accepts a search call from chat-frontend and the same call from a compromised reports service, because an
+address says where a request came from, not which service sent it. Step 2, chat-frontend, reports, and the retriever
+share one secret, so the log can only say that the caller held it. Step 3, an access log records the search after the
+documents were returned. Steps 4 to 7 are scoped IAM roles: each service runs as its own role with temporary
+credentials, VPC Lattice with AWS_IAM requires a SigV4 signature and denies an unsigned anonymous call, an auth policy
+lets only the chat-frontend role post to the search path, and the retriever role may call Retrieve on one knowledge
+base and InvokeModel on one model.
+
+```{figure} ../_static/figures/bk_s2s_identity.*
+:name: fig-bk-s2s-identity
 :alt: Four panels. Step 1, a retriever that allows the 10.0.0.0/8 network accepts a search call from chat-frontend and the same call from a compromised reports service, since the address says where a request came from and not which service sent it. Step 2, chat-frontend, reports, and retriever share one secret, and the log can only say the caller held it. Step 3, an access log records the search after the documents were returned. Steps 4 to 7, scoped IAM roles, in which each service runs as its own role with temporary credentials, VPC Lattice with AWS_IAM requires a SigV4 signature and denies an unsigned anonymous call, an auth policy lets only the chat-frontend role post to the search path, and the retriever role may call Retrieve on one knowledge base and InvokeModel on one model
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.67: Service-to-service authentication around a Bedrock application: scoped roles, not network trust
 ```
 
 #### What goes wrong with addresses, shared keys, and logs
@@ -5799,11 +5886,23 @@ Try this question before you open the answer. A retriever on VPC Lattice uses th
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
 
-```{image} ../_static/figures/bk_ai_scribe.*
+{ref}`Figure 2.68 <fig-bk-ai-scribe>` follows the scribe. Steps 1 to 3 are the data flow, from a recorded
+consultation, to a scribe built on Bedrock that transcribes the audio and drafts the note, to a physician who reviews
+and signs it. Steps 4 to 7 are four controls. Step 4 assesses before go-live with a GDPR data protection impact
+assessment and a HIPAA risk analysis. Step 5 signs the contracts: the AWS BAA through AWS Artifact and the AWS GDPR Data
+Processing Addendum with standard contractual clauses, with AWS also certified under the EU-US Data Privacy Framework.
+Step 6 minimizes the model input. Step 7 keeps card data out of the audio with DTMF masking or pause-and-resume. Step 8
+lists measures that are not enough on their own: HIPAA compliance, an ISO 27001 certificate, and encryption with EU
+hosting.
+
+```{figure} ../_static/figures/bk_ai_scribe.*
+:name: fig-bk-ai-scribe
 :alt: An AI scribe on Amazon Bedrock across Germany and the United States. Steps 1 to 3 show the data flow, from a recorded consultation, to a scribe built on Bedrock that transcribes the audio and drafts the note, to a physician who reviews and signs it. Steps 4 to 7 show four controls. Step 4 assesses before go-live with a GDPR DPIA and a HIPAA risk analysis. Step 5 signs the contracts, namely the AWS BAA through AWS Artifact and the AWS GDPR Data Processing Addendum with standard contractual clauses, with AWS also certified under the EU-US Data Privacy Framework. Step 6 minimizes the model input. Step 7 keeps card data out of the audio with DTMF masking or pause-and-resume. Step 8 lists measures that are not enough on their own, namely HIPAA compliance, an ISO 27001 certificate, and encryption with EU hosting.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.68: An AI scribe on Amazon Bedrock across Germany and the United States
 ```
 
 #### HIPAA on AWS
@@ -5826,11 +5925,22 @@ PCI DSS forbids storing a card's security code after authorization, even if it i
 
 The scribe needs identifiable data, because the note goes into the patient's chart. Many other health uses of Bedrock do not: summarizing trends across clinics, drafting quality reports, or testing prompts on realistic notes. For those, de-identify the records first, so that the data is no longer PHI under HIPAA. HIPAA's **Safe Harbor method** requires removing 18 kinds of identifiers of the patient and of relatives, employers, and household members, with no actual knowledge that the rest could identify the person; the other route, **Expert Determination**, has a qualified expert certify and document that the risk is very small ([45 CFR 164.514](https://www.law.cornell.edu/cfr/text/45/164.514)).
 
-```{image} ../_static/figures/bk_safe_harbor.*
+{ref}`Figure 2.69 <fig-bk-safe-harbor>` de-identifies one record. Step 1 shows a patient record with a name,
+a birth date for a 92-year-old, an admission date, a five-digit ZIP code, a medical record number, and a free-text note.
+Step 2 suppresses the name. Step 3 generalizes the birth date to age 90 or older, the admission date to its year, and the
+ZIP code to 000, because its prefix 059 covers 20,000 or fewer people. Step 4 replaces the medical record number with a
+random study code. Step 5 runs Comprehend Medical DetectPHI over the note and has a person review it, which removes the
+fact that the patient is a retired town mayor. Step 6 checks actual knowledge and notes that the remaining risk is not
+zero.
+
+```{figure} ../_static/figures/bk_safe_harbor.*
+:name: fig-bk-safe-harbor
 :alt: Step 1 shows a patient record with a name, a birth date for a 92-year-old, an admission date, a five-digit ZIP code, a medical record number, and a free-text note. Step 2 suppresses the name. Step 3 generalizes the birth date to age 90 or older, the admission date to its year, and the ZIP code to 000 because its prefix 059 covers 20,000 or fewer people. Step 4 replaces the medical record number with a random study code. Step 5 runs Comprehend Medical DetectPHI over the note and has a person review it, removing that the patient is a retired town mayor. Step 6 checks actual knowledge and notes that the remaining risk is not zero.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.69: De-identifying a clinical record before it reaches a Bedrock model
 ```
 
 Most of the work is mechanical. Names are **suppressed**; dates are **generalized** to the year, ages over 89 to a single 90-or-older category, and ZIP codes to their first three digits, or to 000 for the 17 three-digit prefixes that HHS lists as covering 20,000 or fewer people. A random study code may replace the record number, but HHS does not allow a code derived from the identifier, such as a hash, or partial identifiers such as initials or the last four digits of a Social Security number ([HHS guidance](https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html)).
@@ -5889,16 +5999,28 @@ Try this question before you open the answer. A US startup sells an AI scribe, b
 
 The Safe Harbor steps above generalize ZIP codes and ages, and generalizing groups records that end up with the same values. That is the idea behind k-anonymity: every combination of quasi-identifiers, the attributes such as ZIP code and age that someone can match against a voter list, must appear at least k times {cite}`sweeney2002kanonymity`. k-anonymity only ensures that each group has at least k records, so if a group shares one sensitive value, membership in the group reveals it. This is the homogeneity attack, and l-diversity and t-closeness address it. The checks matter whenever a table goes into a knowledge base, a fine-tuning job, or an evaluation set, because Bedrock will then serve, learn, or score whatever the table gives away.
 
-```{image} ../_static/figures/bk_kanon_attacks.*
+{ref}`Figure 2.70 <fig-bk-kanon-attacks>` has four panels. Step 1 is a hospital release generalized to a
+3-digit ZIP prefix and an age decade, with four groups of three records each, so k is 3 everywhere, while l is 1, 2,
+3, and 3 and t is 0.67, 0.67, 0.75, and 0.25, and the first group lists diabetes three times. Steps 2 to 5 are four
+attacks by someone with a voter list: homogeneity, background knowledge, similarity, and composition. Step 6 states what
+k-anonymity, l-diversity, and t-closeness each check. Step 7 says what to do before a table reaches Bedrock: score k, l,
+and t before it goes to S3 for a knowledge base, a tuning job, or an evaluation set, treat a model's world knowledge as
+background knowledge, check each release against earlier ones, and release aggregates with differential privacy,
+because guardrails that redact names do not make a table anonymous.
+
+```{figure} ../_static/figures/bk_kanon_attacks.*
+:name: fig-bk-kanon-attacks
 :alt: Four panels. Step 1, a hospital release generalized to a 3-digit ZIP prefix and an age decade, with four groups of three records each, so k is 3 everywhere, while l is 1, 2, 3, and 3 and t is 0.67, 0.67, 0.75, and 0.25, and the first group lists diabetes three times. Steps 2 to 5, four attacks by someone with a voter list, namely homogeneity, background knowledge, similarity, and composition. Step 6, what k-anonymity, l-diversity, and t-closeness each check. Step 7, what to do before a table reaches Bedrock, namely score k, l, and t before it goes to S3 for a knowledge base, a tuning job, or an evaluation set, treat a model's world knowledge as background knowledge, check each release against earlier ones, and release aggregates with differential privacy, since guardrails that redact names do not make a table anonymous
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.70: Before a table reaches Bedrock: k-anonymity, four attacks, l-diversity, and t-closeness
 ```
 
 #### Four attacks that a k-anonymous table does not stop
 
-In the figure every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
+In {ref}`Figure 2.70 <fig-bk-kanon-attacks>` every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
 
 #### What to measure before upload
 
@@ -5945,7 +6067,7 @@ def publish_if_safe(rows, category, k_min=5, l_min=3, t_max=0.3):
     return {"published": True, "ingestionJobId": job["ingestionJob"]["ingestionJobId"]}
 ```
 
-On the twelve records in the figure, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
+On the twelve records in {ref}`Figure 2.70 <fig-bk-kanon-attacks>`, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
 
 #### Check your understanding: a 4-anonymous table in a knowledge base
 
