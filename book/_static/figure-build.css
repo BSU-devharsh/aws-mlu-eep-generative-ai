@@ -7,3 +7,12 @@ img.anim-fig { max-width: 100%; height: auto; }
 }
 .anim-replay:hover, .anim-replay:focus-visible { background: #eef5fc; border-color: #1f4e9c; }
 @media (prefers-reduced-motion: reduce) { .anim-replay { display: none; } }
+
+/* Every caption already carries a part-based number (Figure 2.14, Table P.3) written by
+   tools/number_figures.py. Sphinx can add its own book-wide number in front of it; the
+   local extension _ext/html_no_numfig.py turns that off for HTML, and this rule hides any
+   that remains, so a caption never shows two numbers. */
+figcaption .caption-number,
+caption .caption-number {
+  display: none;
+}

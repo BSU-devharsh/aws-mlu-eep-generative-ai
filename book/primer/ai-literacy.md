@@ -66,11 +66,12 @@ an LLM is one (very powerful) way of doing NLP.
 
 Before "multimodal," it helps to know the common **single-modality** tasks, named
 by what goes in and what comes out. Each is a specialized model (or an LLM applied
-to one job):
+to one job), and {ref}`Table P.1 <tbl-p-single-modality>` lists them by what goes in and what comes out.
 
-```{list-table}
+```{list-table} Table P.1: Single-modality AI tasks by input and output
 :header-rows: 1
 :widths: 26 30 44
+:name: tbl-p-single-modality
 
 * - Task
   - In -> Out
@@ -138,11 +139,12 @@ the responsible-AI module).
 Self-driving capability is not all-or-nothing. The **Society of Automotive
 Engineers (SAE)** defines six levels (0 to 5) in its J3016 standard, and they are
 the industry's common vocabulary. They also make a useful analogy for AI autonomy
-in general, how much the system does versus how much a human must supervise.
+in general, how much the system does versus how much a human must supervise. {ref}`Table P.2 <tbl-p-sae-levels>` lists the six levels and who does the driving at each.
 
-```{list-table}
+```{list-table} Table P.2: The six SAE levels of driving automation
 :header-rows: 1
 :widths: 14 26 60
+:name: tbl-p-sae-levels
 
 * - Level
   - Name
@@ -245,11 +247,12 @@ across tools and never breaks when a vendor changes its UI.
 
 Bookmarking a chat saves the *conversation*; the more powerful move is to save the
 *prompt itself* as a reusable assistant so you can run it on demand without pasting
-anything. Each major tool has its own mechanism:
+anything. Each major tool has its own mechanism, as {ref}`Table P.3 <tbl-p-reuse-prompt>` shows.
 
-```{list-table}
+```{list-table} Table P.3: Saving a prompt as a reusable assistant in each major tool
 :header-rows: 1
 :widths: 20 24 56
+:name: tbl-p-reuse-prompt
 
 * - Tool
   - Feature
@@ -336,11 +339,12 @@ chat (which bypasses memory) or turn memory off.
 
 Beyond single chats, the major tools provide **workspaces** that bundle standing
 instructions and reference files so every conversation in them starts with the
-same context:
+same context, as {ref}`Table P.4 <tbl-p-workspaces>` shows for each tool.
 
-```{list-table}
+```{list-table} Table P.4: Workspace features in each major tool
 :header-rows: 1
 :widths: 26 74
+:name: tbl-p-workspaces
 
 * - Tool
   - Workspace feature
@@ -440,13 +444,22 @@ walled garden for FERPA, a BAA for HIPAA) is what legally separates "private,
 not used for training" from "consumer default."
 ```
 
-The figure below combines the default rule with the FERPA and HIPAA recipes into one check to run before you paste anything into an AI tool.
+{ref}`Figure P.1 <fig-bk-data-check>` combines the default rule with the FERPA and HIPAA recipes into one check to run before you paste anything into an AI tool.
 
-```{image} ../_static/figures/bk_data_check.*
+Step 1 starts with the text you want to paste and asks whether it contains personally identifiable
+information, student records, or health data. Step 2 is the no branch: a consumer tool is acceptable, after you opt
+out of model training in its settings. Step 3 is the yes branch: de-identify the text first by stripping names, IDs,
+and record numbers. Step 4 is the tool to use next: only a vetted one, under an institutional agreement for FERPA data
+or a signed business associate agreement for HIPAA data.
+
+```{figure} ../_static/figures/bk_data_check.*
+:name: fig-bk-data-check
 :alt: Decision flow that asks whether text contains personal, student, or health data, allows a consumer tool with training turned off when it does not, and otherwise requires de-identifying the text and using a vetted tool under an institutional agreement or a signed BAA
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure P.1: Before you paste, check the data against the tool
 ```
 
 ## Part 4: AI for educators

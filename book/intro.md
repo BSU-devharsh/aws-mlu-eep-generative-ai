@@ -30,18 +30,31 @@ The prerequisites are deliberately light:
 The book is divided into three modules. Each module contains several chapters of
 explanation followed by a set of labs.
 
-The figure below shows the reading order, including the primer that comes before the modules and the appendices that follow them.
+{ref}`Figure I.1 <fig-bk-book-roadmap>` shows the reading order, including the primer that comes before the modules and the appendices that follow them.
 
-```{image} _static/figures/bk_book_roadmap.*
+Step 1 is the primer, on AI literacy, tools, tokens, and embeddings. Step 2 is Module 1, the fundamentals of
+large language models and prompting. Step 3 is Module 2, responsible AI, including evaluation and safety. Step 4 is
+Module 3, applications such as retrieval-augmented generation and agents. Step 5 is the labs in every module, Jupyter
+notebooks that send API calls to a foundation model on Amazon Bedrock. Step 6 is the appendices, on traditional
+machine learning and a serverless backend. Figures and tables are numbered by part: I for this introduction, P for the
+primer, 1 to 3 for the modules and their labs, and A and B for the appendices.
+
+```{figure} _static/figures/bk_book_roadmap.*
+:name: fig-bk-book-roadmap
 :alt: Reading order of the book, from the primer through Modules 1, 2, and 3 to the appendices, with labs in every module in which a Jupyter notebook sends API calls to a foundation model on Amazon Bedrock
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure I.1: How the book is organized, from AI literacy to applications on Amazon Bedrock
 ```
 
-```{list-table}
+{ref}`Table I.1 <tbl-intro-modules>` lists the three modules with the focus and the outcome of each.
+
+```{list-table} Table I.1: The three modules, their focus, and their outcomes
 :header-rows: 1
 :widths: 18 52 30
+:name: tbl-intro-modules
 
 * - Module
   - Focus
@@ -64,9 +77,13 @@ The figure below shows the reading order, including the primer that comes before
 
 This book shows how to build with generative AI. Its companion, the open textbook *Cybersecurity: Theory, Practice, and Ethics* by the same author ([book.com.puter.tips](https://book.com.puter.tips/)), shows how these systems are attacked and how to defend them. Where a chapter here explains how something works, a **Security view** note or a link points to the matching section there.
 
-```{list-table}
+{ref}`Table I.2 <tbl-intro-companion>` pairs each topic with the page here that builds it and the section of the
+companion book that secures it.
+
+```{list-table} Table I.2: Topics shared with the companion book on AI security
 :header-rows: 1
 :widths: 30 30 40
+:name: tbl-intro-companion
 
 * - Topic
   - This book

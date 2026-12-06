@@ -79,6 +79,10 @@ repository:
 sphinx:
   extra_extensions:
     - notfound.extension
+  # Removes Sphinx's own book-wide caption numbers from HTML; captions carry part-based
+  # numbers written by tools/number_figures.py. See the file header.
+  local_extensions:
+    html_no_numfig: _ext/
   config:
     html_show_copyright: true
     html_last_updated_fmt: "%b %d, %Y"

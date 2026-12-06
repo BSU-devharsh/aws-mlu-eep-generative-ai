@@ -38,11 +38,12 @@ models** are broadly trained, general-purpose systems (most major LLMs) that ser
 as a base for many applications. **Frontier models** are the cutting edge, the
 most advanced, largest-compute foundation models that push the limits of
 capability at any given moment. In short: **all frontier models are foundation
-models, but not all foundation models are on the frontier.**
+models, but not all foundation models are on the frontier.** {ref}`Table P.1 <tbl-p-foundation-frontier>` compares the two feature by feature.
 
-```{list-table}
+```{list-table} Table P.1: Foundation models versus frontier models
 :header-rows: 1
 :widths: 18 41 41
+:name: tbl-p-foundation-frontier
 
 * - Feature
   - Foundation models
@@ -88,11 +89,12 @@ Newer reasoning-capable models expose a **reasoning effort** setting that trades
 speed and cost against depth of reasoning. The common labels are **low**,
 **medium**, and **high**, and some providers add an extra tier (variously called
 **minimal**, **none**, or an **extra/maximum** high setting). The exact names
-differ by provider, but the principle is the same:
+differ by provider, but the principle is the same. {ref}`Table P.2 <tbl-p-effort-uses>` says when to use each level.
 
-```{list-table}
+```{list-table} Table P.2: When to use each effort level
 :header-rows: 1
 :widths: 20 80
+:name: tbl-p-effort-uses
 
 * - Effort
   - When to use it
@@ -152,13 +154,20 @@ A simple decision process:
 5. **Test and iterate.** Evaluate a couple of candidate models on your own
    examples before committing.
 
+{ref}`Figure P.1 <fig-bk-choose-model>` draws the same five steps as cards. Step 1 matches the modality: text, image,
+or audio. Step 2 matches the difficulty to the effort, starting low and raising it if needed. Step 3 weighs cost and
+context, since a smaller model is often enough. Step 4 checks privacy and compliance, using an enterprise tier or
+Amazon Bedrock for regulated data. Step 5 tests and iterates on your own examples. Step 6 is the loop back that raises
+the effort when the model makes reasoning errors, and Step 7 is deployment.
+
 ```{figure} ../_static/figures/bk_choose_model.*
+:name: fig-bk-choose-model
 :alt: Five numbered cards for match the modality, match difficulty to effort, weigh cost and context, privacy and compliance, and test and iterate, with a loop back to raise the effort and then deploy
 :width: 95%
 :align: center
 :class: anim-fig
 
-Choosing the right model and effort level as a decision flow. Steps run left to
+Figure P.1: Choosing the right model and effort level as a decision flow. Steps run left to
 right; the dashed loop returns to step 2 to raise the effort whenever the model
 makes reasoning errors.
 ```
@@ -249,11 +258,12 @@ best-known US providers.
 These three platforms are where the open-source AI community finds models, data,
 and the means to run them. They exist because not everyone wants to (or should)
 depend solely on closed, paid APIs, open tooling makes AI reproducible,
-inspectable, and runnable on your own terms.
+inspectable, and runnable on your own terms. {ref}`Table P.3 <tbl-p-model-hubs>` says what each platform is, why it exists, and how it works.
 
-```{list-table}
+```{list-table} Table P.3: Model hubs and local runtimes
 :header-rows: 1
 :widths: 16 84
+:name: tbl-p-model-hubs
 
 * - Platform
   - What it is, why it exists, and how it works
@@ -294,11 +304,12 @@ like Amazon Bedrock, which trade that hands-on control for convenience and scale
 
 ### Programming languages and data tools
 
-The labs in this book use a small set of languages and libraries. The table below says what each one is for.
+The labs in this book use a small set of languages and libraries. {ref}`Table P.4 <tbl-p-languages>` says what each one is for.
 
-```{list-table}
+```{list-table} Table P.4: Programming languages and data tools used in the labs
 :header-rows: 1
 :widths: 22 78
+:name: tbl-p-languages
 
 * - Tool
   - What it is
@@ -432,11 +443,12 @@ are built from.
 
 ## The futures of AI: ANI, AGI, ASI
 
-A common framing describes three stages of AI capability:
+A common framing describes the three stages of AI capability in {ref}`Table P.5 <tbl-p-ani-agi-asi>`.
 
-```{list-table}
+```{list-table} Table P.5: Three stages of AI capability
 :header-rows: 1
 :widths: 14 22 64
+:name: tbl-p-ani-agi-asi
 
 * - Stage
   - Name
