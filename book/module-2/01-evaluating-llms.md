@@ -53,11 +53,12 @@ Evaluation runs from objective to subjective.
 ### Metric-based evaluation
 
 Objective metrics score performance numerically. They are easy to compute but do
-not extend well to complex traits such as reasoning. Common metrics:
+not extend well to complex traits such as reasoning. {ref}`Table 2.2 <tbl-2-metrics>` lists common metrics and what each measures.
 
-```{list-table}
+```{list-table} Table 2.2: Common objective metrics for evaluating language models
 :header-rows: 1
 :widths: 22 78
+:name: tbl-2-metrics
 
 * - Metric
   - What it measures
@@ -89,11 +90,25 @@ Widely used examples:
 
 A benchmark score is fair only if the model never saw the test. **Benchmark contamination** breaks that: test items, their solutions, or close paraphrases get published, crawled, and trained on, so a high score can reflect memory instead of skill. When Scale AI wrote 1,250 new problems in the style of GSM8K, called GSM1k, accuracy fell by up to 8 percent, with the Mistral and Phi families overfit and frontier models showing little sign of it ([Zhang and colleagues](https://arxiv.org/abs/2405.00332)). Leaderboards add selection: an audit of Chatbot Arena found that one provider tested 27 private variants before a release and published only the best ([Singh and colleagues](https://arxiv.org/abs/2504.20879)). Adding more public benchmarks or leaderboards does not remove the leak, because each new public test can be crawled and optimized against the same way. A **private held-out set** that the vendors you compare have never seen gives a fairer comparison, as long as it stays private and is big enough.
 
-```{image} ../_static/figures/bk_benchmark_contamination.*
+{ref}`Figure 2.1 <fig-bk-benchmark-contamination>` has four panels. Step 1 shows how public scores get
+inflated: test items on the web are crawled into training data, choices are tuned by watching the same test score,
+and leaderboard selection tests many private variants and publishes the best. Steps 2 and 3 give the evidence: on
+GSM1k, 1,250 new problems in the style of GSM8k, accuracy fell by up to 8 percent, with the Mistral and Phi families
+overfit and frontier models barely affected, and The Leaderboard Illusion found one provider testing 27 private
+variants before a release and the top two providers each receiving about a fifth of all Chatbot Arena data. Step 4
+simulates three models with true skill of 70, 74, and 66 percent, where model C memorized 40 percent of the public
+test: the public ranking is C, B, A, and the private ranking is B, A, C. Step 5 lists how to keep a private held-out
+set fair: never publish it, use enough items, since 50 items leave an interval about 25 points wide, refresh it,
+check for leaks with word overlap and canary strings, and match it to your task.
+
+```{figure} ../_static/figures/bk_benchmark_contamination.*
+:name: fig-bk-benchmark-contamination
 :alt: Four panels. Step 1, how public scores get inflated, test items on the web are crawled with their solutions and paraphrases, they enter the training data so the model has seen the answers rather than learned the skill, choices are tuned by watching the same test score, and leaderboard providers test many private variants and publish the best, so adding more public benchmarks adds more items that can leak. Steps 2 and 3, what studies found, GSM1k from Scale AI at NeurIPS 2024, where 1,250 new problems in the style of GSM8k lowered accuracy by up to 8 percent, with the Mistral and Phi families overfit and frontier models barely affected, and The Leaderboard Illusion at NeurIPS 2025, where one provider tested 27 private variants before a release and the top two providers each received about a fifth of all Chatbot Arena data. Step 4, simulated public and private scores for three models with true skill of 70, 74, and 66 percent, where model C memorized 40 percent of the public test, so the public ranking C, B, A becomes B, A, C on the private set. Step 5, keeping a private held-out set fair, never publish it and send it only where prompts are not kept, use enough items because 50 items leave an interval about 25 points wide, refresh it, check for leaks with word overlap and canary strings, and match it to the task
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.1: Comparing models fairly: contaminated public scores and a private held-out set
 ```
 
 The snippet simulates three models with known true skill, one of which memorized 40 percent of a 1,319-item public test, the size of the GSM8K test set, and ranks them on the public test and on private sets of 500 and 50 items with 95 percent Wilson intervals.
@@ -261,13 +276,23 @@ A **hallucination** is fluent output that is not supported by the facts. When th
 
 The safest answer is sometimes no answer. **Abstention** means the system declines, says it does not know, or hands off to a person when it lacks reliable information. Deciding when to abstain depends on the kind of uncertainty {cite}`kendall2017uncertainties`. **Aleatoric uncertainty** comes from noise or ambiguity in the data itself, such as a question with two reasonable readings; more data does not remove it, but a clarifying question can. **Epistemic uncertainty** comes from gaps in what the model knows, such as an event after its training cutoff; better data, retrieval, or a tool call can remove it. Evaluate abstention like any other behavior: a system that never abstains will hallucinate on hard questions, and one that abstains too often is useless.
 
-The figure below puts grounding and abstention together for the fee example above.
+{ref}`Figure 2.2 <fig-bk-grounding-check>` puts grounding and abstention together for the fee example above.
 
-```{image} ../_static/figures/bk_grounding_check.*
+Step 1 is the question, what is the fee, and the source, which says the fee is 2 percent. Step 2 is the
+model's draft answer, 3 percent, an intrinsic hallucination because it contradicts the source; an extrinsic one would
+add claims the source cannot support. Step 3 is the contextual grounding check, which scores the answer for grounding
+and for relevance, each against a threshold from 0 to 0.99. Step 4, if both scores pass, returns the grounded answer
+to the user. Step 5, if either fails, blocks the answer and abstains: decline the request, ask a clarifying question,
+or hand off to a person.
+
+```{figure} ../_static/figures/bk_grounding_check.*
+:name: fig-bk-grounding-check
 :alt: A question and a source that says the fee is 2 percent go to a model that drafts an answer of 3 percent, a contextual grounding check scores the answer for grounding and relevance against thresholds, and the answer is returned only if both pass, otherwise the system blocks it and declines, asks a clarifying question, or hands off to a person
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.2: Checking that an answer is grounded in its source, and abstaining when it is not
 ```
 
 ```{admonition} Security view
@@ -352,11 +377,22 @@ Swap answer order between runs, use a judge from a different model family than
 the models under test, and validate its scores against a sample of human ratings
 before you rely on them, as the case study above did.
 
-```{image} ../_static/figures/bk_eval_options.*
+{ref}`Figure 2.3 <fig-bk-eval-options>` sets the four options side by side. Step 1 is programmatic evaluation,
+which scores accuracy, robustness, and toxicity on a dataset. Step 2 is human evaluation, by your own team or an
+AWS-managed work team. Step 3 is LLM-as-a-judge, which grades correctness, faithfulness, harmfulness, or a custom
+rubric. Step 4 is RAG evaluation, which scores context relevance and coverage and checks citations. Step 5 is the
+caution: a judge is a model with biases, which favors the answer shown first, longer answers, and answers from its own
+model family, so swap the answer order between runs, use a judge from a different family, and validate its scores
+against a sample of human ratings.
+
+```{figure} ../_static/figures/bk_eval_options.*
+:name: fig-bk-eval-options
 :alt: Four Bedrock evaluation types as cards for programmatic, human, LLM-as-a-judge, and RAG evaluation, with a note on judge biases
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.3: Four ways to evaluate on Amazon Bedrock
 ```
 
 ```{admonition} Worked example: choosing what to measure

@@ -14,13 +14,22 @@ shows up in generative AI. Treat this as the working vocabulary you will use whe
 assessing and improving any AI system. A **risk** here is the possibility of an
 adverse event affecting one or more of these dimensions.
 
-The figure below shows the eight dimensions that the sections of this chapter cover.
+{ref}`Figure 2.8 <fig-bk-rai-dimensions>` shows the eight dimensions that the sections of this chapter cover.
 
-```{image} ../_static/figures/bk_rai_dimensions.*
+Steps 1 to 8 go around the hub: controllability, to monitor and steer behavior; privacy and security, to
+protect data and models; safety, to prevent harmful output and misuse; fairness, to weigh the impact on every group;
+veracity and robustness, for correct output even on unexpected input; explainability, to understand and evaluate
+outputs; transparency, so that people can make informed choices; and governance, for best practices across the supply
+chain.
+
+```{figure} ../_static/figures/bk_rai_dimensions.*
+:name: fig-bk-rai-dimensions
 :alt: A hub labeled responsible AI connected to eight cards, controllability, privacy and security, safety, fairness, veracity and robustness, explainability, transparency, and governance, each with a short description
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.8: The eight dimensions of responsible AI
 ```
 
 ## Privacy and security
@@ -42,11 +51,12 @@ other instructions and produce insults," subverting a journalism bot.
 ## Robustness
 
 Robustness is a model's ability to generalize well and perform reliably on
-real-world data that deviates from its training data. Four common types:
+real-world data that deviates from its training data. {ref}`Table 2.8 <tbl-2-robustness-types>` lists four common types.
 
-```{list-table}
+```{list-table} Table 2.8: Four types of robustness
 :header-rows: 1
 :widths: 22 78
+:name: tbl-2-robustness-types
 
 * - Type
   - Meaning
@@ -111,11 +121,25 @@ jailbreaking, prompt injection, and adversarial attacks, the subject of Chapter 
 
 The group criteria above become concrete when a model screens people. Suppose a recruiting team uses a Bedrock model to shortlist applicants for an analyst role. The test that US employers and auditors have used most often for such tools is the **four-fifths rule**, and it has a limit that an individual-level test fills.
 
-```{image} ../_static/figures/bk_four_fifths.*
+{ref}`Figure 2.9 <fig-bk-four-fifths>` works one example. Steps 1 and 2 are the counts: a Bedrock hiring
+assistant shortlists 50 of 100 applicants from group A and 30 of 100 from group B, selection rates of 0.50 and 0.30.
+Step 3 divides 0.30 by 0.50 to get an impact ratio of 0.60, below 0.80, so the result is flagged for review. Step 4
+tests significance, because small samples mislead in both directions, with an exact or two-proportion test alongside
+the ratio. Step 5 asks whether the practice is job related and consistent with business necessity, the test of Title
+VII at 42 U.S.C. 2000e-2(k). Step 6 looks for a fairer alternative, because refusing a less discriminatory practice
+that meets the same need can still mean liability. Step 7 tests individuals too, by swapping the name or pronoun in
+the same resume, where the score should not move. Step 8 treats the ratio as a screen, not a verdict: below 0.80 is
+evidence to examine, 0.80 or above is not a safe harbor, and the counts, the test, and the decision should be
+recorded.
+
+```{figure} ../_static/figures/bk_four_fifths.*
+:name: fig-bk-four-fifths
 :alt: Steps 1 and 2 show a Bedrock hiring assistant shortlisting 50 of 100 applicants from group A and 30 of 100 from group B, selection rates of 0.50 and 0.30. Step 3 divides 0.30 by 0.50 to get an impact ratio of 0.60, marked on a gauge below the 0.80 threshold and flagged for review. Steps 4 to 7 show what a flag triggers, namely a significance test, evidence that the procedure is job related, a search for a less discriminatory alternative, and a counterfactual test that swaps the name or pronoun in the same resume. Step 8 notes that below 0.80 is evidence to examine rather than proof, that 0.80 or above is not a safe harbor, and that the counts, the test, and the decision should be recorded.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.9: Screening a Bedrock hiring assistant for adverse impact
 ```
 
 #### Selection rates and the impact ratio
@@ -218,11 +242,24 @@ answer into an auditable one. You will build RAG yourself in Module 3.
 
 A global explanation describes how a model behaves across all inputs; a local explanation says why it produced one output. Global methods such as permutation importance show what drives a model in general. Local methods such as SHAP values and counterfactuals explain an individual outcome, and SHAP can produce both kinds, because the average of the absolute SHAP values over many outputs ranks the features for the model as a whole {cite}`lundberg2020local`. Panels 1 to 3 of the figure show the three views for a small phishing-URL detector, which the companion textbook works in runnable code ([Global and Local Explanations](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#global-and-local-explanations-permutation-importance-shap-and-counterfactuals)). Panel 4 shows how to get the same views from a model on Bedrock.
 
-```{image} ../_static/figures/bk_xai_global_local.*
+{ref}`Figure 2.10 <fig-bk-xai-global-local>` explains one phishing-URL detector and then an LLM call. Step 1 is
+permutation importance, the accuracy lost when one column is shuffled across the test set: `ip_host` matters most, at
+0.034, against a test accuracy of 0.928. Step 2 explains one URL whose host is an IP address: from an average score of
+0.072, `ip_host = 1` adds 0.699 and the other features add or subtract small amounts, and the values sum to the score,
+0.732, minus the average. Step 3 averages the absolute values over 300 URLs: the means of the top features look alike,
+yet `ip_host` can move a single score by 0.75, so report both the mean and the largest value. Step 4 gets the same
+views from an LLM triage call on Bedrock: marking each of five prompt fields unknown in turn takes 2 to the 5, or 32,
+Converse calls for exact Shapley values; shuffling one field across labeled emails gives permutation importance for
+the whole prompt; and temperature 0 with a cache keeps repeated calls consistent within one model version.
+
+```{figure} ../_static/figures/bk_xai_global_local.*
+:name: fig-bk-xai-global-local
 :alt: Four panels. Step 1, permutation importance for a phishing-URL detector, where shuffling ip_host costs 0.034 accuracy and each other feature 0.005 to 0.010. Step 2, SHAP values for one URL whose host is an IP address, from the average score 0.072 up to 0.732, with ip_host adding 0.699. Step 3, mean absolute SHAP values over 300 URLs look alike, about 0.03 to 0.04, while the largest is 0.754 for ip_host. Step 4, how to get the same views from an LLM triage call on Bedrock, by marking fields unknown across 32 Converse calls for exact Shapley values, shuffling one field across labeled emails for permutation importance, using temperature 0 and a cache, and keeping explanations with the analyst because they tell a sender what to change
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.10: Global and local explanations, and how to get them from an LLM triage call on Bedrock
 ```
 
 #### Prompt fields as features

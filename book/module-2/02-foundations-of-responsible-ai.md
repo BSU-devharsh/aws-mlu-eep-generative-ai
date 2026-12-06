@@ -43,11 +43,12 @@ to understand and mitigate these risks.
 ## The responsible AI dimensions
 
 AWS frames responsible AI around eight dimensions. Chapter 3 explores each in
-depth; here is the map:
+depth; {ref}`Table 2.3 <tbl-2-rai-dimensions>` gives the map.
 
-```{list-table}
+```{list-table} Table 2.3: The eight responsible AI dimensions in one line each
 :header-rows: 1
 :widths: 26 74
+:name: tbl-2-rai-dimensions
 
 * - Dimension
   - In one line
@@ -113,11 +114,13 @@ veracity dimension, for instance, *Very low* severity is negligible
 hallucination, while *Extreme* is persuasive, dangerous output causing
 irreversible real-world harm.
 
-Combining the two in a matrix yields an overall rating:
+Combining the two in a matrix yields an overall rating, as {ref}`Table 2.4 <tbl-2-risk-matrix>` shows: read across from
+a likelihood and down from a severity to the rating where they meet.
 
-```{list-table} Likelihood x Severity (illustrative)
+```{list-table} Table 2.4: Likelihood x Severity (illustrative)
 :header-rows: 1
 :widths: 20 16 16 16 16 16
+:name: tbl-2-risk-matrix
 
 * - Likelihood \\ Severity
   - Very low
@@ -166,11 +169,12 @@ because it has become a common reference point for responsible-AI governance.
 
 The framework defines AI risk as a function of the **likelihood** of an event and
 the **magnitude (severity) of its impact**, and it organizes "trustworthiness"
-into seven characteristics. They map closely onto this module's dimensions:
+into seven characteristics. They map closely onto this module's dimensions, as {ref}`Table 2.5 <tbl-2-nist-trustworthy>` shows.
 
-```{list-table}
+```{list-table} Table 2.5: NIST trustworthiness characteristics and the related dimensions in this book
 :header-rows: 1
 :widths: 42 58
+:name: tbl-2-nist-trustworthy
 
 * - NIST trustworthiness characteristic
   - Related dimension in this book
@@ -193,11 +197,12 @@ into seven characteristics. They map closely onto this module's dimensions:
 ### The four core functions
 
 The AI RMF organizes practice into four functions, which align with the
-design-build-operate lifecycle above:
+design-build-operate lifecycle above and are listed in {ref}`Table 2.6 <tbl-2-rmf-functions>`.
 
-```{list-table}
+```{list-table} Table 2.6: The four core functions of the NIST AI RMF
 :header-rows: 1
 :widths: 20 80
+:name: tbl-2-rmf-functions
 
 * - Function
   - What it covers
@@ -216,13 +221,20 @@ design-build-operate lifecycle above:
     (guardrails, oversight), and monitor over time.
 ```
 
-The figure below shows how the functions relate. Govern runs through all of them, and the other three repeat as a cycle while the system and its risks change.
+{ref}`Figure 2.4 <fig-bk-nist-rmf>` shows how the functions relate. Govern runs through all of them, and the other three repeat as a cycle while the system and its risks change.
 
-```{image} ../_static/figures/bk_nist_rmf.*
+Step 1 is Govern, at the center, with policies, roles, accountability, and oversight. Step 2 is Map, which
+sets the context and identifies risks. Step 3 is Measure, which analyzes, assesses, and tracks them. Step 4 is Manage,
+which mitigates, prioritizes, and monitors them, and the cycle of Map, Measure, and Manage repeats as risks change.
+
+```{figure} ../_static/figures/bk_nist_rmf.*
+:name: fig-bk-nist-rmf
 :alt: Govern in the center, with policies, roles, accountability, and oversight, linked to three cards in a cycle, Map to set the context and identify risks, Measure to analyze and track them, and Manage to mitigate, prioritize, and monitor, with an arrow back to Map
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.4: The NIST AI Risk Management Framework, Govern across Map, Measure, and Manage
 ```
 
 ```{admonition} Why it matters here
@@ -237,13 +249,26 @@ text; details and companion profiles are periodically updated.
 
 ## The EU AI Act: Article 50 versus Article 15
 
-Two articles of the EU AI Act {cite}`eu2024aiact` touch almost every generative AI application, and they are easy to confuse. Article 50 is about transparency: telling people that they are dealing with AI and marking what AI generates. Article 15 is about engineering quality: how accurate, robust, and secure a high-risk system must be. Article 50 applies to many systems at any risk level, while Article 15 applies only to high-risk systems but reaches into how they are built and tested. The figure below sets the two side by side.
+Two articles of the EU AI Act {cite}`eu2024aiact` touch almost every generative AI application, and they are easy to confuse. Article 50 is about transparency: telling people that they are dealing with AI and marking what AI generates. Article 15 is about engineering quality: how accurate, robust, and secure a high-risk system must be. Article 50 applies to many systems at any risk level, while Article 15 applies only to high-risk systems but reaches into how they are built and tested. {ref}`Figure 2.5 <fig-bk-art50-vs-art15>` sets the two side by side.
 
-```{image} ../_static/figures/bk_art50_vs_art15.*
+The top lane shows the four duties of Article 50, which apply at any risk level from August 2, 2026. Step 1,
+a provider's Bedrock agent tells the person that it is an AI system, under Article 50(1). Step 2, a provider's
+generator marks its output with a watermark and metadata so that a detector can recognize it, under 50(2). Step 3, a
+deployer of emotion recognition informs the people exposed to it, under 50(3). Step 4, a deployer that publishes a
+deepfake labels it as AI-generated, under 50(4). The bottom lane shows Article 15, which applies only to high-risk
+systems. Step 5, the provider declares accuracy levels and metrics in the instructions for use, under 15(1) to 15(3).
+Step 6, the system has redundancy and a fail-safe backup so that faults do not cause harm, under 15(4). Step 7, the
+model resists data poisoning and adversarial inputs, under 15(5). Step 8, the provider shows all of this in a
+conformity assessment before the system goes on the market, under Articles 16 and 43.
+
+```{figure} ../_static/figures/bk_art50_vs_art15.*
+:name: fig-bk-art50-vs-art15
 :alt: Two lanes of icons comparing the articles. The Article 50 lane shows four duties that apply at any risk level from August 2, 2026, a Bedrock agent telling a person it is AI, a generator marking its output so a detector can find it, a deployer of emotion recognition informing the people exposed, and a deployer labeling a deepfake for the public. The Article 15 lane shows a high-risk system whose provider declares accuracy levels and metrics, adds a fail-safe backup, shields the model from data poisoning and adversarial inputs, and passes a conformity assessment before the system goes on the market.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.5: Article 50 versus Article 15: transparency versus accuracy, robustness, and cybersecurity
 ```
 
 ### Article 50: tell people and mark the output
@@ -269,9 +294,12 @@ Article 15 applies to high-risk systems, such as AI used in hiring, credit scori
 
 Article 15 binds the provider, which shows compliance in a conformity assessment before the system goes on the market. Other duties that often appear beside it come from neighboring articles: risk management (Article 9), logging (Article 12), human oversight (Article 14), and the quality management system (Article 17); a deployer's duties are in Article 26. For a product with digital elements, meeting the essential requirements of the Cyber Resilience Act counts toward the cybersecurity part of Article 15, but not toward accuracy or robustness {cite}`eu2024cra`.
 
-```{list-table}
+{ref}`Table 2.7 <tbl-2-art50-art15>` summarizes the comparison, one aspect per row.
+
+```{list-table} Table 2.7: Article 50 versus Article 15 of the EU AI Act
 :header-rows: 1
 :widths: 20 40 40
+:name: tbl-2-art50-art15
 
 * - Aspect
   - Article 50
@@ -300,11 +328,26 @@ The Act's heaviest duties fall on the provider of a high-risk system, and a team
 
 Article 25(1) treats any distributor, importer, deployer, or other third party as the provider of a high-risk AI system, with every provider obligation of Article 16, if it puts its own name or trademark on a high-risk system already on the market, makes a substantial modification to a high-risk system so that it remains high-risk, or changes the intended purpose of a system that was not high-risk, including a general-purpose system, so that it becomes high-risk ([AI Act Service Desk](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-25)). The first two triggers start from a system that is already high-risk. The third is the one that surprises teams: a general support chatbot becomes a high-risk system the moment someone uses it to rank job applicants or to score credit, uses listed in Annex III.
 
-```{image} ../_static/figures/bk_ai_act_art25.*
+{ref}`Figure 2.6 <fig-bk-ai-act-art25>` has four panels. Step 1 gives the default roles: the provider develops
+the system and places it on the market under its own name, with the obligations of Articles 9 to 17 and 43, and the
+deployer uses it under its own authority, with the duties of Articles 26 and 27. Steps 2 to 4 are the three triggers
+of Article 25(1) that make any distributor, importer, deployer, or other third party the provider of a high-risk
+system: putting its own name or trademark on one already on the market, making a substantial modification to one that
+stays high-risk, and giving a system, including a general-purpose one, a new intended purpose that makes it
+high-risk. Step 5 is what follows: the new provider takes on every provider obligation of Article 16, and the initial
+provider is no longer that system's provider but must cooperate with documentation and access, unless it clearly said
+the system must not become high-risk. Step 6 lists changes that are not triggers, such as using a system as
+instructed, reselling it unchanged, or putting a logo on a chatbot that is not high-risk, and the dates on which the
+high-risk obligations apply after the 2026 Digital Omnibus.
+
+```{figure} ../_static/figures/bk_ai_act_art25.*
+:name: fig-bk-ai-act-art25
 :alt: Four panels. Step 1, the default roles, a provider that develops a system or has it developed and places it on the market under its own name, with the duties of Articles 9 to 17 and 43, and a deployer that uses a system under its own authority, with the duties of Articles 26 and 27. Steps 2 to 4, three ways any distributor, importer, deployer, or other third party becomes the provider, its own name or trademark on a high-risk system already on the market, a substantial modification to a high-risk system that stays high-risk, and a new intended purpose that makes a system high-risk, including a general-purpose one. Step 5, what follows, the new provider takes on the obligations of Article 16, the initial provider is no longer that system's provider but cooperates with documentation, known limits and failure modes, and access, unless it clearly said the system must not become high-risk, and suppliers sign a written agreement under Article 25(4). Step 6, changes that are not triggers, using a system as instructed, reselling it unchanged, and a logo on a chatbot that is not high-risk, and the dates of the high-risk obligations after the 2026 Digital Omnibus, December 2, 2027 for Annex III uses and August 2, 2028 for Annex I products
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.6: EU AI Act Article 25: when the team that changes a high-risk system becomes its provider
 ```
 
 ### What the initial provider still owes
@@ -371,13 +414,26 @@ Try this question before you open the answer. A team uses a vendor's general-pur
 
 ## Social scoring: the Article 5 line for Bedrock apps
 
-Article 50 and Article 15 regulate systems that may be built. Article 5 lists practices that may not be built at all, and social scoring is the one a generative AI team is most likely to drift into by accident. A foundation model can read support chats, reviews, or social media posts and return a rating, so a score built from data that was collected for a different purpose takes only a prompt. This section explains where the EU AI Act draws the line and how to stay on the right side of it. The figure below walks through the test.
+Article 50 and Article 15 regulate systems that may be built. Article 5 lists practices that may not be built at all, and social scoring is the one a generative AI team is most likely to drift into by accident. A foundation model can read support chats, reviews, or social media posts and return a rating, so a score built from data that was collected for a different purpose takes only a prompt. This section explains where the EU AI Act draws the line and how to stay on the right side of it. {ref}`Figure 2.7 <fig-bk-social-scoring>` walks through the test.
 
-```{image} ../_static/figures/bk_social_scoring.*
+Step 1 asks whether the system scores people over time on their social behavior or personal traits. Step 2
+asks whether the score leads to worse treatment of the person or the group. Step 3 applies two tests, either of which
+is enough: the treatment happens in a context unrelated to where the data came from, or it is unjustified or out of
+proportion to the behavior. Step 4, if both earlier steps hold and either test is met, the practice is prohibited under
+Article 5(1)(c), since February 2, 2025, for public and private actors alike. Step 5, if neither test is met, the
+score is not banned but may still be regulated: credit scoring is high-risk under Annex III, with duties from December
+2, 2027, and GDPR Article 22 limits decisions based solely on an automated score. Step 6 contrasts two examples: using
+the tone of a customer's support chats to deny them a loan is banned, while a loan assistant that scores
+creditworthiness from financial data is high-risk but not prohibited.
+
+```{figure} ../_static/figures/bk_social_scoring.*
+:name: fig-bk-social-scoring
 :alt: A decision flow for Article 5(1)(c) of the EU AI Act. Step 1, the system scores people over time from social behavior or personal or personality traits. Step 2, the score leads to worse treatment. Step 3, either test is enough, an unrelated context where data from one setting is used against the person in another, or treatment out of proportion to the behavior or its gravity. Step 4, if so, the practice has been prohibited since February 2, 2025 for public and private actors. Step 5, if neither test is met, the score is not banned but still regulated, since credit scoring is high-risk under Annex III with duties from December 2, 2027 and GDPR Article 22 limits decisions based solely on an automated score. Step 6 compares a banned score, the tone of a customer's support chats used to deny them a loan, with a regulated one, a loan assistant that scores creditworthiness from financial data.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.7: Is this AI score prohibited social scoring? A Bedrock view
 ```
 
 ### The test in Article 5(1)(c\)

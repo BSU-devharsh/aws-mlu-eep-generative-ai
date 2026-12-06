@@ -10,9 +10,12 @@ This module builds responsible AI from the ground up: first how to **evaluate**
 models, then the **foundations** and **dimensions** of responsible AI as a
 practice, and finally concrete techniques to **improve security and safety**.
 
-```{list-table}
+{ref}`Table 2.1 <tbl-2-chapters>` lists the four chapters and what you will learn in each.
+
+```{list-table} Table 2.1: The chapters of Module 2
 :header-rows: 1
 :widths: 8 42 50
+:name: tbl-2-chapters
 
 * - No.
   - Chapter
