@@ -20,13 +20,23 @@ Treat the numbers below as a guide and confirm the current limits on the
 before relying on "free." Always set a billing alarm.
 ```
 
-The figure below shows the backend you will build, numbered by the steps that follow.
+{ref}`Figure B.1 <fig-bk-serverless-backend>` shows the backend you will build, numbered by the steps that follow.
 
-```{image} _static/figures/bk_serverless_backend.*
+Step 1 is a DynamoDB table named TodoTable, with partition key id and provisioned capacity of 5 read and 5
+write units. Step 2 is an IAM role named LambdaTodoRole, which gives the function access to the table and to CloudWatch
+logging. Step 3 is a Lambda function named TodoHandler, which reads and writes the table. Step 4 is a Lambda Function
+URL with CORS, which exposes the function over HTTPS; its auth type NONE makes it public, so a real system should use
+AWS_IAM or API Gateway. Step 5 is a client that tests the backend with curl, sending POST to add a task and GET to
+list the tasks.
+
+```{figure} _static/figures/bk_serverless_backend.*
+:name: fig-bk-serverless-backend
 :alt: A client sends POST and GET requests to a public Lambda Function URL with CORS, which invokes the TodoHandler Lambda function, which assumes the LambdaTodoRole IAM role and reads and writes the TodoTable DynamoDB table provisioned at 5 read and 5 write units
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure B.1: A free serverless backend, a Lambda Function URL in front of a DynamoDB table
 ```
 
 ## The Always Free allowances (typical)

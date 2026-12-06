@@ -28,14 +28,20 @@ Classical supervised ML follows a repeatable pipeline. You explore and clean the
 data, engineer features, train a model, evaluate it, and check it for fairness,
 looping back to improve features whenever the metrics disappoint.
 
+{ref}`Figure A.1 <fig-bk-ml-pipeline>` draws the pipeline, with the steps run left to right. Step 1 is the raw data,
+in rows and columns. Step 2 is exploratory data analysis, to explore and clean it. Step 3 is feature engineering, to
+impute, scale, and encode. Step 4 trains the model on the training set. Step 5 evaluates its metrics on the test set.
+Step 6 checks fairness for gaps between groups. The dashed loop returns from evaluation to feature engineering when
+the metrics are poor.
+
 ```{figure} _static/figures/bk_ml_pipeline.*
+:name: fig-bk-ml-pipeline
 :alt: Six numbered pipeline stages with icons for raw data, EDA, features, train model, evaluate, and check fairness, with a loop from evaluate back to features
 :width: 95%
 :align: center
 :class: anim-fig
 
-The supervised machine learning pipeline. Steps run left to right; the dashed loop
-means you revisit feature engineering when evaluation metrics are poor.
+Figure A.1: The supervised machine learning pipeline
 ```
 
 ```{admonition} Background: where this sits in AI history
@@ -234,7 +240,10 @@ Take the three documents above and the textbook formula
 $\text{tfidf}(t,d) = \text{tf}(t,d)\times \log_{10}\!\frac{N}{\text{df}(t)}$,
 with $N=3$ documents and $\text{tf}=1$ for a word present once.
 
-First the **document frequencies** and **IDF** for each vocabulary word:
+First the **document frequencies** and **IDF** for each vocabulary word, in {ref}`Table A.1 <tbl-a-idf>`:
+
+```{table} Table A.1: Document frequency and IDF for each vocabulary word
+:name: tbl-a-idf
 
 | term | df (docs with term) | IDF = log10(3/df) |
 | --- | --- | --- |
@@ -243,14 +252,19 @@ First the **document frequencies** and **IDF** for each vocabulary word:
 | sat | 2 | log10(1.5) = **0.176** |
 | dog | 1 | log10(3) = **0.477** |
 | ran | 1 | log10(3) = **0.477** |
+```
 
-Now the TF-IDF weights for document d1 = "the cat sat":
+Now the TF-IDF weights for document d1, *the cat sat*, in {ref}`Table A.2 <tbl-a-tfidf>`:
+
+```{table} Table A.2: TF-IDF weights for document d1
+:name: tbl-a-tfidf
 
 | term | tf | IDF | tf-idf |
 | --- | --- | --- | --- |
 | the | 1 | 0.000 | **0.000** |
 | cat | 1 | 0.176 | **0.176** |
 | sat | 1 | 0.176 | **0.176** |
+```
 
 The word "the" gets weight **0** because it appears in every document (it carries no
 distinguishing signal), while rarer words like "dog" or "ran" would score highest.
@@ -298,15 +312,19 @@ Common fairness ideas:
 - **Disparate impact:** the ratio of selection rates across groups (a value far
   from 1 signals a problem).
 
-```{admonition} Worked numerical example: is this model fair?
+````{admonition} Worked numerical example: is this model fair?
 :class: note
 A hiring model is evaluated on 100 applicants from each of two groups. The
-confusion counts are:
+confusion counts are in {ref}`Table A.3 <tbl-a-fairness-counts>`:
+
+```{table} Table A.3: Confusion counts for the hiring model, by group
+:name: tbl-a-fairness-counts
 
 | group | TP | FP | FN | TN | predicted positive |
 | --- | --- | --- | --- | --- | --- |
 | A | 40 | 10 | 10 | 40 | 50 / 100 |
 | B | 15 | 5 | 25 | 55 | 20 / 100 |
+```
 
 Compute the fairness quantities:
 
@@ -321,7 +339,7 @@ By the **"four-fifths rule"** used in U.S. employment guidance, a disparate-impa
 ratio below **0.80** signals adverse impact. Here it is **0.40**, well under the
 threshold, so despite a reasonable overall accuracy the model treats group B
 markedly worse and would need mitigation.
-```
+````
 
 Mitigations act at three stages: **pre-processing** (reweight or rebalance the
 data), **in-processing** (add fairness constraints during training), and
@@ -334,9 +352,12 @@ generative models.
 
 Regression predicts a number from features, such as the cost of an incident from how long it took to detect and contain. The workhorse is the linear model, fitted by ordinary least squares, which picks the coefficients that minimize the sum of squared errors. With one feature it fits a line; with several it fits a plane or hyperplane. When features are strongly correlated, least squares lets them trade weight unpredictably, and a penalty on the coefficients steadies the fit. The [scikit-learn user guide](https://scikit-learn.org/stable/modules/linear_model.html) documents each model below.
 
-```{list-table} The regression family
+{ref}`Table A.4 <tbl-a-regression>` lists the regression family, from least squares through the penalized fits to logistic regression, with what each fits, its penalty, and when to reach for it.
+
+```{list-table} Table A.4: The regression family
 :header-rows: 1
 :widths: 18 34 24 24
+:name: tbl-a-regression
 
 * - Model
   - What it fits
@@ -368,11 +389,22 @@ Regression predicts a number from features, such as the cost of an incident from
   - The target is a class, so it is a classifier ([Cox, 1958](https://doi.org/10.1111/j.2517-6161.1958.tb00292.x))
 ```
 
-```{image} _static/figures/bk_regression_map.*
+{ref}`Figure A.2 <fig-bk-regression-map>` puts the family to work on synthetic incident data in four
+panels. Step 1, a simple regression of incident cost on records exposed has slope 6.05 and R squared 0.57, and a
+multiple regression on 8 features reaches 0.94. Step 2 plots the coefficients of the 8 features under least squares,
+ridge, lasso, and elastic net: ridge splits two near-duplicate features evenly, lasso keeps one and zeroes five, and
+elastic net keeps both and zeroes three. Step 3 fits 20 points: a degree-2 polynomial follows the true curve, while
+degree 9 swings between the points. Step 4 shows that logistic regression keeps probabilities between 0 and 1, and
+that 8 poisoned points drag a least-squares slope from 2.93 to 0.58 while TRIM recovers 2.93.
+
+```{figure} _static/figures/bk_regression_map.*
+:name: fig-bk-regression-map
 :alt: Four panels on synthetic incident data. Step 1, a simple regression of incident cost on records exposed has slope 6.05 and R squared 0.57, and a multiple regression on 8 features reaches 0.94. Step 2, circles show the coefficients of 8 features under least squares, ridge, lasso, and elastic net, where ridge splits two near-duplicate features evenly, lasso keeps one and zeroes five, and elastic net keeps both and zeroes 3. Step 3, on 20 points a degree-2 polynomial follows the true curve while degree 9 swings between the points. Step 4, logistic regression keeps probabilities between 0 and 1, and 8 poisoned points drag a least-squares slope from 2.93 to 0.58 while TRIM recovers 2.93
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure A.2: Regression models at a glance: least squares, penalties, polynomials, and logistic regression
 ```
 
 The snippet fits each model with scikit-learn on synthetic data: incident cost from two near-duplicate features, days to detect and days to contain, plus four columns of noise. Penalties depend on scale, so the features are standardized first.
