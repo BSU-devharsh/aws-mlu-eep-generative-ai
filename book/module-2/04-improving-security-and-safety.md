@@ -2785,11 +2785,26 @@ contains that hash ([AWS Signature Version 4](https://docs.aws.amazon.com/IAM/la
 repeats the computation and rejects a mismatch. In most cases a request must also reach AWS within five minutes of the
 timestamp it carries, which limits replay.
 
-```{image} ../_static/figures/bk_sigv4.*
+{ref}`Figure 2.37 <fig-bk-sigv4>` has three lanes. Steps 1 to 3 sign the request: the canonical request, with
+the POST path to converse, the signed headers, and the SHA-256 of the body, is hashed into a string to sign with
+AWS4-HMAC-SHA256, the timestamp, the scope 20261201/us-east-1/bedrock/aws4_request, and that hash, and HMAC-SHA256
+turns the string into the signature in the Authorization header. Bedrock recomputes the signature and rejects a
+mismatch or a request more than 5 minutes old, and because the body's hash is inside the signature, a changed prompt
+fails verification. Step 4 derives the signing key in four HMAC-SHA256 steps, from AWS4 plus the secret key through
+kDate, kRegion, and kService to kSigning, so the secret never travels and a leaked kSigning works for one day, one
+Region, and one service. Step 5 is a short-term API key, a presigned SigV4 URL used as a bearer token, valid for up to
+12 hours or the session and carrying the permissions of the principal that made it; AWS recommends it over long-term
+keys for production. Step 6 is a long-term API key, an IAM service-specific credential that anyone holding it can use
+until it expires, meant for exploration and limited with bedrock:CallWithBearerToken and bearerTokenType.
+
+```{figure} ../_static/figures/bk_sigv4.*
+:name: fig-bk-sigv4
 :alt: Three lanes. Steps 1 to 3 sign the request, where the canonical request with the POST path to converse, the signed headers, and the SHA-256 of the body is hashed with SHA-256 into a string to sign with AWS4-HMAC-SHA256, the timestamp, the scope 20261201/us-east-1/bedrock/aws4_request, and the hash, and HMAC-SHA256 turns that into the signature in the Authorization header; Bedrock recomputes the signature and rejects a mismatch or a request over 5 minutes old, and because the body's hash is inside the signature, a changed prompt fails verification. Step 4 derives the signing key in four HMAC-SHA256 steps from AWS4 plus the secret key through kDate, kRegion, and kService to kSigning, so the secret never travels and a leaked kSigning works for one day, one Region, and one service. Step 5, a short-term API key, is a presigned SigV4 URL used as a bearer token, valid up to 12 hours or the session, inheriting the permissions of the principal that made it, and recommended over long-term keys for production. Step 6, a long-term API key, is an IAM service-specific credential sent as a bearer token that anyone holding it can use until it expires, for exploration only, limited with bedrock:CallWithBearerToken and bearerTokenType.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.37: How a Bedrock request is signed with SigV4, and what an API key changes
 ```
 
 The code below signs a Converse request offline with botocore, the library underneath the AWS SDK for Python, using
@@ -2919,11 +2934,23 @@ security modules run NIST's CTR_DRBG with AES-256, seeded with 384 bits of entro
 unguessable ID is necessary but not sufficient: your code must still check that the caller owns the session that
 the ID names.
 
-```{image} ../_static/figures/bk_seed_vs_secret.*
+{ref}`Figure 2.38 <fig-bk-seed-vs-secret>` has three lanes. Step 1 is reproducible randomness: your
+application sends seed 731, a value from 1 to 4,294,967,294 where 0 means random, to Stable Diffusion 3.5 Large, whose
+starting noise comes from the seed; the seed is not a secret, so you store it with the prompt to rerun the request.
+Step 2 is secret randomness: your code draws from a cryptographically secure generator, Python secrets, Java
+SecureRandom, or KMS GenerateRandom with up to 1,024 bytes, to make session IDs, API tokens, nonces, and data keys;
+inside KMS this is CTR_DRBG with AES-256 in hardware security modules. Step 3 warns never to use Math.random(),
+java.util.Random, or Python's random module for secrets: two java.util.Random outputs reveal its 48-bit state, and
+Libbitcoin Explorer's bx seed had only 32 bits of entropy, so attackers drained wallets in 2023.
+
+```{figure} ../_static/figures/bk_seed_vs_secret.*
+:name: fig-bk-seed-vs-secret
 :alt: Three lanes. Step 1, reproducible randomness, where your app sends seed 731, a value from 1 to 4,294,967,294 with 0 meaning random, to Stable Diffusion 3.5 Large, whose starting noise comes from the seed, and the seed is not a secret, so you store it with the prompt to rerun the request. Step 2, secret randomness, where your code draws from a cryptographically secure generator, namely Python secrets, Java SecureRandom, or KMS GenerateRandom with up to 1,024 bytes, to make session IDs, API tokens, and nonces and data keys; inside KMS this is CTR_DRBG with AES-256 in HSMs. Step 3, a warning never to use Math.random(), java.util.Random, or Python's random module for secrets, because two java.util.Random outputs reveal its 48-bit state, and Libbitcoin Explorer's bx seed had only 32 bits of entropy, so attackers drained wallets in 2023.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.38: Two jobs for randomness in a Bedrock application: a seed you can log, and a secret no one can guess
 ```
 
 The danger is a general-purpose generator in the second job. Java's `java.util.Random` is a linear congruential
@@ -2939,29 +2966,52 @@ same ideas build stream and block ciphers
 
 #### A PRG and a PRF, drawn
 
-The two objects behind every secure generator and cipher are easier to see than to define. The first figure draws a
+The two objects behind every secure generator and cipher are easier to see than to define. {ref}`Figure 2.39 <fig-bk-prg-pictures>` draws a
 pseudorandom generator (PRG): a short seed stretched into a long output, the tiny share of all strings that those
 outputs cover, the pad construction c = m XOR G(k), and the two ways to encrypt many messages. KMS `GenerateRandom`
 returns bytes from such a generator, the CTR_DRBG described above. AES-GCM in KMS and in TLS draws its pad from AES in
 counter mode, which is why every GCM message under one key needs a fresh initialization vector (IV).
 
-```{image} ../_static/figures/bk_prg_pictures.*
+In the figure, step 1 feeds a short seed s of n bits into the generator G, drawn as a widening funnel, which
+outputs G(s) of l(n) bits; G is deterministic and efficient, so all its randomness is in s. Step 2 maps each of the
+2^n seeds to one output, a point inside a large circle of all 2^l(n) strings, so G reaches at most 2^n of them: with
+n = 128 and l = 256 that is one string in every 2^128, and only an algorithm that tries every seed can tell the
+difference. Step 3 uses G(k) as a pad, XORed with the plaintext m to give the ciphertext c, which is secure for one
+message. Steps 4 and 5 encrypt many messages, either by splitting one keystream G(k) into parts for m1, m2, and m3 in a
+synchronized mode, or by running G(k, IV) with a fresh IV sent with each ciphertext in an unsynchronized mode.
+
+```{figure} ../_static/figures/bk_prg_pictures.*
+:name: fig-bk-prg-pictures
 :alt: Four panels. Step 1, a short seed s of n bits enters the generator G, drawn as a widening funnel, and leaves as a longer output G(s) of l(n) bits; the generator is deterministic and efficient, so all its randomness is in s. Step 2, each of the 2^n seeds is mapped by the deterministic G to one output, a point scattered inside a large circle of all 2^l(n) strings, so G reaches at most 2^n of them; with n = 128 and l = 256 that is 2^128 of 2^256 strings, one in every 2^128, and only an algorithm that tries every seed can tell them apart. Step 3, a key k enters the PRG to make a pad G(k), which is XORed with the plaintext m to give the ciphertext c, secure for one message. Steps 4 and 5, a synchronized mode splits one keystream G(k) into parts for messages m1, m2, and m3, and an unsynchronized mode runs G(k, IV) with a fresh IV sent with each ciphertext
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.39: A pseudorandom generator around Bedrock: stretch, few outputs, a pad, and many messages
 ```
 
-The second figure draws a pseudorandom function (PRF): a keyed box that behaves like a function chosen at random, the
+{ref}`Figure 2.40 <fig-bk-prf-pictures>` draws a pseudorandom function (PRF): a keyed box that behaves like a function chosen at random, the
 2^n keys inside the far larger set of all functions, a PRF chained into a stream, and one-block encryption with a
 fresh random r. HMAC-SHA256 in SigV4 and AES inside KMS are the PRFs that a Bedrock call meets, and AES-GCM sends its
 IV with the ciphertext just as r travels with c in step 4.
 
-```{image} ../_static/figures/bk_prf_pictures.*
+In the figure, step 1 sends an input x into a box F_k fed by a key k, beside a box f, a truly random
+function whose output is uniform but the same for the same x. Step 2 shows each of the 2^n keys picking one keyed
+function, a point inside a large circle of all functions on n-bit strings: a random function on 128-bit strings is a
+table of 2^135 bits, while F_k is named by a 128-bit key, so there are at most 2^128 keyed functions, and no efficient
+distinguisher can tell them apart. Step 3 chains F_k from a random IV, each output feeding the next, to give outputs
+y1, y2, and y3, as in output feedback mode; counter mode gives the same kind of stream. Step 4 encrypts one block: a
+random string r enters F_k to make the pad F_k(r), which is XORed with m, and the ciphertext is the pair r and the pad
+XOR m.
+
+```{figure} ../_static/figures/bk_prf_pictures.*
+:name: fig-bk-prf-pictures
 :alt: Four panels. Step 1, an input x enters a box F_k fed by a key k and leaves as y = F_k(x), beside a box f, a truly random function whose output is uniform but the same for the same x. Step 2, each of the 2^n keys picks one keyed function F_k, a point scattered inside a large circle of all 2^(n·2^n) functions on n-bit strings; a random f on 128-bit strings is a table of 128 × 2^128 = 2^135 bits, while F_k is named by a 128-bit key, one of at most 2^128 keyed functions, and no efficient D can tell them apart. Step 3, a random IV enters F_k and each output feeds the next F_k, giving outputs y1, y2, y3, as in output feedback mode; counter mode gives the same kind of stream. Step 4, a random string r enters the PRF F_k to make the pad F_k(r), which is XORed with the plaintext m, and the ciphertext is the pair r and the pad XOR m
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.40: A pseudorandom function around Bedrock: a keyed box, few functions, a stream, and encryption
 ```
 
 #### Check your understanding: seeds and secrets
@@ -2984,7 +3034,7 @@ random seeds. What is wrong, and what is the fix?
 
 The companion textbook sorts a dozen names for random-looking things by the promise each one makes
 ([The Pseudorandom Vocabulary](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#the-pseudorandom-vocabulary-prg-prng-csprng-drbg-trng-prf-prp-mac-kdf-xof-and-random-oracle)).
-A Bedrock application relies on most of them without naming them, and the figure places each one on the AWS piece
+A Bedrock application relies on most of them without naming them, and {ref}`Figure 2.41 <fig-bk-rng-vocab>` places each one on the AWS piece
 that plays the role. Inside KMS, the hardware security modules seed their generator from a nondeterministic source
 with 384 bits of entropy, the role of a true random number generator (TRNG). They run CTR_DRBG with AES-256 as the
 deterministic random bit generator (DRBG), and they add fresh entropy to provide prediction resistance on every call
@@ -3004,11 +3054,25 @@ all three of its post-quantum ML-DSA key specs, `ML_DSA_SHAKE_256`
 ([Quantum-resistant signing on AWS, Part 2](https://aws.amazon.com/blogs/security/quantum-resistant-signing-on-aws-part-2-enforce-your-ml-dsa-algorithm-policy-with-scps-and-iam/)).
 The random oracle has no service in the figure, because it is a model for proofs, not something a provider can run.
 
-```{image} ../_static/figures/bk_rng_vocab.*
+The figure has two panels. The left panel shows where random bits come from: step 1, an entropy source, or
+true random number generator, in the KMS hardware security modules, seeds step 2, the DRBG, a CSPRNG that in KMS is
+CTR_DRBG with AES-256 and a 384-bit seed and produces data keys, nonces, and session IDs; backtracking resistance means
+a stolen state reveals no earlier output, prediction resistance means fresh entropy hides the outputs that follow, and
+SP 800-90C (2025) defines the constructions that combine the two. Step 3 warns that a statistical PRNG such as
+Math.random() or java.util.Random is for simulations only. The right panel shows what each primitive promises: a PRG
+stretches a seed, a PRF is a keyed function such as HMAC-SHA256 in SigV4, and step 4, a PRP, is a keyed permutation such
+as AES inside KMS. Step 5 shows a MAC, the SigV4 signature on each Bedrock request, and a KDF, the SigV4 key chain and
+HKDF in the AWS Encryption SDK. Step 6 is an XOF, SHAKE256 inside the KMS ML-DSA signatures, and step 7, the random
+oracle, is an ideal public function for proofs only.
+
+```{figure} ../_static/figures/bk_rng_vocab.*
+:name: fig-bk-rng-vocab
 :alt: Two panels. Left panel, where random bits come from. Step 1, an entropy source, also called a true random number generator, is the nondeterministic source in the KMS HSMs, and it sends a seed to step 2, the DRBG, a CSPRNG, which in KMS is CTR_DRBG with AES-256 and a 384-bit seed, and which produces data keys, nonces, and session IDs. Below, backtracking resistance means a stolen state reveals no earlier output, prediction resistance means fresh entropy hides the outputs that follow, and SP 800-90C (2025) defines the RBG1, RBG2, RBG3, and RBGC constructions that combine the two. Step 3, a red warning box, says a statistical PRNG such as Math.random() or java.util.Random is for simulations only, is predictable from a few outputs, and is never for keys, tokens, or nonces. Right panel, what each primitive promises. A PRG stretches a seed, as a PRF does in counter mode, a PRF is a keyed function such as HMAC-SHA256 in SigV4, and a PRP, step 4, is a keyed permutation such as AES inside KMS. Step 5 shows a MAC, the SigV4 signature on each Bedrock request, and a KDF, the SigV4 key chain and HKDF in the AWS Encryption SDK. Step 6, an XOF, is SHAKE256 inside the KMS ML-DSA signatures. Step 7, the random oracle, is an ideal public function for proofs only and not a product.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.41: The pseudorandom vocabulary in AWS: which service plays each role behind a Bedrock application
 ```
 
 The practical rule is to derive keys with a KDF and to give each derived key its own label. A common case is one
@@ -3052,13 +3116,26 @@ separate 256-bit key for each tenant's response cache. Which approach fits?
 The companion textbook shows three more jobs a hash function does beyond checking integrity: sealing a value now and
 opening it later, moving a key forward so that a break-in cannot reach the past, and storing identical content once
 ([Hash Functions as Building Blocks](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#hash-functions-as-building-blocks-commitments-forward-secure-key-rotation-and-deduplication)).
-Each one has a counterpart in a Bedrock application, and the figure shows all three.
+Each one has a counterpart in a Bedrock application, and {ref}`Figure 2.42 <fig-bk-hash-apps>` shows all three.
 
-```{image} ../_static/figures/bk_hash_apps.*
+The figure has three lanes. In the top lane, step 1, your team publishes C, the SHA-256 hash of a random r
+followed by the test set, to reviewers; step 2, the reviewers name the model to test; and step 3, the team reveals r,
+the set, and the scores, so C hides the set until scoring and no one can swap the set afterward. Keep r long and
+random, because without it a short or guessable set can be found from C. In the middle lane, steps 4 and 5 contrast a
+KDF chain, which erases chain keys ck0 to ck2 so that a break-in that steals ck3 cannot reach mk0 to mk2, with KMS
+rotation, which keeps every key version so that old ciphertext stays readable; rotation is not forward security. In the
+bottom lane, step 6, tenant A sends a prompt with a secret prefix to a prompt cache shared by tenants, and step 7,
+tenant B sends guessed prefixes and learns from a fast reply that a prefix is cached; start each tenant's prefix with a
+per-tenant random value and keep secrets out of cached prefixes.
+
+```{figure} ../_static/figures/bk_hash_apps.*
+:name: fig-bk-hash-apps
 :alt: Three lanes. Top lane, commit and reveal. Step 1, your team publishes C, the SHA-256 hash of a random r followed by the test set, to reviewers. Step 2, the reviewers name the model to test. Step 3, the team reveals r, the set, and the scores. C hides the set until scoring, and no one can swap the set after the scores. A warning box says to keep r long and random, because without r a short or guessable set can be found from C. Middle lane, steps 4 and 5, a KDF chain erases chain keys ck0 to ck2, so a break-in that steals ck3 cannot reach mk0 to mk2, while KMS rotation keeps every version, so old ciphertext stays readable and rotation is not forward security. Bottom lane, step 6, tenant A sends a prompt with a secret prefix to a prompt cache shared by tenants, and step 7, tenant B sends guessed prefixes and learns from a fast reply that the prefix is cached. The fixes are to start each tenant's prefix with a per-tenant random value and to keep secrets out of cached prefixes.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.42: Three hash lessons for a Bedrock application: commit to a test set, rotation is not forward security, caches can leak
 ```
 
 #### Commit to an evaluation set before you score models
@@ -3134,14 +3211,28 @@ gains `Decrypt` permission today from reading last year's transcripts. What is t
 The companion textbook builds Merkle trees, inclusion and consistency proofs, and Certificate Transparency (CT) from
 the ground up
 ([Merkle Trees, Authenticated Data Structures, and Certificate Transparency](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#merkle-trees-authenticated-data-structures-and-certificate-transparency)).
-Two AWS features apply the same idea, a log that cannot be changed without detection, to a Bedrock application. The
-figure shows both.
+Two AWS features apply the same idea, a log that cannot be changed without detection, to a Bedrock application.
+{ref}`Figure 2.43 <fig-bk-merkle-ct>` shows both.
 
-```{image} ../_static/figures/bk_merkle_ct.*
+The left panel treats CloudTrail digest files as a signed hash chain over Bedrock API logs. Each hourly
+digest holds the SHA-256 hash of every log file and the signature of the previous digest, and CloudTrail signs it with
+RSA over SHA-256; InvokeModel and Converse calls are management events, so they land in these logs by default. Step 1
+hashes log files into the digests for hours 1, 2, and 3, step 2 links each digest to the next, and step 3 is the tamper
+evidence: editing a log file breaks its hash match, and deleting a digest breaks the signature chain. The right panel
+shows Certificate Transparency. Step 4, the Amazon certificate authority in ACM sends a precertificate to a CT log and
+receives an SCT, a signed promise to log it. Step 5, the certificate with its SCTs goes to your application's domain,
+and step 6, the domain serves it to the browser over TLS; Chrome requires 2 SCTs from distinct log operators for a
+certificate valid 180 days or less and 3 for a longer one. Step 7, monitors such as crt.sh watch the log, and step 8,
+auditors check inclusion and consistency proofs, so an unexpected certificate for your name raises an alarm.
+
+```{figure} ../_static/figures/bk_merkle_ct.*
+:name: fig-bk-merkle-ct
 :alt: Two panels. Left panel, CloudTrail digest files as a signed hash chain over Bedrock API logs. Each hourly digest holds the SHA-256 hash of every log file and the signature of the previous digest, and CloudTrail signs it with RSA over SHA-256. InvokeModel and Converse calls are management events and land in these logs by default. Step 1 shows log files hashed into digests for hours 1, 2, and 3. Step 2 shows each digest linked to the next. Step 3 is a tamper evidence box, where editing a log file breaks its hash match and deleting a digest breaks the signature chain. Right panel, Certificate Transparency roles. Step 4, the Amazon CA in ACM, which logs every public certificate, sends a precertificate to a CT log and receives an SCT, a signed promise to log it. Step 5, the certificate with SCTs goes to your app's domain. Step 6, the domain serves it to the browser over TLS, and Chrome requires 2 SCTs if the certificate is valid 180 days or less and 3 if longer, from distinct log operators. Step 7, monitors such as crt.sh watch the log. Step 8, auditors check inclusion and consistency proofs, and an unexpected certificate for your name is an alarm.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.43: Tamper-evident logs for a Bedrock application: the CloudTrail digest chain, and CT for your app&#x27;s domain
 ```
 
 #### CloudTrail log file integrity validation
@@ -3205,13 +3296,27 @@ Every call to Bedrock starts with a DNS lookup, and so does every visit to your 
 companion textbook explains how an off-path attacker forges DNS answers, how DNSSEC signs them, and how a signed
 zone can prove that a name does not exist without listing all of its names
 ([Inside DNSSEC](https://book.com.puter.tips/chapters/11_network_defense/chapter11.html#inside-dnssec-forged-answers-signed-records-and-proofs-that-a-name-does-not-exist)).
-The figure maps those ideas onto the AWS pieces a Bedrock application uses.
+{ref}`Figure 2.44 <fig-bk-dnssec>` maps those ideas onto the AWS pieces a Bedrock application uses.
 
-```{image} ../_static/figures/bk_dnssec.*
+The figure has three panels. Top left, a forged answer meets TLS: step 1, an attacker asks the VPC
+Resolver for random7.your-app.example; step 2, the resolver queries the authoritative server with a random ID and port;
+step 3, the attacker sends forged replies with a fake NS record. Resolver DNSSEC validation rejects forged records for
+signed names, and TLS still rejects a fake bedrock-runtime endpoint. Top right, step 4 is your zone's chain of trust in
+Route 53, from the root zone, whose KSK is the trust anchor, through DS records to .example and then to
+your-app.example, whose KSK is in KMS and whose ZSK Route 53 manages; root KSK-2024, key tag 38696, has signed since
+October 11, 2026. The bottom panel compares four ways to prove that a name does not exist: step 5, NSEC, gives no zone
+privacy; step 6, NSEC3, gives weak privacy because dictionaries crack it; step 7, NSEC5, gives strong privacy but is
+not standardized; and step 8, compact denial from RFC 9824, signs a fresh minimal NSEC for the queried name, which is
+what Route 53 does.
+
+```{figure} ../_static/figures/bk_dnssec.*
+:name: fig-bk-dnssec
 :alt: Three panels. Top left, a forged answer meets TLS. Step 1, an attacker asks the VPC Resolver for random7.your-app.example. Step 2, the resolver queries the authoritative server with a random ID and port. Step 3, the attacker sends forged replies with a fake NS record. Resolver DNSSEC validation rejects forged records for signed names, and TLS still rejects a fake bedrock-runtime endpoint. Top right, step 4, your zone's chain of trust in Route 53 runs from the root zone, whose KSK is the trust anchor, through DS records to .example and then to your-app.example, whose KSK is in KMS and whose ZSK is managed by Route 53. A key icon notes that root KSK-2024, key tag 38696, has signed since October 11, 2026. Bottom, four ways to prove that a name does not exist. Step 5, NSEC gives no zone privacy. Step 6, NSEC3 gives weak privacy because dictionaries crack it. Step 7, NSEC5 gives strong privacy but is not standardized. Step 8, compact denial from RFC 9824 signs a fresh minimal NSEC for the queried name, and Route 53 does this.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.44: DNS for a Bedrock application: forged answers, a signed zone in Route 53, and denial without zone walking
 ```
 
 #### A forged answer for the Bedrock endpoint meets TLS
