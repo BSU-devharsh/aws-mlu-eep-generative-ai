@@ -184,6 +184,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Tags in a Bedrock application: pinning actions and images, and tagging inference
     profiles for cost and access.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Certificate, attestation, or guidance: ISO/IEC 42001, ISO/IEC 27701, SOC 2, and ISO/IEC
+    23894, and the assurance evidence AWS publishes for Amazon Bedrock.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Fourth parties around a Bedrock application: what your customers see behind you,
     where request data goes, shared dependencies, and the controls.
 * - {doc}`module-2/04-improving-security-and-safety`

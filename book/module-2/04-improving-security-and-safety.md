@@ -1617,10 +1617,143 @@ control, encryption, or signing, to you, so C is wrong.
 Using Bedrock makes AWS, and the provider of the model you choose, your AI vendors. The cybersecurity textbook asks what a SOC 2 report tells you about an AI vendor: it attests to the vendor's controls over a period, not to model risks such as bias or prompt injection ([responsible AI, risk assessment, and human oversight](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#responsible-ai-risk-assessment-and-human-oversight)). On AWS the evidence looks like this.
 
 - **SOC reports.** Amazon Bedrock, excluding Bedrock Marketplace, and Amazon Bedrock AgentCore are in scope for the AWS SOC 1, 2, and 3 reports ([AWS](https://aws.amazon.com/compliance/services-in-scope/SOC/)). The AWS SOC 2 report covers security, availability, confidentiality, and privacy. You download it from AWS Artifact under a nondisclosure agreement; the SOC 3 report is a public summary, and a monthly continued operations letter, also called a bridge letter, covers the time since the last report period ([AWS](https://aws.amazon.com/compliance/soc-faqs/)). Note the Marketplace exclusion: a model you deploy from Bedrock Marketplace needs its own evidence.
-- **ISO/IEC 42001.** In November 2024 AWS announced accredited ISO/IEC 42001 certification of its AI management system for Amazon Bedrock, Amazon Q Business, Amazon Textract, and Amazon Transcribe, and in November 2025 it completed the first surveillance audit with no findings ([AWS](https://aws.amazon.com/blogs/security/aws-successfully-completed-its-first-surveillance-audit-for-iso-420012023-with-no-findings)). That certifies how AWS manages AI risk, not how any one model behaves.
+- **ISO/IEC 42001.** In November 2024 AWS announced accredited ISO/IEC 42001 certification of its AI management system for Amazon Bedrock, Amazon Q Business, Amazon Textract, and Amazon Transcribe, and in November 2025 and November 2026 it completed the first two surveillance audits with no findings ([AWS](https://aws.amazon.com/blogs/security/aws-successfully-completed-its-first-surveillance-audit-for-iso-420012023-with-no-findings)). That certifies how AWS manages AI risk, not how any one model behaves.
 - **Model-level evidence.** The behavior of the model you pick comes from its provider and from your own tests. Read the provider's model card or system card, then evaluate the model on your own tasks and attacks with the evaluation methods of Chapter 1 and the guardrails above.
 
 Together these answer different questions: the reports and certificates show that the platform is run under audited controls, and the model documentation and your evaluations show whether the model is fit for your use.
+
+#### Certificate, attestation, or guidance
+
+The evidence above comes in different kinds, and four documents come up whenever a customer asks about AI and privacy
+assurance. ISO/IEC 42001 and ISO/IEC 27701 are requirements standards: an accredited certification body audits a
+management system against them and issues a certificate. SOC 2 is an examination by a licensed certified public
+accountant (CPA) firm that ends in an attestation report with the auditor's opinion, never a certificate. ISO/IEC 23894
+is guidance that each organization tailors, so nobody can be certified against it {cite}`iso2023_23894`.
+{ref}`Table 2.15 <tbl-2-assurance-kinds>` sorts the four.
+
+```{list-table} Table 2.15: Four assurance documents and what each gives a Bedrock customer
+:header-rows: 1
+:widths: 18 22 22 38
+:name: tbl-2-assurance-kinds
+
+* - Document
+  - Kind
+  - Issued by
+  - What AWS holds for Bedrock, and what it does not show
+* - ISO/IEC 42001:2023
+  - Certifiable requirements for an AI management system
+  - An accredited certification body that meets ISO/IEC 42006:2025
+  - A certificate covering Amazon Bedrock since November 2024; it shows how AWS manages AI risk, not how a model behaves
+* - ISO/IEC 27701
+  - Certifiable requirements for a privacy information management system
+  - An accredited certification body
+  - A certificate to the 2019 edition; it supports, but does not prove, compliance with privacy law
+* - SOC 2
+  - An attestation report against the AICPA Trust Services Criteria
+  - A licensed CPA firm
+  - Type 2 reports twice a year in AWS Artifact; Bedrock Marketplace is outside the scope
+* - ISO/IEC 23894:2023
+  - Guidance on AI risk management, built on ISO 31000:2018
+  - No one: there is no certification audit
+  - Nothing for AWS to hold; you can use it in your own risk process
+```
+
+Read the table one row at a time, and use the last column to see where AWS's evidence stops. AWS announced its
+accredited ISO/IEC 42001 certification for Amazon Bedrock, Amazon Q Business, Amazon Textract, and Amazon Transcribe in
+November 2024, and it completed surveillance audits with no findings in November 2025 and November 2026; the second
+added AWS DevOps Agent to the scope ([AWS](https://aws.amazon.com/blogs/security/aws-completed-its-second-iso-iec-420012023-surveillance-audit/)).
+The ISO/IEC 27701 row needs a date check. The 2019 edition extended ISO/IEC 27001, so a privacy certificate depended
+on an information security certificate. The second edition, published on October 14, 2025, stands alone, and
+certificates to the 2019 edition stay valid only through a transition that ends in October 2028
+{cite}`dnv2025iso27701,willert2026iso27701`. As of September 2026, AWS listed its certificate as ISO/IEC 27701:2019,
+with Amazon Bedrock, excluding Bedrock Marketplace, in scope ([AWS](https://aws.amazon.com/compliance/iso-certified/)).
+A SOC 2 report is an assertion-based examination under the AICPA attestation standards, so *SOC 2 certified* is the
+wrong phrase; ask for the Type 2 report and its period {cite}`forvis2024soc2`.
+
+{ref}`Figure 2.28 <fig-bk-assurance-kinds>` puts the four documents side by side. Steps 1 to 4 are the cards for
+ISO/IEC 42001, ISO/IEC 27701, SOC 2, and ISO/IEC 23894, each with its kind as a colored label and with who issues it,
+what the holder gets, and what it does not show. Step 5 lists what AWS publishes for Amazon Bedrock: the ISO/IEC 42001
+certificate, the ISO/IEC 27001 and 27701 certificates, and the SOC reports in AWS Artifact, and what none of them
+covers, which is Bedrock Marketplace and your own application and data.
+
+```{figure} ../_static/figures/bk_assurance_kinds.*
+:name: fig-bk-assurance-kinds
+:alt: Four cards and an evidence panel. Step 1, ISO/IEC 42001:2023, certifiable requirements for an AI management system, issued by an accredited certification body that meets ISO/IEC 42006:2025, a certificate on a three-year cycle with yearly surveillance audits, not showing that a model is accurate, fair, or safe. Step 2, ISO/IEC 27701:2025, certifiable requirements for a privacy information management system, standalone since October 2025, while the 2019 edition extended ISO/IEC 27001 and its certificates last until October 2028. Step 3, SOC 2, an attestation report from a licensed CPA firm against the Trust Services Criteria, never a certificate, Type 1 for design at one date and Type 2 for operation over a period. Step 4, ISO/IEC 23894:2023, guidance only, built on ISO 31000:2018, with no certification audit. Step 5, what AWS publishes for Amazon Bedrock, an ISO/IEC 42001 certificate from Schellman, an ANAB-accredited body, with Bedrock in scope since 2024; ISO/IEC 27001 and 27701 certificates, with 27701 listed at the 2019 edition in September 2026; SOC 2 Type 2 reports twice a year, each covering 12 months, in AWS Artifact; and not covered, Bedrock Marketplace and your own application and data.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.28: Certificate, attestation, or guidance: reading the assurance evidence for Amazon Bedrock
+```
+
+The snippet maps each part of a Bedrock retrieval-augmented application to the party that answers for it and to the
+evidence that covers it, and it flags every part where the evidence has to come from you.
+
+```python
+KIND = {"SOC 2": "attestation report", "ISO/IEC 27001": "certificate", "ISO/IEC 27701": "certificate",
+        "ISO/IEC 42001": "certificate", "ISO/IEC 23894": "guidance, never a certificate",
+        "Article 53 summary": "legal disclosure"}
+
+# Each part of a Bedrock RAG application: who answers for it, and which evidence covers it.
+parts = [
+    ("Bedrock service operations", "AWS", ["SOC 2", "ISO/IEC 27001"]),
+    ("AWS's AI management for Bedrock", "AWS", ["ISO/IEC 42001"]),
+    ("AWS as a processor of personal data", "AWS", ["ISO/IEC 27701"]),
+    ("the foundation model's training data", "model provider", ["Article 53 summary"]),
+    ("a Bedrock Marketplace model", "Marketplace seller", []),
+    ("your prompts, guardrails, and IAM", "you", []),
+    ("your knowledge base data", "you", []),
+    ("model risk for your use case", "you", ["ISO/IEC 23894"]),
+]
+for part, owner, docs in parts:
+    covered = [d for d in docs if KIND[d] != "guidance, never a certificate"]
+    if covered:
+        verdict = "; ".join(f"{d} ({KIND[d]})" for d in covered)
+    elif docs:
+        verdict = f"GAP: {docs[0]} guides your process, but you need your own evidence"
+    elif owner != "you":
+        verdict = f"GAP: ask the {owner} for its own evidence"
+    else:
+        verdict = "GAP: produce your own evidence"
+    print(f"{part:38} {owner:19} {verdict}")
+```
+
+```text
+Bedrock service operations             AWS                 SOC 2 (attestation report); ISO/IEC 27001 (certificate)
+AWS's AI management for Bedrock        AWS                 ISO/IEC 42001 (certificate)
+AWS as a processor of personal data    AWS                 ISO/IEC 27701 (certificate)
+the foundation model's training data   model provider      Article 53 summary (legal disclosure)
+a Bedrock Marketplace model            Marketplace seller  GAP: ask the Marketplace seller for its own evidence
+your prompts, guardrails, and IAM      you                 GAP: produce your own evidence
+your knowledge base data               you                 GAP: produce your own evidence
+model risk for your use case           you                 GAP: ISO/IEC 23894 guides your process, but you need your own evidence
+```
+
+AWS's documents cover the first three rows and the model provider's training-content summary covers the fourth, each
+in its own kind: an attestation report, certificates, and a legal disclosure. The other four rows are gaps. A
+Marketplace model needs its seller's evidence, and your prompts, guardrail settings, IAM policies, knowledge base data,
+and the model's fitness for your use case need evidence that only your team can produce, such as the evaluation
+results of Chapter 1, the guardrail tests in this chapter, and your own management system. ISO/IEC 23894 can shape how
+you assess that model risk, but following it gives you no certificate. The companion textbook checks eleven vendor
+claims of this kind in more depth ([Certificate, Attestation, or Guidance](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#certificate-attestation-or-guidance-iso-iec-42001-iso-iec-27701-soc-2-and-iso-iec-23894)).
+
+#### Check your understanding: whose certificate
+
+Try this question before you open the answer. A colleague says that your Bedrock application is ISO/IEC 42001
+certified because AWS is. What is correct?
+
+- **A.** True, because certification passes to every customer of a certified service
+- **B.** True, as long as the application uses Bedrock Guardrails
+- **C.** False: AWS's certificate covers AWS's own AI management for the listed services, and your organization needs its own certification for its own system
+- **D.** False, because ISO/IEC 42001 is guidance that nobody can be certified against
+
+```{admonition} Answer
+:class: dropdown
+**C.** A management system certificate covers the certified organization within its scope statement. AWS's certificate
+says how AWS manages AI risk for the listed services; it does not pass to customers (A), and no feature, Guardrails
+included, extends it (B). ISO/IEC 42001 is certifiable; the guidance standard that cannot be certified is ISO/IEC 23894
+(D).
+```
 
 ### Fourth parties around a Bedrock application
 
@@ -5493,6 +5626,9 @@ The points below summarize the attacks and defenses in this chapter.
   on your side of shared responsibility.
 - A **SOC 2 report** and ISO/IEC 42001 certification cover the vendor's
   controls and AI management, not model behavior; evaluate the model yourself.
+- Know the kind of each document: ISO/IEC 42001 and ISO/IEC 27701 give certificates, SOC 2 gives
+  an attestation report, and ISO/IEC 23894 is guidance that nobody can be certified against; AWS's
+  certificates cover AWS, not your application.
 - **Evasion** makes a filter see something different from what the model or API
   receives: decode before AWS WAF matches, run ApplyGuardrail on tool results, and
   test your own classifiers against crafted inputs.

@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760" width="1180" height="760" role="img" aria-labelledby="t d"><title id="t">Certificate, attestation, or guidance: reading the assurance evidence for Amazon Bedrock</title><desc id="d">Four cards and a checklist. Step 1, ISO/IEC 42001:2023 states requirements for an AI management system; an accredited certification body that meets ISO/IEC 42006:2025 audits it and issues a certificate for a three-year cycle with yearly surveillance audits; it covers AI policy, roles, risk and impact assessments, and the Annex A controls within a stated scope, and does not show that any model is accurate, fair, or safe. Step 2, ISO/IEC 27701:2025 states requirements for a privacy information management system and has stood alone since October 2025, while the 2019 edition extended ISO/IEC 27001 and its certificates stay valid until October 2028; certification bodies follow ISO/IEC 27706:2025; it covers controls for controllers and processors of personal data and does not by itself prove compliance with the GDPR. Step 3, SOC 2 is an AICPA examination against the Trust Services Criteria; a licensed CPA firm issues an attestation report with an opinion, not a certificate; Type 1 covers the design of controls at a date and Type 2 also covers how they operated over a period; it does not cover model risks or carved-out subservice organizations. Step 4, ISO/IEC 23894:2023 is guidance on AI risk management built on ISO 31000:2018; nobody issues anything, and an organization applies it in its own risk process. Step 5, the evidence AWS publishes for Amazon Bedrock: an ISO/IEC 42001 certificate from an ANAB-accredited certification body, ISO/IEC 27001 and ISO/IEC 27701:2019 certificates, and SOC 2 Type 2 reports issued twice a year in AWS Artifact, with Amazon Bedrock Marketplace outside the ISO and SOC scopes; none of these certifies your own application.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-certificate" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="12" y="16" width="76" height="56" rx="3" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.2"/>
+<rect x="17" y="21" width="66" height="46" rx="2" fill="none" stroke="#c9a227" stroke-width="1.4"/>
+<g stroke="#9aa6b3" stroke-width="2.2" stroke-linecap="round"><line x1="24" y1="32" x2="62" y2="32"/><line x1="24" y1="41" x2="56" y2="41"/><line x1="24" y1="50" x2="50" y2="50"/></g>
+<path d="M66 60 l-5 26 7 -5 7 5 -5 -26" fill="#c62828"/>
+<circle cx="70" cy="56" r="10" fill="url(#g-gold)" stroke="#a5760e" stroke-width="1.2"/>
+</symbol>
+<symbol id="i-lock" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M32 44 V30 a18 18 0 0 1 36 0 V44" fill="none" stroke="#7d8796" stroke-width="7"/>
+<rect x="22" y="42" width="56" height="44" rx="6" fill="url(#g-gold)" stroke="#a5760e" stroke-width="1.4"/>
+<circle cx="50" cy="60" r="6" fill="#5d4006"/><rect x="47.5" y="62" width="5" height="12" rx="2" fill="#5d4006"/>
+</symbol>
+<symbol id="i-checklist" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="14" width="56" height="76" rx="4" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.4"/>
+<rect x="38" y="9" width="24" height="10" rx="3" fill="#7d8796"/>
+<path d="M30 32 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="33" x2="70" y2="33" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 48 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="49" x2="70" y2="49" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 64 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="65" x2="70" y2="65" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/>
+<line x1="30" y1="81" x2="70" y2="81" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-document" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M26 8 H62 L76 22 V90 H26 Z" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.2"/>
+<path d="M62 8 V22 H76" fill="#d5dbe2" stroke="#6b7785" stroke-width="1.2"/>
+<g stroke="#9aa6b3" stroke-width="2.4" stroke-linecap="round"><line x1="34" y1="34" x2="68" y2="34"/><line x1="34" y1="44" x2="68" y2="44"/><line x1="34" y1="54" x2="60" y2="54"/><line x1="34" y1="64" x2="66" y2="64"/></g>
+</symbol>
+<symbol id="i-warning" viewBox="0 0 100 100">
+<path d="M50 10 L92 86 H8 Z" fill="url(#g-gold)" stroke="#a5760e" stroke-width="3" stroke-linejoin="round"/>
+<rect x="46" y="36" width="8" height="28" rx="3" fill="#3e2a00"/><circle cx="50" cy="73" r="5" fill="#3e2a00"/>
+</symbol>
+</defs>
+<rect width="1180" height="760" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Certificate, attestation, or guidance: reading the assurance evidence for Amazon Bedrock</text>
+<g class="st s1"><rect x="18.0" y="52.0" width="274.0" height="470.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2.2"/></g>
+<g class="st s1"><rect x="18.0" y="52.0" width="274.0" height="8.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s1"><use href="#i-certificate" x="39.0" y="83.0" width="50" height="50"/></g>
+<g class="st s1"><text x="100.0" y="102.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1f4e9c" font-weight="bold" text-anchor="start">ISO/IEC 42001:2023</text></g>
+<g class="st s1"><rect x="100.0" y="114.0" width="160.2" height="24.0" rx="12" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s1"><text x="108.0" y="131.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#ffffff" font-weight="bold" text-anchor="start">Certifiable requirements</text></g>
+<g class="st s1"><text x="34.0" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="start">Subject</text></g>
+<g class="st s1"><text x="34.0" y="201.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">an AI management system</text></g>
+<g class="st s1"><text x="34.0" y="228.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="start">Issued by</text></g>
+<g class="st s1"><text x="34.0" y="247.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">an accredited certification</text></g>
+<g class="st s1"><text x="34.0" y="266.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">body, per ISO/IEC 42006:2025</text></g>
+<g class="st s1"><text x="34.0" y="293.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="start">You get</text></g>
+<g class="st s1"><text x="34.0" y="312.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">a certificate: 3-year cycle,</text></g>
+<g class="st s1"><text x="34.0" y="331.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">yearly surveillance audits</text></g>
+<g class="st s1"><text x="34.0" y="358.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="start">Covers</text></g>
+<g class="st s1"><text x="34.0" y="377.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">AI policy, roles, risk and</text></g>
+<g class="st s1"><text x="34.0" y="396.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">impact assessments, Annex A</text></g>
+<g class="st s1"><text x="34.0" y="423.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="start">Does not show</text></g>
+<g class="st s1"><text x="34.0" y="442.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">that a model is accurate,</text></g>
+<g class="st s1"><text x="34.0" y="461.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">fair, or safe</text></g>
+<g class="st s2"><rect x="308.0" y="52.0" width="274.0" height="470.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2.2"/></g>
+<g class="st s2"><rect x="308.0" y="52.0" width="274.0" height="8.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s2"><use href="#i-lock" x="329.0" y="83.0" width="50" height="50"/></g>
+<g class="st s2"><text x="390.0" y="102.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#2e7d32" font-weight="bold" text-anchor="start">ISO/IEC 27701:2025</text></g>
+<g class="st s2"><rect x="390.0" y="114.0" width="160.2" height="24.0" rx="12" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s2"><text x="398.0" y="131.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#ffffff" font-weight="bold" text-anchor="start">Certifiable requirements</text></g>
+<g class="st s2"><text x="324.0" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">Subject</text></g>
+<g class="st s2"><text x="324.0" y="201.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">a privacy information</text></g>
+<g class="st s2"><text x="324.0" y="220.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">management system</text></g>
+<g class="st s2"><text x="324.0" y="247.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">Issued by</text></g>
+<g class="st s2"><text x="324.0" y="266.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">an accredited certification</text></g>
+<g class="st s2"><text x="324.0" y="285.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">body, per ISO/IEC 27706:2025</text></g>
+<g class="st s2"><text x="324.0" y="312.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">Since Oct 2025</text></g>
+<g class="st s2"><text x="324.0" y="331.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">standalone; the 2019 edition</text></g>
+<g class="st s2"><text x="324.0" y="350.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">extended ISO/IEC 27001, and its</text></g>
+<g class="st s2"><text x="324.0" y="369.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">certificates last to Oct 2028</text></g>
+<g class="st s2"><text x="324.0" y="396.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">Does not show</text></g>
+<g class="st s2"><text x="324.0" y="415.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">compliance with the GDPR</text></g>
+<g class="st s3"><rect x="598.0" y="52.0" width="274.0" height="470.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2.2"/></g>
+<g class="st s3"><rect x="598.0" y="52.0" width="274.0" height="8.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s3"><use href="#i-checklist" x="619.0" y="83.0" width="50" height="50"/></g>
+<g class="st s3"><text x="680.0" y="102.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#d9822b" font-weight="bold" text-anchor="start">SOC 2</text></g>
+<g class="st s3"><rect x="680.0" y="114.0" width="120.9" height="24.0" rx="12" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s3"><text x="688.0" y="131.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#ffffff" font-weight="bold" text-anchor="start">Attestation report</text></g>
+<g class="st s3"><text x="614.0" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="start">Subject</text></g>
+<g class="st s3"><text x="614.0" y="201.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">controls of a service, tested</text></g>
+<g class="st s3"><text x="614.0" y="220.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">against the Trust Services Criteria</text></g>
+<g class="st s3"><text x="614.0" y="247.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="start">Issued by</text></g>
+<g class="st s3"><text x="614.0" y="266.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">a licensed CPA firm (AT-C 205)</text></g>
+<g class="st s3"><text x="614.0" y="293.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="start">You get</text></g>
+<g class="st s3"><text x="614.0" y="312.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">a report with an opinion,</text></g>
+<g class="st s3"><text x="614.0" y="331.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">never a certificate</text></g>
+<g class="st s3"><text x="614.0" y="358.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="start">Type 1</text></g>
+<g class="st s3"><text x="614.0" y="377.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">design at one date</text></g>
+<g class="st s3"><text x="614.0" y="404.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="start">Type 2</text></g>
+<g class="st s3"><text x="614.0" y="423.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">operation over a period</text></g>
+<g class="st s3"><text x="614.0" y="450.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="start">Does not show</text></g>
+<g class="st s3"><text x="614.0" y="469.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">model risks; carved-out vendors</text></g>
+<g class="st s4"><rect x="888.0" y="52.0" width="274.0" height="470.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#6a3d9a" stroke-width="2.2"/></g>
+<g class="st s4"><rect x="888.0" y="52.0" width="274.0" height="8.0" rx="4" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="1"/></g>
+<g class="st s4"><use href="#i-document" x="909.0" y="83.0" width="50" height="50"/></g>
+<g class="st s4"><text x="970.0" y="102.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#6a3d9a" font-weight="bold" text-anchor="start">ISO/IEC 23894:2023</text></g>
+<g class="st s4"><rect x="970.0" y="114.0" width="102.1" height="24.0" rx="12" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="1"/></g>
+<g class="st s4"><text x="978.0" y="131.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#ffffff" font-weight="bold" text-anchor="start">Guidance only</text></g>
+<g class="st s4"><text x="904.0" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#6a3d9a" font-weight="bold" text-anchor="start">Subject</text></g>
+<g class="st s4"><text x="904.0" y="201.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">how to manage AI risk,</text></g>
+<g class="st s4"><text x="904.0" y="220.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">built on ISO 31000:2018</text></g>
+<g class="st s4"><text x="904.0" y="247.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#6a3d9a" font-weight="bold" text-anchor="start">Issued by</text></g>
+<g class="st s4"><text x="904.0" y="266.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">nobody: no certification audit</text></g>
+<g class="st s4"><text x="904.0" y="293.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#6a3d9a" font-weight="bold" text-anchor="start">You get</text></g>
+<g class="st s4"><text x="904.0" y="312.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">recommendations to tailor;</text></g>
+<g class="st s4"><text x="904.0" y="331.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">no certificate exists</text></g>
+<g class="st s4"><text x="904.0" y="358.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#6a3d9a" font-weight="bold" text-anchor="start">Used for</text></g>
+<g class="st s4"><text x="904.0" y="377.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">the risk assessment inside</text></g>
+<g class="st s4"><text x="904.0" y="396.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">your own process, such as a</text></g>
+<g class="st s4"><text x="904.0" y="415.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">42001 management system</text></g>
+<g class="st s5"><rect x="18.0" y="540.0" width="1144.0" height="206.0" rx="12" fill="#fbfbfd" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s5"><text x="38.0" y="574.0" font-family="Helvetica, Arial, sans-serif" font-size="16.5" fill="#1f2933" font-weight="bold" text-anchor="start">What AWS publishes for Amazon Bedrock</text></g>
+<g class="st s5"><use href="#i-certificate" x="44.0" y="606.0" width="36" height="36"/></g>
+<g class="st s5"><text x="90.0" y="630.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">ISO/IEC 42001</text></g>
+<g class="st s5"><text x="90.0" y="654.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">certificate from Schellman,</text></g>
+<g class="st s5"><text x="90.0" y="674.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">an ANAB-accredited body;</text></g>
+<g class="st s5"><text x="90.0" y="694.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">Bedrock in scope since 2024</text></g>
+<g class="st s5"><use href="#i-lock" x="326.0" y="606.0" width="36" height="36"/></g>
+<g class="st s5"><text x="372.0" y="630.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">ISO/IEC 27001, 27701</text></g>
+<g class="st s5"><text x="372.0" y="654.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">certificates; 27701 listed at</text></g>
+<g class="st s5"><text x="372.0" y="674.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">the 2019 edition (Sept 2026);</text></g>
+<g class="st s5"><text x="372.0" y="694.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">2019 certificates end Oct 2028</text></g>
+<g class="st s5"><use href="#i-checklist" x="608.0" y="606.0" width="36" height="36"/></g>
+<g class="st s5"><text x="654.0" y="630.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">SOC 1, 2, and 3</text></g>
+<g class="st s5"><text x="654.0" y="654.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">SOC 2 Type 2 twice a year,</text></g>
+<g class="st s5"><text x="654.0" y="674.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">each covering 12 months,</text></g>
+<g class="st s5"><text x="654.0" y="694.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">in AWS Artifact</text></g>
+<g class="st s5"><use href="#i-warning" x="890.0" y="606.0" width="36" height="36"/></g>
+<g class="st s5"><text x="936.0" y="630.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="start">Not covered</text></g>
+<g class="st s5"><text x="936.0" y="654.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">Bedrock Marketplace, which the</text></g>
+<g class="st s5"><text x="936.0" y="674.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">ISO and SOC scopes exclude;</text></g>
+<g class="st s5"><text x="936.0" y="694.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">your own application and data</text></g>
+<g class="st s5"><text x="38.0" y="726.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">AWS evidence covers AWS&#x27;s share of the work; your application needs its own evidence.</text></g>
+<g class="st s1"><circle cx="270" cy="78" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="270.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="560" cy="78" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="560.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="850" cy="78" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="850.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1140" cy="78" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="1140.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="1136" cy="568" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1136.0" y="572.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+</svg>
