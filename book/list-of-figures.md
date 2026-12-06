@@ -140,6 +140,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/04-improving-security-and-safety`
   - Guardrails on the way into and out of a model.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - An obfuscated Amazon sign-in lure: what a word filter sees, the cleanup to run before a
+    guardrail or a model, the redirect, and the sender.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Where the ten Gandalf: Agent Breaker attacks enter an agent, and where to stop
     them.
 * - {doc}`module-2/04-improving-security-and-safety`
