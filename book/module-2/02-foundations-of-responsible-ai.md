@@ -4,7 +4,7 @@ title: "Foundations of Responsible AI"
 
 # Chapter 2: Foundations of Responsible AI
 
-This chapter defines responsible AI and shows how organizations practice it. It names the dimensions of responsible AI, follows responsibility across the lifecycle, walks through a risk assessment, introduces the NIST AI Risk Management Framework, and compares two articles of the EU AI Act.
+This chapter defines responsible AI and shows how organizations practice it. It names the dimensions of responsible AI, follows responsibility across the lifecycle, walks through a risk assessment, introduces the NIST AI Risk Management Framework, and works through the EU AI Act articles that Bedrock teams meet most often: Articles 50 and 15, 25, 53, and 5.
 
 ## Why it matters
 
@@ -412,9 +412,213 @@ Try this question before you open the answer. A team uses a vendor's general-pur
 **B.** Changing the intended purpose of a non-high-risk system, including a general-purpose one, so that it becomes high-risk makes the team its provider. The vendor stops being the provider of that system (A) but must cooperate, because it did not clearly exclude high-risk use (D). General-purpose systems are not exempt from this rule (C).
 ```
 
+## What a model provider must publish: Article 53 for Bedrock teams
+
+Article 25 decides who provides a high-risk system. Article 53 sets the duties of the party underneath it, the provider
+of the general-purpose AI model, such as Amazon for the Nova models {cite}`eu2024aiact`. Two of those duties face the
+public. The provider must keep a policy to comply with EU copyright law, including rights holders' opt-outs, and must
+publish a sufficiently detailed summary of the content used to train the model on the Commission's template. Neither
+duty requires it to publish the training data itself. {ref}`Table 2.8 <tbl-2-art53-duties>` sets the four duties of
+Article 53(1) side by side.
+
+```{list-table} Table 2.8: The four duties of Article 53(1) and the open-source exemption
+:header-rows: 1
+:widths: 22 34 26 18
+:name: tbl-2-art53-duties
+
+* - Duty
+  - What it requires
+  - Who receives it
+  - Lifted for open-source models without systemic risk?
+* - (a) Technical documentation
+  - The training and testing process and the evaluation results (Annex XI)
+  - The AI Office and national authorities, on request
+  - Yes
+* - (b) Information for downstream providers
+  - The capabilities and limitations a downstream provider needs (Annex XII)
+  - Providers that build the model into their own systems
+  - Yes
+* - (c) Copyright policy
+  - Comply with EU copyright law, including rights reservations under Article 4(3) of Directive (EU) 2019/790
+  - Kept by the provider; the Code of Practice encourages a public summary
+  - No
+* - (d) Training-content summary
+  - A sufficiently detailed summary on the AI Office template
+  - The public
+  - No
+```
+
+Read the table one row at a time. Rows (a) and (b) are documents for regulators and for the companies that build on
+the model, such as your team when it reads a model card. Rows (c) and (d) are the subject of this section. The last
+column is the key difference: a model under a free and open-source license, with public weights and without systemic
+risk, is exempt from rows (a) and (b) under Article 53(2), but no license lifts rows (c) and (d)
+{cite}`ec2025gpaitemplate`.
+
+### The copyright policy and robots.txt
+
+Article 4 of the 2019 copyright Directive lets anyone copy lawfully accessible works for text and data mining unless
+the rights holder has reserved those rights, for online content by machine-readable means {cite}`eu2019cdsm`. The
+most common reservation is a robots.txt group addressed to a crawler's token under RFC 9309 {cite}`rfc9309`, such as
+`User-agent: GPTBot` followed by `Disallow: /`. Some tokens are only control signals: Google runs no separate
+`Google-Extended` crawler, and the token tells Google whether content its crawlers already fetch may train future Gemini
+models {cite}`google2026extended`. The General-Purpose AI Code of Practice adds commitments for its signatories: crawl
+only lawfully accessible content, do not get around paywalls, exclude certain piracy-focused domains, follow robots.txt
+and other machine-readable protocols, guard against outputs that copy protected works, and give rights holders a
+contact point for complaints {cite}`eu2025gpaicode`.
+
+### The public summary
+
+The AI Office published the mandatory template on July 24, 2025 {cite}`ec2025gpaitemplate`. Section 1 identifies the
+provider and model and gives the data size per modality in wide ranges, such as 1 billion to 10 trillion text tokens.
+Section 2 lists the sources: public datasets, private datasets from third parties, crawled and scraped data, user data,
+synthetic data, and other sources. For crawled data it names the crawlers, their behavior toward robots.txt and
+paywalls, the collection period, and the top 10 percent of domains by size of content scraped, or for a small or
+medium-sized enterprise (SME) the top 5 percent or 1,000 domains, whichever is lower. Section 3 explains how the
+provider honored opt-outs and removed illegal content. The summary covers every training stage, including fine-tuning,
+appears with the model when it goes on the market, and is updated at six-month intervals, or sooner, after further
+training on materially significant new data. It does not publish the data, list individual works, or reveal the data
+mix, and trade secrets are protected.
+
+The duties have applied to new models since August 2, 2025. Since August 2, 2026 the AI Office can fine a provider up
+to 3 percent of worldwide annual turnover or 15 million euros, whichever is higher, and models placed on the market
+before August 2, 2025 must comply by August 2, 2027 {cite}`ec2026gpaienforcement`. Practice is uneven: when this
+section was written, a tracker at Trinity College Dublin's AI Accountability Lab had found 80 summaries, listed 46
+models whose summaries appeared to be missing, and graded most summaries between C and C+ for transparency and
+usefulness; it graded the summary for Amazon Nova 2 Lite C+ on both {cite}`blankvoort2026summaries`.
+
+{ref}`Figure 2.7 <fig-bk-gpai-training-summary>` follows a provider through these duties. Step 1 lists the six kinds of
+source that Section 2 of the template asks about. Step 2 is the copyright policy: a crawler reads robots.txt, finds a
+group that disallows it, and skips the site. Step 3 is the summary in its three template sections, published with the
+model and updated after further training. Step 4 lists what stays private. Step 5 is the Bedrock view: calling a model
+leaves the duties with its provider, a modification with over one third of the original training compute makes you
+the provider of the modified model, and the Knowledge Bases Web Crawler follows robots.txt. Step 6 places the three
+dates on a timeline.
+
+```{figure} ../_static/figures/bk_gpai_training_summary.*
+:name: fig-bk-gpai-training-summary
+:alt: Six numbered panels. Step 1, six kinds of training source from Section 2 of the template, public datasets, licensed and private data, crawled and scraped web data, user data, synthetic data, and other sources. Step 2, the copyright policy of Article 53(1)(c), a crawler reads a robots.txt group that disallows it and skips the site, and Code of Practice signatories also commit not to get around paywalls, to skip piracy domains, and to give rights holders a contact point. Step 3, the public summary of Article 53(1)(d) on the mandatory template, general information with sizes in wide ranges, data sources with the top 10 percent of crawled domains or for an SME the top 5 percent or 1,000, whichever is lower, and processing, published with the model and updated every six months or sooner after further training. Step 4, not published, the data, individual works, the data mix, and trade secrets. Step 5, the Bedrock view, calling a model leaves the duties with its provider such as Amazon for Nova, modifying a model with over one third of its original compute makes you the provider of the modified model, and the Knowledge Bases Web Crawler uses the bedrockbot user agent and follows robots.txt under RFC 9309. Step 6, a timeline, duties from August 2, 2025, fines of up to 3 percent of worldwide turnover or 15 million euros from August 2, 2026, and the deadline for older models on August 2, 2027.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.7: What the provider of a Bedrock model must publish about its training data
+```
+
+### What it means for your team
+
+When you call a model through Amazon Bedrock, the Article 53 duties sit with the model's provider, not with you. Read
+the provider's published summary when you choose a model, because it tells you, in broad terms, what the model learned
+from and how the provider treated opt-outs. Customizing a model rarely changes your role: under the Commission's
+guidelines of July 18, 2025, a downstream modifier becomes the provider of the modified model only when the change is
+significant, with more than one third of the original model's training compute as the indicative sign, and the
+Commission expects few modifications to reach it {cite}`ec2025gpaiguidelines`. A modifier that does cross it reports
+only the data used for its modification and names the original model.
+
+Robots.txt also governs your own crawling. The Bedrock Knowledge Bases Web Crawler respects robots.txt under RFC 9309,
+looks first for rules addressed to its `bedrockbot-UUID` token and then for generic `bedrockbot` rules, and treats a
+site whose robots.txt it cannot find as disallowed. AWS asks you to crawl only your own pages or pages you are
+authorized to crawl {cite}`aws2026webcrawler`. Retrieval for a knowledge base is not model training, so it does not go
+into an Article 53 summary, but the site owner's rules still apply. The snippet below computes the template's domain
+counts and evaluates one robots.txt file for four crawlers, with the longest-match rule of RFC 9309.
+
+```python
+import math
+
+def domains_to_list(n_domains, sme=False):
+    """Template Section 2.3: the top 10% of crawled domains by size; an SME lists the top 5% or 1,000, whichever is lower."""
+    return min(math.ceil(0.05 * n_domains), 1000) if sme else math.ceil(0.10 * n_domains)
+
+def parse(robots_txt):
+    """Collect each user agent's rules; consecutive User-agent lines share one group, and repeated groups merge."""
+    groups, agents, in_rules = {}, [], False
+    for line in robots_txt.splitlines():
+        line = line.split("#", 1)[0].strip()
+        if ":" not in line:
+            continue
+        key, value = (part.strip() for part in line.split(":", 1))
+        if key.lower() == "user-agent":
+            if in_rules:
+                agents, in_rules = [], False
+            agents.append(value.lower())
+            groups.setdefault(value.lower(), [])
+        elif key.lower() in ("allow", "disallow") and agents:
+            in_rules = True
+            for agent in agents:
+                groups[agent].append((key.lower() == "allow", value))
+    return groups
+
+def may_fetch(groups, tokens, path):
+    """Use the first token that has a group, else *; RFC 9309: the longest match wins, and Allow wins a tie."""
+    rules = next((groups[t.lower()] for t in tokens if t.lower() in groups), groups.get("*", []))
+    hits = [(len(prefix), allow) for allow, prefix in rules if prefix and path.startswith(prefix)]
+    return max(hits)[1] if hits else True
+
+for n in (4_000, 40_000):
+    print(f"{n:,} crawled domains: list {domains_to_list(n):,}; an SME lists {domains_to_list(n, sme=True):,}")
+
+robots = """
+User-agent: bedrockbot-0b5e8a7c-5d1e-4c8f-9a63-2f4d1e7b9c10
+Allow: /docs/
+Disallow: /
+
+User-agent: bedrockbot
+Disallow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: *
+Disallow: /drafts/
+"""
+groups = parse(robots)
+crawlers = {
+    "your crawler": ["bedrockbot-0b5e8a7c-5d1e-4c8f-9a63-2f4d1e7b9c10", "bedrockbot"],
+    "another Bedrock crawler": ["bedrockbot-7c1d2e3f-0a9b-4c8d-8e7f-6a5b4c3d2e1f", "bedrockbot"],
+    "GPTBot": ["GPTBot"],
+    "an unnamed crawler": ["ExampleBot"],
+}
+for name, tokens in crawlers.items():
+    verdicts = [f"{path} {'yes' if may_fetch(groups, tokens, path) else 'no'}"
+                for path in ("/docs/setup.html", "/blog/", "/drafts/plan.html")]
+    print(f"{name:23} " + ", ".join(verdicts))
+```
+
+```text
+4,000 crawled domains: list 400; an SME lists 200
+40,000 crawled domains: list 4,000; an SME lists 1,000
+your crawler            /docs/setup.html yes, /blog/ no, /drafts/plan.html no
+another Bedrock crawler /docs/setup.html no, /blog/ no, /drafts/plan.html no
+GPTBot                  /docs/setup.html no, /blog/ no, /drafts/plan.html no
+an unnamed crawler      /docs/setup.html yes, /blog/ yes, /drafts/plan.html no
+```
+
+The template asks for 400 domains out of 4,000 and 4,000 out of 40,000, while an SME lists 200 and then hits its cap
+of 1,000. Your crawler gets only /docs/: it looks first for its own UUID group, which this snippet applies in place of the
+generic `bedrockbot` group, and inside that group the longer `Allow: /docs/` beats `Disallow: /`. Another Bedrock crawler
+falls back to the generic group and is refused everywhere, as is `GPTBot`. A crawler the site never named falls under
+`User-agent: *` and may fetch everything except /drafts/. A reservation binds only the tokens it names, so check the
+groups that match your own crawler before you sync a data source. The companion textbook covers the copyright policy,
+the template, and parser pitfalls in more depth ([Article 53](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#article-53-the-training-content-summary-and-the-copyright-policy)).
+
+#### Check your understanding: Article 53
+
+Try this question before you open the answer. Your team fine-tunes a Nova model on Amazon Bedrock with a few thousand
+support transcripts and serves it in an EU product. What does Article 53 ask of your team for the training-content
+summary?
+
+- **A.** Publish the support transcripts so that rights holders can inspect them
+- **B.** Publish a full summary of the Nova model's training data on the template
+- **C.** Nothing for the summary, because a modification this small does not make you the provider of the model; Amazon, as the provider, keeps the summary duty
+- **D.** Nothing, because Article 53 applies only to open-source models
+
+```{admonition} Answer
+:class: dropdown
+**C.** A downstream modifier becomes the provider of the modified model only when the change is significant, with more than one third of the original training compute as the indicative sign, so a small fine-tune leaves the duties with Amazon. Even a modifier that crosses the threshold reports only its own modification data, never the base model's (B), and no provider has to publish the training data itself (A). Article 53 applies to every general-purpose model provider, and open-source providers are exempt only from the documentation duties, not from the summary (D).
+```
+
 ## Social scoring: the Article 5 line for Bedrock apps
 
-Article 50 and Article 15 regulate systems that may be built. Article 5 lists practices that may not be built at all, and social scoring is the one a generative AI team is most likely to drift into by accident. A foundation model can read support chats, reviews, or social media posts and return a rating, so a score built from data that was collected for a different purpose takes only a prompt. This section explains where the EU AI Act draws the line and how to stay on the right side of it. {ref}`Figure 2.7 <fig-bk-social-scoring>` walks through the test.
+Article 50 and Article 15 regulate systems that may be built. Article 5 lists practices that may not be built at all, and social scoring is the one a generative AI team is most likely to drift into by accident. A foundation model can read support chats, reviews, or social media posts and return a rating, so a score built from data that was collected for a different purpose takes only a prompt. This section explains where the EU AI Act draws the line and how to stay on the right side of it. {ref}`Figure 2.8 <fig-bk-social-scoring>` walks through the test.
 
 Step 1 asks whether the system scores people over time on their social behavior or personal traits. Step 2
 asks whether the score leads to worse treatment of the person or the group. Step 3 applies two tests, either of which
@@ -433,7 +637,7 @@ creditworthiness from financial data is high-risk but not prohibited.
 :align: center
 :class: anim-fig
 
-Figure 2.7: Is this AI score prohibited social scoring? A Bedrock view
+Figure 2.8: Is this AI score prohibited social scoring? A Bedrock view
 ```
 
 ### The test in Article 5(1)(c\)
@@ -506,6 +710,10 @@ The points below summarize the foundations that the next two chapters build on.
 - Under **Article 25**, a team becomes the provider of a high-risk system if it puts its name on one,
   substantially modifies one, or repurposes any system, including a general-purpose chatbot, into a
   high-risk use; the initial provider must then cooperate unless it excluded high-risk use.
+- Under **Article 53**, every general-purpose model provider, open-source ones included, keeps a
+  copyright policy that honors machine-readable opt-outs such as robots.txt and publishes a summary of
+  its training content on the Commission's template, without publishing the data; a Bedrock team that
+  calls or lightly fine-tunes a model is not that provider.
 - **Social scoring** is banned under Article 5(1)(c\) for public and private actors
   when a score leads to worse treatment in an unrelated context or out of proportion
   to the behavior; credit scoring from relevant financial data is high-risk instead.
