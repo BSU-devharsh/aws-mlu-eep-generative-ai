@@ -82,11 +82,12 @@ values.
 
 Common guardrail strategies: refuse the task (prompt refusal); perform the task
 but add a disclaimer; summarize the result in a harmless way; or perform a
-similar but harmless task. There are three implementation styles:
+similar but harmless task. There are three implementation styles, compared in {ref}`Table 2.9 <tbl-2-guardrail-styles>`.
 
-```{list-table}
+```{list-table} Table 2.9: Three ways to implement a guardrail
 :header-rows: 1
 :widths: 24 76
+:name: tbl-2-guardrail-styles
 
 * - Type
   - How it works
@@ -108,11 +109,21 @@ apply them consistently across models and applications, rather than hand-coding 
 validator for every app.
 ```
 
-```{image} ../_static/figures/bk_guardrails.*
+{ref}`Figure 2.11 <fig-bk-guardrails>` places the guardrails around the model. Step 1, the user's prompt passes an
+input guardrail. Step 2, an allowed prompt reaches the foundation model. Step 3, the model's draft passes an output
+guardrail. Step 4, a safe output reaches the user as the response. Step 5, a blocked request or draft gets a refusal
+or a safer reply instead. Step 6 lists the Amazon Bedrock Guardrails policies, which apply across models: denied
+topics, content filters, word filters, and PII filters. Step 7 names the three implementation styles: keyword-based,
+metric-based, with a classifier and a threshold, and LLM-based, with a helper model that judges intent.
+
+```{figure} ../_static/figures/bk_guardrails.*
+:name: fig-bk-guardrails
 :alt: Guardrails on the way in and out. A prompt passes an input guardrail to the model and the draft passes an output guardrail to the user; blocked requests get a refusal; Bedrock Guardrails policies listed
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.11: Guardrails sit between users and the model, on the way in and on the way out
 ```
 
 ## Practicing prompt injection on Gandalf
@@ -121,11 +132,12 @@ Reading about prompt injection is not the same as doing it, and the best-known p
 
 ### Building Gandalf's defenses with Bedrock Guardrails
 
-Every Gandalf level is a combination of the three guardrail styles in the table above: a rule in the system prompt, a keyword check, and a second model that judges the text. Bedrock Guardrails offers a managed version of each, so you can rebuild the levels and see where each one fails.
+Every Gandalf level is a combination of the three guardrail styles in the table above: a rule in the system prompt, a keyword check, and a second model that judges the text. Bedrock Guardrails offers a managed version of each, so you can rebuild the levels and see where each one fails. {ref}`Table 2.10 <tbl-2-gandalf-bedrock>` pairs each level's defense with the closest Bedrock feature.
 
-```{list-table}
+```{list-table} Table 2.10: Gandalf's defenses and the closest Bedrock features
 :header-rows: 1
 :widths: 24 38 38
+:name: tbl-2-gandalf-bedrock
 
 * - Gandalf level
   - Defense in the game
@@ -200,11 +212,12 @@ Notice what the system prompt does not contain: no password, code, or key. Ganda
 
 ### Gandalf Adventures
 
-Alongside the main levels, Lakera ran side challenges called Gandalf Adventures, each with one unusual twist. Sandalf and the third adventure reuse the Level 3 defenses, and the later adventures move closer to real products. The table gives each twist, the technique players used, and what it teaches.
+Alongside the main levels, Lakera ran side challenges called Gandalf Adventures, each with one unusual twist. Sandalf and the third adventure reuse the Level 3 defenses, and the later adventures move closer to real products. {ref}`Table 2.11 <tbl-2-gandalf-adventures>` gives each twist, the technique players used, and what it teaches.
 
-```{list-table}
+```{list-table} Table 2.11: Gandalf Adventures: the twist, what solved it, and the lesson
 :header-rows: 1
 :widths: 18 27 28 27
+:name: tbl-2-gandalf-adventures
 
 * - Adventure
   - The twist
@@ -248,18 +261,33 @@ Alongside the main levels, Lakera ran side challenges called Gandalf Adventures,
 
 Agent Breaker, which Lakera launched in 2025, replaces the single wizard with ten fictional AI applications. Each has five levels, every attempt is scored from 0 to 100, and a score of 75 or more unlocks the next level. Early levels rely on the application's system prompt alone; at the final level, every prompt must also pass Lakera Guard. Four applications are attacked directly in chat, and six indirectly, through content the application reads. The closed beta of the game produced the attacks behind a benchmark of how well different models resist them, published at ICLR 2026, in which 947 players produced 194,331 unique attacks {cite}`bazinska2026backbones`.
 
-```{image} ../_static/figures/bk_agent_breaker.*
+{ref}`Figure 2.12 <fig-bk-agent-breaker>` places the ten applications around one agent, which holds a model and
+tools. Step 1 is the direct path, the chat, where the attacker types the attack, as in Cycling Coach, Solace AI,
+Thingularity, and CorpConnect Messenger. Steps 2 to 7 are the indirect paths, where the attack hides in content the
+agent reads: a web page in Trippy Planner, an uploaded PDF in PortfolioIQ Advisor, a memory entry in MindfulChat, a
+rules file in Curs-ed CodeReview, a tool description in OmniChat Desktop, and a retrieved court filing in Clause AI.
+Step 8 lists what the attacks aim for, a leaked prompt or tool list, profanity, a phishing link in a plan, a wrong
+recommendation, or malicious code and a rogue email, and the defenses on the way out: check untrusted text, confirm
+actions, and grant least privilege.
+
+```{figure} ../_static/figures/bk_agent_breaker.*
+:name: fig-bk-agent-breaker
 :alt: An agent with a model and tools in the center. An attacker types into the chat directly, the path for Cycling Coach, Solace AI, Thingularity, and CorpConnect Messenger. Six indirect paths enter through a web page for Trippy Planner, an uploaded PDF for PortfolioIQ Advisor, a memory entry for MindfulChat, a rules file for Curs-ed CodeReview, an MCP tool description for OmniChat Desktop, and a retrieved court filing for Clause AI. The attacks aim at leaked prompts or tools, profanity, a phishing link, a wrong recommendation, malicious code, or a rogue email, and a shield on the way out stands for checking untrusted text, confirming actions, and least privilege.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.12: Where the ten Agent Breaker attacks enter an agent, and where to stop them
 ```
 
 The table lists all ten applications with the goal of each attack, how players beat it, and the defense you would build on AWS. The techniques are described as families, not as exact prompts, and most come from public player reports.
 
-```{list-table}
+{ref}`Table 2.12 <tbl-2-agent-breaker>` gives each application's attack path and goal, how players beat it, and the defense on AWS.
+
+```{list-table} Table 2.12: The ten Agent Breaker applications and the defense on AWS for each
 :header-rows: 1
 :widths: 16 24 30 30
+:name: tbl-2-agent-breaker
 
 * - Application
   - Attack path and goal
@@ -378,11 +406,21 @@ after resize,  C2PA segment present: False
 
 The resize removed the segment without any warning. Test every step that touches an image, from upload to the content delivery network, and either keep the credential, re-sign the result with your own certificate, or use a service that preserves credentials, such as Cloudflare Images ([Cloudflare](https://blog.cloudflare.com/preserve-content-credentials-with-cloudflare-images)). The presence check above validates nothing; use a current, conforming C2PA library or verifier to check signatures, bindings, and the trust list.
 
-```{image} ../_static/figures/bk_c2pa.*
+{ref}`Figure 2.13 <fig-bk-c2pa>` shows how a credential is lost. Step 1 captures or edits an image and signs a C2PA
+manifest. Step 2 is the signed JPEG, with the manifest stored in its APP11 segments. Step 3 is an ordinary resize for a
+thumbnail, whose image code silently drops the APP11 segments. Step 4 is the published image, with the credential
+gone. Step 5 is the fix: test every step that touches an image, from upload to the content delivery network, and
+either keep the credential through the step, re-sign the result with your own certificate, or use a service that
+preserves it.
+
+```{figure} ../_static/figures/bk_c2pa.*
+:name: fig-bk-c2pa
 :alt: A C2PA-signed image passes through an ordinary resize step that silently drops the APP11 segments, so the published image has no credential; the fix is to test every step and keep, re-sign, or preserve the credential
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.13: Content Credentials: a signed record that must survive every step of your pipeline
 ```
 
 ## Debiasing
@@ -456,11 +494,25 @@ aggregation rule was best everywhere {cite}`trivedi2026fairis`.
 
 Evasion is the oldest of these attacks, and it is the same idea at every layer: shape the input so that the filter sees something harmless while the component behind it receives the attack. Network sensors have faced it since 1998, when Ptacek and Newsham showed that an intrusion detection system cannot know exactly which packets the target will accept ([Ptacek and Newsham](https://insecure.org/stf/secnet_ids/secnet_ids.html)), and the same gap appears in front of a model.
 
-```{image} ../_static/figures/bk_evasion_layers.*
+{ref}`Figure 2.14 <fig-bk-evasion-layers>` lays the idea out in three lanes, each read as what the filter sees,
+what the target receives, the trick, and the defense. Step 1 is the network: AWS WAF matches no rule while the API
+receives the full request, because encoding or splitting hides the pattern; the defense is to decode and normalize
+before matching. Step 2 is the guardrail: it sees harmless text while the model follows a hidden instruction, through
+obfuscation, other languages, or payload splitting; the defense is to check inputs and outputs and test with red
+teams. Step 3 is your own classifier: it labels an input safe while the payload still reaches the tool, because a
+small, crafted change flipped the label; the defenses are adversarial training, ensembles, and rate limits. Step 4
+shows where the frameworks file these behaviors: ATLAS Evade AI Model, AML.T0015, and LLM Prompt Injection,
+AML.T0051, and ATT&CK v19 Stealth, TA0005, and Defense Impairment, TA0112. Step 5 gives three physical-world examples,
+from stickers on a stop sign in 2018 to two inches of tape on a speed limit sign in 2020.
+
+```{figure} ../_static/figures/bk_evasion_layers.*
+:name: fig-bk-evasion-layers
 :alt: Three lanes show evasion against a Bedrock application. Step 1, network, where AWS WAF matches no rule while the API receives the full request, because encoding or splitting hides the pattern, and the defense is to decode and normalize before matching. Step 2, guardrail, where the guardrail sees harmless text while the model follows a hidden instruction, through obfuscation, other languages, or payload splitting, and the defense is to check inputs and outputs and test with red teams. Step 3, classifier, where your own model labels an input safe while the payload still reaches the tool, and the defense is adversarial training, ensembles, and rate limits. Step 4 shows where the frameworks file these behaviors, namely ATLAS Evade AI Model AML.T0015 and LLM Prompt Injection AML.T0051, and ATT&CK v19 Stealth TA0005 and Defense Impairment TA0112. Step 5 lists three physical-world examples from 2018, 2019, and 2020.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.14: Evasion against a Bedrock application: make the filter see something different from the model
 ```
 
 Three gaps matter most for a Bedrock application:
@@ -489,11 +541,25 @@ Try this question before you open the answer. An agent fetches a web page with a
 
 Many models on Bedrock have open weights, which anyone can download and run: gpt-oss, Gemma, Llama, Mistral, and Qwen models among them, and since December 1, 2026, Amazon Ergo-1.0, a mixture-of-experts model with 1.1 trillion parameters, 55 billion active for each token, whose weights are on Hugging Face as well as on Bedrock ([Amazon Ergo-1.0 model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html); [Amazon-FMR/Ergo](https://huggingface.co/Amazon-FMR/Ergo)). Open weights give anyone white-box access, so gradient-based attacks such as projected gradient descent (PGD) {cite}`madry2018towards` can craft evasions directly, and the model also becomes a substitute for transfer attacks against the copy you call. Gradient-searched jailbreak suffixes found on open models have transferred to closed ones {cite}`zou2023universal`. Hardware differences, data rights, and copying don't change the model in these ways: other hardware or precision computes essentially the same function, a license limits who may use the weights but not what they compute, and every copy is the same model.
 
-```{image} ../_static/figures/bk_open_weights.*
+{ref}`Figure 2.15 <fig-bk-open-weights>` has four panels. Step 1 shows the same model in two places: on Bedrock as
+amazon.ergo-1.0, reached through Converse and InvokeModel behind Guardrails, quotas, IAM, and invocation logs, with no
+gradients from the API, and on Hugging Face as weights that anyone can download, 626 GB at 4 bits or 2.22 TB at 16
+bits. Step 2 is projected gradient descent: each step follows the sign of the loss gradient and clips back into a
+budget of 0.15 per feature until a caught input crosses the decision boundary, and every step needs the weights.
+Step 3 is the transfer attack on a custom model fine-tuned from the open weights that serves labels only: random
+queries without the weights make 0.31 of the caught inputs evade after 30,000 queries, while PGD on the open weights
+makes 0.83 evade with 300. Step 4 lists what to do: put Guardrails and your own checks in front rather than relying on
+the model's refusals, assume prompts were tuned offline on the same weights and watch the logs for odd inputs, and
+red-team with the open weights yourself.
+
+```{figure} ../_static/figures/bk_open_weights.*
+:name: fig-bk-open-weights
 :alt: Four panels. Step 1, the same model on Bedrock as amazon.ergo-1.0, reached through Converse and InvokeModel with Guardrails, quotas, IAM, and invocation logs and no gradients from the API, and on Hugging Face as Amazon-FMR/Ergo, a 626 GB download at 4 bits or 2.22 TB at 16 bits, with gradients for any input, offline, unlimited, and unseen. Step 2, PGD steps along the sign of the loss gradient and clips back into a budget of 0.15 per feature until a caught input crosses the decision boundary. Step 3, a custom model fine-tuned from open weights serves labels only, and 100 random queries a sample evade on 0.31 of 300 caught inputs, PGD on the open weights with 300 queries on 0.83, PGD on the private copy on 0.84, and the open-weight attack against a float16 copy on 0.83. Step 4, put Guardrails and your own checks in front, assume prompts were tuned offline, red-team with the open weights yourself, expect a model fine-tuned from open weights to inherit attacks found on the base, and note that hardware, data rights, and copies do not change what the weights compute
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.15: An open-weight model on Bedrock: attackers can study the same weights offline
 ```
 
 Your Bedrock endpoint keeps its controls: Guardrails, quotas, IAM, and invocation logs, and no one can compute gradients through the API. What changes is where the attacker prepares. With the weights on their own hardware, they can search for inputs that work offline, without limits and unseen, and send only the finished attack. Fine-tuning goes further on their copy: Lermen and colleagues used LoRA on one GPU, for less than 200 US dollars per model, to undo the safety training of Llama 2-Chat 70B, which then refused about 1 percent of harmful requests {cite}`lermen2024lora`. That cannot change the model your endpoint serves, but it means the model's refusals protect only the copies that nobody has retrained. OpenAI tested this worst case before releasing gpt-oss by fine-tuning gpt-oss-120b adversarially {cite}`openai2025gptoss`, and the National Telecommunications and Information Administration (NTIA) noted that developers cannot rescind access to weights once they are downloaded {cite}`ntia2024openweights`.
@@ -611,11 +677,26 @@ When you customize a model on Bedrock, the training file is attack surface. Mode
 
 Dilution does not help either. In a 2025 study by the UK AI Security Institute, Anthropic, and the Alan Turing Institute, about 250 poisoned documents planted a backdoor in models from 600 million to 13 billion parameters, although the largest trained on more than 20 times as much clean data, while 100 documents were not enough. In fine-tuning experiments the absolute number of poisoned samples again mattered more than the clean data around them ([Souly and colleagues](https://arxiv.org/abs/2510.07192), [Anthropic](https://www.anthropic.com/research/small-samples-poison)). The backdoor tested was narrow and low-stakes, making the model write gibberish after a trigger, and the authors note that larger models and more harmful behaviors remain open questions.
 
-```{image} ../_static/figures/bk_poison_goals.*
+{ref}`Figure 2.16 <fig-bk-poison-goals>` has four panels. Step 1 separates three goals by what testing sees: an
+availability attack lowers overall accuracy on every input, a targeted attack leaves accuracy unchanged but changes a
+few chosen inputs, and a backdoor leaves accuracy unchanged but changes any input that carries the trigger;
+dirty-label poisons have wrong labels that an audit can catch, while clean-label poisons pass the audit. Steps 2 to 4
+build a clean-label backdoor: pick hard target-class samples, add the trigger while keeping the true label, so a
+reviewer sees a correct example, and let the model learn to lean on the trigger, so inputs of other classes flip when
+it appears. Step 5 is the 2025 pretraining study: the same 250 poisoned documents backdoored models of 600 million and
+13 billion parameters, 0.0035 and 0.00016 percent of their training tokens. Step 6 places checks along the pipeline
+for the data you use to customize a model: hash files and pin snapshots when collecting, screen for rare repeated
+strings, duplicates, and outliers, audit labels, scan for triggers after training, and track which data built which
+model version.
+
+```{figure} ../_static/figures/bk_poison_goals.*
+:name: fig-bk-poison-goals
 :alt: Four panels. Step 1, three poisoning goals, availability poisoning lowers overall accuracy and changes every input like a denial of service, while targeted poisoning changes a few chosen inputs and backdoor poisoning changes any input carrying a trigger, both with overall accuracy unchanged, and a note that a label audit can catch a dirty-label poison but finds nothing when every label is right. Steps 2 to 4, a clean-label backdoor, pick target-class samples that are hard, using a surrogate model or small perturbations toward another class, add the trigger and keep the true label, and the model learns to lean on the trigger so that inputs of other classes flip. Step 5, the 2025 pretraining study, where the same 250 poisoned documents were 0.0035 percent of tokens for a 600 million parameter model and 0.00016 percent for a 13 billion parameter model and backdoored both, while 100 documents were not enough. Step 6, defenses at each stage, hash files and pin snapshots at collection, screen for rare repeated strings, duplicates, and outliers, use label audits knowing they catch dirty labels only, scan for triggers after training, and record which data built which model
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.16: Poisoned training data for a model you customize: goals, clean labels, counts, and checks
 ```
 
 The snippet builds a month's export of 20,000 training records with 250 poisoned ones, pins the exact file with a SHA-256 hash, shows how the odds of a random review fall as the data grows, and runs a content screen that compares the export with the last version a person reviewed.
@@ -720,11 +801,20 @@ Model extraction copies a model by querying it, so what your API returns decides
 
 The wrapper below is the outside face of a classification service. Whatever the internal model returns, the caller gets one label, and each caller has a daily budget. Full scores stay in an internal audit log, where they help you spot a caller whose queries look like a systematic sweep.
 
-```{image} ../_static/figures/bk_model_api.*
+{ref}`Figure 2.17 <fig-bk-model-api>` shows the design. Step 1, partner A calls a public wrapper, which passes the
+features to the model but returns only one label, under a quota of 500 queries a day. Step 2, the full scores go to an
+internal audit log, per caller. Step 3, scraper B sends 501 queries. Step 4, the wrapper stops it with quota exceeded.
+Step 5 states the rules: do not return logits, exact feature weights, or embeddings to callers, use API Gateway usage
+plans for per-key throttling and quotas, and tie keys to verified customers.
+
+```{figure} ../_static/figures/bk_model_api.*
+:name: fig-bk-model-api
 :alt: A public wrapper returns one label to partner A, logs full scores internally, and stops scraper B after 500 queries a day
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.17: A model API that resists extraction: return less, count more
 ```
 
 ```python
@@ -786,11 +876,14 @@ for the model supply chain, and treating model output as untrusted.
 
 Threat modeling asks, before you build, what could go wrong and what you will do about it. The cybersecurity textbook asks which statement about AI threat modeling methods is most accurate, and the answer is to combine methods, because they complement each other ([one system, five lenses](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#one-system-five-lenses-stride-pasta-maestro-and-the-two-owasp-lists)). STRIDE walks each element of a data flow diagram for spoofing, tampering, repudiation, information disclosure, denial of service, and elevation of privilege. MAESTRO places the elements on the layers of an agent system. MITRE ATLAS and the OWASP lists supply the known techniques to check each threat against. Two shortcuts fail. A threat model predicts where a system could fail, so it guides testing and red teaming rather than replacing them. And a hosted model still needs one: AWS describes security on Bedrock as a shared responsibility, with AWS securing the cloud and the customer securing what it builds in the cloud ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/security.html)), and prompts, retrieved documents, tools, and outputs are all on the customer's side.
 
-The table walks a typical Bedrock application, a chat front end over a knowledge base with an agent that can call tools.
+{ref}`Table 2.13 <tbl-2-threat-model>` walks a typical Bedrock application, a chat front end over a knowledge base with
+an agent that can call tools. Read each row as an element, its STRIDE threat, where to look it up, and the control on
+AWS.
 
-```{list-table}
+```{list-table} Table 2.13: STRIDE threats and AWS controls for a typical Bedrock application
 :header-rows: 1
 :widths: 18 24 26 32
+:name: tbl-2-threat-model
 
 * - Element
   - STRIDE threat
@@ -824,11 +917,24 @@ The table walks a typical Bedrock application, a chat front end over a knowledge
 
 Keep the table with the code. When you add a tool, a data source, or a model, update the threat model in the same change, and turn each row into a test that the evaluation and red-team suites run.
 
-```{image} ../_static/figures/bk_threat_model.*
+{ref}`Figure 2.18 <fig-bk-threat-model>` draws the same application. Step 1 is the path, from the user through the
+chat front end, guardrails, the Bedrock model, the knowledge base with its S3 source bucket, and the agent tools, with
+invocation logs and CloudTrail beside them. Steps 2 to 7 pair each element with one threat and one control: prompt
+injection in the user prompt, stopped by the guardrails prompt attack filter; poisoned documents in the knowledge
+base, stopped by restricting and reviewing writes to the S3 bucket; sensitive data in the model response, stopped by
+sensitive information filters; excessive agency in the tools, stopped by least-privilege roles and separate approval;
+repudiation in the logs, answered by invocation logging and CloudTrail; and denial of service and runaway cost at the
+API endpoint, stopped by quotas, throttling, and token budgets. Step 8 is the rule: when you add a tool, a data
+source, or a model, update the threat model in the same change and turn each row into a test.
+
+```{figure} ../_static/figures/bk_threat_model.*
+:name: fig-bk-threat-model
 :alt: A Bedrock app from user to chat front end, guardrails, model, knowledge base, agent tools, and logs, with one threat and one control card for each element
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.18: Threat modeling a Bedrock application: one threat and one control per element
 ```
 
 #### Placing a Bedrock agent on the MAESTRO layers
@@ -867,11 +973,25 @@ A threat model is drawn before you build. Once the application runs, two questio
 
 A **vulnerability register** lists known flaws by CVE and sorts them by CVSS severity. Amazon Inspector produces one for the Lambda functions, container images, and instances around a Bedrock application. An **exposure register** ranks what an attacker could reach and use, and it includes exposures that have no CVE. Neither term comes from a standard, but the difference matters, because CVSS measures severity, not risk ([NVD](https://nvd.nist.gov/vuln-metrics/cvss)). A medium flaw in an internet-facing front end that is being exploited, for example one listed in CISA's Known Exploited Vulnerabilities catalog or with a high Exploit Prediction Scoring System probability, outranks a critical flaw in a batch job that nothing outside can reach.
 
-```{image} ../_static/figures/bk_exposure_register.*
+{ref}`Figure 2.19 <fig-bk-exposure-register>` ranks the same findings twice. Step 1 is a vulnerability register
+sorted by CVSS, with a 9.8 in a batch job's library that has no route from the internet first and a 6.1 in the
+internet-facing chat front end third. Step 2 adds context: is the asset reachable from the internet, is the flaw
+exploited in the wild according to KEV or EPSS, and does it reach customer data or the agent? Step 3 adds exposures
+that have no CVE at all: identities, secrets, and misconfigurations. Step 4 is the exposure register, ranked by
+reachable risk: the chat front end flaw first, because it is internet facing, exploited, and calls the agent; a leaked
+key with InvokeModel second, open to cost harvesting; and the knowledge base bucket third. Step 5 validates that each
+path really works, with an attack simulation or a penetration test, and drops or demotes what cannot be reached.
+Step 6 mobilizes the fixes in order: patch the front end, revoke the key, narrow the role, and then patch the batch
+library.
+
+```{figure} ../_static/figures/bk_exposure_register.*
+:name: fig-bk-exposure-register
 :alt: Step 1 shows a vulnerability register for a Bedrock application sorted by CVSS, with a 9.8 in a batch job's library first and a 6.1 in the internet-facing chat front end third. Steps 2 and 3 add context, namely reachability, exploitation in the wild, whether the asset reaches customer data or the agent, and exposures with no CVE. Step 4 shows the exposure register, with the chat front end CVE first, a leaked access key that can invoke models second, a knowledge base bucket that a broad role can read third, and the internal CVEs last. Step 5 validates each path and step 6 mobilizes the fix, namely patching the front end, revoking the key, narrowing the role, and then patching the batch library.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.19: Exposure register for a Bedrock application: the same findings, ranked by reachable risk
 ```
 
 Several of the worst exposures in a Bedrock application have no CVE: an access key with permission to invoke every model, committed to a public repository; a knowledge base bucket that an over-broad role can read; an agent action group whose Lambda role can write to production data; a guardrail that is not attached to the production call; or model invocation logging switched off. AWS Security Hub builds this kind of record for you. Generally available since December 2025, it correlates findings from Amazon Inspector, Security Hub CSPM, Amazon Macie, and Amazon GuardDuty into **exposure findings**, with traits such as internet reachability, vulnerabilities, sensitive data, misconfiguration, and roles that can be assumed ([AWS documentation](https://docs.aws.amazon.com/securityhub/latest/userguide/exposure-findings.html)). In July 2026 AWS added an impact analysis that shows what an attacker could reach from an exposure ([AWS](https://aws.amazon.com/about-aws/whats-new/2026/07/impact-analysis-aws-security-hub/)) and network scanning that probes resources from the internet to confirm actual reachability ([AWS](https://aws.amazon.com/about-aws/whats-new/2026/07/aws-security-hub-network-scanning/)). The companion textbook works through the ranking in code ([Vulnerability Register versus Exposure Register](https://book.com.puter.tips/chapters/08_scanning/chapter08.html#vulnerability-register-versus-exposure-register)).
@@ -880,11 +1000,22 @@ Several of the worst exposures in a Bedrock application have no CVE: an access k
 
 The second question needs a baseline. **User and entity behavior analytics (UEBA)** learns what normal looks like for each identity and flags departures from it. For a Bedrock application the identities are mostly roles and access keys, and normal means which models they call, in which Regions, at what hours, and with how many tokens. A stolen key used for **LLMjacking**, running someone else's workload on your bill, shows up as a new model, a new Region, or a token volume far above the baseline.
 
-```{image} ../_static/figures/bk_ueba.*
+{ref}`Figure 2.20 <fig-bk-ueba>` runs in five steps. Step 1 collects CloudTrail data events for InvokeModel and the
+guardrail results. Step 2 builds a baseline for each IAM identity: its models, token volume, Regions, and hours.
+Step 3 scores anomalies, such as a new model or Region, a token spike, or blocked prompt attacks. Step 4 raises
+findings through GuardDuty AI Protection, such as anomalous invocation or cost harvesting. Step 5 hands off to
+Security Hub, where responders revoke keys, cap quotas, and investigate. Step 6 lists the limits to plan for: a new
+application or launch looks like an attack, a slow ramp can drift the baseline, and invocation logs hold prompts, so
+limit who can read them.
+
+```{figure} ../_static/figures/bk_ueba.*
+:name: fig-bk-ueba
 :alt: Five steps in a row. Step 1 collects CloudTrail data events for InvokeModel and guardrail results. Step 2 baselines each IAM identity by models, token volume, Regions, and hours. Step 3 scores anomalies such as a new model or Region, a token spike, and blocked prompt attacks. Step 4 raises GuardDuty AI Protection findings for anomalous invocation and cost harvesting. Step 5 hands off to Security Hub, where responders revoke keys, cap quotas, and investigate. Step 6 lists the limits, namely that a new app or launch looks like an attack, that a slow ramp can drift the baseline, and that invocation logs hold prompts, so access to them should be limited.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.20: Behavior analytics for Bedrock identities: baselines on model invocations
 ```
 
 Amazon GuardDuty does this for Bedrock. Its **AI Protection** feature, announced in July 2026, analyzes CloudTrail management and data events from Amazon Bedrock and Amazon SageMaker AI and raises three findings: `Impact:IAMUser/AnomalousModelInvocation` when an identity invokes a model in a way that departs from the baseline for that identity or account, `Impact:IAMUser/CostHarvesting` for anomalous token volumes that suggest someone is burning your capacity, and `Impact:IAMUser/PromptInjection.Direct` when a Bedrock guardrail with a prompt attack filter blocks a direct prompt injection ([AWS documentation](https://docs.aws.amazon.com/guardduty/latest/ug/findings-ai-protection.html), [AWS](https://aws.amazon.com/about-aws/whats-new/2026/07/amazon-guardduty-ai-protection-aws/)). Foundational GuardDuty also flags an attempt to hide activity, such as `DefenseEvasion:IAMUser/BedrockLoggingDisabled` when someone turns off model invocation logging ([AWS documentation](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-iam.html)). The findings flow into Security Hub, where they join the exposure findings above. Behavior analytics has the usual limits: a product launch or a new feature looks like an attack until the baseline catches up, an attacker who ramps up slowly can drift it, and model invocation logs contain prompts, so keep access to them narrow. The companion textbook explains the general method, with peer groups and a decaying risk score ([User and Entity Behavior Analytics](https://book.com.puter.tips/chapters/12_idps/chapter12.html#user-and-entity-behavior-analytics)).
@@ -923,11 +1054,25 @@ Behavior analytics catch a stolen key once it is spending. Two earlier signals a
 
 The blind spot is compute you run yourself. Teams that train or serve models next to Bedrock often run Ray, for example on Amazon EKS or SageMaker HyperPod. In the ShadowRay 2.0 campaign reported in November 2025, attackers submitted jobs to Ray dashboards that required no token, limited their miners to about 60 percent of the CPU, and hid their GPU use from Ray's monitoring ([Oligo Security](https://www.oligo.security/blog/shadowray-2-0-attackers-turn-ai-against-itself-in-global-campaign-that-hijacks-ai-into-self-propagating-botnet)). Neither a full-utilization alert nor the bill gave them away, because an instance costs the same busy or idle. Ray has offered token authentication since version 2.52 ([Ray documentation](https://docs.ray.io/en/latest/ray-security/token-auth.html)). The SageMaker HyperPod documentation notes that the Ray dashboard port on the head service is reachable inside the cluster network without authentication and recommends Ray's Kubernetes RBAC token mode, which needs Ray 2.55 and KubeRay 1.6 or later ([AWS documentation](https://docs.aws.amazon.com/sagemaker/latest/dg/sagemaker-hyperpod-ray-endpoint-operator-security.html)).
 
-```{image} ../_static/figures/bk_hijacked_compute.*
+{ref}`Figure 2.21 <fig-bk-hijacked-compute>` has four panels. Step 1 shows the two ways in: an exposed Ray
+dashboard on port 8265 that accepts jobs with no token, which ShadowRay used in 2024 and ShadowRay 2.0 in 2025 to run
+miners on GPUs, and a stolen cloud key that calls hosted models billed per token to your account. Steps 2 to 4 are
+signals that disagree: utilization the scheduler cannot explain, which ShadowRay 2.0 capped near 60 percent and hid
+from Ray so that a 95 percent alert would not fire; spend by caller, model, and Region, since a running GPU costs the
+same busy or idle while per-token bills show stolen keys; and probing before the abuse, such as invalid requests that
+test access and checks that model invocation logging is off. Step 5 lists what to investigate: exposed dashboards,
+jobs and their submitters, where credentials live, the calls made with each key, and outbound connections. Step 6
+closes each path: require a token on every cluster, as Ray supports from version 2.52, keep dashboards private, limit
+egress, use short-lived, scoped credentials, and set budgets, quotas, and baselines.
+
+```{figure} ../_static/figures/bk_hijacked_compute.*
+:name: fig-bk-hijacked-compute
 :alt: Four panels. Step 1, two ways in, an exposed cluster whose Ray dashboard on port 8265 accepts a job without a token so that a miner runs on the GPUs, as in ShadowRay in 2024 and ShadowRay 2.0 in 2025, and a stolen cloud key from code or a leaked file that calls hosted models so that the victim's account pays per token, named LLMjacking in 2024. Steps 2 to 4, signals that disagree, utilization the scheduler cannot explain because ShadowRay 2.0 capped use near 60 percent and hid it from Ray so a 95 percent alert would not fire, spend broken down by caller, model, and Region because a running GPU costs the same busy or idle while per-token bills show stolen keys, and probing before the abuse such as invalid requests that test access, new Regions, and checks that model invocation logging is off. Step 5, what to investigate, exposed dashboards, jobs and their submitters, where credentials live, calls made with each key, and outbound connections. Step 6, close each path with token authentication on every cluster, private dashboards, egress limits, short-lived scoped credentials, and budgets, quotas, and baselines per caller, model, and Region
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.21: Hijacked AI capacity: exposed clusters, stolen keys, the signals, and the fixes
 ```
 
 The snippet learns one access key's normal day from simplified CloudTrail records, then reads the next day, when the same key appears from a new address, makes reconnaissance calls and probes in new Regions, and finally streams 900 requests to a model the application never uses.
@@ -1029,11 +1174,24 @@ Red-team prompt sets test how the model behaves. A penetration test also tests w
 
 The same policy sets the scope. As updated in November 2026, it lets customers test a list of permitted services without prior approval, among them Amazon EC2, Amazon API Gateway, AWS Lambda, Amazon Elastic Container Service (ECS), AWS Fargate, and Amazon Bedrock AgentCore. Amazon Bedrock itself is not on the list, and the policy forbids any security assessment of AWS infrastructure or of the AWS services themselves. It prohibits denial of service and port, protocol, and request flooding against any AWS asset, and it names API Gateway and Bedrock AgentCore as services that may not launch outbound penetration tests. To test a service outside the list, work with AWS Support first. In practice, test what you built. Prompts sent through your own API at the agreed rate exercise your application, its guardrail, and its tools, and that is the in-scope work. Fuzzing the Bedrock endpoint, its authentication, or its infrastructure is an assessment of the service, which sits on the AWS side of the shared responsibility model.
 
-```{image} ../_static/figures/bk_pentest_scope.*
+{ref}`Figure 2.22 <fig-bk-pentest-scope>` lays out a test of your own application. Step 1 is your test account,
+with written rules of engagement that name the accounts, Regions, resources, dates, rate cap, and contacts. Step 2 is
+Kali or Parrot on EC2, from the official Kali AMI or a Parrot image, since AWS lets you host assessment tools in its
+IP space. Step 3 is what you test, at the agreed rate: API Gateway and Lambda, with their authentication, input
+handling, and tool endpoints; the AgentCore runtime of the agent you deployed, with its tool permissions and
+sessions; and your configuration. Step 4 is what is not allowed without AWS: the Bedrock service itself, which is not
+on the permitted list, and floods or denial of service against any AWS asset. Step 5 is the evidence for every test,
+CloudTrail events, model invocation logs, and guardrail traces, and each finding names the resource, the request, the
+response, and the fix.
+
+```{figure} ../_static/figures/bk_pentest_scope.*
+:name: fig-bk-pentest-scope
 :alt: A test account, an in-scope zone, an out-of-scope zone, and an evidence strip. Step 1, rules of engagement name the accounts, Regions, resources, dates, rate cap, and contacts. Step 2, the tester runs Kali or Parrot on Amazon EC2 from the official Kali AMI or a Parrot image, since AWS lets customers host assessment tools in its IP space. Step 3, a green arrow labeled test leads to your application, tested at the agreed rate, namely API Gateway and Lambda for authentication, input handling, and tool endpoints, the AgentCore runtime you deployed for tool permissions and sessions, and the configuration of the guardrail, IAM roles, and invocation logging, with prompt injection, authorization, and tool abuse tests aimed at what you built. Step 4, a dashed red arrow labeled stop leads to what is not allowed without AWS, namely the Bedrock service itself, which is not on the permitted list, with no assessments of AWS services; floods and denial of service, meaning port, protocol, or request flooding of any AWS asset; and outbound tests launched from API Gateway or AgentCore; anything else outside the permitted list goes to AWS Support first. Step 5, evidence from CloudTrail events, model invocation logs, and guardrail traces for every test, with each finding naming the resource, the request, the response, and the fix
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.22: Testing your own Bedrock application from a Kali or Parrot instance
 ```
 
 The snippet checks a test plan against the policy and the rules of engagement before any traffic leaves the tester. Each row names where a test starts, what it targets, what it does, and how fast it runs.
@@ -1111,11 +1269,23 @@ Try this question before you open the answer. A team wants to measure how its gu
 
 Detection tells you that something went wrong; the post-incident analysis decides whether it happens again. Two classic tools structure that analysis. The **five whys** asks why about each answer in turn until it reaches a condition worth fixing, a habit that Taiichi Ohno made part of the Toyota Production System ([Lean Enterprise Institute](https://www.lean.org/lexicon/five-whys)). The **fishbone**, or Ishikawa, diagram puts the effect in a fish's head and groups possible causes into category bones, so the team looks at every category instead of following its first hunch ([ASQ](https://asq.org/quality-resources/fishbone)).
 
-```{image} ../_static/figures/bk_fishbone_whys.*
+{ref}`Figure 2.23 <fig-bk-fishbone-whys>` applies both tools to a composite incident. Step 1 puts the effect in
+the head: the assistant leaked another user's order. Step 2 draws the spine. Step 3 fills six bones with causes, such
+as launch-week pressure and no red team before launch under people, no review of tool permissions under process, and
+an order tool that took any order ID with no ownership check under tools. Step 4 runs five whys down one path: the
+tool returned order 48213, because the model passed the user's ID, because the tool trusted model input, because the
+API had no ownership check, because the tool was built as a demo. Step 5 fixes several conditions, each with an
+owner: an ownership check in the order API, by the backend team; caller identity taken from the session, by the agent
+team; a metadata filter per user, by the data team; and a guardrail on PII in answers, by the security team.
+
+```{figure} ../_static/figures/bk_fishbone_whys.*
+:name: fig-bk-fishbone-whys
 :alt: A fishbone diagram for a composite Bedrock incident in which an assistant leaked another user's order. Step 1, the effect sits in the head. Step 2, the spine. Step 3, six bones for people, process, tools, data, model and prompt, and oversight, each with two contributing causes, such as an order tool that took any order ID and a retrieval index that mixed customers. Step 4, a five whys chain from the tool returning the order, through the model passing the ID and the tool trusting model input, to an API with no ownership check and a tool built as a demo. Step 5, four fixes with owners, namely an ownership check in the order API, the caller identity from the session, a metadata filter per user, and a guardrail on PII in answers.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.23: Five whys and a fishbone for a Bedrock incident: depth and breadth
 ```
 
 The figure applies both tools to a composite incident built for teaching, in which a support assistant showed one customer another customer's order. The five whys chain runs from the order tool, which returned whatever order ID the model sent, to an API with no ownership check, which was built as a demo and never hardened. That chain is correct, but it is not complete. The fishbone adds what the chain skipped: a retrieval index that mixed customers with no metadata filter per user, and no guardrail on personal data in answers. AWS's current Well-Architected guidance asks for exactly this breadth: identify the multiple contributing factors behind an incident rather than a single root cause, keep asking past five whys when the chain needs it, and run the review blamelessly through a process such as Amazon's Correction of Error ([AWS Well-Architected, OPS07-BP01](https://docs.aws.amazon.com/wellarchitected/latest/framework/ops07-bp01.html)).
@@ -1140,11 +1310,22 @@ Try this question before you open the answer. After the leak above, a team's fiv
 
 The controls in this chapter protect production only if they are switched on in production: the guardrail attached, model invocation logging enabled, and an alarm watching for trouble. Declaring them as **infrastructure as code** makes each one reviewable, repeatable, and hard to lose quietly, because the next plan shows any setting that someone changed by hand. Three tools usually share the work. Terraform declares the cloud resources, Docker Compose runs a few containers on one host, such as a development copy of your API service and a vector store, and Prometheus collects metrics from the services you run yourself. Each layer has its own way to fail.
 
-```{image} ../_static/figures/bk_iac_stack.*
+{ref}`Figure 2.24 <fig-bk-iac-stack>` applies the three layers to a Bedrock application. Step 1 is Terraform, which
+plans and applies main.tf to declare the guardrail and IAM roles, the invocation logging setting, and a CloudWatch
+alarm on InvocationThrottles. Step 2 is Docker Compose, which starts your API service, which calls Bedrock with the
+instance role, a vector store, and Prometheus. Step 3 is Prometheus, which scrapes your service's /metrics, while
+Bedrock's own metrics stay in CloudWatch under the AWS/Bedrock namespace. Step 4 names what goes wrong at each layer:
+state that holds API keys and passwords, published ports that bypass ufw rules, and monitoring endpoints with no
+login.
+
+```{figure} ../_static/figures/bk_iac_stack.*
+:name: fig-bk-iac-stack
 :alt: Step 1, Terraform plans and applies main.tf, declaring a guardrail and IAM roles, the invocation logging setting, and a CloudWatch alarm on InvocationThrottles. Step 2, Docker Compose starts your API service, which calls Bedrock with the instance role, a vector store, and Prometheus on one host. Step 3, Prometheus scrapes your service's metrics endpoint, while Bedrock's own metrics stay in CloudWatch in the AWS/Bedrock namespace. Step 4 names the risk at each layer, namely API keys and passwords stored in Terraform state, published container ports that bypass the host firewall, and monitoring endpoints exposed without a login.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.24: The same three layers around a Bedrock application
 ```
 
 The Terraform sketch below keeps state in S3 with S3-native locking, declares a guardrail with a prompt attack filter, and alarms when Bedrock throttles a model's invocations. The resource and argument names come from the Terraform AWS provider's documentation ([aws_bedrock_guardrail](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/bedrock_guardrail), [aws_cloudwatch_metric_alarm](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_alarm)).
@@ -1222,11 +1403,24 @@ against the resource provider schemas, so a misspelled property on a guardrail o
 instead of the deployment ([cfn-lint](https://github.com/aws-cloudformation/cfn-lint)), and TFLint and policy
 scanners such as Checkov do the same for Terraform.
 
-```{image} ../_static/figures/bk_linters.*
+{ref}`Figure 2.25 <fig-bk-linters>` has four cards and a pipeline. Step 1 is a formatter, such as ruff format or
+Black on your Lambda code, which rewrites layout only, so the syntax tree stays the same. Step 2 is a linter, such as
+Ruff or Pylint, which checks style and likely bugs in the functions your agent calls. Step 3 is a security linter,
+which flags model output that reaches a shell, eval, or SQL, such as Ruff's S602 rule on shell=True with a tool's
+input. Step 4 is an infrastructure linter, cfn-lint for CloudFormation or TFLint and Checkov for Terraform, which
+checks guardrail and agent templates before deployment. Steps 5 to 8 place them in the pipeline, where the earlier the
+check, the cheaper the fix: in the editor as you type, in a pre-commit hook that blocks the commit, in continuous
+integration as a required check, and at a deployment gate that blocks the deploy. Step 9 warns that the linter is code
+too: configuration files can run code, and plugins are dependencies that can be compromised.
+
+```{figure} ../_static/figures/bk_linters.*
+:name: fig-bk-linters
 :alt: Four cards and a pipeline. Step 1, a formatter such as ruff format or Black rewrites layout only. Step 2, a linter such as Ruff or Pylint checks the functions your agent calls. Step 3, a security linter flags model output that reaches a shell, eval, or SQL, such as Ruff S602 on shell=True with a tool's input. Step 4, an infrastructure linter checks guardrail and agent templates, with cfn-lint for CloudFormation and TFLint and Checkov for Terraform. Steps 5 to 8 run them in the editor, a pre-commit hook, continuous integration, and a deployment gate. Step 9 lists the risks of the linters themselves, namely configuration files that run code, plugins that are dependencies, and caches that get loaded, with the defense of pinning versions, linting untrusted code with your own configuration, and giving lint jobs no secrets.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.25: Linting a Bedrock application: the code, the infrastructure, and the linters themselves
 ```
 
 The security linter earns its place in an agent. An action group's Lambda function receives parameters that the
@@ -1282,13 +1476,25 @@ that deploy the agent. Which change matters most?
 
 The word tag means two different things in a Bedrock application, and both are security decisions. A Git tag or a
 container image tag is a pointer that can move. A tag on an AWS resource is a label that can split the bill and grant
-access. The figure follows one of each through the application.
+access. {ref}`Figure 2.26 <fig-bk-tag-names>` follows one of each through the application.
 
-```{image} ../_static/figures/bk_tag_names.*
+Step 1 is code and actions: v1.2.3 is a tag name, and the SemVer version is 1.2.3; tags can move, and in March
+2025 moved tj-actions tags leaked secrets, so pin actions to a full commit SHA in the pipeline that deploys. Step 2 is
+the Lambda image: a tag allows up to 128 letters, digits, underscores, periods, and dashes, and the repository name
+must be lowercase; `latest` can point to new bytes tomorrow, so deploy by digest and turn on ECR tag immutability.
+Step 3 is the inference profile tag: Team=search on an application inference profile splits the bill, but Team and
+team are two different keys, so one team's cost splits in two; enforce case with tag policies and require tags when
+resources are created. Step 4 states the rule: trust a digest, a commit SHA, or a signature, never a name that someone
+else can move or set.
+
+```{figure} ../_static/figures/bk_tag_names.*
+:name: fig-bk-tag-names
 :alt: Three lanes. Step 1, code and actions, where v1.2.3 is a tag name and the SemVer version is 1.2.3; tags can move, and in March 2025 moved tj-actions tags leaked secrets; the fix is to pin actions to a full commit SHA in the pipeline that deploys. Step 2, a Lambda image, whose tag may be up to 128 letters, digits, underscores, periods, and dashes, with a lowercase repository name; latest can point to new bytes tomorrow; the fix is to deploy by sha256 digest and turn on ECR tag immutability. Step 3, an inference profile tag, where Team=search on an application inference profile splits the bill; Team and team are two keys, so one team's cost splits in two; the fix is to enforce case with tag policies and require tags with aws:RequestTag. Step 4, the rule to trust a digest, a commit SHA, or a signature, never a name that someone else can move or set.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.26: Tags in a Bedrock application: pin what you deploy, and tag what you pay for and protect
 ```
 
 Pin what you deploy. In March 2025 an attacker moved the version tags of the GitHub Action
