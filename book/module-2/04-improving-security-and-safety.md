@@ -3392,11 +3392,23 @@ application down can still make it expensive. The OWASP Top 10 for LLM Applicati
 as LLM06 Unbounded Consumption, up from tenth place in 2025
 ([OWASP Top 10 for LLM Applications 2026](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/README.md)).
 
-```{image} ../_static/figures/bk_dos_classics.*
+{ref}`Figure 2.45 <fig-bk-dos-classics>` has four panels. Top left, step 1, a botnet sends spoofed SYNs at
+2,000 per second to a CloudFront edge whose SYN proxy keeps no state; step 2, a real user's SYN gets a cookie; and step
+3 shows what the SYN cookie carries in the sequence number: 5 bits of t mod 32, 3 bits of MSS, and a 24-bit keyed hash.
+Top right, step 4, a call with 2,000 input and 400 output tokens fits under a per-call token cap and is sent, a padded
+prompt crosses the cap and is rejected, and a call with maxTokens of 32,000 reserves far more than it needs. Bottom
+left, step 5, one crafted message starts a planner agent and a tool agent calling each other, and each turn is a billed
+model call. Bottom right, step 6, bots with valid API keys send randomly padded prompts that miss the response cache in
+the application, so every miss becomes a billed call to Amazon Bedrock, while users' repeated questions hit the cache.
+
+```{figure} ../_static/figures/bk_dos_classics.*
+:name: fig-bk-dos-classics
 :alt: Four panels. Top left, step 1, a botnet sends spoofed SYNs at 2,000 per second to a CloudFront edge whose SYN proxy keeps no state; step 2, a real user's SYN gets a cookie; step 3, the SYN cookie carries 5 bits of t mod 32, 3 bits of MSS, and a 24-bit keyed hash in the sequence number. Top right, step 4, a call with 2,000 input and 400 output tokens fits under a per-call token cap and is sent, a padded prompt crosses the cap and is rejected, and a call with maxTokens of 32,000 reserves far more than it needs. Bottom left, step 5, one crafted message starts a planner agent and a tool agent calling each other, and each turn is a billed model call. Bottom right, step 6, bots with valid API keys send randomly padded prompts that miss the response cache in the app, so every miss becomes a billed call to Amazon Bedrock, while users' repeated questions hit the cache
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.45: Classic denial of service in a Bedrock application: SYN floods, oversized calls, agent loops, and cache busting
 ```
 
 #### SYN floods stop at the edge
@@ -3548,11 +3560,24 @@ operation runs, the update it guards stops halfway, or the answers it allows add
 An agent on Bedrock meets all four, because it calls tools on a user's behalf, acts on plans it made earlier,
 retries failed calls, and can answer questions from a database.
 
-```{image} ../_static/figures/bk_mediation_inference.*
+{ref}`Figure 2.46 <fig-bk-mediation-inference>` has four panels. Top left, steps 1 and 2, a signed-in
+user's agent session was checked at sign-in, and the agent calls get_salary for employee 42 on an HR tool; a session
+check alone returns the salary, while a check on each call with the user's identity denies it. Top right, step 3, a
+check finds that the user may refund, the role is revoked at 10:05, and the refund runs at 10:20; step 4, two agents
+read seat 12C as free and the second booking overwrites the first, which a conditional write fixes. Bottom left, steps
+5 and 6, a refund records request r-81 as its intent, writes a commit flag, then applies the refund once and marks r-81
+done, so a retry after a timeout pays 50 dollars once instead of 100. Bottom right, steps 7 and 8, a knowledge base on
+payroll data refuses the total pay for Research staff over 10 years, a group of one, but answers 413,000 for Research
+and 323,000 for Research with 10 years or less, and the difference, 90,000, is one person's pay.
+
+```{figure} ../_static/figures/bk_mediation_inference.*
+:name: fig-bk-mediation-inference
 :alt: Four panels. Top left, steps 1 and 2, a signed-in user's agent session was checked at sign-in, the agent calls get_salary for employee 42 on an HR tool, a session check alone returns the salary, and a check on each call with the user's identity denies it. Top right, step 3, a check finds the user may refund, the role is revoked at 10:05, and the refund runs at 10:20; step 4, two agents read seat 12C as free and the second booking overwrites the first, fixed by a conditional write. Bottom left, steps 5 and 6, a refund records request r-81 as its intent, writes a commit flag, then applies the refund once and marks r-81 done, so a retry after a timeout pays 50 dollars once instead of 100. Bottom right, steps 7 and 8, a knowledge base on payroll data refuses the total pay for Research over 10 years, one row, but answers 413,000 for Research and 323,000 for Research with 10 years or less, and the difference of 90,000 is one person's pay
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.46: Checks that hold in a Bedrock application: tool calls, stale plans, retried actions, and inference
 ```
 
 #### Mediate every tool call, at the moment it runs
@@ -3661,11 +3686,23 @@ ask for, and any feature that matches a person against stored embeddings. Bedroc
 as passwords, since anyone who holds a bearer key is its owner as far as Bedrock can tell, as the SigV4 section of this
 module explains.
 
-```{image} ../_static/figures/bk_login_proves.*
+{ref}`Figure 2.47 <fig-bk-login-proves>` has four panels. Top left, step 1, a user types yes into text that
+the model wrote; step 2 replaces it with a dialog that your application builds from the returnControl fields; and step
+3 sets requireConfirmation to ENABLED. Top right, step 4, a user sends a TOTP code to a phishing proxy, which relays the
+same code to the Cognito sign-in within 30 seconds, and the code is accepted. Bottom left, step 5, a passkey on a
+phishing page signs over the phishing origin and the Cognito user pool rejects it, while in step 6 the same passkey on
+your application is accepted. Bottom right, steps 7 and 8, with a false match rate of 0.01 percent per comparison, the
+chance of at least one false match is 0.01 percent for 1 enrolled customer, 1 percent for 100, 63.21 percent for 10,000,
+and 100 percent for 1,000,000.
+
+```{figure} ../_static/figures/bk_login_proves.*
+:name: fig-bk-login-proves
 :alt: Four panels. Top left, step 1, a user types yes into text that the model wrote; step 2, replace it with a dialog that your application builds from the returnControl fields; step 3, set requireConfirmation to ENABLED. Top right, step 4, a user sends a TOTP code to a phishing proxy, which relays the same code to Cognito sign-in within 30 seconds, and the code is accepted. Bottom left, step 5, a passkey on a phishing page signs over the phishing origin and the Cognito user pool rejects it; step 6, the same passkey on your app is accepted. Bottom right, steps 7 and 8, with a false match rate of 0.01 percent per comparison, the chance of at least one false match is 0.01 percent for 1 customer, 1 percent for 100, 63.21 percent for 10,000, and 100 percent for 1,000,000
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.47: What a login proves in a Bedrock application: approvals, one-time codes, passkeys, and 1:n matching
 ```
 
 #### Sign people in with passkeys, not codes they can be tricked into relaying
@@ -3725,11 +3762,21 @@ published test vectors
 ([Inside AES and DES](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-aes-and-des-rounds-s-boxes-and-key-schedules)).
 This section shows where that cipher runs in a Bedrock application and how to see it.
 
-```{image} ../_static/figures/bk_aes_des.*
+{ref}`Figure 2.48 <fig-bk-aes-des>` has two parts. The top part runs AES-128 round 1 on the example of FIPS 197
+Appendix C.1 as five 4 by 4 byte states: step 1 is SubBytes, step 2 ShiftRows, step 3 MixColumns, and step 4
+AddRoundKey, and step 5 notes the 10, 12, or 14 rounds and the key schedule. The bottom part shows where AES runs in a
+Bedrock call. Step 6, your application reaches bedrock-runtime over TLS 1.3, for example with TLS_AES_128_GCM_SHA256.
+Step 7, CloudTrail tlsDetails records the TLS version and cipher suite of each call. Step 8, AES-GCM also protects keys
+and data in the KMS hardware security modules and in the AWS Encryption SDK, which applies HKDF before AES-GCM.
+
+```{figure} ../_static/figures/bk_aes_des.*
+:name: fig-bk-aes-des
 :alt: Top, AES-128 round 1 on FIPS 197 Appendix C.1, shown as five 4 by 4 byte states, with steps 1 to 4 for SubBytes, ShiftRows, MixColumns, and AddRoundKey, and step 5 noting 10, 12, or 14 rounds and the key schedule. Bottom, where AES runs in a Bedrock call. Step 6, your application reaches bedrock-runtime over TLS 1.3, for example with TLS_AES_128_GCM_SHA256. Step 7, CloudTrail tlsDetails records the TLS version and cipher suite for each call. Step 8, AES-GCM also protects keys and data in the KMS hardware security modules and in the AWS Encryption SDK, which applies HKDF before AES-GCM
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.48: AES in a Bedrock application: one round on the FIPS 197 example, and where AES runs in each call
 ```
 
 #### The cipher suite of each call
@@ -3810,11 +3857,23 @@ encodings, and the fault attack on CRT signing
 ([Inside RSA](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-rsa-key-generation-crt-decryption-oaep-pss-and-faults)).
 This section maps those pieces to the KMS options and dates you will choose between.
 
-```{image} ../_static/figures/bk_rsa_inside.*
+{ref}`Figure 2.49 <fig-bk-rsa-inside>` has four panels. Step 1 is a KMS key spec, RSA_2048, RSA_3072, or
+RSA_4096, with n equal to pq, e usually 65537, and d the inverse of e modulo lcm(p - 1, q - 1). Step 2 is CRT
+decryption, which reduces the ciphertext modulo p and modulo q and recombines the halves, while the private key never
+leaves KMS unencrypted. Step 3 is RSAES_OAEP_SHA_256, which masks a data block and a 32-byte seed with MGF1, with an
+empty label and at most 190 bytes per call for RSA_2048. Step 4 is RSASSA_PSS_SHA_256, which hashes the message with a
+256-bit salt and masks it with MGF1; KMS prefers PSS and keeps PKCS #1 v1.5 signatures for compatibility. Steps 5 and
+6 give the dates: NIST IR 8547, final in October 2026, deprecates RSA after 2030 and disallows it after 2035 at every
+key size, and KMS also offers the ML-DSA key specs ML_DSA_44, ML_DSA_65, and ML_DSA_87.
+
+```{figure} ../_static/figures/bk_rsa_inside.*
+:name: fig-bk-rsa-inside
 :alt: Four panels. Step 1, a KMS key spec RSA_2048, RSA_3072, or RSA_4096, with n equal to pq, e usually 65537, and d the inverse of e modulo lcm(p minus 1, q minus 1). Step 2, CRT decryption reduces the ciphertext modulo p and modulo q and recombines the halves, and the private key never leaves KMS unencrypted. Step 3, RSAES_OAEP_SHA_256 masks a data block and a 32-byte seed with MGF1, with an empty label and at most 190 bytes per call for RSA_2048. Step 4, RSASSA_PSS_SHA_256 hashes the message with a salt and masks it with MGF1, with a 256-bit salt; KMS prefers PSS and keeps PKCS #1 v1.5 signatures for compatibility. Steps 5 and 6, NIST IR 8547 final in October 2026 deprecates RSA after 2030 and disallows it after 2035 at every key size, and KMS also offers the ML-DSA key specs ML_DSA_44, ML_DSA_65, and ML_DSA_87
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.49: RSA keys in AWS KMS for a Bedrock application: CRT, OAEP and PSS inside, and the retirement dates
 ```
 
 #### Choosing a key spec and an algorithm
@@ -3901,11 +3960,23 @@ block, not the key, retired the cipher
 ([Inside Triple DES](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-triple-des-ede-keying-options-and-meet-in-the-middle)).
 This section shows where that knowledge matters around Bedrock.
 
-```{image} ../_static/figures/bk_tdes_inside.*
+{ref}`Figure 2.50 <fig-bk-tdes-inside>` has four panels. Steps 1 and 2 pass a 64-bit block through E with
+K1, D with K2, and E with K3, and list the three keying options: three independent keys, rated 112 bits; K3 equal to
+K1, rated 80 bits or less; and one key, which is single DES. Step 3 shows why: with one key the first encryption and
+the middle decryption cancel, so EDE equals single DES, while three encryptions in a row are nonstandard. Steps 4 and
+5 are meet-in-the-middle, which matches encryptions from the plaintext side with decryptions from the ciphertext side,
+about 2^57 work for double DES and 2^112 for three-key EDE. Steps 6 and 7 show where Triple DES still runs: AWS Payment
+Cryptography offers TDES_2KEY and TDES_3KEY keys next to AES keys because card payment systems still use it, AWS KMS
+offers no Triple DES key spec, Bedrock calls use TLS 1.2 or later, and new keys should use AES.
+
+```{figure} ../_static/figures/bk_tdes_inside.*
+:name: fig-bk-tdes-inside
 :alt: Four panels. Steps 1 and 2, a 64-bit block passes through E with K1, D with K2, and E with K3, and the three keying options are three independent keys rated 112 bits, K3 equal to K1 rated 80 bits or less, and one key that is single DES. Step 3, with one key the first encryption and the middle decryption cancel, so EDE equals single DES, while three encryptions in a row are nonstandard. Steps 4 and 5, meet-in-the-middle matches encryptions from the plaintext side with decryptions from the ciphertext side, about 2 to the 57 work for double DES and 2 to the 112 for three-key EDE. Steps 6 and 7, AWS Payment Cryptography offers TDES_2KEY and TDES_3KEY keys next to AES keys because card payment systems still use Triple DES, AWS KMS offers no Triple DES key spec, Bedrock calls use TLS 1.2 or later, and new keys should use AES
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.50: Triple DES next to a Bedrock application: how EDE works, why it rates 112 bits, and where it still runs
 ```
 
 #### Where Triple DES still runs
@@ -3980,11 +4051,23 @@ pseudorandom permutation (PRP) such as AES is not yet an encryption scheme
 ([Keyed or Not, Invertible or Not](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#keyed-or-not-invertible-or-not-hashes-prfs-prps-encryption-schemes-and-encodings)).
 This section maps each kind to the place it appears around a Bedrock call.
 
-```{image} ../_static/figures/bk_keyed_map.*
+{ref}`Figure 2.51 <fig-bk-keyed-map>` is a two by two map, with rows for no key and a secret key and columns for
+can be inverted and not inverted. Step 1, encoding, which anyone inverts, holds the Base64 image bytes in Converse, the
+SigV4 canonical request, and the hex signature. Step 2, a hash, which no one inverts, holds the SHA-256 of the request
+body and of the canonical request inside every SigV4 signature. Step 3, a PRP or block cipher, which the key inverts,
+holds AES inside the KMS hardware security modules and inside TLS. Step 4, a PRF, keyed and never run backward, holds
+the four HMAC-SHA256 steps of SigV4 and HKDF in the AWS Encryption SDK. Step 5, an encryption scheme built from a PRP
+or PRF with a mode, a nonce, and a tag, holds the TLS suites on every call and AES-256-GCM for KMS keys and the
+Encryption SDK. Step 6, a trapdoor permutation, holds RSA KMS keys with OAEP and PSS.
+
+```{figure} ../_static/figures/bk_keyed_map.*
+:name: fig-bk-keyed-map
 :alt: A two by two map with rows no key and secret key and columns can be inverted and not inverted. Step 1, encoding, which anyone inverts, holds Converse image bytes in Base64, the SigV4 canonical request, and the hex signature. Step 2, hash, which no one inverts, holds the SHA-256 of the request body and of the canonical request inside every SigV4 signature. Step 3, PRP or block cipher, which the key inverts, holds AES inside the KMS hardware security modules and inside TLS. Step 4, PRF, keyed and never run backward, holds the four HMAC-SHA256 steps of SigV4 and HKDF in the AWS Encryption SDK. Step 5, an encryption scheme built from a PRP or PRF with a mode, a nonce, and a tag, holds the TLS suites on every call and AES-256-GCM for KMS keys and the Encryption SDK. Step 6, a trapdoor permutation, holds RSA KMS keys with OAEP and PSS
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.51: Where each kind of primitive appears around one Bedrock call
 ```
 
 #### Where each one appears
@@ -4008,11 +4091,22 @@ uses it alone. TLS wraps it in a scheme such as AES-GCM, and KMS encrypts with A
 the AES section explains. RSA KMS keys, the trapdoor permutations of the RSA section, add OAEP or PSS before the RSA
 step.
 
-```{image} ../_static/figures/bk_keyed_tests.*
+{ref}`Figure 2.52 <fig-bk-keyed-tests>` has four panels. Step 1 is the PRF game against plain SHA-256: the
+adversary computes SHA-256 of its query itself and wins every time, an advantage of 1.00, against 0.00 for HMAC-SHA256
+with a secret key. Step 2 encrypts four equal plaintext blocks: they stay equal under AES alone in ECB mode but become
+four different blocks under AES-GCM with a fresh nonce. Step 3 turns password=hunter2 into cGFzc3dvcmQ9aHVudGVyMg== in
+Base64 and back with no key, and Converse image bytes travel as Base64 that only TLS hides. Steps 4 and 5 show two
+field lists that concatenate to the same bytes and so share one HMAC tag, which SigV4 avoids by signing one canonical
+encoding of each request.
+
+```{figure} ../_static/figures/bk_keyed_tests.*
+:name: fig-bk-keyed-tests
 :alt: Four panels. Step 1, the PRF game against plain SHA-256, where the adversary computes SHA-256 of its query itself and wins every time, advantage 1.00, against 0.00 for HMAC-SHA256 with a secret key. Step 2, four equal plaintext blocks stay equal under AES alone in ECB mode but become four different blocks under AES-GCM with a fresh nonce. Step 3, password=hunter2 becomes cGFzc3dvcmQ9aHVudGVyMg== in Base64 and back with no key, and Converse image bytes travel as Base64 that only TLS hides. Steps 4 and 5, two field lists that concatenate to the same bytes share one HMAC tag, and SigV4 avoids this by signing one canonical encoding of each request
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.52: Four tests behind a Bedrock call: the PRF game, repeated blocks, Base64 bodies, and SigV4&#x27;s canonical form
 ```
 
 #### Proving that an agent's tool call was not changed
