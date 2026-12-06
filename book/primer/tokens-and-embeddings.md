@@ -141,8 +141,8 @@ clustering, deduplication, and RAG.
 ### Measuring similarity: cosine similarity
 
 The standard comparison is **cosine similarity**, the cosine of the angle between
-two vectors. It ranges from -1 (opposite) through 0 (unrelated) to 1 (identical
-direction). It looks at *direction*, not length, so it is robust to differences in
+two vectors. It ranges from -1 (opposite) through 0 (orthogonal, with no shared
+direction) to 1 (identical direction); the next section explains why a 0 does not by itself mean unrelated. It looks at *direction*, not length, so it is robust to differences in
 magnitude.
 
 ```{math}
@@ -170,6 +170,138 @@ print("apple~banana:", round(cosine(vecs["apple"], vecs["banana"]), 3))  # high
 
 The royalty words cluster together and the fruits cluster together, even though no
 two vectors are identical, that clustering *is* the semantic information.
+
+### What a cosine similarity of 0 means
+
+A cosine similarity of 0 means the two vectors are **orthogonal**: they meet at 90 degrees, and their dot product is 0.
+The score measures direction only, because the formula divides by both lengths, so a vector and three times itself
+still score 1. A 0 is not the opposite of a match, which is -1, and on its own it does not prove that two texts are
+unrelated in meaning.
+
+What a 0 looks like depends on the vectors. Word-count vectors are never negative, so two texts with no word in common
+score exactly 0 and every score lies between 0 and 1. Learned embeddings rarely produce an exact 0. Random directions
+in 1,024 dimensions, the default size of Amazon Titan Text Embeddings V2, are nearly orthogonal, with cosines
+clustered around 0 and a spread of about 0.03. Trained models, however, often place their vectors in a narrow cone,
+so that unrelated texts still score well above 0. Ethayarajh measured this anisotropy in ELMo, BERT, and GPT-2
+{cite}`ethayarajh2019contextual`, and Steck, Ekanadham, and Kallus showed that for some trained embeddings the cosine
+can be arbitrary, set by choices that the training objective leaves open {cite}`steck2024cosine`. A threshold is
+therefore a property of one embedding model. Measure it on that model's scores for pairs you know are unrelated, and
+measure it again whenever you change the model or its dimensions.
+
+Three details matter when you build on Bedrock. First, Titan Text Embeddings V2 accepts `"dimensions"` of 256, 512, or
+1,024 and a `"normalize"` flag in the request body; with `"normalize": true` it returns unit vectors, so the dot
+product equals the cosine {cite}`aws2026titanembeddings`. Second, stores report scores in their own conventions.
+OpenSearch, the vector store that a knowledge base can create for you, computes the `cosinesimil` distance
+$1 - \cos\theta$ and reports the score $(1 + \cos\theta)/2$, so an orthogonal pair shows up as 0.5, not 0, and it
+rejects a zero vector as a query {cite}`opensearch2026knnspaces`. Amazon S3 Vectors fixes the distance metric, cosine
+or Euclidean, when you create the index, and it cannot be changed afterward {cite}`aws2026s3vectorindexes`. Third, a
+zero vector has no direction, so its cosine is undefined; in NumPy it comes back as not a number (NaN), and a check
+such as `if score > 0.8: block()` lets it through, because every comparison with NaN is false. Write such checks so
+that an undefined score blocks or flags the input.
+
+{ref}`Figure P.6 <fig-bk-cosine-zero>` gathers these points. Step 1 is the angle: A and B at 90 degrees score 0, A and 3A
+score 1, and A and -A score -1. Step 2 is word counts: two texts with no shared word have a dot product of 0 and score
+exactly 0. Step 3 compares unrelated pairs: random directions in 1,024 dimensions cluster tightly around 0, while
+vectors that share a cone, drawn here as an illustration, cluster near 0.6. Step 4 lists the edge cases and
+conventions: a zero vector makes the score undefined, OpenSearch shows a cosine of 0 as 0.5, Titan Text Embeddings V2
+with normalization returns unit vectors, and cosine distance can break the triangle inequality while the angle cannot.
+Step 5 states the rule: a 0 means orthogonal in this vector space, not unrelated in meaning and not opposite.
+
+```{figure} ../_static/figures/bk_cosine_zero.*
+:name: fig-bk-cosine-zero
+:alt: Four panels and a rule. Step 1, vectors A and B at 90 degrees have a dot product of 0 and a cosine of 0, A and 3A have a cosine of 1, and A and -A have a cosine of -1. Step 2, the word counts of reset your password now and invoice attached for march share no word, so the cosine is exactly 0. Step 3, the cosines of unrelated pairs cluster around 0 for random 1,024-dimensional vectors and near 0.6 for illustrative vectors that share a cone. Step 4, a zero vector makes the score undefined, OpenSearch reports a cosine of 0 as a score of 0.5, and Titan Text Embeddings V2 with normalize set to true returns unit vectors, so the dot product equals the cosine. Step 5, a 0 means orthogonal in this vector space, not unrelated in meaning and not opposite.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure P.6: What a cosine similarity of 0 means when you search embeddings on Amazon Bedrock
+```
+
+The snippet below runs without an AWS account. It stands in for Titan vectors with synthetic unit vectors that share a
+direction, as real models often do, calibrates a threshold on unrelated pairs, converts a cosine of 0 to the OpenSearch
+score, and shows a guard that fails closed on a zero vector. To use real vectors, request them from Titan Text
+Embeddings V2 with `"normalize": true` and replace `fake_embed`.
+
+```python
+import numpy as np
+
+def cosine(a, b):
+    """Cosine similarity, or None when either vector has no direction."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    na, nb = np.linalg.norm(a), np.linalg.norm(b)
+    if na == 0 or nb == 0:
+        return None                     # undefined; never let it reach a comparison
+    return float(a @ b / (na * nb))
+
+def matches_known_attack(vec, attack_vecs, threshold):
+    """Fail closed: an undefined score counts as a match."""
+    for attack in attack_vecs:
+        s = cosine(vec, attack)
+        if s is None or s >= threshold:
+            return True
+    return False
+
+# Synthetic stand-ins for Titan Text Embeddings V2 vectors with normalize set to true:
+# unit length, 1,024 dimensions, and a shared direction, as real models often have.
+rng = np.random.default_rng(0)
+d = 1024
+shared = rng.standard_normal(d)
+
+def unit(v):
+    return v / np.linalg.norm(v)
+
+def fake_embed():
+    return unit(0.04 * shared + rng.standard_normal(d) / np.sqrt(d))
+
+a, b = fake_embed(), fake_embed()
+print("unit vectors, dot equals cosine:", np.isclose(a @ b, cosine(a, b)))
+
+# Scores of unrelated pairs from this "model" sit well above 0, so calibrate on them.
+unrelated = np.array([cosine(fake_embed(), fake_embed()) for _ in range(500)])
+threshold = float(np.percentile(unrelated, 99.5))
+print(f"unrelated pairs: mean {unrelated.mean():.2f}; share above a copied 0.5 threshold: "
+      f"{np.mean(unrelated > 0.5):.0%}; calibrated threshold: {threshold:.2f}")
+
+# A cosine of 0 as OpenSearch cosinesimil reports it: (1 + cos) / 2.
+print("cos 0 shown by OpenSearch as", (1 + 0.0) / 2)
+
+# A zero vector, from an empty or all-unknown input in a bag-of-words encoder, fails closed.
+attacks = [fake_embed()]
+print("zero vector treated as a match:", matches_known_attack(np.zeros(d), attacks, threshold))
+print("fresh unrelated vector treated as a match:", matches_known_attack(fake_embed(), attacks, threshold))
+```
+
+It prints:
+
+```text
+unit vectors, dot equals cosine: True
+unrelated pairs: mean 0.61; share above a copied 0.5 threshold: 100%; calibrated threshold: 0.65
+cos 0 shown by OpenSearch as 0.5
+zero vector treated as a match: True
+fresh unrelated vector treated as a match: False
+```
+
+Every unrelated pair scores above a threshold of 0.5 copied from somewhere else, while the threshold calibrated on this
+model's own unrelated pairs, 0.65, lets a fresh unrelated vector through. The zero vector, which a plain greater-than
+test would have allowed, is treated as a match. The companion textbook tests the same claims with word counts, random
+and anisotropic vectors, and random-hyperplane hashing, and shows why the guard fails open when it is written the
+other way ([What a Cosine Similarity of 0 Means](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#what-a-cosine-similarity-of-0-means)).
+
+#### Check your understanding: a cosine of 0
+
+Try this question before you open the answer. A knowledge base backed by OpenSearch returns a chunk with a
+`cosinesimil` score of 0.5 for your query. What was the cosine similarity between the query and the chunk?
+
+- **A.** 0.5
+- **B.** -0.5
+- **C.** 0, so the vectors are orthogonal
+- **D.** 1, a perfect match
+
+```{admonition} Answer
+:class: dropdown
+**C.** OpenSearch reports $(1 + \cos\theta)/2$ for the `cosinesimil` space, so a score of 0.5 means $\cos\theta = 0$.
+A reads the score as if it were the cosine, B and D invert the conversion, and a 0 means orthogonal, not opposite.
+```
 
 ### Visualizing an embedding space
 
@@ -281,7 +413,7 @@ dedicated **embedding model** can output a single vector for a whole passage tha
 you compare against others. Tokens are about *processing* text; embeddings are
 about *comparing* meaning.
 
-{ref}`Figure P.6 <fig-bk-tokens-embeddings>` draws the two lanes side by side.
+{ref}`Figure P.7 <fig-bk-tokens-embeddings>` draws the two lanes side by side.
 
 In the top lane, Step 1 passes text to a tokenizer, Step 2 splits it into subword tokens, each mapped to
 an integer ID, and Step 3 has a language model read and write those tokens, with the prompt and the reply counted in
@@ -296,7 +428,7 @@ cosine similarity, the ones nearest in meaning.
 :align: center
 :class: anim-fig
 
-Figure P.6: Tokens are for processing text, embeddings are for comparing meaning
+Figure P.7: Tokens are for processing text, embeddings are for comparing meaning
 ```
 
 ## Key takeaways
@@ -309,6 +441,9 @@ The points below are the essentials of tokens and embeddings.
   token count is not word count.
 - An **embedding** is a vector representing meaning; **cosine similarity** measures
   how close two embeddings are.
+- A cosine similarity of **0 means orthogonal**, not opposite (-1) and not necessarily
+  unrelated. Calibrate thresholds on your own model, check how your store reports the
+  score, and make similarity checks fail closed on a zero vector.
 - Embeddings power **semantic search and RAG**: embed documents and queries, then
   retrieve the nearest vectors. Amazon **Titan Embeddings** provides this on
   Bedrock.

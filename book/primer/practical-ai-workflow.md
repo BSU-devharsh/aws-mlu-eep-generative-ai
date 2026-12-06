@@ -33,7 +33,7 @@ emotional intelligence** human.
 
 The steps build on each other. The first three set up a capable assistant with your context and your formulas, the next three make that setup persistent and reusable, and the last one uses AI to improve the setup itself.
 
-{ref}`Figure P.7 <fig-bk-ai-workflow>` lays the seven steps in a row. Steps 1 to 3 set it up: a capable
+{ref}`Figure P.8 <fig-bk-ai-workflow>` lays the seven steps in a row. Steps 1 to 3 set it up: a capable
 assistant, a master prompt with your context, and system prompts with your formulas. Steps 4 to 6 make it persistent:
 project folders that keep context, instructions with your defaults, and a custom assistant that saves a workflow.
 Step 7 improves it: AI refines your setup and feeds back into Steps 2 to 6.
@@ -45,7 +45,7 @@ Step 7 improves it: AI refines your setup and feeds back into Steps 2 to 6.
 :align: center
 :class: anim-fig
 
-Figure P.7: Seven steps that make an assistant do the heavy lifting
+Figure P.8: Seven steps that make an assistant do the heavy lifting
 ```
 
 ### 1. Get a capable assistant

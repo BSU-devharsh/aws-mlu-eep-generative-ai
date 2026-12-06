@@ -34,6 +34,9 @@ The primer's figures introduce the vocabulary and habits the rest of the book re
     Amazon SageMaker AI.
 * - {doc}`primer/tokens-and-embeddings`
   - Tokens for processing text versus embeddings for comparing meaning.
+* - {doc}`primer/tokens-and-embeddings`
+  - What a cosine similarity of 0 means: the angle, word counts, learned embeddings,
+    and how stores report a 0.
 * - {doc}`primer/practical-ai-workflow`
   - The seven steps of the practical AI workflow, with a feedback loop.
 ```
