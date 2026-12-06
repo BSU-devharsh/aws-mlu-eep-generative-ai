@@ -4170,11 +4170,23 @@ because NIST rates each algorithm by its security strength, the number b such th
 cheaper than searching 2^2048 keys. The companion textbook works through why
 ([Security Strength in Bits](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#security-strength-in-bits-why-key-length-is-not-security)).
 
-```{image} ../_static/figures/bk_sec_strength.*
+{ref}`Figure 2.53 <fig-bk-sec-strength>` has three panels. The left panel draws horizontal bars of
+security strength in bits, with dashed lines at 112 and 128. Step 1 is the TDES_3KEY payment key, 168 key bits rated
+112. Step 2 is TLS with AES-128-GCM at 128 and the KMS symmetric key, AES-256-GCM, at 256. Step 3 is the KMS asymmetric
+keys: RSA_2048 at 112, RSA_3072 at 128, ECC_NIST_P256 at 128, and ECC_NIST_P384 at 192. Step 4 is KMS ML_DSA_65 at NIST
+category 3 and CKKS with N equal to 16384 and log2 q up to 438 at 128. NIST SP 800-57 accepts 112 bits through 2030 and
+requires 128 after. The right panel, step 5, explains why key bits and security bits differ, and the bottom panel,
+step 6, adds the quantum view: Shor's algorithm breaks RSA and ECC, Grover's speeds key search only quadratically, and
+lattice schemes are believed to hold.
+
+```{figure} ../_static/figures/bk_sec_strength.*
+:name: fig-bk-sec-strength
 :alt: Three panels. Left, horizontal bars of security strength in bits with dashed lines at 112 and 128. Step 1, TDES_3KEY payment keys with 168 key bits at 112; step 2, TLS AES-128-GCM at 128 and the KMS symmetric key, AES-256-GCM, at 256; step 3, KMS RSA_2048 at 112, RSA_3072 at 128, ECC_NIST_P256 at 128, and ECC_NIST_P384 at 192; step 4, KMS ML_DSA_65 at NIST category 3 and CKKS with N equal to 16384 and log2 q up to 438 at 128. NIST SP 800-57 accepts 112 bits through 2030 and requires 128 after. Right, step 5, why the bits differ. Bottom, step 6, Shor breaks RSA and ECC, Grover speeds key search only quadratically, and lattice schemes are believed to hold
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.53: Security strength of the keys and ciphers around a Bedrock application
 ```
 
 #### Reading the ratings
@@ -4252,11 +4264,23 @@ companion textbook opens the MD5 and SHA-256 compression functions, traces a rea
 digest with the length extension attack
 ([Inside MD5 and SHA-256](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-md5-and-sha-256-rounds-a-real-collision-and-length-extension)).
 
-```{image} ../_static/figures/bk_md5_sha256.*
+{ref}`Figure 2.54 <fig-bk-md5-sha256>` has four panels. Step 1 is the MD5 compression function over four
+32-bit words for 64 steps, broken for collisions since 2004 and never to be used for signatures. Step 2 is the SHA-256
+compression function over eight 32-bit words for 64 rounds, with no practical attack. Steps 3 and 4 show a real
+collision: two 128-byte messages whose chaining values differ after the first block and match after the second, so
+both hash to 79054025255fb1a26e4bc422aef54eb4, with a timeline from 2004 to the Flame malware in 2012. Steps 5 and 6
+say what to use around Bedrock: SigV4 hashes with SHA-256 and signs with HMAC-SHA256; an S3 ETag is an MD5 only for
+single-part uploads with SSE-S3, while S3 checksums also offer SHA-256; and SHA-256 digests of knowledge base and
+fine-tuning files belong in a manifest signed with KMS.
+
+```{figure} ../_static/figures/bk_md5_sha256.*
+:name: fig-bk-md5-sha256
 :alt: Four panels. Step 1, the MD5 compression function over four 32-bit words for 64 steps, broken for collisions since 2004 and never to be used for signatures. Step 2, the SHA-256 compression function over eight 32-bit words for 64 rounds, with no practical attack. Steps 3 and 4, two 128-byte messages whose chaining values differ after the first block and match after the second, so both hash to 79054025255fb1a26e4bc422aef54eb4, with a timeline from 2004 to the Flame malware in 2012. Steps 5 and 6, SigV4 hashes with SHA-256 and signs with HMAC-SHA256, an S3 ETag is an MD5 only for single-part uploads with SSE-S3 while S3 checksums also offer SHA-256, and SHA-256 digests of knowledge base and fine-tuning files belong in a manifest signed with KMS
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.54: MD5 and SHA-256 around a Bedrock application: inside each hash, a real collision, and what to use
 ```
 
 #### Which hash is where
@@ -4329,17 +4353,28 @@ learning. The companion textbook follows one computation through CKKS, from enco
 and bootstrapping, with a toy implementation
 ([Inside CKKS](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-ckks-encode-encrypt-multiply-relinearize-rescale-and-bootstrap)).
 
-```{image} ../_static/figures/bk_ckks_inside.*
+{ref}`Figure 2.55 <fig-bk-ckks-inside>` has four panels. Step 1 encodes numbers as the values of one
+polynomial at the roots of X^N + 1, scaled by DELTA and rounded. Step 2 is Ring-LWE encryption with a small secret key,
+and decryption that returns the message plus a small error. Steps 3 and 4 multiply: the product of two ciphertexts has
+three parts, relinearization folds it back to two, and rescaling divides by DELTA and drops one modulus, from 2^100 to
+2^70 to 2^40. Steps 5 to 7 are a private scoring flow: the client encrypts its features and keeps the secret key, a
+Bedrock agent passes an S3 pointer to the ciphertext to a Lambda tool that computes w . x + b with TenSEAL, and only the
+client decrypts the score, 2.814001 for an exact 2.814.
+
+```{figure} ../_static/figures/bk_ckks_inside.*
+:name: fig-bk-ckks-inside
 :alt: Four panels. Step 1, numbers are encoded as the values of one polynomial at roots of X^N + 1, scaled by DELTA and rounded. Step 2, Ring-LWE encryption with a small secret key and decryption that returns the message plus a small error. Steps 3 and 4, a product of two ciphertexts has three parts, relinearization folds it back to two, and rescaling divides by DELTA and drops one modulus from 2^100 to 2^70 to 2^40. Steps 5 to 7, a private scoring flow in which the client encrypts its features and keeps the secret key, a Bedrock agent passes an S3 pointer to the ciphertext to a Lambda tool that computes w . x + b with TenSEAL, and only the client decrypts the score, 2.814001 for an exact 2.814
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.55: CKKS next to a Bedrock agent: how the scheme works and a private scoring flow
 ```
 
 #### Where CKKS fits, and where it does not
 
 A Bedrock model cannot read ciphertext, so CKKS does not hide a prompt from the model that answers it. What it can do
-is keep a sensitive input away from every component that only needs to compute with it. In the flow in the figure, a
+is keep a sensitive input away from every component that only needs to compute with it. In the flow of steps 5 to 7 in {ref}`Figure 2.55 <fig-bk-ckks-inside>`, a
 client encrypts its features and keeps the secret key. The Bedrock agent never handles the numbers: it passes a
 pointer to the ciphertext in S3 to a Lambda tool, the tool computes a linear score on the ciphertext, and the client
 decrypts the result. The agent can still decide when to call the tool and what to say about the decrypted score once
@@ -4409,11 +4444,24 @@ builds SHA-3 from its standard, FIPS 202, checks every SHA-3 function against Py
 SHA-3 digest cannot be extended
 ([Inside SHA-3](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-sha-3-the-sponge-keccak-f-1600-and-why-length-extension-fails)).
 
-```{image} ../_static/figures/bk_sha3_sponge.*
+{ref}`Figure 2.56 <fig-bk-sha3-sponge>` has three panels. Steps 1 and 2 are the sponge construction over a
+1600-bit state split into a rate r and a capacity c: message blocks P0, P1, and P2 are absorbed into the rate with the
+permutation f after each block, and output blocks Z0 and Z1 are squeezed from the rate, while the capacity is never
+XORed with input and never output; SHA3-256 and SHAKE256 use r = 1088 and c = 512. Step 3 is Keccak-f[1600], 25 lanes
+of 64 bits with the steps theta, rho, pi, chi, and iota, and the number of state bits that differ after rounds 1 to 6
+when one input bit flips: 23, 403, 843, 797, 769, and 800. Step 4 computes, on your side, tr as SHAKE256 of the public
+key to 64 bytes and mu as SHAKE256 of tr, two zero bytes, and the message, also to 64 bytes. Step 5 has KMS Sign, with
+MessageType EXTERNAL_MU and ML_DSA_SHAKE_256, sign the 64-byte mu; RAW messages are limited to 4096 bytes, and the
+result is an ordinary ML-DSA signature that verifies with the public key alone.
+
+```{figure} ../_static/figures/bk_sha3_sponge.*
+:name: fig-bk-sha3-sponge
 :alt: Three panels. Steps 1 and 2, the sponge construction over a 1600-bit state split into a rate r and a capacity c, absorbing message blocks P0, P1, and P2 into the rate with the permutation f after each block and squeezing output blocks Z0 and Z1 from the rate, while the capacity is never XORed with input and never output; SHA3-256 and SHAKE256 use r 1088 and c 512. Step 3, Keccak-f[1600] as 25 lanes of 64 bits with the steps theta, rho, pi, chi, and iota, and the state bits that differ after rounds 1 to 6 when one input bit flips, 23, 403, 843, 797, 769, and 800. Step 4, tr equals SHAKE256 of the public key to 64 bytes, and mu equals SHAKE256 of tr, two zero bytes, and the message to 64 bytes, computed on your side. Step 5, KMS Sign with MessageType EXTERNAL_MU and ML_DSA_SHAKE_256 signs the 64-byte mu, RAW messages are limited to 4096 bytes, and the result is an ordinary ML-DSA signature that verifies with the public key alone
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.56: SHA-3 around a Bedrock application: the sponge, Keccak-f[1600], and SHAKE256 in KMS ML-DSA signing
 ```
 
 #### What the sponge changes
@@ -4500,11 +4548,23 @@ companion textbook builds the curve arithmetic, ECDH, and ECDSA by hand, checks 
 private key from two signatures that reused one nonce
 ([Inside elliptic curves](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-elliptic-curves-point-arithmetic-ecdh-ecdsa-and-the-reused-nonce)).
 
-```{image} ../_static/figures/bk_ecc_inside.*
+{ref}`Figure 2.57 <fig-bk-ecc-inside>` has four panels. Step 1 plots the 13 points of a toy curve over F_11,
+marks the multiples of P = (0,5), and gives the chord-and-tangent formulas. Steps 2 and 3 compute Q = dG by
+double-and-add, with 254 doublings and 131 additions for a 255-bit d, and run ECDH, in which Alice and Bob exchange dA G
+and dB G and both compute dA dB G after checking the received point. Step 4 is ECDSA signing, with r from kG and s
+equal to k inverse times (z + r d), and its verification. Steps 5 and 6 are the KMS keys: signing keys ECC_NIST_P256
+with ECDSA_SHA_256, ECC_SECG_P256K1, and ECC_NIST_EDWARDS25519, with signing inside KMS so the code never handles the
+nonce, and key agreement with a KEY_AGREEMENT key and DeriveSharedSecret, whose raw secret goes through HKDF-SHA256 to
+an AES-256-GCM key shared with a partner.
+
+```{figure} ../_static/figures/bk_ecc_inside.*
+:name: fig-bk-ecc-inside
 :alt: Four panels. Step 1, the 13 points of a toy curve over F_11 with the multiples of P equal to (0,5) marked, and the chord-and-tangent formulas. Steps 2 and 3, double-and-add computes Q equals d G with 254 doublings and 131 additions for a 255-bit d, and in ECDH Alice and Bob exchange dA G and dB G and both compute dA dB G after checking the received point. Step 4, ECDSA signing with r from k G and s equal to k inverse times z plus r d, and verification. Steps 5 and 6, KMS signing keys ECC_NIST_P256 with ECDSA_SHA_256, ECC_SECG_P256K1, and ECC_NIST_EDWARDS25519, with signing inside KMS so the code never handles the nonce, and key agreement with a KEY_AGREEMENT key and DeriveSharedSecret, whose raw secret goes through HKDF-SHA256 to an AES-256-GCM key shared with a partner
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.57: Elliptic curves around a Bedrock application: the group law, ECDH, ECDSA, and ECC keys in KMS
 ```
 
 #### Signing with ECC keys in KMS
@@ -4589,11 +4649,25 @@ FIPS 140-3 levels, with a local stand-in that refuses a swapped row
 ([Inside Envelope Encryption](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-envelope-encryption-data-keys-encryption-context-the-kms-key-hierarchy-and-hsms)).
 This section applies it to the transcripts of a multi-tenant chat application.
 
-```{image} ../_static/figures/bk_envelope_inside.*
+{ref}`Figure 2.58 <fig-bk-envelope-inside>` has four panels. Steps 1 to 4 encrypt a record: the
+application calls GenerateDataKey with a key and an encryption context, receives a plaintext data key and a wrapped
+copy from a KMS hardware security module, encrypts the record locally with AES-256-GCM using the context as additional
+authenticated data, and stores the wrapped key, IV, ciphertext, and context while dropping the plaintext key. Steps 5
+and 6 decrypt: Decrypt with the wrapped key and the context returns the key only if the context matches and the key
+policy allows it, so a row moved to another tenant fails, and CloudTrail logs the context in plain text. Step 7 is the
+key hierarchy inside KMS, from a domain key held only in HSM memory to HSM backing keys and a key derived for each
+request. Step 8 places envelopes around a Bedrock application: one data key per chat session with a context of tenant,
+session, and purpose, one KMS key per tenant for crypto-shredding, the risk that data key caching adds, and the shared
+request quota.
+
+```{figure} ../_static/figures/bk_envelope_inside.*
+:name: fig-bk-envelope-inside
 :alt: Four panels. Steps 1 to 4, an application calls GenerateDataKey with a key and an encryption context, receives a plaintext data key and a wrapped copy from a KMS hardware security module, encrypts the record locally with AES-256-GCM using the context as additional authenticated data, and stores the wrapped key, IV, ciphertext, and context while dropping the plaintext key. Steps 5 and 6, Decrypt with the wrapped key and the context returns the key only if the context matches and the key policy allows it, so a row moved to another tenant fails, and CloudTrail logs the context in plain text. Step 7, the key hierarchy inside KMS, from a domain key held only in HSM memory to HSM backing keys and a key derived for each request. Step 8, envelopes around a Bedrock application, with one data key per chat session and a context of tenant, session, and purpose, one KMS key per tenant for crypto-shredding, the risk that data key caching adds, and the shared request quota
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.58: Envelope encryption around Bedrock: data keys, encryption context, and the HSMs behind KMS
 ```
 
 #### One data key per transcript, bound to its context
@@ -4718,11 +4792,23 @@ measures ML-KEM, and explains the hybrid key exchange that TLS 1.3 now uses
 A Bedrock application meets the pattern in three places: envelope encryption with KMS data keys, which is its
 symmetric cousin, ML-KEM keys in KMS, and the TLS connections the application opens to AWS.
 
-```{image} ../_static/figures/bk_kem_dem.*
+{ref}`Figure 2.59 <fig-bk-kem-dem>` has four panels. Steps 1 and 2 are the pattern: a sender runs KEM.Encap on
+the recipient's public key to get a key K and an encapsulation enc, a DEM encrypts the data under K, and the receiver
+runs KEM.Decap to recover K and open the ciphertext. Step 3 is the HPKE base mode key schedule, from an X25519 value to
+an AES-128-GCM key and nonce, with every label starting HPKE-v1. Step 4 gives the ML-KEM-768 sizes, 1,184, 1,088, and
+32 bytes, and its implicit rejection of a tampered ciphertext. Step 5 is a KMS ML_KEM_768 key with key usage
+ENCAPSULATE_DECAPSULATE: Encapsulate returns a 32-byte secret and its 1,088-byte ciphertext, Decapsulate recovers it,
+and HKDF-SHA256 and AES-256-GCM form the DEM, so the GCM tag catches a wrong ciphertext. Step 6 is calls to KMS over
+hybrid ML-KEM TLS, which CloudTrail records as X25519MLKEM768 in tlsDetails.keyExchange.
+
+```{figure} ../_static/figures/bk_kem_dem.*
+:name: fig-bk-kem-dem
 :alt: Four panels. Steps 1 and 2, a sender runs KEM.Encap on the recipient's public key to get a key K and an encapsulation enc, a DEM encrypts the data under K, and the receiver runs KEM.Decap to recover K and open the ciphertext. Step 3, the HPKE base mode key schedule from an X25519 value to an AES-128-GCM key and nonce, with every label starting HPKE-v1. Step 4, ML-KEM-768 sizes, 1,184, 1,088, and 32 bytes, and implicit rejection of a tampered ciphertext. Step 5, a KMS ML_KEM_768 key with key usage ENCAPSULATE_DECAPSULATE, where Encapsulate returns a 32-byte secret and its 1,088-byte ciphertext, Decapsulate recovers it, and HKDF-SHA256 and AES-256-GCM form the DEM, so the GCM tag catches a wrong ciphertext. Step 6, calls to KMS over hybrid ML-KEM TLS, which CloudTrail records as X25519MLKEM768 in tlsDetails.keyExchange
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.59: KEM/DEM around a Bedrock application: HPKE, ML-KEM keys in KMS, and post-quantum TLS
 ```
 
 #### ML-KEM keys in KMS
@@ -4812,11 +4898,23 @@ A Bedrock application adds parts that no package manager installs: a foundation 
 weights you never receive, the documents behind a knowledge base, and the guardrail and prompt versions it pins. An
 AI bill of materials (AIBOM) records those next to the code.
 
-```{image} ../_static/figures/bk_bom_inside.*
+{ref}`Figure 2.60 <fig-bk-bom-inside>` has four panels. Steps 1 to 3 are the parts of a CycloneDX 1.7
+document: metadata, a library component, a machine learning model with a model card, a dataset, the dependency graph,
+and a VEX statement that marks a jinja2 vulnerability as not affected. Step 4 is the SPDX 3.0.1 graph, where an AI
+package is trainedOn a dataset package and both declare a license. Step 5 lists the 17 data fields of the 2026 SBOM
+minimum elements. Step 6 shows what the AIBOM of a Bedrock application lists: the provider, model ID, and lifecycle
+status from GetFoundationModel, a hash manifest of the knowledge base files, the pinned guardrail and prompt versions,
+and the Amazon Inspector SBOM of the Lambda tools in CycloneDX 1.4 or SPDX 2.3, with a LEGACY status flagged as a dated
+migration task.
+
+```{figure} ../_static/figures/bk_bom_inside.*
+:name: fig-bk-bom-inside
 :alt: Four panels. Steps 1 to 3, the parts of a CycloneDX 1.7 document, with metadata, a library component, a machine-learning model with a model card, a dataset, the dependency graph, and a VEX statement that marks a jinja2 vulnerability not affected. Step 4, the SPDX 3.0.1 graph, where an AI package is trainedOn a dataset package and both declare a license. Step 5, the 17 data fields of the 2026 SBOM minimum elements. Step 6, what the AIBOM of a Bedrock application lists, the provider, model ID, and lifecycle status from GetFoundationModel, a hash manifest of the knowledge base files, the pinned guardrail and prompt versions, and the Amazon Inspector SBOM of the Lambda tools in CycloneDX 1.4 or SPDX 2.3, with a LEGACY status flagged as a dated migration task
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 2.60: An AI bill of materials for a Bedrock application: CycloneDX, SPDX 3, and the 2026 minimum elements
 ```
 
 #### What the AIBOM can say about a hosted model
