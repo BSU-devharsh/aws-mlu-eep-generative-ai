@@ -48,11 +48,12 @@ better at interacting with people to solve real problems.
 
 ### Data modalities
 
-This course focuses mainly on two modalities, and it is worth understanding why.
+This course focuses mainly on two modalities, and it is worth understanding why. {ref}`Table 1.12 <tbl-1-modalities>` gives the reasons for each.
 
-```{list-table}
+```{list-table} Table 1.12: Image and text as data modalities
 :header-rows: 1
 :widths: 18 82
+:name: tbl-1-modalities
 
 * - Modality
   - Why it matters
@@ -88,13 +89,21 @@ internal representation, embeddings, that the language model already knows how t
 work with. This is the same embedding idea introduced with Titan Embeddings in
 Chapter 1, now applied across modalities.
 
-The figure below traces each kind of input through its encoder and adapter into the language model.
+{ref}`Figure 1.13 <fig-bk-mllm>` traces each kind of input through its encoder and adapter into the language model.
 
-```{image} ../_static/figures/bk_mllm.*
+Step 1 is the inputs, an image, a video, and an audio clip, each with its own encoder. Step 2 is an adapter
+for each, which maps the encoder's output into the language model's embedding space. Step 3 is the text prompt, split
+into tokens. Step 4 is the language model, which attends over the shared embeddings. Step 5 is the text answer, which
+describes, reads, or reasons about the input.
+
+```{figure} ../_static/figures/bk_mllm.*
+:name: fig-bk-mllm
 :alt: Image, video, and audio inputs each pass through their own encoder and an adapter into a central language model, which also receives the tokenized text prompt and produces a text answer
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 1.13: A multimodal LLM keeps a language model at its core and adds encoders for other inputs
 ```
 
 ## Prompting multimodal LLMs
@@ -106,11 +115,12 @@ considerations for images.
 positive, well-structured instructions.
 
 **Image prompts** add format and quality constraints that you must respect or the
-model will reject or misread the input:
+model will reject or misread the input; {ref}`Table 1.13 <tbl-1-image-prompts>` lists them with guidance for each.
 
-```{list-table}
+```{list-table} Table 1.13: Format and quality considerations for image prompts
 :header-rows: 1
 :widths: 28 72
+:name: tbl-1-image-prompts
 
 * - Consideration
   - Guidance

@@ -8,11 +8,12 @@ modalities. Throughout, you will see how these capabilities are delivered as a
 managed service through Amazon Bedrock.
 
 The module is organized as a continuous arc. We start broad, with the idea of a
-model that can generate new content, and progressively sharpen the picture:
+model that can generate new content, and progressively sharpen the picture, as {ref}`Table 1.1 <tbl-1-chapters>` shows chapter by chapter.
 
-```{list-table}
+```{list-table} Table 1.1: The chapters of Module 1
 :header-rows: 1
 :widths: 8 40 52
+:name: tbl-1-chapters
 
 * - No.
   - Chapter

@@ -103,11 +103,12 @@ To understand the next two techniques, it helps to know how a model turns
 probabilities into words. Decoder-only models generate text one word at a time.
 At each step the model computes **logits**, scores assigned to every token in its
 vocabulary, forming a probability distribution. **Decoding** is the process of
-turning those logits into actual text. There are two broad styles:
+turning those logits into actual text. There are two broad styles, compared in {ref}`Table 1.11 <tbl-1-decoding>`.
 
-```{list-table}
+```{list-table} Table 1.11: Greedy versus stochastic decoding
 :header-rows: 1
 :widths: 50 50
+:name: tbl-1-decoding
 
 * - Greedy decoding
   - Stochastic decoding
@@ -193,13 +194,23 @@ ToT also requires **more resources** than sampling methods, though the
 flexibility of how you build the tree lets you tune the cost-performance
 trade-off.
 
-The figure below runs all three techniques on the age question from the lab, so you can compare how much work each one does and where each one catches a mistake.
+{ref}`Figure 1.12 <fig-bk-reasoning-strategies>` runs all three techniques on the age question from the lab, so you can compare how much work each one does and where each one catches a mistake.
 
-```{image} ../_static/figures/bk_reasoning_strategies.*
+The question is: when I was 16, my sister was half my age; I am 42 now; how old is she? Step 1 is
+chain-of-thought, one line of reasoning: she was 8, so the gap is 8 years, and 42 minus 8 is 34. Step 2 is
+self-consistency, which samples three paths: two reason from the 8-year gap to 34, and one takes half of 42 and
+answers 21. Step 3 takes the majority vote, 34. Step 4 is tree-of-thought, which rates candidate first thoughts: 8
+years apart is rated sure, ages double is rated maybe, and half of 42 is rated no. Step 5 expands the best thought,
+backtracks when a branch fails its check, prunes the rest, and answers 34.
+
+```{figure} ../_static/figures/bk_reasoning_strategies.*
+:name: fig-bk-reasoning-strategies
 :alt: Three panels on one age question, chain-of-thought reasoning in a single line to 34, self-consistency sampling three paths that answer 34, 34, and 21 and voting for 34, and tree-of-thought rating candidate thoughts, pruning a wrong one, backtracking from a failed branch, and answering 34
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 1.12: Chain-of-thought, self-consistency, and tree-of-thought on the same question
 ```
 
 ## A note on safety

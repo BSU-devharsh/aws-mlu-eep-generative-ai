@@ -37,11 +37,12 @@ It helps to think of a prompt as having up to four parts. Consider this example:
 > few suggestions for faster production and delivery of our ordered products...
 > Looking forward to hearing from you.
 
-The parts are:
+{ref}`Table 1.7 <tbl-1-prompt-components>` names the parts and the role each plays in the prompt above.
 
-```{list-table}
+```{list-table} Table 1.7: The components of the example prompt
 :header-rows: 1
 :widths: 22 78
+:name: tbl-1-prompt-components
 
 * - Component
   - Role in the prompt above
@@ -59,13 +60,20 @@ The parts are:
 Not every prompt needs all four, but naming them gives you a checklist. When an
 answer disappoints, it is usually because one component is missing or ambiguous.
 
-The figure below labels the four parts of the example prompt and adds the inference parameters that the next section describes.
+{ref}`Figure 1.8 <fig-bk-prompt-anatomy>` labels the four parts of the example prompt and adds the inference parameters that the next section describes.
 
-```{image} ../_static/figures/bk_prompt_anatomy.*
+Steps 1 to 4 are the parts: the context, the instruction, the input, and the output format. Step 5 is the
+LLM, with the inference parameters that shape its reply: temperature, top-p, and maximum tokens. Step 6 is the
+response, a bulleted summary of the email.
+
+```{figure} ../_static/figures/bk_prompt_anatomy.*
+:name: fig-bk-prompt-anatomy
 :alt: A prompt built from four labeled parts, context, instruction, input, and output format, flows into an LLM whose temperature, top-p, and maximum-token settings shape a bulleted response
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 1.8: The parts of a prompt and the knobs that shape the response
 ```
 
 ```{admonition} Definition
@@ -89,11 +97,12 @@ These shape how the model turns its internal probabilities into text. Crucially,
 they do **not** change the model's architecture or weights; they only affect
 generation at inference time. They control properties such as creativity and
 diversity, the confidence of generation, response length, and when generation
-stops.
+stops. {ref}`Table 1.8 <tbl-1-inference-params>` says what each one does.
 
-```{list-table}
+```{list-table} Table 1.8: Inference parameters
 :header-rows: 1
 :widths: 24 76
+:name: tbl-1-inference-params
 
 * - Parameter
   - What it does
@@ -228,12 +237,13 @@ the same distribution, most providers recommend adjusting one of them, not both.
 ### Ranges and defaults
 
 Ranges and defaults differ by provider and model, and the newest reasoning models
-increasingly fix them. The values below come from each provider's documentation
+increasingly fix them. The values in {ref}`Table 1.9 <tbl-1-param-ranges>` come from each provider's documentation
 as of November 2026. Check the model card before you rely on them.
 
-```{list-table}
+```{list-table} Table 1.9: Temperature ranges and defaults by model or API
 :header-rows: 1
 :widths: 26 24 50
+:name: tbl-1-param-ranges
 
 * - Model or API
   - Temperature
@@ -370,19 +380,31 @@ covers that attack and how to control these settings in production.
 People reach for four words when an application does not behave the same way
 twice: *random*, *stochastic*, *aleatoric*, and *intermittent*. In everyday
 speech they blur together, but each one answers a different question and points
-to a different fix. The figure below sets the four side by side, and the table
+to a different fix. {ref}`Figure 1.9 <fig-bk-uncertainty-terms>` sets the four side by side, and {ref}`Table 1.10 <tbl-1-uncertainty-terms>`
 states the question each word answers.
 
-```{image} ../_static/figures/bk_uncertainty_terms.*
+Step 1 is random: an outcome not known in advance, drawn from any distribution, of which the uniform roll of
+one die is only one case; the sum of two dice is not uniform, and next-token sampling draws from a distribution too.
+Step 2 is stochastic, from the Greek stochos, aim: a random process with a model, like arrows that land around the
+aim, or a temperature above 0 that gives a new answer to the same prompt. Step 3 is aleatoric, from the Latin alea,
+dice: noise that more data cannot remove, as with an ambiguous question, while the epistemic part, missing facts,
+shrinks as data grows. Step 4 is intermittent: on and off over time, on a regular schedule or not, as with throttling
+errors that call for retries with backoff and jitter.
+
+```{figure} ../_static/figures/bk_uncertainty_terms.*
+:name: fig-bk-uncertainty-terms
 :alt: Four numbered panels. Random shows a die with a flat histogram beside the peaked histogram of two dice summed. Stochastic shows arrows scattered around a target. Aleatoric shows uncertainty falling as data grows, down to a floor that does not move. Intermittent shows a regular and an irregular on and off signal. Each panel ends with an example from a Bedrock application.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 1.9: Four words for unpredictability in a Bedrock application
 ```
 
-```{list-table}
+```{list-table} Table 1.10: Four words for unpredictability, and the question each answers
 :header-rows: 1
 :widths: 14 26 30 30
+:name: tbl-1-uncertainty-terms
 
 * - Term
   - Question it answers
@@ -635,11 +657,26 @@ an agent's tool call that sends a payment is not, and Module 3's
 
 Retries handle a 429 that comes and goes. When throttling comes back at every peak, the fix is in what you send. HTTP defines 429 Too Many Requests for a client that has sent too many requests in a given amount of time, with an optional `Retry-After` header that says how long to wait {cite}`rfc6585`. On Bedrock a 429 means the request was not admitted, and the error type says why. A `ThrottlingException` means an account quota or a service rate limit, and `ModelNotReadyException` also uses 429. A 503 means the Region is short of capacity, not that you exceeded a quota, and some model APIs return 529 `overloaded_error` for a transient overload {cite}`aws2026bedrockscaling`.
 
-```{image} ../_static/figures/bk_bedrock_429.*
+{ref}`Figure 1.10 <fig-bk-bedrock-429>` follows one request. Step 1 is a Converse request with 3,000 input
+tokens, 1,000 tokens written to the prompt cache, and max_tokens set to 32,000. Step 2 is admission: Bedrock reserves
+the input plus the cache write plus max_tokens against the model's tokens-per-minute quota in the Region, 36,000 tokens
+here, against 5,250 if max_tokens were 1,250. Step 3 is the outcome: if the reservation fits, the model runs, the
+final count is settled, the unused part of the reservation returns to the quota, and billing counts only the tokens
+used; if it does not fit, the request is not admitted and gets HTTP 429 with a ThrottlingException. Step 4 reads the
+error type, not only the status: a 429 ThrottlingException is a quota, a 429 ModelNotReadyException means the model
+is not ready yet, a 503 ServiceUnavailableException is capacity in the Region rather than your quota, and a 529 is a
+transient overload. Step 5 lists the fixes, roughly in order, starting with setting max_tokens close to the answer you
+expect, limiting by tokens and concurrency rather than by requests alone, retrying with jitter within a budget while
+honoring Retry-After, and moving offline work to batch inference or the Flex tier.
+
+```{figure} ../_static/figures/bk_bedrock_429.*
+:name: fig-bk-bedrock-429
 :alt: Step 1, a Converse request carries 3,000 input tokens, 1,000 tokens written to the prompt cache, and max_tokens of 32,000. Step 2, Bedrock admits it only if the model's tokens-per-minute quota can hold a reservation of input plus cache write plus max_tokens, which is 36,000 tokens, or 5,250 with max_tokens of 1,250. Step 3, an admitted request that generates 1,000 output tokens finally counts 3,000 plus 1,000 plus 1,000 times a burndown rate of 5, or 9,000, and the rest of the reservation returns to the quota; a request that does not fit gets HTTP 429 with ThrottlingException. Step 4, read the error type, since ThrottlingException is a quota, ModelNotReadyException also uses 429, 503 is capacity, and some APIs return 529 for overload. Step 5 lists six fixes, from setting max_tokens close to the expected answer to requesting a quota increase.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 1.10: What a 429 from Amazon Bedrock counts: tokens reserved at admission, not tokens used
 ```
 
 On the `bedrock-runtime` endpoint, each model has quotas per Region on tokens per minute (TPM) and tokens per day, and some models also have a requests-per-minute quota. Tokens count at two moments {cite}`aws2026tokenburndown`:
@@ -720,11 +757,23 @@ Try this question before you open the answer. A team's Converse calls send about
 
 Two other status codes deserve the same care as a 429. Bedrock reports errors with the usual HTTP meanings: `AccessDeniedException` is 403, `ValidationException` is 400, `ResourceNotFoundException` is 404, and `ThrottlingException` is 429 {cite}`aws2026bedrockerrors`. The surprises sit at both ends of that list.
 
-```{image} ../_static/figures/bk_bedrock_200_403.*
+{ref}`Figure 1.11 <fig-bk-bedrock-200-403>` covers both ends. Step 1 is the call, Converse with a guardrail and
+maxTokens set. Step 2 is an HTTP 200, whose stopReason must be read before the output is used: end_turn is a finished
+answer, tool_use asks the application to run a tool and call again, max_tokens means the answer was cut off, and
+guardrail_intervened means the guardrail blocked or masked the content. Step 3 is an HTTP 403 AccessDeniedException,
+which means a policy said no, such as an identity policy without `bedrock:InvokeModel` for the model or its inference
+profile, or a service control policy whose Region limit blocks one of a cross-Region profile's destination Regions.
+Step 4 notes that the model access page was retired on October 15, 2025: serverless models are on by default, so
+access is governed with IAM and service control policies.
+
+```{figure} ../_static/figures/bk_bedrock_200_403.*
+:name: fig-bk-bedrock-200-403
 :alt: Step 1, an application calls Converse with a guardrail and maxTokens. Step 2, an HTTP 200 response carries a stopReason, where end_turn is a finished answer, tool_use asks the application to run a tool, max_tokens means the answer was cut off, guardrail_intervened means a guardrail blocked content or masked it with ANONYMIZE, and content_filtered or model_context_window_exceeded mean no usable answer. Step 3, an HTTP 403 AccessDeniedException means a policy refused the call, from an identity policy without bedrock:InvokeModel, a service control policy that limits Regions, missing AWS Marketplace permissions or payment method on the first call to a third-party model, or a form or condition not met. Step 4 notes that the Model access page was retired on October 15, 2025.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 1.11: A 200 from Bedrock is not always an answer, and a 403 is always about policy
 ```
 
 **An HTTP 200 only means Bedrock produced a response.** What the response is, you learn from its `stopReason`. Besides `end_turn` for a finished answer and `tool_use` for a tool request, the values include `max_tokens` for an answer that was cut off, `content_filtered`, `model_context_window_exceeded`, and `guardrail_intervened` {cite}`aws2026conversestop`. When a guardrail blocks a request, the call still succeeds: `stopReason` is `guardrail_intervened`, the output holds the blocked message you configured, and the usage shows zero tokens. A sensitive-information filter set to `ANONYMIZE` reports the same `guardrail_intervened` while returning a usable answer with each detected value replaced by a placeholder such as `{EMAIL}`, so `stopReason` alone cannot tell masking from blocking; only the guardrail trace can, and that trace carries the unmasked values, so treat it as sensitive and keep it out of ordinary logs {cite}`aws2026guardrailsconverse`. The same page warns that a guardrail passed in `guardrailConfig` does not evaluate tool results, tool definitions, or the arguments of tool calls, which matters for the agents in Module 3. An application that shows `output` without checking `stopReason` will present truncated answers as complete and refusals as answers, and its success rate will look perfect while users see refusals.

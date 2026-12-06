@@ -128,11 +128,12 @@ through a single API. Instead of hosting models yourself, you call an endpoint
 and pay for what you use. Bedrock offers models from many providers behind a
 consistent interface. In November 2026 its model catalog listed models from 19
 providers ([Models at a glance](https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards.html));
-the table below shows a selection.
+{ref}`Table 1.2 <tbl-1-bedrock-providers>` shows a selection, with an example model family from each provider.
 
-```{list-table}
+```{list-table} Table 1.2: A selection of model providers on Amazon Bedrock
 :header-rows: 1
 :widths: 30 70
+:name: tbl-1-bedrock-providers
 
 * - Provider
   - Example model family
@@ -167,13 +168,21 @@ governance:
 - Bedrock adds **security capabilities** such as encryption, identity and access
   management (IAM), and a range of compliance designations.
 
-The figure below shows the path a request takes through Bedrock and the protections it passes on the way.
+{ref}`Figure 1.1 <fig-bk-bedrock-api>` shows the path a request takes through Bedrock and the protections it passes on the way.
 
-```{image} ../_static/figures/bk_bedrock_api.*
+Step 1 is your application, which calls Bedrock through the AWS SDK or API. Step 2 is the request. Step 3 is
+Amazon Bedrock itself: one API takes the same call for any model, IAM checks the caller, and the data is encrypted and
+kept private. Step 4 is the choice of models from several providers, so you can pick a model per task and swap it
+without rewriting code. Step 5 is the response returning to the application.
+
+```{figure} ../_static/figures/bk_bedrock_api.*
+:name: fig-bk-bedrock-api
 :alt: An application sends a request through the AWS SDK to Amazon Bedrock, where IAM checks the caller, the data is encrypted and kept private, and one API routes the request to a model from one of several providers before the response returns
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 1.1: Amazon Bedrock puts many foundation models behind one managed API
 ```
 
 ### Amazon's own models: Nova and Titan

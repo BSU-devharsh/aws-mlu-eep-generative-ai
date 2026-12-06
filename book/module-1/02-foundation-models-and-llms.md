@@ -35,9 +35,12 @@ and a **label** (the thing you predict, such as whether the customer signed up).
 The learning algorithm starts from a random function `f` and refines it until the
 features reliably predict the correct label.
 
-```{list-table} A toy supervised dataset
+{ref}`Table 1.3 <tbl-1-toy-dataset>` shows such a dataset: three features per customer and the label, whether the customer signed up.
+
+```{list-table} Table 1.3: A toy supervised dataset
 :header-rows: 1
 :widths: 25 25 25 25
+:name: tbl-1-toy-dataset
 
 * - Number of logins
   - Watched video
@@ -229,22 +232,46 @@ print(job["jobArn"])
 
 Give the import role read access only to the verified bucket, so that nobody can import a model that skipped the checks.
 
-```{image} ../_static/figures/bk_quantized_pipeline.*
+{ref}`Figure 1.2 <fig-bk-quantized-pipeline>` puts the steps in order. Step 1 verifies the lab's signed
+original with `model_signing verify`. Step 2 stores it in a versioned S3 bucket, with hashes recorded and only the
+build role able to write. Step 3 imports the full-precision model to Bedrock through Custom Model Import. Step 4 is
+the alternative on your own hardware: quantize it with a pinned tool and settings, and keep a provenance record.
+Step 5 evaluates the result against the original and signs it with your identity. Step 6 deploys signed artifacts
+only. Step 7 rejects a hub quantization that nobody verified, because the lab's signature does not cover quantized
+files that someone else made.
+
+```{figure} ../_static/figures/bk_quantized_pipeline.*
+:name: fig-bk-quantized-pipeline
 :alt: Verify the lab signed original, store it in a versioned S3 bucket, then import full precision to Bedrock or quantize in-house, evaluate, sign, and deploy only signed artifacts; an unverified hub quantization is rejected
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 1.2: Trusting a quantized model: rebuild it from the verified original
 ```
 
 ### Why model files can run code: pickle and safetensors
 
 Custom Model Import's insistence on safetensors is a security property, not only a convenience. Many open models are still published as PyTorch `.bin` or `.pt` files, which are Python **pickle** streams, and a pickle can name any Python function to call while it loads. Loading an untrusted pickle therefore means running untrusted code in your build environment, with whatever credentials that environment holds. **Safetensors** stores only tensors and a small header of metadata, so loading a file cannot run code ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization-import-model.html)).
 
-```{image} ../_static/figures/bk_pickle_scan.*
+{ref}`Figure 1.3 <fig-bk-pickle-scan>` follows one file. Step 1 is a pickle-based model.bin downloaded from a
+public hub. Step 2 is what a scanner reads, the file's opcodes, without running them: `PROTO`, a `GLOBAL` that imports
+posix.system, a string argument, `TUPLE1`, a `REDUCE` that would call the function, and `STOP`. Step 3 compares two
+policies: a denylist that blocks os.system passes the file, because the file names posix.system, while an allowlist
+that permits only tensor-rebuild calls blocks it. Step 4 lists four ways scanners were evaded in 2025: a broken or
+7z-compressed file, a plain pickle renamed to .bin or .pt, a checksum error in the ZIP archive that stops the scanner
+while PyTorch still loads the file, and a submodule import that slips past a list of blocked packages. Step 5 is the
+safer path: Custom Model Import accepts only safetensors weights, so convert and verify the model before the import
+job.
+
+```{figure} ../_static/figures/bk_pickle_scan.*
+:name: fig-bk-pickle-scan
 :alt: Step 1, a pickle model file arrives from a public hub. Step 2, a scanner reads its opcodes without running them and finds a GLOBAL that imports posix.system and a REDUCE that would call it. Step 3, a denylist that names only os.system passes the file, while an allowlist of tensor-rebuild calls blocks it. Step 4 lists four 2025 evasions, namely a broken or 7z-compressed file, a renamed extension, a checksum error in the ZIP archive, and a submodule import. Step 5, Custom Model Import accepts only safetensors weights, so convert and verify before the import job.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 1.3: Why Bedrock Custom Model Import takes safetensors, not pickle files
 ```
 
 Model hubs scan pickle files for dangerous imports, but scanners have repeatedly been evaded. In 2025 alone, attackers hid payloads in deliberately broken or 7z-compressed files ([ReversingLabs](https://www.reversinglabs.com/blog/rl-identifies-malware-ml-model-hosted-on-hugging-face)), and researchers bypassed the widely used PickleScan with renamed extensions, corrupted ZIP checksums, and imports of submodules of blocked packages ([JFrog](https://jfrog.com/blog/unveiling-3-zero-day-vulnerabilities-in-picklescan/)). PyTorch 2.6 made `torch.load` default to `weights_only=True`, which refuses arbitrary imports ([PyTorch](https://pytorch.org/blog/pytorch2-6/)), and even that mode had a code-execution flaw in earlier versions ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2025-32434)). So if a model you want exists only as a pickle, convert it to safetensors once, inside an isolated build with no network access and no credentials, using a current PyTorch with `weights_only=True`; record the hashes of the result; and import only the converted files. The companion textbook shows how scanners read pickle opcodes and why an allowlist catches what a denylist misses ([Pickle Scanning](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#pickle-scanning-how-scanners-work-and-how-they-are-evaded)).
@@ -343,11 +370,24 @@ def admit(envelope, folder, approved_original, builder="https://example.com/buil
 
 Here `approved_original` is the list of digests you recorded in step 2. KMS reports a bad signature by raising `KMSInvalidSignatureException`, not by returning false, so the gate catches that exception. The gate does not rebuild anything: verification compares the signed record with what you expect.
 
-```{image} ../_static/figures/bk_model_provenance.*
+{ref}`Figure 1.4 <fig-bk-model-provenance>` follows the files from build to use. Step 1 is the verified
+original in a versioned S3 bucket. Step 2 is an isolated build job with a pinned tool and recipe. Step 3 is its
+output, the quantized files with a SHA-256 digest for each. Step 4 is the evidence, an in-toto Statement whose SLSA
+provenance predicate lists the files and their digests, the original's digests, the tool version and recipe, and the
+build job as the builder. Step 5 signs the statement in a DSSE envelope through AWS KMS, by a separate signer, because
+the build job has no `kms:Sign` permission. Step 6 stores the files and the envelope in Amazon S3. Step 7 is the
+deployment gate, which checks that KMS Verify passes, that the digests match the subjects, and that the original is
+the approved one. Step 8 admits the files to your own server, and Step 9 refuses a changed file, a wrong signer, or an
+unapproved original.
+
+```{figure} ../_static/figures/bk_model_provenance.*
+:name: fig-bk-model-provenance
 :alt: Model provenance on AWS. A verified original in a versioned S3 bucket feeds an isolated build job that writes quantized files and an in-toto statement listing their digests, the original's digests, the tool, and the recipe. A separate signer signs the statement through an AWS KMS key in a DSSE envelope, and the build job has no kms Sign permission. S3 stores the files and the envelope, and a deployment gate admits the model only if KMS Verify passes, the digests match, and the original is the approved one.
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 1.4: Model provenance: record how the files were built, sign it outside the build, check it before use
 ```
 
 Provenance records what the build saw, so it is only as trustworthy as the build platform. In May 2026, attackers poisoned a GitHub Actions cache and read a release workflow's OpenID Connect (OIDC) token from runner memory, then published 84 malicious npm package versions whose provenance was cryptographically valid and named the correct repository {cite}`mcnamara2026shaihulud`. Keep build jobs isolated from one another, do not share caches between untrusted jobs and release jobs, and alert when a release is published from a failed run.
@@ -357,11 +397,12 @@ The cybersecurity textbook asks what in-toto or SLSA provenance adds beyond a si
 ## Foundation models change the workflow
 
 Foundation models break the one-model-per-task pattern. The key difference is
-**how** they are trained and adapted.
+**how** they are trained and adapted. {ref}`Table 1.4 <tbl-1-traditional-vs-fm>` compares the two workflows row by row.
 
-```{list-table}
+```{list-table} Table 1.4: Traditional machine learning versus foundation models
 :header-rows: 1
 :widths: 50 50
+:name: tbl-1-traditional-vs-fm
 
 * - Traditional ML
   - Foundation models
@@ -387,11 +428,26 @@ Chat models add a stage between pretraining and your own adaptation. Their provi
 
 Light fine-tuning usually means **parameter-efficient fine-tuning (PEFT)**, a broad family of techniques, which includes LoRA and QLoRA, that adapts a large pretrained model to new tasks by updating only a tiny fraction of its parameters while the vast majority of the base model stays frozen. Hugging Face's peft library popularized the name and implements dozens of these methods ([PEFT documentation](https://huggingface.co/docs/peft/index)). Low-Rank Adaptation (LoRA) freezes each chosen weight matrix and trains two thin matrices beside it, whose product can later be added into the original {cite}`hu2022lora`. QLoRA quantizes the frozen base model to 4 bits and trains LoRA adapters on top, so large models can be fine-tuned on modest hardware {cite}`dettmers2023qlora`. In one line, QLoRA is LoRA fine-tuning applied to a quantized base model to cut memory use.
 
-```{image} ../_static/figures/bk_peft_qlora.*
+{ref}`Figure 1.5 <fig-bk-peft-qlora>` has four panels. Step 1 places each PEFT method in a transformer block:
+prompt tuning learns vectors before the input, prefix tuning learns keys and values in every layer, LoRA and QLoRA add
+low-rank matrices beside the weights, adapters add small bottleneck layers after sublayers, and IA3 learns vectors
+that rescale activations, while the base weights stay frozen. Step 2 is QLoRA: the frozen weight `W0` is stored in
+4-bit NF4 in blocks of 64 with 8-bit scales, the trained matrices `B` and `A` sit beside it in 16 bits, and the output
+is `W0 x + B A x`, so gradients reach only `A` and `B`. Step 3 compares the memory needed to fine-tune LLaMA 65B,
+counting weights, gradients, and optimizer state only: 783 GB for full 16-bit fine-tuning, 140 GB for LoRA, and 43 GB
+for QLoRA, which fits on one 48 GB GPU. Step 4 maps the fine-tuning paths around Bedrock: LoRA recipes for Amazon Nova
+on SageMaker AI, whose PEFT models run on demand in Bedrock; full-rank Nova models on Provisioned Throughput or a
+SageMaker AI endpoint; and Custom Model Import for Hugging Face weights under 200 GB, which is under about 100 billion
+parameters at 16 bits.
+
+```{figure} ../_static/figures/bk_peft_qlora.*
+:name: fig-bk-peft-qlora
 :alt: Four panels. Step 1, a transformer block with the place where each PEFT method trains, prompt tuning before the input, prefix tuning in the keys and values of every layer, LoRA and QLoRA beside the weight matrices, adapters after sublayers, and IA3 rescaling activations, with the base weights frozen. Step 2, QLoRA keeps the frozen weight W0 in NF4 blocks of 64 with 8-bit scales and trains B and A in 16 bits beside it, so the output is W0 x plus B A x, while paged optimizers move optimizer state to CPU memory. Step 3, fine-tuning LLaMA 65B needs about 783 GB in full 16-bit training, 140 GB with LoRA, and 43 GB with QLoRA, under one 48 GB GPU, and NF4 gives an error of 0.092 against 0.108 for a plain 4-bit grid. Step 4, Amazon Nova takes LoRA recipes on SageMaker AI and the PEFT models run on demand in Bedrock, full-rank Nova needs Provisioned Throughput or a SageMaker AI endpoint, Custom Model Import takes weights under 200 GB, Ergo-1.0 weights need about 570 GB at 4 bits, and adapters need provenance checks
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 1.5: PEFT and QLoRA for Bedrock: train a few weights, then bring the model to Bedrock
 ```
 
 The family has older members. Adapters insert small bottleneck layers inside each layer and trained 3.6 percent of the parameters per task while staying within 0.4 percent of full fine-tuning on a language-understanding benchmark {cite}`houlsby2019parameter`. Prefix tuning trains continuous vectors that every layer attends to as virtual tokens, about 0.1 percent of the parameters {cite}`li2021prefix`. Prompt tuning trains only a soft prompt placed before the input, and it matches tuning the whole model once models pass billions of parameters {cite}`lester2021power`. IA3 trains three vectors that rescale keys, values, and feed-forward activations, a tiny number of new parameters {cite}`liu2022fewshot`.
@@ -545,11 +601,12 @@ remember:
 ### Three architectural flavors
 
 Not every model uses both halves of the transformer. Which half a model keeps
-determines what it is good at.
+determines what it is good at. {ref}`Table 1.5 <tbl-1-transformer-flavors>` lists the three flavors with examples and what each is best for.
 
-```{list-table}
+```{list-table} Table 1.5: Three architectural flavors of the transformer
 :header-rows: 1
 :widths: 22 30 48
+:name: tbl-1-transformer-flavors
 
 * - Architecture
   - Examples
@@ -598,16 +655,32 @@ like Amazon Nova (decoder-style, generation) maps onto the flavors above.
 
 The transformer is one of several neural network families, and the others still matter. They power embedding and image models, one of them sits inside every transformer block, and new ones compete to make long context cheaper. Knowing them helps you read a model card, size a deployment, and judge a claim that a new model runs faster.
 
-```{image} ../_static/figures/bk_arch_map.*
+{ref}`Figure 1.6 <fig-bk-arch-map>` has four panels. Step 1 nests the terms, machine learning around deep
+learning around transformers around LLMs, and contrasts a typical machine learning model, which learns one task from
+labeled data with features chosen by people, with an LLM, which predicts the next token after learning from huge
+amounts of unlabeled text. Step 2 lists nine architecture families, each with how it works and one security link,
+such as prompt injection riding in a transformer's context. Step 3 plots the work per layer as the context grows, on a
+log scale: attention compares every pair of tokens, so its work grows with the square of the context, while a state
+space model updates a fixed state and grows linearly. Step 4 compares mixture-of-experts models by total and active
+parameters, from Amazon Ergo-1.0, at 1,106 billion with 55 billion active, to gpt-oss-120b, at 117 billion with 5.1
+billion active: memory follows the total, and the cost of each token follows the active count.
+
+```{figure} ../_static/figures/bk_arch_map.*
+:name: fig-bk-arch-map
 :alt: Four panels. Step 1, machine learning contains deep learning, which contains transformers, which contain large language models; a typical machine learning model learns one task from labeled data, while an LLM predicts the next token, learns from huge unlabeled text, and is adapted by prompt, RAG, or PEFT. Step 2, nine architecture families, each with how it works and one security link. Step 3, on a log scale, attention compares 1 million pairs at 1,000 tokens and 1 trillion at 1 million tokens, while a state space model updates 16,000 and 16 million numbers. Step 4, six mixture-of-experts models with total and active parameters, from Amazon Ergo-1.0 at 1,106 billion with 55 billion active to gpt-oss-120b at 117 billion with 5.1 billion active
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 1.6: From machine learning to LLMs: architecture families and what they cost to run
 ```
 
-```{list-table} Neural network families
+{ref}`Table 1.6 <tbl-1-nn-families>` lists the families, how each processes its input, where you meet it, and the papers that defined it.
+
+```{list-table} Table 1.6: Neural network families
 :header-rows: 1
 :widths: 20 30 25 25
+:name: tbl-1-nn-families
 
 * - Family
   - How it processes input
@@ -659,11 +732,25 @@ Two costs explain why the families keep changing. Attention compares every token
 
 The vanishing gradient is easy to measure. Training a recurrent network multiplies the error signal by one Jacobian matrix for each time step it travels back, so its size behaves like a power of the distance: it shrinks toward zero when the factors are below one and grows without bound when they are above one, the exploding gradient. The LSTM gives the signal a path that adds instead of multiplies. Its cell state is updated as the forget gate times the old state plus new input, so the gradient along it is a product of forget-gate values, and in the original design of [Hochreiter and Schmidhuber](https://doi.org/10.1162/neco.1997.9.8.1735) there was no forget gate at all; [Gers, Schmidhuber, and Cummins](https://doi.org/10.1162/089976600300015015) added it in 2000 so that a cell could reset itself. Exploding gradients have a separate fix, [gradient norm clipping](https://proceedings.mlr.press/v28/pascanu13.html), which rescales a gradient whose norm passes a threshold and keeps its direction. The transformers behind Bedrock's text models sidestep the chain entirely, because attention links every token to every earlier one in a single step and lets a whole sequence train in parallel, at the price of work that grows with the square of the context.
 
-```{image} ../_static/figures/bk_vanishing_gradients.*
+{ref}`Figure 1.7 <fig-bk-vanishing-gradients>` gathers the argument in four panels. Step 1 unrolls a plain
+recurrent network over time: the error signal flows back through one Jacobian per step, so factors below 1 make the
+gradient vanish and factors above 1 make it explode, as Hochreiter described in 1991 and Bengio and colleagues in
+1994. Step 2 is the LSTM's fix, a cell state updated by addition, so the gradient along it is a product of forget-gate
+values; the 1997 LSTM had no forget gate, which Gers, Schmidhuber, and Cummins added in 2000, and the GRU of Cho and
+colleagues in 2014 uses update and reset gates instead. Step 3 plots, on a log scale, the gradient that reaches step 0
+from step 100: about 2e-05 for a tanh network with spectral radius 0.9, 5e+04 for a linear one with radius 1.1, 4e-01
+for an LSTM with a forget gate of 0.99, and 3e-05 with a forget gate of 0.9. Step 4 lists the other remedies and their
+costs: clipping the gradient norm tames explosion but does nothing for vanishing, and attention puts one step between
+any two tokens at a cost that grows with the square of the context.
+
+```{figure} ../_static/figures/bk_vanishing_gradients.*
+:name: fig-bk-vanishing-gradients
 :alt: Four panels. Step 1, a plain recurrent network unrolled from h0 to hT, where the error signal flows back one Jacobian per step, so factors below 1 make the gradient vanish and factors above 1 make it explode, as described by Hochreiter in 1991 and Bengio and colleagues in 1994. Step 2, the LSTM cell state, an additive path c of t equals f times c of t minus 1 plus i times g, whose gradient is a product of forget-gate values, with no forget gate in the 1997 LSTM, a forget gate added in 2000 by Gers, Schmidhuber, and Cummins, and the GRU of 2014. Step 3, the gradient reaching step 0 from step 100 on a log scale, 2e-05 for a tanh RNN, 5e+04 for a linear RNN with spectral radius 1.1, 1 for an LSTM cell without a forget gate, 0.4 with a forget gate of 0.99, and 3e-05 with a forget gate of 0.9. Step 4, other remedies, gradient norm clipping from 2013 for explosion, attention in the 2017 transformer with one step between any two tokens, and the price of attention, work that grows with the square of the context
 :width: 95%
 :align: center
 :class: anim-fig
+
+Figure 1.7: Why plain recurrent networks forget, and what LSTMs, clipping, and attention change
 ```
 
 The snippet measures the gradient that reaches step 0 from steps 10, 50, and 100 for a tanh recurrent network, for linear recurrences just below and above a spectral radius of one, and along an LSTM cell, then clips an exploded gradient.

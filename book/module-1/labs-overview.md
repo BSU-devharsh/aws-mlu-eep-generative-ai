@@ -7,11 +7,12 @@ title: "Module 1 Labs"
 The chapters in this module build the concepts; the labs turn them into working
 code on Amazon Bedrock. The notebooks below are the original AWS Machine Learning
 University lab notebooks, included here so you can read the code alongside the
-theory. Each maps to a lesson you have just studied.
+theory. Each maps to a lesson you have just studied, as {ref}`Table 1.14 <tbl-1-labs>` shows.
 
-```{list-table}
+```{list-table} Table 1.14: Module 1 labs and the lessons they connect to
 :header-rows: 1
 :widths: 14 40 46
+:name: tbl-1-labs
 
 * - Lab
   - Notebook
