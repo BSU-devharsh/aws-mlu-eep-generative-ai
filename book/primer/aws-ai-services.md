@@ -60,9 +60,9 @@ vocabulary, can answer questions, and can return summaries rather than just a li
 of documents, which speeds up finding information and making decisions. It works
 using natural language processing (NLP) and ML over your content.
 
-{ref}`Table P.1 <tbl-p-kendra>` summarizes the service, one attribute per row, from billing onward.
+{ref}`Table P.21 <tbl-p-kendra>` summarizes the service, one attribute per row, from billing onward.
 
-```{list-table} Table P.1: Amazon Kendra at a glance
+```{list-table} Table P.21: Amazon Kendra at a glance
 :header-rows: 1
 :widths: 30 70
 :name: tbl-p-kendra
@@ -87,9 +87,9 @@ Many tasks need only one narrow language skill, such as turning speech into text
 
 **Natural Language Processing (NLP)** is the area of AI focused on analyzing,
 understanding, and generating human language. AWS offers several task-specific,
-fully managed text and speech services you can call from the console or an API, listed in {ref}`Table P.2 <tbl-p-nlp-services>`.
+fully managed text and speech services you can call from the console or an API, listed in {ref}`Table P.22 <tbl-p-nlp-services>`.
 
-```{list-table} Table P.2: Task-specific AWS text and speech services
+```{list-table} Table P.22: Task-specific AWS text and speech services
 :header-rows: 1
 :widths: 26 74
 :name: tbl-p-nlp-services
@@ -124,9 +124,9 @@ or types, Lex identifies their intent and returns it to your app so it can respo
 or act. This makes applications more accessible by letting users interact in
 natural language instead of menus and forms.
 
-{ref}`Table P.3 <tbl-p-lex>` summarizes the service, one attribute per row, from billing onward.
+{ref}`Table P.23 <tbl-p-lex>` summarizes the service, one attribute per row, from billing onward.
 
-```{list-table} Table P.3: Amazon Lex at a glance
+```{list-table} Table P.23: Amazon Lex at a glance
 :header-rows: 1
 :widths: 30 70
 :name: tbl-p-lex
@@ -161,9 +161,9 @@ domains, and the scale to analyze millions of documents. This is the managed-ser
 counterpart to the unstructured-text problem many organizations face in retail,
 finance, healthcare, and beyond.
 
-{ref}`Table P.4 <tbl-p-comprehend>` summarizes the service, one attribute per row, from billing onward.
+{ref}`Table P.24 <tbl-p-comprehend>` summarizes the service, one attribute per row, from billing onward.
 
-```{list-table} Table P.4: Amazon Comprehend at a glance
+```{list-table} Table P.24: Amazon Comprehend at a glance
 :header-rows: 1
 :widths: 30 70
 :name: tbl-p-comprehend
@@ -196,7 +196,7 @@ yourself, and **Bedrock** when you want to consume and adapt foundation models. 
 task-specific services above (Kendra, Lex, Comprehend, Transcribe, Polly, Textract,
 Translate) sit one level higher still, ready-made AI for a specific job.
 
-{ref}`Figure P.1 <fig-bk-aws-ai-choice>` turns that advice into a short decision, from the most ready-made option to the one that gives you the most control.
+{ref}`Figure P.5 <fig-bk-aws-ai-choice>` turns that advice into a short decision, from the most ready-made option to the one that gives you the most control.
 
 Step 1 asks whether a ready-made AI service does the exact job. Step 2, if one does, uses a task-specific
 service, such as Kendra, Lex, Comprehend, Transcribe, Polly, Textract, or Translate, with no training. Step 3, if not,
@@ -212,7 +212,7 @@ are lowest at the top of the flow and highest at the bottom.
 :align: center
 :class: anim-fig
 
-Figure P.1: Which AWS AI service fits the job, a ready-made service, a foundation model, or your own model
+Figure P.5: Which AWS AI service fits the job, a ready-made service, a foundation model, or your own model
 ```
 
 ## Key takeaways

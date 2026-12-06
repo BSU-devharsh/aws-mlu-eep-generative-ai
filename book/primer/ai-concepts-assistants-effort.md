@@ -41,7 +41,7 @@ After this chapter you should be able to:
 People use *AI*, *machine learning*, *deep learning*, *LLM* and *agent* as if
 they were interchangeable. They are not. Most of these terms **nest inside one
 another**, a few **cut across** the others, and a few name **capability levels**
-that no one has shown a system to reach. {ref}`Figure P.1 <fig-ai-concepts-map>` puts them on one map, and the
+that no one has shown a system to reach. {ref}`Figure P.3 <fig-ai-concepts-map>` puts them on one map, and the
 sections below walk through it from the outside in. Steps 1 to 6 nest the terms: artificial intelligence, machine
 learning, deep learning, generative AI, foundation models and LLMs, and frontier models, the most capable of the
 moment. Step 7 is NLP, a band that cuts across the layers. Step 8 is agentic AI, a model in a loop that plans, calls
@@ -56,7 +56,7 @@ reached. Step 10 tells how to read the map: each box sits inside a broader one.
 :align: center
 :class: anim-fig
 
-Figure P.1: How the core terms relate. Each box sits inside the broader one around it. The
+Figure P.3: How the core terms relate. Each box sits inside the broader one around it. The
 nesting is a simplification: a few foundation models, such as embedding models,
 are not generative, and older generative methods existed before deep learning.
 ```
@@ -91,9 +91,9 @@ data instead of following rules a person wrote**. Arthur Samuel used the term in
 1959 for a checkers program that learned to play better than its own programmer,
 and he argued that learning from experience would remove much of the detailed
 programming otherwise needed {cite}`samuel1959some`. The main kinds of machine
-learning differ in what signal the model learns from, as {ref}`Table P.1 <tbl-p-ml-kinds>` shows with an everyday example of each.
+learning differ in what signal the model learns from, as {ref}`Table P.10 <tbl-p-ml-kinds>` shows with an everyday example of each.
 
-```{list-table} Table P.1: Kinds of machine learning by learning signal
+```{list-table} Table P.10: Kinds of machine learning by learning signal
 :header-rows: 1
 :widths: 22 40 38
 :name: tbl-p-ml-kinds
@@ -143,7 +143,7 @@ standard textbook by Jurafsky and Martin describes it as the field, also called
 computational linguistics, aimed at getting computers to perform useful tasks
 involving human language, and calls it the new heart of modern AI
 ([Jurafsky and Martin, Speech and Language Processing, 3rd edition draft](https://web.stanford.edu/~jurafsky/slp3/1.pdf)).
-NLP is drawn as a dashed band in {ref}`Figure P.1 <fig-ai-concepts-map>` because it is defined by the **problem**
+NLP is drawn as a dashed band in {ref}`Figure P.3 <fig-ai-concepts-map>` because it is defined by the **problem**
 (language), not by a technique. Over the decades it has been tackled with
 hand-written rules (ELIZA, a 1966 program that imitated a psychotherapist by
 pattern matching, is a famous early example), with statistical machine learning,
@@ -231,9 +231,9 @@ Laws need a line they can enforce, so they use **training compute**, counted as
 the total number of arithmetic operations used to train the model. For scale,
 10<sup>26</sup> operations is a hundred trillion trillion operations.
 
-{ref}`Table P.2 <tbl-p-compute-thresholds>` lists the compute thresholds that law and policy attach to frontier models, with what each one means.
+{ref}`Table P.11 <tbl-p-compute-thresholds>` lists the compute thresholds that law and policy attach to frontier models, with what each one means.
 
-```{list-table} Table P.2: Compute thresholds in law and policy (as of October 2026)
+```{list-table} Table P.11: Compute thresholds in law and policy (as of October 2026)
 :header-rows: 1
 :widths: 30 22 48
 :name: tbl-p-compute-thresholds
@@ -316,7 +316,7 @@ are not orchestrated to act autonomously
 ([Federal Register, January 8, 2026](https://www.govinfo.gov/content/pkg/FR-2026-01-08/html/2026-00206.htm)).
 NIST launched an AI Agent Standards Initiative in February 2026
 ([NIST](https://nist.gov/news-events/news/2026/02/announcing-ai-agent-standards-initiative-interoperable-and-secure)).
-Agentic AI is therefore **a way of using models**, not a new layer in {ref}`Figure P.1 <fig-ai-concepts-map>`.
+Agentic AI is therefore **a way of using models**, not a new layer in {ref}`Figure P.3 <fig-ai-concepts-map>`.
 {doc}`../module-3/04-agents` shows how to build one.
 
 ### Artificial general intelligence (AGI)
@@ -407,9 +407,9 @@ AI has grown from two traditions, and a third label is common in industry. **Sym
 
 **Semantic AI** is also an industry term rather than a research tradition. It means representing what data *means* explicitly, with **ontologies** (formal vocabularies of concepts and their relationships), **knowledge graphs** (facts stored as subject, predicate, object triples), metadata, and **semantic layers** that define each business metric once. It is symbolic knowledge representation applied to enterprise data, and it has open standards: the W3C's Resource Description Framework (RDF) for triples, the Web Ontology Language (OWL 2) for ontologies, and the SPARQL query language. RDF 1.1 is the current W3C Recommendation, and RDF 1.2, which lets a triple be the object of another triple, became a Candidate Recommendation in April 2026 ([W3C](https://www.w3.org/news/2026/w3c-invites-implementations-of-rdf-1-2-concepts-and-abstract-data-model-and-rdf-1-2-semantics)). Semantic AI resolves ambiguity that pattern models guess at: whether *Apple* means the fruit or the company, or which contract rules a figure such as annual recurring revenue follows. It also ties an answer to a definition and its lineage, which auditors can check.
 
-{ref}`Table P.3 <tbl-p-ai-kinds>` compares the three, one property per row.
+{ref}`Table P.12 <tbl-p-ai-kinds>` compares the three, one property per row.
 
-```{list-table} Table P.3: Symbolic, pattern, and semantic AI compared
+```{list-table} Table P.12: Symbolic, pattern, and semantic AI compared
 :header-rows: 1
 :widths: 18 27 27 28
 :name: tbl-p-ai-kinds
@@ -449,9 +449,9 @@ The same split shapes security tools. Signature rules are symbolic, auditable, a
 
 ### The terms at a glance
 
-{ref}`Table P.4 <tbl-p-terms>` puts the terms from this section side by side, with a one-line meaning for each and the kind of term it is.
+{ref}`Table P.13 <tbl-p-terms>` puts the terms from this section side by side, with a one-line meaning for each and the kind of term it is.
 
-```{list-table} Table P.4: The terms of this section at a glance
+```{list-table} Table P.13: The terms of this section at a glance
 :header-rows: 1
 :widths: 24 46 30
 :name: tbl-p-terms
@@ -530,10 +530,10 @@ changed during 2026 alone. Vendor claims about benchmarks are the vendors' own.
 Check each provider's current documentation before relying on a detail here.
 ```
 
-{ref}`Table P.5 <tbl-p-assistants>` lists each company's assistants, main models, whether the weights are open, and
+{ref}`Table P.14 <tbl-p-assistants>` lists each company's assistants, main models, whether the weights are open, and
 whether the models run on Amazon Bedrock.
 
-```{list-table} Table P.5: Major assistants and model families (mid-October 2026, with Amazon Ergo added in December 2026)
+```{list-table} Table P.14: Major assistants and model families (mid-October 2026, with Amazon Ergo added in December 2026)
 :header-rows: 1
 :widths: 13 19 26 24 18
 :name: tbl-p-assistants
@@ -944,9 +944,9 @@ They arrived within a few weeks of each other, and comparing them is also a
 lesson in reading benchmarks, because the answer depends on who ran the test,
 how, and at which effort setting.
 
-**Specifications and price.** {ref}`Table P.6 <tbl-p-flagship-specs>` gives figures from each company's own documentation.
+**Specifications and price.** {ref}`Table P.15 <tbl-p-flagship-specs>` gives figures from each company's own documentation.
 
-```{list-table} Table P.6: Four flagship models compared: specifications (mid-October 2026)
+```{list-table} Table P.15: Four flagship models compared: specifications (mid-October 2026)
 :header-rows: 1
 :widths: 20 20 20 20 20
 :name: tbl-p-flagship-specs
@@ -1006,9 +1006,9 @@ above.
 itself. Each model below was tested at its highest setting: max effort for the
 Anthropic and OpenAI models and high thinking for Argon.
 
-{ref}`Table P.7 <tbl-p-flagship-aa>` gives the independent results, one measure per row.
+{ref}`Table P.16 <tbl-p-flagship-aa>` gives the independent results, one measure per row.
 
-```{list-table} Table P.7: Four flagship models compared: independent results from Artificial Analysis
+```{list-table} Table P.16: Four flagship models compared: independent results from Artificial Analysis
 :header-rows: 1
 :widths: 28 18 18 18 18
 :name: tbl-p-flagship-aa
@@ -1065,9 +1065,9 @@ answering questions about professional PDF documents (31.0 against 26.2)
 **Results reported by a vendor.** Google's model card for Argon reports scores
 for Argon, Astra and Opus 5.5 side by side; GPT-6.1 Sol is not included.
 
-{ref}`Table P.8 <tbl-p-argon-card>` gives selected rows, with each benchmark's task in parentheses.
+{ref}`Table P.17 <tbl-p-argon-card>` gives selected rows, with each benchmark's task in parentheses.
 
-```{list-table} Table P.8: Selected results from Google's Gemini 4 Argon model card (vendor-reported, October 2026)
+```{list-table} Table P.17: Selected results from Google's Gemini 4 Argon model card (vendor-reported, October 2026)
 :header-rows: 1
 :widths: 34 22 22 22
 :name: tbl-p-argon-card
@@ -1176,7 +1176,7 @@ faster ([Claude Help Center, model, effort and thinking settings](https://suppor
 ChatGPT and Gemini have similar controls under different names. The sentence
 makes three claims, and each one has a concrete technical reason behind it.
 
-{ref}`Figure P.2 <fig-bk-effort-levels>` shows what grows. Steps 1 to 3 run the same prompt at low, medium, and high or
+{ref}`Figure P.4 <fig-bk-effort-levels>` shows what grows. Steps 1 to 3 run the same prompt at low, medium, and high or
 maximum effort: low adds one thinking step before the answer, medium a few with a tool call, and high or maximum many,
 with several tool calls and a self-check. Step 4 names what grows with effort: the wait, the tokens, which count
 against cost and usage, and the checking. Step 5 states the point: the model and the prompt stay the same, and only
@@ -1189,7 +1189,7 @@ the work before and during the answer grows.
 :align: center
 :class: anim-fig
 
-Figure P.2: What changes when you raise the effort level. The model and the prompt stay the
+Figure P.4: What changes when you raise the effort level. The model and the prompt stay the
 same; what grows is the work done before and during the answer.
 ```
 
@@ -1302,10 +1302,10 @@ Higher effort means more thinking, more tool calls and more self-checking, so
 each task consumes more tokens
 ([Anthropic Academy](https://academy.claude.com/tutorials/how-to-select-the-right-effort-setting-for-claude-cowork-and-chat)).
 
-A worked example makes the arithmetic concrete. **The token counts in {ref}`Table P.9 <tbl-p-effort-example>` are
+A worked example makes the arithmetic concrete. **The token counts in {ref}`Table P.18 <tbl-p-effort-example>` are
 invented for illustration**; real counts vary by model, prompt and level.
 
-```{list-table} Table P.9: One question at two effort levels (hypothetical numbers)
+```{list-table} Table P.18: One question at two effort levels (hypothetical numbers)
 :header-rows: 1
 :widths: 34 22 22 22
 :name: tbl-p-effort-example
@@ -1349,9 +1349,9 @@ which is exactly what the app sentence means by **uses your limits faster**.
 
 ### The settings each major provider offers
 
-Each provider names its effort and thinking controls differently, and the defaults change from model to model. {ref}`Table P.10 <tbl-p-effort-settings>` lists the settings and defaults as the providers documented them in October 2026.
+Each provider names its effort and thinking controls differently, and the defaults change from model to model. {ref}`Table P.19 <tbl-p-effort-settings>` lists the settings and defaults as the providers documented them in October 2026.
 
-```{list-table} Table P.10: Effort and thinking controls as of October 2026
+```{list-table} Table P.19: Effort and thinking controls as of October 2026
 :header-rows: 1
 :widths: 16 34 50
 :name: tbl-p-effort-settings
@@ -1463,9 +1463,9 @@ works, not what it knows.**
 
 ### Choosing an effort level
 
-The right level depends on how hard the task is and how costly a wrong answer would be. {ref}`Table P.11 <tbl-p-effort-choice>` matches each level to the work it suits and the risk it carries.
+The right level depends on how hard the task is and how costly a wrong answer would be. {ref}`Table P.20 <tbl-p-effort-choice>` matches each level to the work it suits and the risk it carries.
 
-```{list-table} Table P.11: Matching an effort level to the task
+```{list-table} Table P.20: Matching an effort level to the task
 :header-rows: 1
 :widths: 18 48 34
 :name: tbl-p-effort-choice

@@ -106,11 +106,12 @@ class Doc:
 def collect(docs):
     """Assign numbers in reading order. Returns {label: (kind, number)}."""
     numbers = {}
+    counters = {}   # one counter per part, so numbering runs on across a part's pages and labs
     for d in docs:
         p = prefix(d.path)
         if p is None:
             continue
-        counts = {"Figure": 0, "Table": 0}
+        counts = counters.setdefault(p, {"Figure": 0, "Table": 0})
         for kind, _, block in d.blocks():
             items = []
             if kind == "md":

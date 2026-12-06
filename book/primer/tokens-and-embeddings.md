@@ -251,9 +251,9 @@ The most widely used index is **HNSW** (Hierarchical Navigable Small World) {cit
 
 ## How tokens and embeddings relate
 
-They are different stages of the pipeline, and {ref}`Table P.1 <tbl-p-tokens-embeddings>` compares them aspect by aspect so that they are not confused.
+They are different stages of the pipeline, and {ref}`Table P.25 <tbl-p-tokens-embeddings>` compares them aspect by aspect so that they are not confused.
 
-```{list-table} Table P.1: Tokens versus embeddings
+```{list-table} Table P.25: Tokens versus embeddings
 :header-rows: 1
 :widths: 20 40 40
 :name: tbl-p-tokens-embeddings
@@ -281,7 +281,7 @@ dedicated **embedding model** can output a single vector for a whole passage tha
 you compare against others. Tokens are about *processing* text; embeddings are
 about *comparing* meaning.
 
-{ref}`Figure P.1 <fig-bk-tokens-embeddings>` draws the two lanes side by side.
+{ref}`Figure P.6 <fig-bk-tokens-embeddings>` draws the two lanes side by side.
 
 In the top lane, Step 1 passes text to a tokenizer, Step 2 splits it into subword tokens, each mapped to
 an integer ID, and Step 3 has a language model read and write those tokens, with the prompt and the reply counted in
@@ -296,7 +296,7 @@ cosine similarity, the ones nearest in meaning.
 :align: center
 :class: anim-fig
 
-Figure P.1: Tokens are for processing text, embeddings are for comparing meaning
+Figure P.6: Tokens are for processing text, embeddings are for comparing meaning
 ```
 
 ## Key takeaways

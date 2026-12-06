@@ -20,9 +20,9 @@ book build.
 
 ## Overview
 
-The ten skills run from directing a single model to running AI systems in production. {ref}`Table P.1 <tbl-p-ten-skills>` names each skill, says what it is, and lists representative tools; the sections after it take the skills one at a time.
+The ten skills run from directing a single model to running AI systems in production. {ref}`Table P.26 <tbl-p-ten-skills>` names each skill, says what it is, and lists representative tools; the sections after it take the skills one at a time.
 
-```{list-table} Table P.1: Ten AI skills for 2025
+```{list-table} Table P.26: Ten AI skills for 2025
 :header-rows: 1
 :widths: 4 26 40 30
 :name: tbl-p-ten-skills
@@ -74,9 +74,9 @@ The ten skills run from directing a single model to running AI systems in produc
 ```
 
 A useful way to see how these relate: skills build from controlling a single model
-up to operating a whole AI system, as {ref}`Table P.2 <tbl-p-skill-layers>` shows, with each skill's number in parentheses.
+up to operating a whole AI system, as {ref}`Table P.27 <tbl-p-skill-layers>` shows, with each skill's number in parentheses.
 
-```{list-table} Table P.2: From single prompt to managed system
+```{list-table} Table P.27: From single prompt to managed system
 :header-rows: 1
 :widths: 30 70
 :name: tbl-p-skill-layers
@@ -340,9 +340,9 @@ following 2026 list is synthesized from two widely shared summaries (a Gemini AI
 roundup and an industry list by Elizaveta Zabrodskaya); it overlaps with the 2025
 list above but raises agents, governance, and proof-of-skill to the top.
 
-{ref}`Table P.3 <tbl-p-skills-2026>` lists the 2026 skills in order, each with what it means.
+{ref}`Table P.28 <tbl-p-skills-2026>` lists the 2026 skills in order, each with what it means.
 
-```{list-table} Table P.3: In-demand AI skills for 2026
+```{list-table} Table P.28: In-demand AI skills for 2026
 :header-rows: 1
 :widths: 6 30 64
 :name: tbl-p-skills-2026

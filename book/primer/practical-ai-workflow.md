@@ -33,7 +33,7 @@ emotional intelligence** human.
 
 The steps build on each other. The first three set up a capable assistant with your context and your formulas, the next three make that setup persistent and reusable, and the last one uses AI to improve the setup itself.
 
-{ref}`Figure P.1 <fig-bk-ai-workflow>` lays the seven steps in a row. Steps 1 to 3 set it up: a capable
+{ref}`Figure P.7 <fig-bk-ai-workflow>` lays the seven steps in a row. Steps 1 to 3 set it up: a capable
 assistant, a master prompt with your context, and system prompts with your formulas. Steps 4 to 6 make it persistent:
 project folders that keep context, instructions with your defaults, and a custom assistant that saves a workflow.
 Step 7 improves it: AI refines your setup and feeds back into Steps 2 to 6.
@@ -45,7 +45,7 @@ Step 7 improves it: AI refines your setup and feeds back into Steps 2 to 6.
 :align: center
 :class: anim-fig
 
-Figure P.1: Seven steps that make an assistant do the heavy lifting
+Figure P.7: Seven steps that make an assistant do the heavy lifting
 ```
 
 ### 1. Get a capable assistant
@@ -104,9 +104,9 @@ is the iterative, "prompting is a loop" mindset from
 
 ## What it looks like when AI does the work
 
-The same split of work applies across a job. In each area of {ref}`Table P.1 <tbl-p-ai-does>`, the assistant produces the first version and you supply the judgment, the voice, and the final check.
+The same split of work applies across a job. In each area of {ref}`Table P.29 <tbl-p-ai-does>`, the assistant produces the first version and you supply the judgment, the voice, and the final check.
 
-```{list-table} Table P.1: What AI does and what you do in each area
+```{list-table} Table P.29: What AI does and what you do in each area
 :header-rows: 1
 :widths: 20 50 30
 :name: tbl-p-ai-does
