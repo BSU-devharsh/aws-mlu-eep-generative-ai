@@ -160,6 +160,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Poisoned training data: three goals, a clean-label backdoor, a near-constant count of
     poisoned documents, and defenses at each stage.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - A thin app in front of Bedrock: a release gate, a server-side prompt and model,
+    and short-term keys.
+* - {doc}`module-2/04-improving-security-and-safety`
   - A model API that resists extraction by returning labels, logging scores,
     and rate-limiting.
 * - {doc}`module-2/04-improving-security-and-safety`
