@@ -240,6 +240,130 @@ Calls fail too. Bedrock returns a `ThrottlingException` when you exceed your quo
 
 Limits stop runaway agents but not manipulated ones. The cybersecurity textbook's subsection on [designing agents to contain prompt injection](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#designing-agents-to-contain-prompt-injection) covers the design patterns that do, such as **plan-then-execute**, where the list of tool calls is fixed before the agent reads any untrusted content, and the **dual LLM** pattern, where the model that can act never sees untrusted text.
 
+### Detecting runaway loops: consumption per task
+
+Stop conditions are ceilings, and a ceiling is set high enough that legitimate long tasks never reach it. A loop
+that retries a failing tool call until just under the token budget trips nothing, and in a busy application it
+adds only a few percent to the day's bill, inside normal variation. OWASP's entry for unbounded consumption names
+comprehensive logging, monitoring, and anomaly detection among the mitigations: monitor resource use and look for
+unusual patterns of consumption
+([OWASP](https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/)). For an agent, the pattern shows up per
+task: a refund lookup that normally needs two tool calls and about 3,000 tokens suddenly needs 14 calls and 19,600
+tokens. The companion textbook works the same detection over a day of simulated tasks
+([Runaway Agent Loops](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#runaway-agent-loops-abnormal-consumption-per-task)).
+
+Bedrock gives you the pieces. Every Converse response carries a `usage` field with input, output, and total
+tokens, so the harness can add them up per task. The `requestMetadata` field attaches up to 16 key-value pairs to a
+call, with keys and values of up to 256 characters each; they appear under `requestMetadata` in the model
+invocation logs when logging is turned on in that Region, where CloudWatch Logs Insights or Athena can group them,
+but they are not cost allocation tags and should not hold personal data. AWS advises low-cardinality keys such as a
+team or a feature for aggregation and identifiers such as a trace ID only when you need to follow individual calls,
+which is the case here ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-request-metadata.html)).
+The AWS/Bedrock namespace already publishes `InputTokenCount` and `OutputTokenCount` per model
+([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring.html)), but per model is too coarse to see one
+task, so publish your own metric per task type and put a CloudWatch anomaly detection alarm on it, which models the
+metric's expected band from its history and can alarm when a value goes above it
+([AWS](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html)).
+
+{ref}`Figure 3.8 <fig-bk-runaway>` puts the pieces together in six steps. Step 1 tags every call with the task ID
+and type. Step 2 adds up `usage.totalTokens` per task and records each tool call. Step 3 compares the task with
+last week's baseline for its type, a median of 2,950 tokens and a median absolute deviation of 300, using the
+modified z-score, where values above 3.5 deserve a look. Step 4 adds the loop signature, the same call with the
+same input repeated. Step 5 lists the telemetry on AWS. Step 6 combines prevention and detection.
+
+```{figure} ../_static/figures/bk_runaway.*
+:name: fig-bk-runaway
+:alt: Six numbered panels. Step 1, every call carries requestMetadata with task_id T-17 and task_type refund_lookup, which lands in the invocation logs so Logs Insights can group by task, with up to 16 keys and no personal data. Step 2, code adds usage.totalTokens from each response and records each toolUse name and input, so task T-16 uses 2,800 tokens and T-17 uses 19,600 tokens, seven times as many for the same task type. Step 3, last week's refund_lookup baseline is a median of 2,950 and a MAD of 300, T-16 scores minus 0.3 and is fine, and T-17 scores 37.4, above 3.5. Step 4, get_payment with the same input 14 times in one task, and five or more identical calls means suspend and review. Step 5, telemetry on AWS, invocation logs filtered by requestMetadata.task_id, a custom TokensPerTask metric by TaskType, a CloudWatch anomaly detection alarm on that metric, and AWS/Bedrock InputTokenCount and OutputTokenCount. Step 6, limits prevent and per-task detection finds what they miss, with step and token caps in the harness, a per-task metric by task type, an anomaly alarm above the band, and a kill switch that suspends the task.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.8: Metering Converse usage per task: request metadata, a per-task metric, and a loop signature
+```
+
+The snippet meters two refund tasks with stand-in responses shaped like Converse output, so it runs without AWS
+credentials. One task finishes in two calls; the other retries the same payment lookup 14 times.
+
+```python
+import json
+
+class TaskMeter:
+    """Adds up Converse usage for one task, records its tool calls, and tags every call for the logs."""
+    def __init__(self, task_id, task_type):
+        self.meta = {"task_id": task_id, "task_type": task_type}
+        self.tokens, self.calls = 0, []
+
+    def request(self, **kwargs):
+        return {**kwargs, "requestMetadata": self.meta}
+
+    def record(self, response):
+        self.tokens += response["usage"]["totalTokens"]
+        for block in response["output"]["message"]["content"]:
+            if "toolUse" in block:
+                use = block["toolUse"]
+                self.calls.append((use["name"], json.dumps(use["input"], sort_keys=True)))
+
+BASELINE = {"refund_lookup": {"median": 2950, "mad": 300}}   # from last week's completed tasks
+
+def verdict(meter):
+    b = BASELINE[meter.meta["task_type"]]
+    z = 0.6745 * (meter.tokens - b["median"]) / b["mad"]          # modified z-score
+    repeat = max((meter.calls.count(c) for c in set(meter.calls)), default=0)
+    return z, repeat, "suspend and review" if z > 3.5 or repeat >= 5 else "ok"
+
+def stub(tool, tokens):
+    """A stand-in shaped like a Converse response; in production it comes from converse()."""
+    return {"usage": {"inputTokens": tokens - 60, "outputTokens": 60, "totalTokens": tokens},
+            "stopReason": "tool_use",
+            "output": {"message": {"role": "assistant", "content": [
+                {"toolUse": {"toolUseId": "t1", "name": tool, "input": {"order": "A-17"}}}]}}}
+
+normal, loop = TaskMeter("T-16", "refund_lookup"), TaskMeter("T-17", "refund_lookup")
+for tool in ("get_order", "get_payment"):
+    normal.record(stub(tool, 1400))
+for _ in range(14):                                   # the payment lookup keeps failing, and the agent retries
+    loop.record(stub("get_payment", 1400))
+
+for m in (normal, loop):
+    z, repeat, action = verdict(m)
+    print(f"{m.meta['task_id']}: {m.tokens:,} tokens, {len(m.calls)} tool calls, z {z:.1f}, "
+          f"same call {repeat} times -> {action}")
+
+req = loop.request(modelId="<model-id>", messages=[{"role": "user", "content": [{"text": "Refund order A-17"}]}])
+print("metadata on every call:", req["requestMetadata"])
+# cw = boto3.client("cloudwatch")
+# cw.put_metric_data(Namespace="AgentTasks", MetricData=[{"MetricName": "TokensPerTask", "Unit": "Count",
+#     "Dimensions": [{"Name": "TaskType", "Value": "refund_lookup"}], "Value": loop.tokens}])
+```
+
+```text
+T-16: 2,800 tokens, 2 tool calls, z -0.3, same call 1 times -> ok
+T-17: 19,600 tokens, 14 tool calls, z 37.4, same call 14 times -> suspend and review
+metadata on every call: {'task_id': 'T-17', 'task_type': 'refund_lookup'}
+```
+
+The normal task sits at the baseline, and the looping one scores 37.4 and repeats one call 14 times, so it is
+suspended while it is still running. Neither the 20,000-token budget from the stop conditions above nor a daily
+bill would have caught it at this point. Compute the baseline from completed tasks of the same type, refresh it
+as traffic changes, and treat a sudden rise in the share of suspended tasks as an incident in its own right: a
+tool that has started failing, or an attacker who has found a way to make the agent retry.
+
+#### Check your understanding: a loop under the budget
+
+Try this question before you open the answer. A Bedrock agent's harness stops any task at 20,000 tokens, and the
+team watches the monthly Bedrock bill. One task type starts looping and ends each task at about 19,500 tokens. What
+detects it soonest?
+
+- **A.** Lowering the monthly budget alert
+- **B.** The AWS/Bedrock InputTokenCount metric for the model
+- **C.** A tighter step limit for every task type
+- **D.** Tokens and tool calls per task, compared with a baseline for that task type, plus a check for repeated identical calls
+
+```{admonition} Answer
+:class: dropdown
+**D.** The loop stays under the per-task cap and adds little to the total, so per-task consumption against a per-type baseline, together with a loop signature, is what stands out. A monthly alert (A) fires weeks late, a per-model metric (B) mixes every task together, and a tighter step limit for all types (C) breaks legitimate long tasks without detecting anything.
+```
+
 ### Separating initiation from approval
 
 The cybersecurity textbook works through a question about an agent that both initiates vendor payments and approves them. That design violates separation of duties, and the fix is to split initiation and approval across separate identities ([separation of duties for AI agents](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#separation-of-duties-for-ai-agents-who-initiates-and-who-approves)). This section builds the split into the tool loop above. Three design rules carry most of the weight.
@@ -248,7 +372,7 @@ The cybersecurity textbook works through a question about an agent that both ini
 2. Let the harness, not the model, supply the caller's identity. A tool input field such as `approver` would let injected text claim to be someone else.
 3. Check independence where the approval happens: the approver is not the initiator, does not share its sponsor, and is a person above a set amount.
 
-{ref}`Figure 3.8 <fig-bk-approval-separation>` puts these rules in one flow. The accounts payable agent
+{ref}`Figure 3.9 <fig-bk-approval-separation>` puts these rules in one flow. The accounts payable agent
 has a propose_payment tool and no approve tool, so it can only queue a payment as pending approval. Approval runs in a
 separate service under the approver's own credentials, and the harness, not the model, supplies the caller's identity.
 The service checks that the approver is not the initiator, does not share the initiator's sponsor, and is a person when
@@ -261,7 +385,7 @@ the amount is above 10,000 dollars. Only then is the payment released.
 :align: center
 :class: anim-fig
 
-Figure 3.8: Separating initiation from approval for an AI agent that handles payments
+Figure 3.9: Separating initiation from approval for an AI agent that handles payments
 ```
 
 ```python
@@ -354,7 +478,7 @@ Amazon Bedrock offers two managed checks that help but do not replace the split.
 
 A model can often guess what `_ZN3net6Socket4sendEPKcm` means, but a guess is not a decoding. When an agent reads crash reports, linker errors, or the symbols a binary exports, names like that one are C++ functions that the compiler has **mangled**, encoding each function's namespace, class, and parameter types into one linker symbol so that overloaded functions get distinct names. **c++filt**, part of GNU Binutils, decodes them exactly ([c++filt manual page](https://www.man7.org/linux/man-pages/man1/c++filt.1.html)), and **llvm-cxxfilt** is the LLVM replacement ([LLVM documentation](https://llvm.org/docs/CommandGuide/llvm-cxxfilt.html)). Give the agent a tool that runs one, the same way you would give it a calculator instead of trusting its arithmetic. The cybersecurity textbook's subsection on [demangling names with c++filt](https://book.com.puter.tips/chapters/15_malware/chapter15.html#demangling-names-with-c-filt) covers the options and what a stripped library still reveals.
 
-{ref}`Figure 3.9 <fig-bk-cxxfilt>` has four panels. Step 1 is C++ source with a namespace net, a class Socket,
+{ref}`Figure 3.10 <fig-bk-cxxfilt>` has four panels. Step 1 is C++ source with a namespace net, a class Socket,
 and two overloaded send methods. Step 2 shows the names that GCC and Clang emit under the Itanium C++ ABI,
 _ZN3net6Socket4sendEPKcm and _ZN3net6Socket4sendEi, and the decorated names that Microsoft Visual C++ emits, which
 begin with a question mark. Step 3 reads _ZN3net6Socket4sendEPKcm token by token: _Z marks a mangled name, N and E
@@ -370,7 +494,7 @@ c++filt unchanged and need undname or llvm-undname.
 :align: center
 :class: anim-fig
 
-Figure 3.9: Demangling C++ symbols: what a deterministic tool reads in a mangled name
+Figure 3.10: Demangling C++ symbols: what a deterministic tool reads in a mangled name
 ```
 
 The names the GCC and Clang compilers produce follow the [Itanium C++ ABI](https://itanium-cxx-abi.github.io/cxx-abi/abi.html#mangling) and begin with `_Z`; on macOS they carry one more leading underscore. Microsoft Visual C++ writes **decorated names** that begin with `?`, which c++filt prints unchanged; Microsoft's `undname.exe` or LLVM's `llvm-undname` decodes those ([Microsoft Learn](https://learn.microsoft.com/en-us/cpp/build/reference/decorated-names)). The tool's input comes from the model, and the model may have read text an attacker wrote, so build it the way the rest of this chapter builds tools:
@@ -448,7 +572,7 @@ Try this question before you open the answer. Your Bedrock agent triages crash r
 
 Human oversight of an agent comes in stages. In **shadow mode** the agent decides every case, but its decisions are only recorded beside the ones people actually make, and none takes effect. **Human-in-the-loop** puts a person's approval before each action, and **human-on-the-loop** lets the agent act while a person monitors and can step in. Above all three, the people in command choose the stage for each action, set its limits, and can withdraw the agent; some product writing calls that level human-over-the-loop, but the established term is human-in-command. Bedrock Agents supports each stage. Return of control hands the agent's chosen function and parameters to your application instead of a Lambda function ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-returncontrol.html)), so the application can log the proposal and execute nothing, which is shadow mode. User confirmation, or the approval service of the previous section, is the gate. A Lambda function that executes the action, with logs that people sample, is on the loop, and IAM permissions, AgentCore Policy, and spending limits are the bounds set in command.
 
-{ref}`Figure 3.10 <fig-bk-oversight-ladder>` has four panels. Step 1 shows four stages of autonomy: shadow
+{ref}`Figure 3.11 <fig-bk-oversight-ladder>` has four panels. Step 1 shows four stages of autonomy: shadow
 mode, where the agent proposes and nothing executes; in the loop, where a person approves each action; on the loop,
 where the agent acts and a person watches; and out of the loop, within preset limits, all under a human in command who
 chooses the stage and sets the limits. Step 2 gives the 95 percent upper bound on the error rate after 300, 1,500, and
@@ -464,7 +588,7 @@ bounds a week of injected errors.
 :align: center
 :class: anim-fig
 
-Figure 3.10: Human oversight for a Bedrock agent: shadow mode, confirmation, monitoring, and limits
+Figure 3.11: Human oversight for a Bedrock agent: shadow mode, confirmation, monitoring, and limits
 ```
 
 Each promotion needs evidence. A clean record does not prove a zero error rate: after zero disagreements in n shadow decisions, the 95 percent upper bound on the rate is about 3/n ([Hanley and Lippman-Hand](https://doi.org/10.1001/jama.1983.03330370053031)), so 300 clean decisions show a rate below 1 percent, and with disagreements the exact binomial bound of Clopper and Pearson applies. On the loop, a reviewer who samples a share s of executed actions sees, on average, the first wrong one only after about 1/s of them have run. The snippet handles a returnControl payload in shadow mode, records the proposal beside the refund a person made, tells the agent that nothing was executed, and then applies a promotion gate to the log.
@@ -566,7 +690,7 @@ Try this question before you open the answer. A refund agent agreed with people 
 
 An agent fails in more ways than a single prompt does, so test it four ways. Regression testing repeats known test cases. Fuzzing hunts for edge-case failures automatically: it generates random or structured input variations to find crashes, parsing errors, and unsafe behavior that normal tests miss. Spike testing applies sudden bursts of traffic. Soak testing runs a steady load for many hours. NIST counts historical test cases and fuzzing among the eleven minimum techniques it recommends for developer verification {cite}`black2021nist8397`. The companion textbook runs all four tests against a small parser in code ([Four Kinds of Testing](https://book.com.puter.tips/chapters/09_exploitation/chapter09.html#four-kinds-of-testing-regression-fuzzing-spike-and-soak)); this section applies them to a Bedrock agent.
 
-{ref}`Figure 3.11 <fig-bk-test-types>` has four panels. Step 1 is regression: golden prompts with known
+{ref}`Figure 3.12 <fig-bk-test-types>` has four panels. Step 1 is regression: golden prompts with known
 outcomes, such as a refund of 42.50 that goes through and a refund of 900 that the agent asks about again, all pass on
 every change to the model, prompt, guardrail, or handler. Step 2 is fuzzing: a fuzzer mutates the event the agent sends
 to an action group Lambda handler and an oracle checks each reply; a naive handler fails 2,647 of 3,000 events,
@@ -583,7 +707,7 @@ whole history is resent, against at most 2,550 when only the last 4 turns are ke
 :align: center
 :class: anim-fig
 
-Figure 3.11: Four tests for a Bedrock agent: golden prompts, fuzzed action calls, a spike, and long sessions
+Figure 3.12: Four tests for a Bedrock agent: golden prompts, fuzzed action calls, a spike, and long sessions
 ```
 
 Regression tests for an agent are golden prompts: requests whose right outcome you know, such as a refund that should go through, a refund over the limit that the agent should ask about again, and every failure that a fuzzer or a user has found. They are the golden test set of {doc}`../module-2/01-evaluating-llms`, aimed at actions. Rerun them whenever the model version, the prompt, a guardrail, or a handler changes, and check each outcome with code, such as the amount the refund handler received, rather than by reading the reply.
@@ -825,7 +949,7 @@ Isolation settings deserve testing, not trust. In March 2026, researchers at Bey
 
 ## Sandboxing tool code: seccomp profiles
 
-An agent that runs code, or a tool server that parses files users upload, is a process that may one day run an attacker's instructions. Whatever that code then tries, it has to ask the kernel through system calls. **Seccomp**, short for secure computing mode, lets a process install a filter that decides which system calls it may make, and a **seccomp profile** is the set of rules a container runtime turns into that filter. A typical model server or tool server needs a few dozen of the hundreds of calls Linux offers, so a profile removes most of the kernel an attacker could reach. {ref}`Figure 3.12 <fig-bk-seccomp-filter>` shows where the filter sits and who sets it on AWS.
+An agent that runs code, or a tool server that parses files users upload, is a process that may one day run an attacker's instructions. Whatever that code then tries, it has to ask the kernel through system calls. **Seccomp**, short for secure computing mode, lets a process install a filter that decides which system calls it may make, and a **seccomp profile** is the set of rules a container runtime turns into that filter. A typical model server or tool server needs a few dozen of the hundreds of calls Linux offers, so a profile removes most of the kernel an attacker could reach. {ref}`Figure 3.13 <fig-bk-seccomp-filter>` shows where the filter sits and who sets it on AWS.
 
 Step 1, a model server or tool sandbox makes normal calls such as read, futex, and sendto, while injected
 attacker code tries unshare and mount. Step 2, the seccomp filter, a small BPF program, checks each call's number and
@@ -843,7 +967,7 @@ EKS with EC2 nodes you set the profile, and on ECS with Fargate AWS runs the con
 :align: center
 :class: anim-fig
 
-Figure 3.12: Seccomp for model servers and agent tools on AWS
+Figure 3.13: Seccomp for model servers and agent tools on AWS
 ```
 
 ### What the filter can and cannot do
@@ -900,7 +1024,7 @@ Try this question before you open the answer. Your team hosts an MCP tool server
 
 Seccomp narrows what a container can ask the kernel, but every container on a node still shares that kernel. For code no one has reviewed, such as code an agent writes or a converter that parses files from the internet, the stronger choice is to put a second kernel between the code and the host.
 
-{ref}`Figure 3.13 <fig-bk-sandbox-layers>` compares four places where agent and tool code can run on AWS.
+{ref}`Figure 3.14 <fig-bk-sandbox-layers>` compares four places where agent and tool code can run on AWS.
 Step 1 is an EKS pod on EC2 with runc, where the code reaches the node kernel shared by all pods through a seccomp
 RuntimeDefault filter that you set. Step 2 is an EKS pod with gVisor, where the code talks to the Sentry, a user-space
 kernel, and only a few calls reach the node kernel, but you install runsc yourself. Step 3 is an EKS Nitro Sandbox,
@@ -915,7 +1039,7 @@ AWS runs and wipes. Step 5 lists the trade-offs: start-up time and overhead, com
 :align: center
 :class: anim-fig
 
-Figure 3.13: Where agent and tool code can run on AWS, and the kernel an attacker must break
+Figure 3.14: Where agent and tool code can run on AWS, and the kernel an attacker must break
 ```
 
 There are two ways to add that kernel. **gVisor** gives the container a kernel written in Go that runs in user space: its Sentry handles the application's system calls itself, and only a small, seccomp-filtered set of calls reaches the host. It ships as the `runsc` runtime, at the cost of some compatibility and extra overhead on every system call ([gVisor](https://gvisor.dev/docs)). A **microVM** gives the workload a real guest kernel inside a lightweight virtual machine, as Kata Containers does per pod. On AWS you rarely need to build either yourself:
@@ -931,7 +1055,7 @@ Two cautions apply to all of them. Sandboxed pods often cannot use GPUs, so a se
 
 If you install gVisor on EC2 nodes yourself, it helps to know what you are installing, because many diagrams online still show the design from before 2023.
 
-{ref}`Figure 3.14 <fig-bk-gvisor-arch>` looks inside gVisor on an EKS node. Step 1, an EKS pod with a
+{ref}`Figure 3.15 <fig-bk-gvisor-arch>` looks inside gVisor on an EKS node. Step 1, an EKS pod with a
 RuntimeClass for runsc reaches runsc, which you install on EC2 nodes and which starts the sandbox and the Gofer. Step
 2, the systrap platform, or KVM on bare metal, traps the tool's system calls. Step 3, the Sentry, a kernel written in
 Go, handles them and reaches the host kernel only through a strict seccomp filter. Step 4, the Gofer owns the
@@ -947,7 +1071,7 @@ inside gVisor, while the host still needs the patch.
 :align: center
 :class: anim-fig
 
-Figure 3.14: Inside gVisor on an EKS node: one kernel in Go between a tool and the host
+Figure 3.15: Inside gVisor on an EKS node: one kernel in Go between a tool and the host
 ```
 
 The systrap platform, the default since mid-2023, traps each system call the tool makes and hands it to the Sentry, which answers it in Go with its own network stack and file layer ([gVisor platform guide](https://gvisor.dev/docs/architecture_guide/platforms)). The Gofer, a separate process outside the sandbox, owns the container's files. It used to serve every file operation over a chatty 9P protocol; it now speaks LISAFS, and since June 2023 its directfs mode passes the Sentry file descriptors for each mount so the Sentry can open files itself, relative to those descriptors and without following symbolic links ([gVisor blog](https://www.gvisor.dev/blog/2023/06/27/directfs/)). Two practical points follow for a Bedrock team. Your node's own security sensors cannot see the calls the Sentry handles, so connect a monitor such as Falco to gVisor's trace points ([gVisor documentation](https://gvisor.dev/docs/tutorials/falco)). And a second kernel buys time, not a patch: when the Copy Fail flaw in the Linux kernel's crypto interface (CVE-2026-31431) was disclosed on April 29, 2026, its public exploit failed inside the gVisor sandbox of the Dangerzone document converter, because gVisor does not support the vulnerable protocol ([Dangerzone](https://dangerzone.rocks/news/2026-05-06-april-is-the-cruelest-month/)), yet the EC2 nodes underneath still needed the kernel update ([CERT/CC](https://kb.cert.org/vuls/id/260001)).
@@ -984,7 +1108,7 @@ Try this question before you open the answer. A team runs agent tool containers 
 
 Every piece of code that calls Bedrock runs inside a virtual machine, so the hypervisor that runs those machines is part of your security story even though you never touch it. Robert P. Goldberg's 1973 thesis split hypervisors into two types: a Type 1 hypervisor runs on the bare hardware, and a Type 2 hypervisor runs as an application on a host operating system ([Goldberg, 1973](https://apps.dtic.mil/sti/pdfs/AD0772809.pdf)).
 
-{ref}`Figure 3.15 <fig-bk-hypervisor-types>` sets two stacks side by side. Step 1 is a Type 1 hypervisor,
+{ref}`Figure 3.16 <fig-bk-hypervisor-types>` sets two stacks side by side. Step 1 is a Type 1 hypervisor,
 the Nitro Hypervisor under EC2, which runs on the hardware with instances on top. Step 2 is a Type 2 hypervisor, such
 as VirtualBox or Workstation, which runs as an application on a laptop's operating system. Step 3 lists the Nitro
 Hypervisor, Firecracker, and AgentCore Runtime as the hypervisors under a Bedrock application. Step 4 traces an escape
@@ -999,7 +1123,7 @@ notes.
 :align: center
 :class: anim-fig
 
-Figure 3.15: The hypervisors under a Bedrock application, and where escapes happen
+Figure 3.16: The hypervisors under a Bedrock application, and where escapes happen
 ```
 
 On AWS the Type 1 hypervisor is the **Nitro Hypervisor**, a custom, minimized hypervisor based on KVM. The device emulation that once ran in a privileged management VM, the Dom0 of the older Xen hosts, moved onto separate Nitro Cards, so an EC2 host needs no general-purpose management VM at all ([AWS Nitro whitepaper](https://docs.aws.amazon.com/whitepapers/latest/security-design-of-aws-nitro-system/the-nitro-system-journey.html)). Serverless compute adds a layer of its own. **Firecracker**, an open-source virtual machine monitor built on KVM, starts the microVMs that run Lambda functions and Fargate tasks ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2018/11/firecracker-lightweight-virtualization-for-serverless-computing)), and every AgentCore Runtime session runs in its own Firecracker microVM ([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/run-agents-securely-and-efficiently-with-the-next-generation-agentcore-runtime/)).
@@ -1028,7 +1152,7 @@ Try this question before you open the answer. A Bedrock application runs its ret
 
 Bedrock runs and patches the hosts behind its models, but the tool servers, vector stores, and self-hosted models around an agent often run on EC2 instances that you own, and those start from firmware like any PC. A boot loader that has been tampered with runs before every control in this chapter, so check how your instances boot. The companion textbook explains legacy BIOS, UEFI, and Secure Boot from the ground up ([From BIOS to UEFI](https://book.com.puter.tips/chapters/01_intro/chapter01.html#from-bios-to-uefi-how-a-pc-starts)).
 
-{ref}`Figure 3.16 <fig-bk-ec2-boot>` follows an instance's boot. Step 1, an AMI's boot mode parameter is uefi,
+{ref}`Figure 3.17 <fig-bk-ec2-boot>` follows an instance's boot. Step 1, an AMI's boot mode parameter is uefi,
 legacy-bios, or uefi-preferred, and with no value Graviton instance types boot UEFI while Intel and AMD instance types
 boot legacy BIOS. Step 2, UEFI Secure Boot checks each boot binary against keys in the instance's UEFI variable store.
 Step 3, NitroTPM, a virtual TPM 2.0, records the boot stages in its PCRs. Step 4, the instance can prove its boot state
@@ -1044,7 +1168,7 @@ do not support UEFI Secure Boot.
 :align: center
 :class: anim-fig
 
-Figure 3.16: Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM on EC2
+Figure 3.17: Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM on EC2
 ```
 
 EC2 supports both boot modes, and an AMI says which one it needs with a boot mode parameter of `uefi`, `legacy-bios`, or `uefi-preferred`. When the AMI sets none, Graviton instance types boot UEFI and Intel and AMD instance types boot legacy BIOS ([AWS documentation](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-boot.html)). The difference matters because the two protections below exist only on a UEFI boot.
@@ -1070,7 +1194,7 @@ Try this question before you open the answer. A team runs a self-hosted embeddin
 
 ## Identity posture for agents: ISPM on AWS
 
-Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). {ref}`Figure 3.17 <fig-bk-ispm-loop>` shows the loop as it applies to a Bedrock account.
+Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). {ref}`Figure 3.18 <fig-bk-ispm-loop>` shows the loop as it applies to a Bedrock account.
 
 Step 1 discovers IAM users and roles and agent and tool identities. Step 2 correlates trust policies, role
 chains, and effective access into a graph. Step 3 finds weak posture, such as unused roles and keys, unused actions,
@@ -1087,7 +1211,7 @@ management asks whether AI models and data are exposed.
 :align: center
 :class: anim-fig
 
-Figure 3.17: Identity security posture management for a Bedrock account
+Figure 3.18: Identity security posture management for a Bedrock account
 ```
 
 ### What AWS gives you
@@ -1181,6 +1305,9 @@ The points below summarize what agents add and how to keep them safe and reliabl
 - On Amazon Bedrock the model only **requests** a tool; your code runs it. The
   Converse API loop is `toolUse` out, `toolResult` back, until `stopReason` is
   no longer `tool_use`.
+- Stop conditions are ceilings; a **runaway loop** under them shows up as abnormal **consumption per task**.
+  Tag calls with `requestMetadata`, sum `usage` per task, compare with a per-type baseline, and watch for
+  repeated identical tool calls.
 - Keep **initiation and approval** in separate identities: give the agent a
   propose tool only, let the harness supply the caller's identity, and check
   independence in the approval service. User confirmation checks intent, not
