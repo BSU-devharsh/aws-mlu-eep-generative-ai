@@ -316,6 +316,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/04-improving-security-and-safety`
   - Before a table reaches Bedrock: a 3-anonymous release, four attacks, and what
     l-diversity and t-closeness check.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential
+    privacy for counts shared with a partner.
 * - {doc}`module-2/labs/Lab-3/lab3-robustness`
   - Robustness and guardrails architecture diagrams.
 * - {doc}`module-2/labs/Lab-4/lab4b-watermarking`

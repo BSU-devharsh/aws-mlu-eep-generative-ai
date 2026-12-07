@@ -6196,6 +6196,136 @@ Try this question before you open the answer. A team generalizes a clinic table 
 **D.** k-anonymity only ensures that each group has at least k records, so if a group shares one sensitive value, membership in the group reveals it. l-diversity and t-closeness address this. A background knowledge attack (A) needs outside facts to rule values out, which this group does not need. Model inversion (B) and membership inference (C) attack a trained model, not a released table.
 ```
 
+### Pseudonymizing identifiers before Bedrock: keyed hashes, tokens, and differential privacy
+
+Support transcripts, tickets, and chat logs carry email addresses, and many teams hash them before the text
+reaches a model, an invocation log, or a knowledge base. An unkeyed hash such as SHA-256 is the wrong tool for a
+guessable value. Anyone can hash a list of likely addresses and look the results up, so the hashed text is still
+pseudonymous personal data. The FTC has said that hashes are not anonymous and can still identify people
+([FTC](https://www.ftc.gov/policy/advocacy-research/tech-at-ftc/2024/07/no-hashing-still-doesnt-make-your-data-anonymous)),
+and HHS guidance treats a code derived from a hash function without a secret key as an identifying element under
+HIPAA Safe Harbor
+([HHS](https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html)).
+
+A keyed hash fixes the guessing problem, because an HMAC depends on a secret key as well as the value, so a guess
+cannot be checked without the key. AWS KMS supports HMAC keys through the `GenerateMac` and `VerifyMac`
+operations, with the algorithms HMAC_SHA_224, HMAC_SHA_256, HMAC_SHA_384, and HMAC_SHA_512, for messages of up to
+4,096 bytes, and CloudTrail records every use of the key
+([AWS](https://docs.aws.amazon.com/kms/latest/developerguide/hmac.html),
+[API reference](https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateMac.html)). The same address
+always gets the same token, so the model can still tell that two mentions belong to one customer, and a
+protected table kept apart from prompts and logs maps tokens back for the staff who need them. Random tokens
+kept in a vault work the same way without a key. Either way the data remains personal data for the organization
+that holds the key or the vault, so this is pseudonymization, not anonymization; the European Data Protection
+Board's draft guidelines name keyed one-way functions such as HMACs as suitable building blocks
+([EDPB](https://www.edpb.europa.eu/system/files/2025-01/edpb_guidelines_202501_pseudonymisation_en.pdf)).
+
+Tokens protect identifiers, not statistics. If the team shares counts with a partner, for example how many
+customers asked about refunds in each region, a pair of queries that differ by one customer can reveal that
+customer, and access control does not stop it, because both queries are allowed. Differential privacy addresses
+this: it adds noise scaled to one person's influence and tracks a privacy budget in epsilon that each query
+spends. AWS Clean Rooms Differential Privacy applies it to collaborations whose data is stored in Amazon S3 and
+reports how much of the budget the queries have used
+([AWS](https://docs.aws.amazon.com/clean-rooms/latest/userguide/dp-settings.html),
+[AWS](https://docs.aws.amazon.com/clean-rooms/latest/userguide/configure-differential-privacy.html)). NIST SP
+800-226, finalized in March 2025, explains how to evaluate such guarantees
+([NIST](https://csrc.nist.gov/pubs/sp/800/226/final)).
+
+{ref}`Figure 2.72 <fig-bk-hash-dp>` follows one transcript in six steps. Step 1 is a support transcript that names
+the same customer twice, written two ways. Step 2 finds each address with a regular expression and normalizes it.
+Step 3 calls KMS `GenerateMac` with an HMAC key, so both mentions become the same token. Step 4 shows what the
+Bedrock model, the logs, and the knowledge base receive: tokens only. Step 5 explains why an unkeyed SHA-256 is
+not used. Step 6 covers counts shared with a partner, which need differential privacy because tokens protect
+identifiers, not aggregates.
+
+```{figure} ../_static/figures/bk_hash_dp.*
+:name: fig-bk-hash-dp
+:alt: Six numbered panels. Step 1, a support transcript names the customer ana.lopez@example.com twice, once in capitals. Step 2, a regular expression finds each address and code strips and lowercases it. Step 3, AWS KMS GenerateMac with an HMAC key and HMAC_SHA_256 turns both mentions into the token user_45e7e68e86ec505a, and every call is in CloudTrail. Step 4, the Bedrock model, invocation logs, and knowledge base see only the token, and a protected table maps tokens back for staff. Step 5, an unkeyed SHA-256 leaks to anyone who hashes likely addresses, while an HMAC with a protected key or a random token resists that guessing. Step 6, counts shared with a partner go through AWS Clean Rooms Differential Privacy with an epsilon budget, because tokens help joins, not counts.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.72: Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential privacy for shared counts
+```
+
+The snippet runs without AWS credentials. It replaces each address with an HMAC token, using a local demonstration
+key where production code would call KMS, and compares the result with unkeyed SHA-256 tokens against the same
+nine guesses. It then checks that no address is left in the Converse request.
+
+```python
+import hashlib
+import hmac
+import json
+import re
+
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+DEMO_KEY = b"demo key only; in production the key stays inside AWS KMS"
+
+def mac(addr):
+    # Production: kms.generate_mac(KeyId=HMAC_KEY_ARN, MacAlgorithm="HMAC_SHA_256", Message=addr.encode())["Mac"]
+    return hmac.new(DEMO_KEY, addr.encode(), "sha256").digest()
+
+def pseudonymize(text, table):
+    """Replace each email with a keyed token; record the mapping in a table kept apart from prompts and logs."""
+    def swap(m):
+        addr = m.group(0).strip().lower()
+        token = "user_" + mac(addr).hex()[:16]
+        table[token] = addr
+        return token
+    return EMAIL.sub(swap, text)
+
+transcript = ("Customer ana.lopez@example.com asks about invoice 1042. "
+              "Agent: I emailed ANA.LOPEZ@example.com the refund form.")
+table = {}
+clean = pseudonymize(transcript, table)
+print(clean)
+print("distinct tokens:", len(set(re.findall(r"user_[0-9a-f]{16}", clean))))
+
+# Why not plain SHA-256: anyone can hash likely addresses and look the tokens up
+guesses = [f"{f}.{l}@example.com" for f in ("ana", "ben", "chen") for l in ("kim", "lopez", "wu")]
+lookup = {"user_" + hashlib.sha256(g.encode()).hexdigest()[:16]: g for g in guesses}
+unkeyed = EMAIL.sub(lambda m: "user_" + hashlib.sha256(m.group(0).lower().encode()).hexdigest()[:16], transcript)
+found = sorted({lookup[t] for t in re.findall(r"user_\w{16}", unkeyed) if t in lookup})
+print("unkeyed tokens reversed by guessing:", found)
+print("keyed tokens reversed by guessing:  ", sorted({lookup[t] for t in table if t in lookup}))
+
+request = {"modelId": "<model-id>",
+           "messages": [{"role": "user", "content": [{"text": "Summarize this support case:\n" + clean}]}]}
+# boto3.client("bedrock-runtime").converse(**request)
+print("email left in the request:", bool(EMAIL.search(json.dumps(request))))
+```
+
+```text
+Customer user_45e7e68e86ec505a asks about invoice 1042. Agent: I emailed user_45e7e68e86ec505a the refund form.
+distinct tokens: 1
+unkeyed tokens reversed by guessing: ['ana.lopez@example.com']
+keyed tokens reversed by guessing:   []
+email left in the request: False
+```
+
+Both mentions of the customer become one token, so a summary can still say that the same customer asked and was
+answered. Nine guesses reverse the unkeyed token at once and the keyed one not at all, and the request that would
+go to Bedrock holds no address. Keep the token table and the KMS key under separate permissions from the prompts
+and logs, use enough of the MAC to avoid collisions (16 hexadecimal characters here), and remember that rotating
+the key changes every token. When the output is a statistic rather than a record, switch tools: a differentially
+private count, not a better hash.
+
+#### Check your understanding: hashed emails in a knowledge base
+
+Try this question before you open the answer. A team replaces customer emails in support transcripts with their
+SHA-256 digests before adding the transcripts to a Bedrock knowledge base, and describes the knowledge base as
+anonymous. What is the strongest objection, and the fix?
+
+- **A.** Anyone can hash likely addresses and match the digests; use an HMAC key in AWS KMS or random tokens, and treat the result as pseudonymous personal data
+- **B.** SHA-256 is too slow for retrieval; switch to MD5
+- **C.** Digests cost more tokens than emails; truncate them to four characters
+- **D.** The model cannot read digests; leave the emails in place and rely on IAM
+
+```{admonition} Answer
+:class: dropdown
+**A.** An unkeyed hash of a guessable value can be reversed by guessing, which is why regulators do not treat it as anonymous. A keyed hash or a token kept in a protected vault resists guessing, but the organization holding the secret can still re-identify, so the data stays personal data. MD5 (B) is also unkeyed and broken for collisions, four characters (C) collide across customers and are still guessable, and leaving the emails (D) gives up the protection entirely.
+```
+
 ### Bounding AI inside security systems
 
 When AI becomes part of a security system, its own account of what it did is
@@ -6297,6 +6427,8 @@ The points below summarize the attacks and defenses in this chapter.
 - After an incident, use the **five whys** for depth and a **fishbone** for breadth,
   and list every contributing factor, backed by CloudTrail, invocation logs, and
   agent traces, rather than one root cause or one person to blame.
+- **Hashing is not anonymization**: an unkeyed hash of an email can be reversed by guessing. Use an HMAC key
+  in AWS KMS or random tokens for identifiers, and differential privacy for statistics you share.
 - Keep the guardrail, invocation logging, and alarms in **infrastructure as code**,
   and protect the **Terraform state**, which can hold secrets in plain text; run the
   calling service under a role, publish only the ports that must be public, and put
