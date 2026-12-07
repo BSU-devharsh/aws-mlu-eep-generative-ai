@@ -6024,6 +6024,118 @@ Under HIPAA, a cloud provider that handles protected health information (PHI) fo
 
 The HIPAA Security Rule also requires an accurate and thorough risk analysis of every system that holds electronic PHI. For a Bedrock application, that scope includes the audio and transcript buckets, model invocation logs, knowledge bases, guardrail traces, and the data retention mode described above. AWS offers a ready-made option for US clinics, AWS HealthScribe, a HIPAA-eligible service that combines Amazon Transcribe Medical, Amazon Comprehend Medical, and Bedrock's large language models to draft clinical notes. It runs only in the US East (N. Virginia) Region and supports only US English, so it does not fit the German clinics ([AWS](https://aws.amazon.com/healthscribe/faqs/), [AWS documentation](https://docs.aws.amazon.com/transcribe/latest/dg/health-scribe.html)).
 
+#### An AI claims vendor on Bedrock: payment, minimum necessary, and evidence
+
+The scribe above treats patients. A different kind of health customer is a health plan that hires a vendor to
+check claims for coding errors with a Bedrock model. The vendor creates, receives, maintains, or transmits PHI to
+perform claims processing for the plan, a function that the HIPAA definition of a business associate names
+([45 CFR 160.103](https://www.law.cornell.edu/cfr/text/45/160.103)), so the chain is the same as for the scribe:
+a BAA between the plan and the vendor, and the AWS BAA in AWS Artifact for the vendor's accounts that hold PHI. The
+plan does not normally need each member's authorization, because adjudicating claims is payment, and HIPAA lets a
+covered entity use and disclose PHI for treatment, payment, and health care operations without one
+([45 CFR 164.506](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.506),
+[HHS](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/disclosures-treatment-payment-health-care-operations/index.html)).
+
+Three duties remain. The agreements come first, before any PHI reaches the vendor's account. The minimum necessary
+standard applies to payment, unlike disclosures to a provider for treatment, so the prompt should carry only the
+fields that the check needs, and the business associate must limit its own uses and requests in the same way
+([HHS](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/minimum-necessary-requirement/index.html)).
+And the risk analysis has to cover the whole Bedrock pipeline, including invocation logs, knowledge bases, and
+traces. A vendor's SOC 2 or HITRUST report, and the AWS reports you can download in AWS Artifact, are good evidence
+for due diligence, but HHS does not endorse or recognize private certifications regarding the Security Rule, and
+they do not absolve covered entities of their legal obligations
+([HHS FAQ](https://www.hhs.gov/hipaa/for-professionals/faq/are-we-required-to-certify-our-organizations-compliance-with-the-standards/index.html)).
+To check the AWS side in code, the AWS Artifact `ListCustomerAgreements` operation, added in November 2024, lists
+the agreements that are active for the calling account
+([AWS](https://docs.aws.amazon.com/artifact/latest/APIReference/API_ListCustomerAgreements.html)). The companion
+textbook works the same questions for any claims vendor, including a 2016 settlement over a missing agreement
+([An AI Claims Vendor](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html#an-ai-claims-vendor-payment-without-authorization-but-not-without-a-baa)).
+
+{ref}`Figure 2.70 <fig-bk-claims-vendor>` shows the vendor's controls in six steps. Step 1 is the BAA chain from
+the health plan, through the vendor, to AWS. Step 2 is a gate in code that refuses to send PHI until the plan BAA,
+an active AWS BAA, and a risk analysis that covers the pipeline are all on record. Step 3 is the minimum necessary
+prompt, which sends 7 of 12 claim fields. Step 4 is the Converse call in a HIPAA-eligible service, with encrypted
+invocation logs and set retention. Step 5 explains why no patient authorization is needed. Step 6 places the audit
+reports as evidence, not as a substitute for the agreements.
+
+```{figure} ../_static/figures/bk_claims_vendor.*
+:name: fig-bk-claims-vendor
+:alt: Six numbered panels. Step 1, the BAA chain, the health plan signs a BAA with the vendor, and the vendor app on Bedrock is covered by the AWS BAA accepted in AWS Artifact, so only accounts under the BAA hold PHI. Step 2, a gate in code checks a BAA with the health plan, an AWS BAA active for the account, and a risk analysis that covers the pipeline, and refuses to send PHI because the risk analysis is missing. Step 3, the minimum necessary prompt sends 7 of 12 fields, member ID, date of birth, service date, CPT codes, ICD-10 codes, billed amount, and provider NPI, and withholds the name, Social Security number, phone, address, and clinical note. Step 4, the Converse call runs in a HIPAA-eligible service, invocation logs hold PHI and need encryption and retention, and the risk analysis covers logs, knowledge bases, and traces. Step 5, claim adjudication is payment, so no patient authorization is needed. Step 6, vendor SOC 2 or HITRUST reports and AWS reports from Artifact are evidence, and BAAs are still signed at each link.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.70: An AI claims vendor on Bedrock: a gate before PHI, a minimum necessary prompt, and the BAA chain
+```
+
+The snippet runs without AWS credentials. It refuses to send PHI until three records are true, then builds a
+Converse request from the fields that the plan's minimum necessary policy allows for payment.
+
+```python
+import json
+
+# The plan's minimum necessary policy: the fields that claim adjudication needs
+POLICY = {"payment": ["member_id", "date_of_birth", "service_date", "cpt_codes", "icd10_codes",
+                      "billed_amount", "provider_npi"]}
+claim = {"member_id": "M-1042", "name": "Ana Lopez", "date_of_birth": "1984-03-02", "ssn": "000-00-0000",
+         "phone": "555-0100", "address": "12 Elm St", "service_date": "2026-11-03", "cpt_codes": ["99213"],
+         "icd10_codes": ["J06.9"], "billed_amount": 145.00, "provider_npi": "0000000000",
+         "clinical_note": "Patient reports a sore throat for three days ..."}
+
+def ready_for_phi(records):
+    """A person sets these from signed records; code refuses to send PHI until every one is true."""
+    missing = [k for k, ok in records.items() if not ok]
+    return not missing, missing
+
+def minimum_necessary(record, purpose):
+    keep = POLICY[purpose]
+    return {k: record[k] for k in keep if k in record}, sorted(set(record) - set(keep))
+
+records = {"baa_with_health_plan": True, "aws_baa_active_for_this_account": True,
+           "risk_analysis_covers_bedrock_pipeline": False}
+# AWS side: boto3.client("artifact").list_customer_agreements()["customerAgreements"] lists agreements whose
+# state is ACTIVE for this account; a person confirms that the Business Associate Addendum is among them.
+ok, missing = ready_for_phi(records)
+print("send PHI:", ok, "| missing:", missing)
+records["risk_analysis_covers_bedrock_pipeline"] = True
+print("after the risk analysis is updated:", ready_for_phi(records)[0])
+
+fields, withheld = minimum_necessary(claim, "payment")
+request = {"modelId": "<model-id>", "system": [{"text": "Check this claim for coding errors. Reply in JSON."}],
+           "messages": [{"role": "user", "content": [{"text": json.dumps(fields)}]}]}
+# boto3.client("bedrock-runtime").converse(**request)  (a HIPAA-eligible service, in an account under the BAA)
+print(f"fields sent: {len(fields)} of {len(claim)}; withheld: {withheld}")
+print(f"characters of the claim in the prompt: {len(json.dumps(fields))} of {len(json.dumps(claim))}")
+```
+
+```text
+send PHI: False | missing: ['risk_analysis_covers_bedrock_pipeline']
+after the risk analysis is updated: True
+fields sent: 7 of 12; withheld: ['address', 'clinical_note', 'name', 'phone', 'ssn']
+characters of the claim in the prompt: 188 of 345
+```
+
+The gate stops the first attempt, because the risk analysis does not yet cover the Bedrock pipeline, and opens once
+it does. The prompt then carries 7 of the 12 fields, about half of the claim's characters, and none of the name,
+Social Security number, phone, address, or clinical note. Keep the gate's records with the signed documents, not in
+a configuration flag that anyone can flip, and let the plan's written policy, not the prompt author, decide which
+fields a purpose needs.
+
+#### Check your understanding: an AI claims vendor
+
+Try this question before you open the answer. A health plan hires a startup whose Bedrock application checks claims
+for coding errors. The startup sends its SOC 2 Type II report and asks to start next week. What does HIPAA require?
+
+- **A.** A written authorization from each member before the startup sees any claim
+- **B.** Nothing more, because a SOC 2 Type II report shows the startup is compliant
+- **C.** A BAA between the plan and the startup before any PHI moves, the AWS BAA for the startup's accounts, minimum necessary limits on the fields sent, and risk analyses that cover the pipeline
+- **D.** A BAA only if the startup stores claims for more than 30 days
+
+```{admonition} Answer
+:class: dropdown
+**C.** The startup performs claims processing with PHI, so it is a business associate, and AWS is its subcontractor. Claim adjudication is payment, so no member authorization is needed (A). A SOC 2 report is evidence for due diligence, but HHS does not recognize private certifications as Security Rule compliance (B), and the BAA requirement does not depend on how long the vendor keeps the data (D).
+```
+
 #### GDPR on AWS
 
 For the German patients, the hospital is the controller and AWS is a processor. The AWS GDPR Data Processing Addendum, which includes the 2021 standard contractual clauses, is part of the AWS Service Terms and applies automatically ([AWS Security Blog](https://aws.amazon.com/blogs/security/new-standard-contractual-clauses-now-part-of-the-aws-gdpr-data-processing-addendum-for-customers)), and AWS is certified under the EU-US Data Privacy Framework ([AWS](https://aws.amazon.com/compliance/eu-us-privacy-shield-faq/)). The contract does not do the controller's work, though. The hospital still needs a data protection impact assessment (DPIA), because GDPR Article 35 requires one for large-scale processing of health data, and a condition for processing health data under Article 9.
@@ -6038,7 +6150,7 @@ PCI DSS forbids storing a card's security code after authorization, even if it i
 
 The scribe needs identifiable data, because the note goes into the patient's chart. Many other health uses of Bedrock do not: summarizing trends across clinics, drafting quality reports, or testing prompts on realistic notes. For those, de-identify the records first, so that the data is no longer PHI under HIPAA. HIPAA's **Safe Harbor method** requires removing 18 kinds of identifiers of the patient and of relatives, employers, and household members, with no actual knowledge that the rest could identify the person; the other route, **Expert Determination**, has a qualified expert certify and document that the risk is very small ([45 CFR 164.514](https://www.law.cornell.edu/cfr/text/45/164.514)).
 
-{ref}`Figure 2.70 <fig-bk-safe-harbor>` de-identifies one record. Step 1 shows a patient record with a name,
+{ref}`Figure 2.71 <fig-bk-safe-harbor>` de-identifies one record. Step 1 shows a patient record with a name,
 a birth date for a 92-year-old, an admission date, a five-digit ZIP code, a medical record number, and a free-text note.
 Step 2 suppresses the name. Step 3 generalizes the birth date to age 90 or older, the admission date to its year, and the
 ZIP code to 000, because its prefix 059 covers 20,000 or fewer people. Step 4 replaces the medical record number with a
@@ -6053,7 +6165,7 @@ zero.
 :align: center
 :class: anim-fig
 
-Figure 2.70: De-identifying a clinical record before it reaches a Bedrock model
+Figure 2.71: De-identifying a clinical record before it reaches a Bedrock model
 ```
 
 Most of the work is mechanical. Names are **suppressed**; dates are **generalized** to the year, ages over 89 to a single 90-or-older category, and ZIP codes to their first three digits, or to 000 for the 17 three-digit prefixes that HHS lists as covering 20,000 or fewer people. A random study code may replace the record number, but HHS does not allow a code derived from the identifier, such as a hash, or partial identifiers such as initials or the last four digits of a Social Security number ([HHS guidance](https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html)).
@@ -6112,7 +6224,7 @@ Try this question before you open the answer. A US startup sells an AI scribe, b
 
 The Safe Harbor steps above generalize ZIP codes and ages, and generalizing groups records that end up with the same values. That is the idea behind k-anonymity: every combination of quasi-identifiers, the attributes such as ZIP code and age that someone can match against a voter list, must appear at least k times {cite}`sweeney2002kanonymity`. k-anonymity only ensures that each group has at least k records, so if a group shares one sensitive value, membership in the group reveals it. This is the homogeneity attack, and l-diversity and t-closeness address it. The checks matter whenever a table goes into a knowledge base, a fine-tuning job, or an evaluation set, because Bedrock will then serve, learn, or score whatever the table gives away.
 
-{ref}`Figure 2.71 <fig-bk-kanon-attacks>` has four panels. Step 1 is a hospital release generalized to a
+{ref}`Figure 2.72 <fig-bk-kanon-attacks>` has four panels. Step 1 is a hospital release generalized to a
 3-digit ZIP prefix and an age decade, with four groups of three records each, so k is 3 everywhere, while l is 1, 2,
 3, and 3 and t is 0.67, 0.67, 0.75, and 0.25, and the first group lists diabetes three times. Steps 2 to 5 are four
 attacks by someone with a voter list: homogeneity, background knowledge, similarity, and composition. Step 6 states what
@@ -6128,12 +6240,12 @@ because guardrails that redact names do not make a table anonymous.
 :align: center
 :class: anim-fig
 
-Figure 2.71: Before a table reaches Bedrock: k-anonymity, four attacks, l-diversity, and t-closeness
+Figure 2.72: Before a table reaches Bedrock: k-anonymity, four attacks, l-diversity, and t-closeness
 ```
 
 #### Four attacks that a k-anonymous table does not stop
 
-In {ref}`Figure 2.71 <fig-bk-kanon-attacks>` every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
+In {ref}`Figure 2.72 <fig-bk-kanon-attacks>` every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
 
 #### What to measure before upload
 
@@ -6180,7 +6292,7 @@ def publish_if_safe(rows, category, k_min=5, l_min=3, t_max=0.3):
     return {"published": True, "ingestionJobId": job["ingestionJob"]["ingestionJobId"]}
 ```
 
-On the twelve records in {ref}`Figure 2.71 <fig-bk-kanon-attacks>`, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
+On the twelve records in {ref}`Figure 2.72 <fig-bk-kanon-attacks>`, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
 
 #### Check your understanding: a 4-anonymous table in a knowledge base
 
@@ -6231,7 +6343,7 @@ reports how much of the budget the queries have used
 800-226, finalized in March 2025, explains how to evaluate such guarantees
 ([NIST](https://csrc.nist.gov/pubs/sp/800/226/final)).
 
-{ref}`Figure 2.72 <fig-bk-hash-dp>` follows one transcript in six steps. Step 1 is a support transcript that names
+{ref}`Figure 2.73 <fig-bk-hash-dp>` follows one transcript in six steps. Step 1 is a support transcript that names
 the same customer twice, written two ways. Step 2 finds each address with a regular expression and normalizes it.
 Step 3 calls KMS `GenerateMac` with an HMAC key, so both mentions become the same token. Step 4 shows what the
 Bedrock model, the logs, and the knowledge base receive: tokens only. Step 5 explains why an unkeyed SHA-256 is
@@ -6245,7 +6357,7 @@ identifiers, not aggregates.
 :align: center
 :class: anim-fig
 
-Figure 2.72: Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential privacy for shared counts
+Figure 2.73: Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential privacy for shared counts
 ```
 
 The snippet runs without AWS credentials. It replaces each address with an HMAC token, using a local demonstration
@@ -6427,6 +6539,9 @@ The points below summarize the attacks and defenses in this chapter.
 - After an incident, use the **five whys** for depth and a **fishbone** for breadth,
   and list every contributing factor, backed by CloudTrail, invocation logs, and
   agent traces, rather than one root cause or one person to blame.
+- An **AI claims vendor** is a business associate: claim adjudication is payment, so no patient
+  authorization is needed, but BAAs, minimum necessary prompts, and a risk analysis are; audit reports
+  are evidence, not a substitute.
 - **Hashing is not anonymization**: an unkeyed hash of an email can be reversed by guessing. Use an HMAC key
   in AWS KMS or random tokens for identifiers, and differential privacy for statistics you share.
 - Keep the guardrail, invocation logging, and alarms in **infrastructure as code**,
