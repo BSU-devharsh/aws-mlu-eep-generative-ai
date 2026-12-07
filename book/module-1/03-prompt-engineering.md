@@ -945,6 +945,158 @@ in one sentence"), personalized explanation ("Explain in-context learning to a
 high-school student in 2-3 sentences"), code generation ("Write Python to read a
 CSV file"), information extraction, and simple question answering.
 
+## From asking for JSON to enforcing it: labeling a door incident
+
+Asking for JSON in the prompt, as in the sentiment example, usually works, but nothing guarantees it, and a program
+that reads the reply breaks on the first malformed one. Amazon Bedrock structured outputs, announced in February
+2026, constrain a model's response to a JSON schema that you supply, through the `outputConfig.textFormat` field of
+the Converse API or through a tool definition marked `strict`
+([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html),
+[AWS blog](https://aws.amazon.com/blogs/machine-learning/structured-outputs-on-amazon-bedrock-schema-compliant-ai-responses)).
+This section applies them to a security task where the hard part is language, not arithmetic: telling tailgating
+from piggybacking.
+
+Both acts put an unauthorized person through a badge door behind someone who is authorized, and they differ only in
+consent. In tailgating the badge holder does not know; in piggybacking the badge holder lets the person in. NIST SP
+800-53 treats the two as one activity in control enhancement PE-3(8), Access Control Vestibules, so an organization
+that wants different responses has to define them in its own policy
+([NIST](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)). A people counter that sees one badge and two people
+cannot tell them apart. The evidence of consent sits in a guard's note or a reviewer's report, in free text, and
+reading that text is work a language model does well. Counting is not: code compares badges with people exactly and
+at no cost, so the model sees only the door cycles that code has already flagged. The companion textbook covers the
+physical controls and a demo that reconciles badges with bodies
+([Tailgating versus Piggybacking](https://book.com.puter.tips/chapters/04_social_engineering/chapter04.html#tailgating-versus-piggybacking)).
+
+The schema gives the label an enum with four values, including unclear, so the model is not forced to guess when a
+note does not say whether the badge holder knew. The field holder_aware may be true, false, or null, and evidence
+must hold words copied from the note. Bedrock supports a subset of JSON Schema Draft 2020-12: every object must set
+`additionalProperties` to false, and numeric and length constraints such as `minimum` and `maxLength` are not
+supported, so a schema that uses them fails with a 400 `ValidationException`. The first request with a new schema
+compiles a grammar, which can take about 90 seconds, so AWS advises a client read timeout of at least 120 seconds;
+compiled grammars are cached for 24 hours. Set `maxTokens` high enough for the whole object, because a response cut
+off at the token limit returns incomplete JSON even with structured outputs on
+([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html)).
+
+{ref}`Figure 1.12 <fig-bk-tail-piggy>` follows one morning through the pipeline in six steps. Step 1 is the door
+data: a badge log, a people counter, and a free-text note for each cycle. Step 2 is code counting: only the cycles
+with more people than badges, 08:03 and 08:10, go on, and 08:20 stops. Step 3 is the Converse request with
+`outputConfig.textFormat` and the schema, whose label is tailgating, piggybacking, authorized, or unclear. Step 4 is
+the model's answer, which has the right shape, because structured outputs fix the shape, not the facts. Step 5 is a
+code check that the evidence words appear in the note; when they do not, a person reviews the answer first. Step 6
+is a person deciding and acting: coaching and policy for piggybacking, door hardware and alarms for tailgating, a
+video review when the label is unclear, and the raw note kept with the answer.
+
+```{figure} ../_static/figures/bk_tail_piggy.*
+:name: fig-bk-tail-piggy
+:alt: Six numbered panels. Step 1, door data, a badge log and a people counter for three door cycles at 08:03, 08:10, and 08:20, with one badge and two people, one badge and two people, and two badges and two people. Step 2, code counts, and only cycles with more people than badges go on, so 08:03 and 08:10 continue and 08:20 stops. Step 3, a Converse request with outputConfig.textFormat and a JSON schema whose label is tailgating, piggybacking, authorized, or unclear, with holder_aware true, false, or null and an evidence string. Step 4, the model answer has the right shape, and structured outputs fix the shape, not the facts. Step 5, code checks that the evidence words are in the note, and if not a person reviews first. Step 6, a person decides, with coaching and policy for piggybacking, door hardware and alarms for tailgating, video review when unclear, and the raw note kept with the answer.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 1.12: Code counts, the model reads the note, a person decides: labeling a door incident with Bedrock
+```
+
+The snippet runs the code steps without AWS credentials. It flags the cycles with more people than badges, checks
+the schema locally against the rules above, builds the Converse request, and applies the evidence check to two
+hand-written test answers. The Bedrock call itself is left as a comment, with the read timeout set for the first
+grammar compilation.
+
+```python
+import json
+
+# The answer's shape. Bedrock structured outputs need additionalProperties false on every object.
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "label": {"type": "string", "enum": ["tailgating", "piggybacking", "authorized", "unclear"]},
+        "holder_aware": {"type": ["boolean", "null"]},
+        "evidence": {"type": "string", "description": "Words copied from the note that support the label"},
+    },
+    "required": ["label", "holder_aware", "evidence"],
+    "additionalProperties": False,
+}
+UNSUPPORTED = {"minimum", "maximum", "multipleOf", "minLength", "maxLength"}
+
+def preflight(schema, path="$"):
+    """A partial local check for schema features that Bedrock rejects with a 400 ValidationException."""
+    problems = [f"{path}: {k} is not supported" for k in sorted(UNSUPPORTED & schema.keys())]
+    if schema.get("type") == "object" and schema.get("additionalProperties") is not False:
+        problems.append(f"{path}: additionalProperties must be false")
+    for name, sub in schema.get("properties", {}).items():
+        problems += preflight(sub, f"{path}.{name}")
+    return problems
+
+SYSTEM = ("Label one door incident note. tailgating: someone followed a badge holder who did not know. "
+          "piggybacking: the badge holder knowingly let the person in. authorized: everyone who entered was "
+          "allowed to. unclear: the note does not say whether the badge holder knew. Copy evidence from the note.")
+
+def build_request(note, model_id="<a model that supports structured outputs>"):
+    return {"modelId": model_id, "system": [{"text": SYSTEM}],
+            "messages": [{"role": "user", "content": [{"text": note}]}],
+            "inferenceConfig": {"maxTokens": 300},
+            "outputConfig": {"textFormat": {"type": "json_schema", "structure": {"jsonSchema": {
+                "schema": json.dumps(SCHEMA), "name": "door_incident", "description": "Label one door incident"}}}}}
+
+def grounded(answer, note):
+    """Structured outputs fix the shape, not the facts: the evidence must be words from the note."""
+    return bool(answer["evidence"]) and answer["evidence"].lower() in note.lower()
+
+# Step 1: code does the counting, so only cycles with more people than badges reach the model
+events = [("08:03", 1, 2, "She said she did not see anyone behind her at the lobby door."),
+          ("08:10", 1, 2, "E103 held the lab door open for a courier carrying boxes."),
+          ("08:20", 2, 2, "Two employees badged in one after the other.")]
+flagged = {t: note for t, badges, people, note in events if people > badges}
+print("sent to the model:", list(flagged))
+print("schema problems:", preflight(SCHEMA) or "none")
+loose = {"type": "object", "properties": {"evidence": {"type": "string", "maxLength": 80}}}
+print("a looser schema:", preflight(loose))
+
+# Step 2: build the Converse request; the first call with a new schema can take about 90 s to compile
+request = build_request(flagged["08:10"])
+# rt = boto3.client("bedrock-runtime", config=botocore.config.Config(read_timeout=120))
+# answer = json.loads(rt.converse(**request)["output"]["message"]["content"][0]["text"])
+print("request fields:", sorted(request))
+
+# Step 3: two hand-written test answers, not model output, show why the grounding check stays
+for answer in ({"label": "piggybacking", "holder_aware": True, "evidence": "held the lab door open for a courier"},
+               {"label": "piggybacking", "holder_aware": True, "evidence": "the courier showed a visitor pass"}):
+    ok = grounded(answer, flagged["08:10"])
+    action = "log it for a person to confirm" if ok else "send to a person"
+    print(f"{answer['label']}, evidence found in note: {ok} -> {action}")
+```
+
+```text
+sent to the model: ['08:03', '08:10']
+schema problems: none
+a looser schema: ['$: additionalProperties must be false', '$.evidence: maxLength is not supported']
+request fields: ['inferenceConfig', 'messages', 'modelId', 'outputConfig', 'system']
+piggybacking, evidence found in note: True -> log it for a person to confirm
+piggybacking, evidence found in note: False -> send to a person
+```
+
+Only 08:03 and 08:10 reach the model; 08:20 has a badge for each person and stops in code. The local check passes
+the schema and catches both mistakes in the looser one, a missing `additionalProperties` and a `maxLength`, before
+they cost a round trip. The two test answers have the same valid shape, which is all that structured outputs
+promise. The first quotes the note and goes to a person to confirm; the second cites a visitor pass that the note
+never mentions and goes to a person first. Structured outputs remove parsing errors, not judgment errors, so keep
+the evidence check, keep unclear in the enum, and let a person make the final call, because a wrong label sends the
+response to the wrong fix: coaching for piggybacking, door hardware for tailgating.
+
+### Check your understanding: structured labels
+
+Try this question before you open the answer. A team labels door incidents with a Bedrock model and structured
+outputs. Every response parses and matches the schema. Which risk remains?
+
+- **A.** JSON that fails to parse
+- **B.** A response that omits a required field
+- **C.** A label or evidence that the note does not support
+- **D.** A property that the schema does not allow
+
+```{admonition} Answer
+:class: dropdown
+**C.** Structured outputs constrain the shape of the response, so A, B, and D are what they prevent. The content can still be wrong: a model can choose the wrong label or cite evidence that is not in the note, which is why the pipeline checks the evidence in code and leaves the decision to a person.
+```
+
 ## In the news
 
 Prompt engineering has become a recognized professional skill, with model
@@ -990,6 +1142,9 @@ The points below are the core habits of good prompting.
 - An HTTP 200 from Converse is not always an answer: check `stopReason`, since
   `guardrail_intervened` and `max_tokens` also arrive as 200. A 403 means a policy
   refused the call, so read which one before widening any permission.
+- **Structured outputs** (`outputConfig.textFormat` in Converse) guarantee the shape of a reply, not its
+  truth: keep counting in code, include an unclear label, check that cited evidence appears in the
+  source, and let a person decide.
 - Follow best practices: be clear, specific, positive, and structured, and expect
   to iterate. Respect each model's required prompt format.
 - **In-context learning**, zero-, one-, and few-shot, adapts the model purely
