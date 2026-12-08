@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 800" width="1180" height="800" role="img" aria-labelledby="t d"><title id="t">Regional drift in a Bedrock application: counts per Region, own baselines, and knowledge bases that drift apart</title><desc id="d">Six numbered panels. Step 1, one application in two Regions, us-east-1 and eu-central-1, each with Converse, a knowledge base, a guardrail, and logs that stay in the Region. Step 2, what to count in each Region: topic mix, language mix, InputTokenCount, guardrail InvocationsIntervened, and user feedback, with CloudWatch metrics kept per Region. Step 3, each Region against its own baseline: us-east-1 shows no change, while eu-central-1 has a topic PSI of 2.02 from a new loyalty topic at 30 percent and guardrail interventions up from 2.0 to 8.4 percent. Step 4, a difference is not drift: the EU language mix differs from the US one with a PSI of 5.18 at baseline. Step 5, knowledge bases drift apart: a manifest of document hashes shows loyalty.md missing in eu-central-1 and returns.md different, which may be an intended regional policy. Step 6, the responses: add the missing documents, adjust the Region&#x27;s prompt or knowledge base, run each Region&#x27;s golden set, and send counts rather than records to a central account.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-cloud" viewBox="0 0 100 100">
+<path d="M22 74 C8 74 4 56 18 50 C16 34 36 26 46 36 C52 20 78 22 80 42 C96 42 98 72 80 74 Z"
+ fill="url(#g-cloud)" stroke="#5b9bd5" stroke-width="2"/>
+<path d="M26 66 C20 66 18 60 22 58" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+</symbol>
+<symbol id="i-check" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="url(#g-green)" stroke="#1b5e20" stroke-width="2"/>
+<path d="M32 51 L45 64 L69 38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-search" viewBox="0 0 100 100">
+<circle cx="42" cy="42" r="24" fill="#e3f2fd" stroke="#2f6fae" stroke-width="7"/>
+<line x1="60" y1="60" x2="86" y2="86" stroke="#5b6570" stroke-width="11" stroke-linecap="round"/>
+<path d="M30 34 a14 14 0 0 1 12 -8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-database" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M24 22 v56 a26 9 0 0 0 52 0 v-56" fill="url(#g-db)" stroke="#4f5964" stroke-width="1.2"/>
+<path d="M24 41 a26 9 0 0 0 52 0 M24 60 a26 9 0 0 0 52 0" fill="none" stroke="#5f6a76" stroke-width="1.2"/>
+<ellipse cx="50" cy="22" rx="26" ry="9" fill="#f1f3f5" stroke="#4f5964" stroke-width="1.2"/>
+<ellipse cx="50" cy="22" rx="18" ry="5" fill="#dfe4e9"/>
+</symbol>
+</defs>
+<rect width="1180" height="800" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Regional drift in a Bedrock application: counts per Region, own baselines, and knowledge bases that drift apart</text>
+<g class="st s1"><rect x="18.0" y="52.0" width="360.0" height="360.0" rx="12" fill="#f4f7fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s1"><text x="36.0" y="84.0" font-family="Helvetica, Arial, sans-serif" font-size="16.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">One application, two Regions</text></g>
+<g class="st s1"><rect x="40.0" y="100.0" width="316.0" height="120.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.6"/></g>
+<g class="st s1"><use href="#i-cloud" x="56.0" y="120.0" width="40" height="40"/></g>
+<g class="st s1"><text x="110.0" y="132.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f4e9c" font-weight="bold" text-anchor="start">us-east-1</text></g>
+<g class="st s1"><text x="110.0" y="158.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Converse, knowledge base,</text></g>
+<g class="st s1"><text x="110.0" y="180.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">guardrail, logs kept here</text></g>
+<g class="st s1"><rect x="40.0" y="240.0" width="316.0" height="120.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.6"/></g>
+<g class="st s1"><use href="#i-cloud" x="56.0" y="260.0" width="40" height="40"/></g>
+<g class="st s1"><text x="110.0" y="272.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f4e9c" font-weight="bold" text-anchor="start">eu-central-1</text></g>
+<g class="st s1"><text x="110.0" y="298.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Converse, knowledge base,</text></g>
+<g class="st s1"><text x="110.0" y="320.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">guardrail, logs kept here</text></g>
+<g class="st s1"><text x="198.0" y="394.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="middle">Each Region is its own population.</text></g>
+<g class="st s2"><rect x="410.0" y="52.0" width="360.0" height="360.0" rx="12" fill="#f2faf3" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s2"><text x="428.0" y="84.0" font-family="Helvetica, Arial, sans-serif" font-size="16.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Count in each Region</text></g>
+<g class="st s2"><use href="#i-check" x="434.0" y="113.0" width="20" height="20"/></g>
+<g class="st s2"><text x="464.0" y="128.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">topic mix (a small classifier)</text></g>
+<g class="st s2"><use href="#i-check" x="434.0" y="155.0" width="20" height="20"/></g>
+<g class="st s2"><text x="464.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">language mix</text></g>
+<g class="st s2"><use href="#i-check" x="434.0" y="197.0" width="20" height="20"/></g>
+<g class="st s2"><text x="464.0" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">InputTokenCount</text></g>
+<g class="st s2"><use href="#i-check" x="434.0" y="239.0" width="20" height="20"/></g>
+<g class="st s2"><text x="464.0" y="254.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">InvocationsIntervened</text></g>
+<g class="st s2"><use href="#i-check" x="434.0" y="281.0" width="20" height="20"/></g>
+<g class="st s2"><text x="464.0" y="296.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">user feedback</text></g>
+<g class="st s2"><text x="432.0" y="346.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">CloudWatch metrics are per Region:</text></g>
+<g class="st s2"><text x="432.0" y="368.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">AWS/Bedrock, AWS/Bedrock/Guardrails</text></g>
+<g class="st s3"><rect x="802.0" y="52.0" width="360.0" height="360.0" rx="12" fill="#fdf3f2" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
+<g class="st s3"><text x="820.0" y="84.0" font-family="Helvetica, Arial, sans-serif" font-size="16.5" fill="#c0392b" font-weight="bold" text-anchor="start">Each Region vs its own past</text></g>
+<g class="st s3"><rect x="826.0" y="100.0" width="312.0" height="96.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.4"/></g>
+<g class="st s3"><text x="840.0" y="126.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="start">us-east-1</text></g>
+<g class="st s3"><text x="840.0" y="152.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">topic PSI 0.00</text></g>
+<g class="st s3"><text x="840.0" y="174.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">interventions 2.0% -&gt; 2.0%</text></g>
+<g class="st s3"><rect x="826.0" y="212.0" width="312.0" height="120.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="1.6"/></g>
+<g class="st s3"><text x="840.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#c0392b" font-weight="bold" text-anchor="start">eu-central-1</text></g>
+<g class="st s3"><text x="840.0" y="264.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">topic PSI 2.02</text></g>
+<g class="st s3"><text x="840.0" y="286.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">new topic: loyalty, 30%</text></g>
+<g class="st s3"><text x="840.0" y="308.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">interventions 2.0% -&gt; 8.4%</text></g>
+<g class="st s3"><text x="982.0" y="372.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle">Alert on the EU, not the service.</text></g>
+<g class="st s4"><rect x="18.0" y="430.0" width="560.0" height="190.0" rx="12" fill="#fbf6ef" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
+<g class="st s4"><text x="36.0" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="16.5" fill="#d9822b" font-weight="bold" text-anchor="start">A difference is not drift</text></g>
+<g class="st s4"><use href="#i-search" x="49.0" y="505.0" width="42" height="42"/></g>
+<g class="st s4"><text x="106.0" y="492.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">EU language mix against the US one at baseline:</text></g>
+<g class="st s4"><text x="106.0" y="518.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">PSI 5.18, every week, from day one</text></g>
+<g class="st s4"><text x="106.0" y="544.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">A shared baseline would alarm forever</text></g>
+<g class="st s4"><text x="106.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">and teach the team to ignore the alarm.</text></g>
+<g class="st s5"><rect x="602.0" y="430.0" width="560.0" height="190.0" rx="12" fill="#f6f2fb" fill-opacity="1" stroke="#6a3d9a" stroke-width="2"/></g>
+<g class="st s5"><text x="620.0" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="16.5" fill="#6a3d9a" font-weight="bold" text-anchor="start">Knowledge bases drift apart</text></g>
+<g class="st s5"><use href="#i-database" x="631.0" y="505.0" width="42" height="42"/></g>
+<g class="st s5"><text x="688.0" y="492.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">manifest of document hashes per Region:</text></g>
+<g class="st s5"><text x="688.0" y="518.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">loyalty.md missing in eu-central-1</text></g>
+<g class="st s5"><text x="688.0" y="544.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">returns.md differs: 30 days vs 14 days</text></g>
+<g class="st s5"><text x="688.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">a person decides: missed sync or local policy</text></g>
+<g class="st s6"><rect x="18.0" y="640.0" width="1144.0" height="146.0" rx="12" fill="#fbfbfd" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s6"><text x="36.0" y="672.0" font-family="Helvetica, Arial, sans-serif" font-size="16.5" fill="#1f2933" font-weight="bold" text-anchor="start">Responses</text></g>
+<g class="st s6"><circle cx="56" cy="714" r="15" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s6"><text x="56.0" y="719.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s6"><text x="82.0" y="719.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">Fix the content</text></g>
+<g class="st s6"><text x="82.0" y="746.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">add the missing documents</text></g>
+<g class="st s6"><circle cx="338" cy="714" r="15" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s6"><text x="338.0" y="719.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s6"><text x="364.0" y="719.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">Adjust the Region</text></g>
+<g class="st s6"><text x="364.0" y="746.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">its prompt or knowledge base</text></g>
+<g class="st s6"><circle cx="620" cy="714" r="15" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s6"><text x="620.0" y="719.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s6"><text x="646.0" y="719.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">Evaluate per Region</text></g>
+<g class="st s6"><text x="646.0" y="746.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">its own golden set</text></g>
+<g class="st s6"><circle cx="902" cy="714" r="15" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s6"><text x="902.0" y="719.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#ffffff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s6"><text x="928.0" y="719.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">Counts, not records</text></g>
+<g class="st s6"><text x="928.0" y="746.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">to the central account</text></g>
+<g class="st s1"><circle cx="352" cy="76" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="352.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="744" cy="76" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="744.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="1136" cy="76" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1136.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="552" cy="454" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="552.0" y="458.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="1136" cy="454" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="1136.0" y="458.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="1136" cy="664" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1136.0" y="668.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+</svg>

@@ -340,6 +340,150 @@ An evaluation describes a model on the data you tested. Production data moves. *
 
 Treat evaluation as continuous. Keep a fixed **golden test set** of representative and adversarial cases and re-run it after every change to catch regressions, sample live traffic for fresh review, watch input statistics and user feedback for shifts, and re-run the full evaluation whenever the model, the prompt, the retrieved data, or the world it describes changes.
 
+### Drift between Regions: one application, two populations
+
+Many Bedrock applications run in more than one AWS Region, for latency, for capacity, or because data about people in
+one jurisdiction must stay there. Each Region then serves its own population, and the checks above apply to each
+Region separately. The companion textbook shows why with a fraud model: its pooled numbers barely moved while one
+region's recall fell from 38 to 9 percent
+([Data Drift Between Regions](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#data-drift-between-regions-a-baseline-per-region-not-per-service)).
+Two things look alike and are not. Regions can differ at the same time, as when the EU application hears German and
+English while the US one hears English and Spanish. That difference is there on launch day, so it is not drift. A
+Region can also change over time while the others stay the same, and that is drift. So give each Region its own
+baseline, compare it only with its own past, and alert on the Region rather than on the service.
+
+For a generative application, count in each Region what the model receives and how the application responds: the mix
+of topics, from a small classifier or a cheap model call that labels each request; the mix of languages; the input
+token count, which Bedrock publishes to CloudWatch in the `AWS/Bedrock` namespace for each model ID
+([Bedrock User Guide](https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring.html)); the guardrail
+interventions in `AWS/Bedrock/Guardrails`
+([Guardrails metrics](https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring-guardrails-cw-metrics.html));
+and user feedback. CloudWatch metrics belong to the Region that produced them, which suits a per-Region baseline. The
+population stability index (PSI) compares a category mix with its baseline. Its rule of thumb treats values above
+0.25 as a significant change, but the rule is an industry convention rather than a statistical test, and the value
+expected by chance depends on the number of categories and the sample sizes
+([Yurdakul and Naranjo](https://www.risk.net/journal-of-risk-model-validation/7725371/statistical-properties-of-the-population-stability-index)).
+A topic that did not exist in the baseline deserves its own line in the report rather than only a large index.
+
+Retrieval adds a drift of its own. Each Region's knowledge base syncs from its own data source, and the two drift
+apart when a document is added in one Region and not the other, or edited in one. Compare manifests of document
+hashes across Regions, like the manifest in the AIBOM section of {doc}`04-improving-security-and-safety`. Some
+differences are intended, such as a return window that is shorter in one Region by local policy, so a person decides
+which differences are missed syncs. Raw invocation logs hold prompts about people, so keep them in their Region and
+send only counts to a central account.
+
+{ref}`Figure 2.3 <fig-bk-regional-drift>` shows the approach in six steps. Step 1 is one application in two Regions.
+Step 2 lists what to count in each Region. Step 3 compares each Region with its own past. Step 4 shows a difference
+that is not drift. Step 5 compares the knowledge bases. Step 6 lists the responses.
+
+```{figure} ../_static/figures/bk_regional_drift.*
+:name: fig-bk-regional-drift
+:alt: Six numbered panels. Step 1, one application in two Regions, us-east-1 and eu-central-1, each with Converse, a knowledge base, a guardrail, and logs kept in the Region, so each Region is its own population. Step 2, count in each Region the topic mix from a small classifier, the language mix, InputTokenCount, InvocationsIntervened, and user feedback, with CloudWatch metrics per Region in AWS/Bedrock and AWS/Bedrock/Guardrails. Step 3, each Region against its own past, us-east-1 with a topic index of 0.00 and interventions steady at 2.0 percent, eu-central-1 with a topic index of 2.02, a new loyalty topic at 30 percent, and interventions up from 2.0 to 8.4 percent, so the alert is on the EU, not the service. Step 4, a difference is not drift, the EU language mix against the US one at baseline gives an index of 5.18 every week from day one, and a shared baseline would alarm forever and teach the team to ignore the alarm. Step 5, knowledge bases drift apart, a manifest of document hashes per Region shows loyalty.md missing in eu-central-1 and returns.md differing between 30 days and 14 days, and a person decides whether it is a missed sync or a local policy. Step 6, responses, fix the content by adding the missing documents, adjust the Region's prompt or knowledge base, evaluate each Region on its own golden set, and send counts, not records, to the central account.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.3: Regional drift in a Bedrock application: counts per Region, own baselines, and knowledge bases that drift apart
+```
+
+The code below builds weekly counts in each Region from stub invocation records, compares each Region with its own
+baseline, compares the two Regions' baselines with each other, and diffs the knowledge base manifests. It needs no
+AWS account; in a deployment the records would come from model invocation logs in each Region.
+
+```python
+import hashlib
+import math
+from collections import Counter
+
+# Runs inside each Region: turn a week of invocation logs into counts. Only the counts leave the Region.
+def weekly_counts(records):
+    return {"topic": Counter(r["topic"] for r in records),        # from a small topic classifier
+            "language": Counter(r["language"] for r in records),
+            "intervened": sum(r["guardrail"] for r in records), "n": len(records)}
+
+def psi(base, now):
+    """Population stability index over categories, with half a count added so new categories stay finite."""
+    keys = set(base) | set(now)
+    b_tot, n_tot = sum(base.values()) + 0.5 * len(keys), sum(now.values()) + 0.5 * len(keys)
+    total = 0.0
+    for k in keys:
+        b, n = (base.get(k, 0) + 0.5) / b_tot, (now.get(k, 0) + 0.5) / n_tot
+        total += (n - b) * math.log(n / b)
+    return total
+
+def week(topics, languages, intervened_every):
+    """Stub logs: a list of (topic, share) and (language, share), 1,000 requests."""
+    out, i = [], 0
+    for (t, ts) in topics:
+        for (l, ls) in languages:
+            for _ in range(round(1000 * ts * ls)):
+                out.append({"topic": t, "language": l, "guardrail": i % intervened_every == 0}); i += 1
+    return out
+
+TOPICS = [("orders", 0.5), ("returns", 0.3), ("billing", 0.2)]
+baseline = {"us-east-1": weekly_counts(week(TOPICS, [("en", 0.9), ("es", 0.1)], 50)),
+            "eu-central-1": weekly_counts(week(TOPICS, [("de", 0.6), ("en", 0.4)], 50))}
+current = {"us-east-1": weekly_counts(week(TOPICS, [("en", 0.9), ("es", 0.1)], 50)),
+           # a new loyalty program in the EU only: questions the knowledge base there does not cover
+           "eu-central-1": weekly_counts(week([("orders", 0.35), ("returns", 0.2), ("billing", 0.15),
+                                              ("loyalty", 0.3)], [("de", 0.6), ("en", 0.4)], 12))}
+
+print("each Region against its own baseline:")
+for region in baseline:
+    b, c = baseline[region], current[region]
+    print(f"  {region:<13} topic PSI {psi(b['topic'], c['topic']):.2f}, language PSI "
+          f"{psi(b['language'], c['language']):.2f}, guardrail interventions "
+          f"{b['intervened'] / b['n']:.1%} -> {c['intervened'] / c['n']:.1%}")
+    new = sorted(set(c["topic"]) - set(b["topic"]))
+    if new:
+        print(f"  {'':<13} new topics: " + ", ".join(f"{t} {c['topic'][t] / c['n']:.0%}" for t in new))
+print("eu-central-1 baseline against the us-east-1 baseline:",
+      f"language PSI {psi(baseline['us-east-1']['language'], baseline['eu-central-1']['language']):.2f}, a difference, not drift")
+
+# Knowledge bases synced per Region drift apart too: compare manifests of document hashes.
+def manifest(docs):
+    return {name: hashlib.sha256(text.encode()).hexdigest() for name, text in docs.items()}
+us_kb = manifest({"returns.md": "Returns within 30 days.", "loyalty.md": "Points never expire."})
+eu_kb = manifest({"returns.md": "Returns within 14 days."})
+missing = sorted(set(us_kb) - set(eu_kb)); changed = sorted(k for k in set(us_kb) & set(eu_kb) if us_kb[k] != eu_kb[k])
+print("knowledge base: missing in eu-central-1:", missing, "; different text:", changed)
+```
+
+The code printed the following:
+
+```text
+each Region against its own baseline:
+  us-east-1     topic PSI 0.00, language PSI 0.00, guardrail interventions 2.0% -> 2.0%
+  eu-central-1  topic PSI 2.02, language PSI 0.00, guardrail interventions 2.0% -> 8.4%
+                new topic: loyalty 30%
+eu-central-1 baseline against the us-east-1 baseline: language PSI 5.18, a difference, not drift
+knowledge base: missing in eu-central-1: ['loyalty.md'] ; different text: ['returns.md']
+```
+
+The EU's topic mix moved and the US mix did not, so the alert belongs to eu-central-1. The new loyalty topic, at 30
+percent of requests, explains the rise in guardrail interventions, and the manifest shows why: the EU knowledge base
+has no loyalty document, so answers there are less grounded. The language index of 5.18 between the two Regions'
+baselines would have raised an alarm every week if the EU had been compared with the US. The responses follow from
+what the check found: add the missing document to the EU knowledge base, confirm that the different return policy is
+intended, and run the EU's own golden set, with loyalty questions added, before and after the fix.
+
+#### Check your understanding: drift between Regions
+
+Try this question before you open the answer. Your support assistant runs in us-east-1 and eu-central-1. Since launch,
+the EU language mix has differed from the US one with an index above 5. This month the EU's topic index against its
+own baseline is 2.0, with a new topic at 30 percent of requests and guardrail interventions up from 2 to 8 percent,
+while the US is unchanged. What should the team do?
+
+- **A.** Nothing about the EU topics, since the EU has always differed from the US
+- **B.** Alert on the EU, find out what the new topic is, check whether the EU knowledge base covers it, and run the EU golden set, while treating the language difference as a standing difference
+- **C.** Pool both Regions' logs into one baseline so that the alerts stop
+- **D.** Send the EU traffic to us-east-1 so that both Regions see the same inputs
+
+```{admonition} Answer
+:class: dropdown
+**B.** The topic index compares the EU with its own past, so it measures drift, and the new topic with rising interventions points at missing content. The language index compares two Regions, a difference that has existed since launch. Pooling would hide the EU change inside the larger US traffic, and moving EU traffic to another Region changes where data about EU users is processed without fixing the missing content.
+```
+
 ## Evaluation on Amazon Bedrock
 
 Amazon Bedrock Evaluations offers four kinds of evaluation job. The first two are the classic ones.
@@ -377,7 +521,7 @@ Swap answer order between runs, use a judge from a different model family than
 the models under test, and validate its scores against a sample of human ratings
 before you rely on them, as the case study above did.
 
-{ref}`Figure 2.3 <fig-bk-eval-options>` sets the four options side by side. Step 1 is programmatic evaluation,
+{ref}`Figure 2.4 <fig-bk-eval-options>` sets the four options side by side. Step 1 is programmatic evaluation,
 which scores accuracy, robustness, and toxicity on a dataset. Step 2 is human evaluation, by your own team or an
 AWS-managed work team. Step 3 is LLM-as-a-judge, which grades correctness, faithfulness, harmfulness, or a custom
 rubric. Step 4 is RAG evaluation, which scores context relevance and coverage and checks citations. Step 5 is the
@@ -392,7 +536,7 @@ against a sample of human ratings.
 :align: center
 :class: anim-fig
 
-Figure 2.3: Four ways to evaluate on Amazon Bedrock
+Figure 2.4: Four ways to evaluate on Amazon Bedrock
 ```
 
 ```{admonition} Worked example: choosing what to measure
@@ -436,5 +580,8 @@ The points below summarize how to evaluate a model and how to read the results.
 - When one class is rare, report **precision, recall, F1, and PR-AUC**, not
   accuracy, and set thresholds from the cost of each error. Re-evaluate as
   **data drift** and **concept drift** change what correct looks like.
+- **Drift between Regions**: give each Region its own baseline and golden set, alert on the Region rather
+  than the service, compare knowledge base manifests across Regions, and send counts, not records, to a
+  central account.
 
 Next we step back from measurement to the principles that make AI responsible.
