@@ -121,6 +121,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Regional drift in a Bedrock application: counts per Region, each Region against its own baseline, and
     knowledge base manifests compared across Regions.
 * - {doc}`module-2/01-evaluating-llms`
+  - Measure, then manage on Bedrock: an alarm past tolerance opens a record, the analysis names the cause, and
+    the decision record documents the treatment.
+* - {doc}`module-2/01-evaluating-llms`
   - The four evaluation types in Amazon Bedrock: programmatic, human,
     LLM-as-a-judge, and RAG evaluation.
 * - {doc}`module-2/02-foundations-of-responsible-ai`

@@ -604,6 +604,119 @@ while the US is unchanged. What should the team do?
 **B.** The topic index compares the EU with its own past, so it measures drift, and the new topic with rising interventions points at missing content. The language index compares two Regions, a difference that has existed since launch. Pooling would hide the EU change inside the larger US traffic, and moving EU traffic to another Region changes where data about EU users is processed without fixing the missing content.
 ```
 
+### When drift passes tolerance: measure, then manage
+
+The NIST AI Risk Management Framework, introduced in {doc}`02-foundations-of-responsible-ai`, splits this work
+between two functions. Measure applies quantitative, qualitative, or mixed methods to analyze, assess, benchmark, and
+monitor AI risk; Manage decides how to respond to what was measured
+([NIST AI 100-1](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf)). For a Bedrock application, Measure is the
+CloudWatch metrics, guardrail interventions, golden-set runs, and per-Region indexes of the previous sections, each
+with a tolerance written down at launch, as the framework asks (MAP 1.5). When a metric passes its tolerance, the risk
+assessment reopens. The alarm says that something moved, not why, so it is not an order to start a fine-tuning job,
+switch models, or raise the alarm threshold.
+
+The analysis comes first. Check whether a data pipeline or embedding job changed, whether CloudTrail shows an
+unreviewed change such as an `UpdatePrompt` call or a new model ID, whether the label or feedback sources still agree
+with each other, whether users are asking about something new, and whether the knowledge bases still match. Each cause
+has its own treatment, and the framework asks that the response be developed, planned, and documented (MANAGE 1.3).
+Acting before the analysis can fail in three ways: tuning on drifted or poisoned feedback teaches the model the
+problem, raising a threshold hides a change that is still there, and treating the symptom lets the problem return.
+The companion textbook shows all three with one alarm and three different causes
+([Measure, Then Manage](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#measure-then-manage-drift-beyond-tolerance-as-a-reassessment-trigger)).
+
+{ref}`Figure 2.5 <fig-bk-measure-manage>` shows the sequence in six steps. Step 1 lists what Measure watches on
+Bedrock. Step 2 is the record the alarm opens. Step 3 is the analysis checklist. Step 4 maps causes to treatments.
+Step 5 is the decision record. Step 6 lists what not to do.
+
+```{figure} ../_static/figures/bk_measure_manage.*
+:name: fig-bk-measure-manage
+:alt: Six numbered panels. Step 1, Measure on Bedrock, CloudWatch AWS/Bedrock metrics, guardrail InvocationsIntervened, a golden set rerun, and the topic and language index per Region, each with a tolerance recorded at launch as a CloudWatch alarm. Step 2, an alarm opens a record, a topic index of 2.02 against a tolerance of 0.25 in eu-central-1, not a fine-tuning job, a model switch, or a new threshold; first the cause. Step 3, the analysis checklist, schema and pipeline checks, CloudTrail for UpdatePrompt and model ID changes, whether label sources agree, new topics, and knowledge base manifests. Step 4, cause then treatment, a pipeline change means fix the pipeline, an unreviewed change means roll back and rerun the golden set, suspect labels mean quarantine the source, and a real change in demand means add documents and evaluate. Step 5, the decision record holds the alarm, evidence, cause, treatment, owner, approver, date, and recheck, stored with the risk assessment and reviewed at the next audit. Step 6, what not to do, tune on raw feedback that may be poisoned, raise the threshold while the change is still there, or switch models without running the golden set first.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.5: When a Bedrock application drifts past tolerance: find the cause, then choose and record the treatment
+```
+
+The code below encodes the analysis as a triage function that names a cause before it names a treatment, runs it on
+four alarms with different causes, and builds the decision record for one of them. The evidence is given as data; in
+a deployment it comes from pipeline checks, CloudTrail, label comparisons, and the per-Region counts of the previous
+section.
+
+```python
+import json
+
+# Recorded with the risk assessment when the application launched (MAP 1.5: risk tolerances are documented).
+TOLERANCE = {"topic_psi": 0.25, "grounded_answer_drop": 0.05}
+
+def triage(evidence):
+    """Manage picks a treatment only after the analysis explains the alarm, and says which cause it found."""
+    if not evidence["schema_checks_pass"]:
+        return "pipeline change", "fix the data pipeline; keep the model and the prompt version"
+    if evidence["cloudtrail_changes"]:
+        return "unreviewed change", f"roll back the change ({evidence['cloudtrail_changes'][0]}), rerun the golden set"
+    if evidence["label_agreement"] < 0.95:
+        return "suspect labels", "quarantine the disagreeing label source; do not tune on it"
+    if evidence["new_topics"]:
+        return "real change in demand", "add documents for the new topic, rerun the golden set, then decide on tuning"
+    return "no cause found", "keep the alarm, collect another week, and review again"
+
+cases = {
+    "embedding job sends empty text": {"schema_checks_pass": False, "cloudtrail_changes": [],
+                                       "label_agreement": 0.99, "new_topics": []},
+    "prompt edited in the console": {"schema_checks_pass": True,
+                                     "cloudtrail_changes": ["UpdatePrompt on PROMPT12345 at 14:02"],
+                                     "label_agreement": 0.99, "new_topics": []},
+    "feedback flooded by one tenant": {"schema_checks_pass": True, "cloudtrail_changes": [],
+                                       "label_agreement": 0.81, "new_topics": []},
+    "loyalty program launched": {"schema_checks_pass": True, "cloudtrail_changes": [],
+                                 "label_agreement": 0.99, "new_topics": ["loyalty"]},
+}
+for name, evidence in cases.items():
+    cause, treatment = triage(evidence)
+    print(f"{name:<32} -> {cause}: {treatment}")
+
+alarm = {"metric": "topic_psi", "region": "eu-central-1", "value": 2.02, "tolerance": TOLERANCE["topic_psi"]}
+cause, treatment = triage(cases["loyalty program launched"])
+record = {"alarm": alarm, "evidence": cases["loyalty program launched"], "cause": cause, "treatment": treatment,
+          "owner": "support assistant risk owner", "approved_by": "<approver>", "decided": "2026-12-08",
+          "recheck": "golden set and topic index one week after the fix"}
+print("decision record:", ", ".join(record))
+saved = json.dumps(record, sort_keys=True)       # store with the alarm, the evidence, and the approval
+```
+
+The code printed the following:
+
+```text
+embedding job sends empty text   -> pipeline change: fix the data pipeline; keep the model and the prompt version
+prompt edited in the console     -> unreviewed change: roll back the change (UpdatePrompt on PROMPT12345 at 14:02), rerun the golden set
+feedback flooded by one tenant   -> suspect labels: quarantine the disagreeing label source; do not tune on it
+loyalty program launched         -> real change in demand: add documents for the new topic, rerun the golden set, then decide on tuning
+decision record: alarm, evidence, cause, treatment, owner, approved_by, decided, recheck
+```
+
+The same kind of alarm had four different causes, and the triage named each cause before choosing a treatment. Only
+the last case, a real change in what users ask, leads toward new content and possibly tuning, and even there the
+order is documents first, evaluation second, and tuning only if the evaluation shows the model itself falls short.
+The decision record keeps the alarm, the evidence, the cause, and the treatment together, with an owner, an approver,
+and a date to check again, which is what an auditor or the next on-call engineer needs.
+
+#### Check your understanding: measure, then manage
+
+Try this question before you open the answer. The topic index for your EU assistant passes its tolerance, and
+guardrail interventions double. An engineer proposes to fine-tune the model at once on last week's user feedback.
+What should happen first?
+
+- **A.** Approve the fine-tuning job, since the drift is real
+- **B.** Raise the topic index tolerance so that the alarm stops while the team is busy
+- **C.** Reopen the risk assessment, check pipelines, CloudTrail, label sources, new topics, and the knowledge base, then choose and record a treatment
+- **D.** Switch to a newer model in the same family
+
+```{admonition} Answer
+:class: dropdown
+**C.** The alarm shows that something moved, not why. Fine-tuning on unvetted feedback can teach the model drifted or poisoned data, raising the tolerance hides a change that is still there, and switching models without a golden-set run replaces one unknown with another.
+```
+
 ## Evaluation on Amazon Bedrock
 
 Amazon Bedrock Evaluations offers four kinds of evaluation job. The first two are the classic ones.
@@ -641,7 +754,7 @@ Swap answer order between runs, use a judge from a different model family than
 the models under test, and validate its scores against a sample of human ratings
 before you rely on them, as the case study above did.
 
-{ref}`Figure 2.5 <fig-bk-eval-options>` sets the four options side by side. Step 1 is programmatic evaluation,
+{ref}`Figure 2.6 <fig-bk-eval-options>` sets the four options side by side. Step 1 is programmatic evaluation,
 which scores accuracy, robustness, and toxicity on a dataset. Step 2 is human evaluation, by your own team or an
 AWS-managed work team. Step 3 is LLM-as-a-judge, which grades correctness, faithfulness, harmfulness, or a custom
 rubric. Step 4 is RAG evaluation, which scores context relevance and coverage and checks citations. Step 5 is the
@@ -656,7 +769,7 @@ against a sample of human ratings.
 :align: center
 :class: anim-fig
 
-Figure 2.5: Four ways to evaluate on Amazon Bedrock
+Figure 2.6: Four ways to evaluate on Amazon Bedrock
 ```
 
 ```{admonition} Worked example: choosing what to measure
@@ -705,5 +818,8 @@ The points below summarize how to evaluate a model and how to read the results.
 - **Drift between Regions**: give each Region its own baseline and golden set, alert on the Region rather
   than the service, compare knowledge base manifests across Regions, and send counts, not records, to a
   central account.
+- **Measure, then manage**: a metric past its documented tolerance reopens the risk assessment; find the cause
+  first, then choose and record the treatment, and never tune on unvetted feedback or raise the threshold to
+  silence the alarm.
 
 Next we step back from measurement to the principles that make AI responsible.
