@@ -204,6 +204,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Concentration risk: four processes on one model, and the same processes behind
     the Converse API with a tested fallback.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Chaos testing a Bedrock application: FIS Lambda actions for the tools, a chaos flag for the model and the
+    knowledge base, and stop conditions on task success.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Risk treatments for a Bedrock application: names across frameworks, simulated costs, how a
     policy splits a large loss, and the duties that stay with the organization.
 * - {doc}`module-2/04-improving-security-and-safety`
