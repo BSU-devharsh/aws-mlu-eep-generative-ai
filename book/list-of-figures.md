@@ -175,6 +175,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Extraction and inversion on Bedrock: which model each attack reaches, deduplication and canaries before and
     after tuning, and guardrail filters at run time.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Fingerprinting a model imported into Bedrock: hash-chosen pairs, verification after import, and suspect
+    copies judged by the chance of a match.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Threat modeling a Bedrock application, with one threat and one control per
     component.
 * - {doc}`module-2/04-improving-security-and-safety`
