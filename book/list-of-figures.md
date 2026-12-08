@@ -115,6 +115,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Checking that an answer is grounded in its source, and abstaining when it
     is not.
 * - {doc}`module-2/01-evaluating-llms`
+  - Red-teaming a Bedrock application over repeated attempts: outcomes judged by content, counts with
+    intervals, and settings kept as evidence.
+* - {doc}`module-2/01-evaluating-llms`
   - Regional drift in a Bedrock application: counts per Region, each Region against its own baseline, and
     knowledge base manifests compared across Regions.
 * - {doc}`module-2/01-evaluating-llms`
