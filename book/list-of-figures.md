@@ -413,6 +413,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
   - Separating an agent that proposes a payment from the service that approves
     it.
 * - {doc}`module-3/04-agents`
+  - Review combinations, not items: five approved grants add up to read and
+    exfiltrate.
+* - {doc}`module-3/04-agents`
   - C++ name mangling, the names GCC, Clang, and MSVC emit, how an Itanium name
     reads, and recovering signatures from a stripped library with c++filt.
 * - {doc}`module-3/04-agents`

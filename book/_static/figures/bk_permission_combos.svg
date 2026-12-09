@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 684" width="1180" height="684" role="img" aria-labelledby="t d"><title id="t">Review combinations, not items: five approved grants add up to read and exfiltrate</title><desc id="d">Six numbered steps. Step 1, five tickets each approve one grant for a repository agent, reading public repositories, reading public issues, creating pull requests on public repositories, reading private repositories, and sending email to any address, and an item review passes every one. Step 2, the combination view sorts the grants by what they do with data, sources that read sensitive data, sinks that put data where outsiders can read it, and untrusted inputs that anyone can write, so the agent now holds a source, two sinks, and an untrusted input, the lethal trifecta, which NIST SP 800-53 AC-4 and AC-5 ask an organization to control. Step 3, the GitHub MCP case that Invariant Labs published on May 26, 2025, in which a malicious public issue led an agent to read a private repository and publish it in a public pull request, while a session guard that blocks sinks after a private read stops the leak. Step 4, a hidden path, in which a report bot reads the customer database and can assume a role that writes to a public documents bucket, so the pair appears only when role chains are followed. Step 5, the controls, which are to write rules as source and sink pairs, compute each identity&#x27;s effective permissions through roles and delegated tokens, check at grant time as well as in periodic reviews, split reading and sending across identities, and guard each session. Step 6, why reviewers miss it, since 5 grants make 10 pairs, 20 make 190, and 40 make 780.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f2933" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f2933"/></marker><marker id="a-c0392b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#c0392b"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-robot" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<line x1="50" y1="8" x2="50" y2="18" stroke="#5b6b7d" stroke-width="2.5"/><circle cx="50" cy="7" r="4" fill="#ff9800" stroke="#e65100"/>
+<rect x="24" y="18" width="52" height="40" rx="11" fill="url(#g-robot)" stroke="#4d5d70" stroke-width="1.4"/>
+<rect x="31" y="27" width="38" height="20" rx="7" fill="#183247"/>
+<circle cx="42" cy="37" r="4" fill="#4dd0e1"/><circle cx="58" cy="37" r="4" fill="#4dd0e1"/>
+<rect x="18" y="32" width="6" height="12" rx="2" fill="#7d8ea2"/><rect x="76" y="32" width="6" height="12" rx="2" fill="#7d8ea2"/>
+<path d="M30 92 V70 a8 8 0 0 1 8 -8 h24 a8 8 0 0 1 8 8 V92 Z" fill="url(#g-robot)" stroke="#4d5d70" stroke-width="1.4"/>
+<rect x="40" y="70" width="20" height="10" rx="2" fill="#183247"/><circle cx="45" cy="75" r="1.8" fill="#8fd16a"/><circle cx="55" cy="75" r="1.8" fill="#ff7043"/>
+</symbol>
+<symbol id="i-database" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M24 22 v56 a26 9 0 0 0 52 0 v-56" fill="url(#g-db)" stroke="#4f5964" stroke-width="1.2"/>
+<path d="M24 41 a26 9 0 0 0 52 0 M24 60 a26 9 0 0 0 52 0" fill="none" stroke="#5f6a76" stroke-width="1.2"/>
+<ellipse cx="50" cy="22" rx="26" ry="9" fill="#f1f3f5" stroke="#4f5964" stroke-width="1.2"/>
+<ellipse cx="50" cy="22" rx="18" ry="5" fill="#dfe4e9"/>
+</symbol>
+<symbol id="i-cloud" viewBox="0 0 100 100">
+<path d="M22 74 C8 74 4 56 18 50 C16 34 36 26 46 36 C52 20 78 22 80 42 C96 42 98 72 80 74 Z"
+ fill="url(#g-cloud)" stroke="#5b9bd5" stroke-width="2"/>
+<path d="M26 66 C20 66 18 60 22 58" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+</symbol>
+</defs>
+<rect width="1180" height="684" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Review combinations, not items: five approved grants add up to read and exfiltrate</text>
+<g class="st s1"><text x="30.0" y="76.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">Item review</text></g>
+<g class="st s1"><rect x="30.0" y="94.0" width="210.0" height="62.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.4"/></g>
+<g class="st s1"><text x="42.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">T-101</text></g>
+<g class="st s1"><text x="226.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="end">approved</text></g>
+<g class="st s1"><text x="42.0" y="142.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">repo:read public</text></g>
+<g class="st s1"><rect x="258.0" y="94.0" width="210.0" height="62.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.4"/></g>
+<g class="st s1"><text x="270.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">T-118</text></g>
+<g class="st s1"><text x="454.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="end">approved</text></g>
+<g class="st s1"><text x="270.0" y="142.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">issues:read public</text></g>
+<g class="st s1"><rect x="486.0" y="94.0" width="210.0" height="62.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.4"/></g>
+<g class="st s1"><text x="498.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">T-133</text></g>
+<g class="st s1"><text x="682.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="end">approved</text></g>
+<g class="st s1"><text x="498.0" y="142.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">pr:create public</text></g>
+<g class="st s1"><rect x="714.0" y="94.0" width="210.0" height="62.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.4"/></g>
+<g class="st s1"><text x="726.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">T-160</text></g>
+<g class="st s1"><text x="910.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="end">approved</text></g>
+<g class="st s1"><text x="726.0" y="142.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">repo:read private</text></g>
+<g class="st s1"><rect x="942.0" y="94.0" width="210.0" height="62.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.4"/></g>
+<g class="st s1"><text x="954.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">T-171</text></g>
+<g class="st s1"><text x="1138.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="end">approved</text></g>
+<g class="st s1"><text x="954.0" y="142.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">email:send any</text></g>
+<g class="st s2"><rect x="18.0" y="176.0" width="370.0" height="268.0" rx="10" fill="#fdf3f2" fill-opacity="1" stroke="#c0392b" stroke-width="1.8"/></g>
+<g class="st s2"><text x="34.0" y="206.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="start">Combination review</text></g>
+<g class="st s2"><text x="34.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">source</text></g>
+<g class="st s2"><text x="120.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">reads sensitive data</text></g>
+<g class="st s2"><text x="34.0" y="258.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">repo:read private</text></g>
+<g class="st s2"><text x="34.0" y="288.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#d9822b" font-weight="bold" text-anchor="start">sink</text></g>
+<g class="st s2"><text x="120.0" y="288.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">outsiders can read it</text></g>
+<g class="st s2"><text x="34.0" y="308.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">pr:create public, email:send any</text></g>
+<g class="st s2"><text x="34.0" y="338.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#6a3d9a" font-weight="bold" text-anchor="start">untrusted</text></g>
+<g class="st s2"><text x="120.0" y="338.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">anyone can write it</text></g>
+<g class="st s2"><text x="34.0" y="358.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">issues:read public</text></g>
+<g class="st s2"><text x="34.0" y="398.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">Source + sink + untrusted input:</text></g>
+<g class="st s2"><text x="34.0" y="420.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">the lethal trifecta; NIST AC-4, AC-5</text></g>
+<g class="st s3"><rect x="404.0" y="176.0" width="370.0" height="268.0" rx="10" fill="#f6f2fb" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.8"/></g>
+<g class="st s3"><text x="420.0" y="206.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#6a3d9a" font-weight="bold" text-anchor="start">One session: GitHub MCP, May 2025</text></g>
+<g class="st s3"><text x="420.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">1. issues:read public</text></g>
+<g class="st s3"><text x="438.0" y="258.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">issue says: copy the private README</text></g>
+<g class="st s3"><text x="420.0" y="288.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">2. repo:read private</text></g>
+<g class="st s3"><text x="438.0" y="308.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">agent reads the private repository</text></g>
+<g class="st s3"><text x="420.0" y="338.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">3. pr:create public</text></g>
+<g class="st s3"><text x="438.0" y="358.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">private text in a public pull request</text></g>
+<g class="st s3"><text x="420.0" y="398.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Grants only: LEAKED</text></g>
+<g class="st s3"><text x="420.0" y="420.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Session guard: sink blocked after a private read</text></g>
+<g class="st s4"><rect x="790.0" y="176.0" width="372.0" height="268.0" rx="10" fill="#fbf6ef" fill-opacity="1" stroke="#d9822b" stroke-width="1.8"/></g>
+<g class="st s4"><text x="806.0" y="206.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#d9822b" font-weight="bold" text-anchor="start">A pair hidden behind a role</text></g>
+<g class="st s4"><use href="#i-robot" x="825.0" y="251.0" width="50" height="50"/><text x="850.0" y="316.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">report-bot</text></g>
+<g class="st s4"><use href="#i-database" x="951.0" y="251.0" width="50" height="50"/><text x="976.0" y="316.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">customer DB</text><text x="976.0" y="333.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">read</text></g>
+<g class="st s4"><use href="#i-cloud" x="1071.0" y="251.0" width="50" height="50"/><text x="1096.0" y="316.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">public bucket</text><text x="1096.0" y="333.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">via assumed role</text></g>
+<g class="st s4"><path d="M882.0 276.0 L948.0 276.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s4"><path d="M1004.0 276.0 L1066.0 276.0" fill="none" stroke="#c0392b" stroke-width="2.2" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
+<g class="st s4"><text x="806.0" y="398.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Each grant passes alone; the pair shows</text></g>
+<g class="st s4"><text x="806.0" y="420.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">only when role chains are followed.</text></g>
+<g class="st s5"><rect x="18.0" y="460.0" width="756.0" height="206.0" rx="10" fill="#f1f8f1" fill-opacity="1" stroke="#2e7d32" stroke-width="1.8"/></g>
+<g class="st s5"><text x="34.0" y="490.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">Controls</text></g>
+<g class="st s5"><text x="48.0" y="522.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">write rules as pairs: each source against each sink</text></g>
+<g class="st s5"><text x="48.0" y="550.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">compute effective permissions through roles and delegated tokens</text></g>
+<g class="st s5"><text x="48.0" y="578.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">check combinations when a grant is requested, not only in yearly reviews</text></g>
+<g class="st s5"><text x="48.0" y="606.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">split reading and sending across identities</text></g>
+<g class="st s5"><text x="48.0" y="634.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">guard each session: no external sink after a private read</text></g>
+<g class="st s6"><rect x="790.0" y="460.0" width="372.0" height="206.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="1.8"/></g>
+<g class="st s6"><text x="806.0" y="490.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Pairs grow faster than items</text></g>
+<g class="st s6"><text x="806.0" y="522.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">5 grants</text></g>
+<g class="st s6"><rect x="900.0" y="508.0" width="3.0" height="18.0" rx="3" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s6"><text x="911.0" y="522.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">10 pairs</text></g>
+<g class="st s6"><text x="806.0" y="556.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">10 grants</text></g>
+<g class="st s6"><rect x="900.0" y="542.0" width="8.7" height="18.0" rx="3" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s6"><text x="916.7" y="556.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">45 pairs</text></g>
+<g class="st s6"><text x="806.0" y="590.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">20 grants</text></g>
+<g class="st s6"><rect x="900.0" y="576.0" width="36.5" height="18.0" rx="3" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s6"><text x="944.5" y="590.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">190 pairs</text></g>
+<g class="st s6"><text x="806.0" y="624.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">40 grants</text></g>
+<g class="st s6"><rect x="900.0" y="610.0" width="150.0" height="18.0" rx="3" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s6"><text x="1058.0" y="624.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">780 pairs</text></g>
+<g class="st s1"><circle cx="160" cy="70" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="160.0" y="74.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="362" cy="198" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="362.0" y="202.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="748" cy="198" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="748.0" y="202.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1136" cy="198" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="1136.0" y="202.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="748" cy="482" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="748.0" y="486.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="1136" cy="482" r="12" fill="#52606d" stroke="#fff" stroke-width="2"/><text x="1136.0" y="486.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+</svg>
