@@ -616,9 +616,101 @@ summary?
 **C.** A downstream modifier becomes the provider of the modified model only when the change is significant, with more than one third of the original training compute as the indicative sign, so a small fine-tune leaves the duties with Amazon. Even a modifier that crosses the threshold reports only its own modification data, never the base model's (B), and no provider has to publish the training data itself (A). Article 53 applies to every general-purpose model provider, and open-source providers are exempt only from the documentation duties, not from the summary (D).
 ```
 
+## Open, fair, and secret: open source AI, fair use, and trade secrets for Bedrock teams
+
+Article 53 sets what a model provider must publish in the EU. Three US and community rules shape the same work from
+the other side: what a model's terms let you verify, whether training on someone's work is lawful, and what keeps
+your own weights, prompts, and data protected. The companion textbook covers all three with case law
+([Open, fair, and secret](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#open-fair-and-secret-open-source-ai-fair-use-and-trade-secrets)).
+{ref}`Figure 2.13 <fig-bk-ip-openness>` summarizes them.
+
+```{figure} ../_static/figures/bk_ip_openness.*
+:name: fig-bk-ip-openness
+:alt: Four numbered panels. Step 1, the OSI Open Source AI Definition 1.0 of October 28, 2024 requires three components under OSI-approved terms, data information detailed enough for a skilled person to build a substantially equivalent system, the complete code used to train and run the system, and the parameters, so that users may use, study, modify, and share it; most releases called open publish weights only, and the OSI says Meta's Llama license is not open source because it limits users with more than 700 million monthly active users and restricts uses through an acceptable use policy. Step 2, US fair use weighs four factors, the purpose and character of the use, the nature of the work, the amount used, and the effect on the market, and outcomes depend on the facts, as in Bartz v. Anthropic and Kadrey v. Meta in June 2025, where training was fair use on those records, and Thomson Reuters v. ROSS, where the Third Circuit held on September 29, 2026, in the first federal appellate ruling on AI training, that copying Westlaw headnotes to train a competing tool was not fair use. Step 3, a trade secret under 18 U.S.C. 1839(3) needs reasonable measures to keep it secret and value from not being generally known, shown by need-to-know access, confidentiality agreements, marking, access logs, and a rule against pasting secrets into outside AI tools, while patents disclose the invention, copyright registration deposits a copy and protects expression rather than ideas, and a public notice keeps nothing secret. Step 4, what a security team records, the license and open source status of every model, the source and license of every dataset, and evidence of the measures that protect weights, prompts, and data.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.13: Open, fair, and secret: what open source AI requires, how fair use is weighed, and what keeps a trade secret
+```
+
+**Open source AI is more than open weights.** Version 1.0 of the Open Source Initiative's definition, from October 28,
+2024, requires data information detailed enough to build a substantially equivalent system, the complete code used to
+train and run the model, and the parameters, all under OSI-approved terms
+([OSI](https://opensource.org/ai/open-source-ai-definition)). Most models called open publish weights only, and some
+add terms that limit large users or restrict uses, which the OSI says takes Meta's Llama license out of open source
+([OSI](https://opensource.org/blog/metas-llama-2-license-is-not-open-source)). This is not the same test as the EU AI
+Act's exemption in Article 53(2) above, which turns on a free and open-source license and public weights. On Bedrock,
+Custom Model Import brings weights you supply into the service, and AWS tells you to make sure that importing and
+using them complies with the terms or licenses that apply to the model
+([Custom Model Import](https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization-import-model.html)).
+Record the terms of every model you use, and what they let you check.
+
+```python
+# A model register entry per model: its terms, what you can verify, and whether legal review is needed.
+REGISTER = [  # (model, how it is used, terms, training code public, data information public)
+    ("provider model A", "Bedrock on-demand", "provider EULA, closed weights", False, False),
+    ("open-weight model B", "Custom Model Import", "custom license with user cap and use policy", False, False),
+    ("open-weight model C", "Custom Model Import", "Apache-2.0", False, False),
+    ("open model D", "self-hosted", "Apache-2.0", True, True),
+]
+OSI_APPROVED = {"Apache-2.0", "MIT"}
+for model, use, terms, code, data in REGISTER:
+    open_terms = terms in OSI_APPROVED
+    status = ("open source AI (OSAID 1.0)" if open_terms and code and data else
+              "open weights" if open_terms else
+              "restricted weights" if "license" in terms else "closed")
+    review = "legal review of terms" if not open_terms else "record license"
+    can = ", ".join(x for x, ok in (("host", use != "Bedrock on-demand"), ("audit training", code),
+                                    ("trace data", data)) if ok) or "test outputs only"
+    print(f"{model:<20}{status:<28}can: {can:<35}{review}")
+```
+
+```text
+provider model A    closed                      can: test outputs only                  legal review of terms
+open-weight model B restricted weights          can: host                               legal review of terms
+open-weight model C open weights                can: host                               record license
+open model D        open source AI (OSAID 1.0)  can: host, audit training, trace data   record license
+```
+
+Only the self-hosted model D lets you audit how it was trained and trace its data, which is what you need when the
+question is whether a model was poisoned or trained on unlicensed sources. Models A and B need a legal review of their
+terms before a new use, and for model A you can only test what it outputs.
+
+**Fair use depends on the facts.** US law weighs the purpose and character of the use, the nature of the work, the
+amount used, and the effect on the market ([17 U.S.C. 107](https://uscode.house.gov/us/usc/t17/s107/)). Two California
+courts found training on books fair on their records in June 2025, and on September 29, 2026, the Third Circuit held
+that copying Westlaw headnotes to train a competing legal research tool was not fair use, weighing three of the four
+factors against it ([opinion](https://www2.ca3.uscourts.gov/opinarch/252153p.pdf)). Before you fine-tune or build a
+knowledge base, record each source, its license, and how you obtained it.
+
+**Trade secrets need reasonable measures.** Your fine-tuned weights, prompts, and curated data stay trade secrets only
+while you take reasonable measures to keep them secret ([18 U.S.C. 1839](https://uscode.house.gov/us/usc/119-124/t18/s1839/)).
+On AWS the measures are ones this book already covers: IAM access on need to know, KMS keys you control, CloudTrail as
+the record that access stayed limited, and a rule with a control against pasting secrets into outside AI tools.
+
+### Check your understanding: open weights
+
+Try this question before you open the answer. A team imports an open-weight model into Bedrock with Custom Model
+Import. Its license is Apache-2.0, and the publisher released neither training code nor a description of the training
+data. Which statement is accurate?
+
+- **A.** The model is open source AI under the OSI definition, because the license is OSI-approved
+- **B.** The model is open weights; without the training code and data information it does not meet the OSI definition, and the team cannot trace its training data
+- **C.** Importing it into Bedrock makes AWS responsible for its license
+- **D.** Open weights cannot be imported into Bedrock
+
+```{admonition} Answer
+:class: dropdown
+**B.** The OSI definition needs the parameters, the complete training and inference code, and data information, all
+under OSI-approved terms, so an approved license on the weights alone is not enough (A). AWS tells customers to make
+sure their import and use comply with the model's terms (C), and Custom Model Import exists to bring such weights into
+Bedrock (D).
+```
+
 ## Social scoring: the Article 5 line for Bedrock apps
 
-Article 50 and Article 15 regulate systems that may be built. Article 5 lists practices that may not be built at all, and social scoring is the one a generative AI team is most likely to drift into by accident. A foundation model can read support chats, reviews, or social media posts and return a rating, so a score built from data that was collected for a different purpose takes only a prompt. This section explains where the EU AI Act draws the line and how to stay on the right side of it. {ref}`Figure 2.13 <fig-bk-social-scoring>` walks through the test.
+Article 50 and Article 15 regulate systems that may be built. Article 5 lists practices that may not be built at all, and social scoring is the one a generative AI team is most likely to drift into by accident. A foundation model can read support chats, reviews, or social media posts and return a rating, so a score built from data that was collected for a different purpose takes only a prompt. This section explains where the EU AI Act draws the line and how to stay on the right side of it. {ref}`Figure 2.14 <fig-bk-social-scoring>` walks through the test.
 
 Step 1 asks whether the system scores people over time on their social behavior or personal traits. Step 2
 asks whether the score leads to worse treatment of the person or the group. Step 3 applies two tests, either of which
@@ -637,7 +729,7 @@ creditworthiness from financial data is high-risk but not prohibited.
 :align: center
 :class: anim-fig
 
-Figure 2.13: Is this AI score prohibited social scoring? A Bedrock view
+Figure 2.14: Is this AI score prohibited social scoring? A Bedrock view
 ```
 
 ### The test in Article 5(1)(c\)
@@ -717,5 +809,9 @@ The points below summarize the foundations that the next two chapters build on.
 - **Social scoring** is banned under Article 5(1)(c\) for public and private actors
   when a score leads to worse treatment in an unrelated context or out of proportion
   to the behavior; credit scoring from relevant financial data is high-risk instead.
+- **Open source AI** under the OSI definition needs data information, training code, and
+  weights under OSI-approved terms; most open models are open weights only. **Fair use**
+  turns on four factors and the facts, and **trade secrets** last only while you take
+  reasonable measures to keep them secret.
 
 Next, we examine each responsible-AI dimension in detail.
