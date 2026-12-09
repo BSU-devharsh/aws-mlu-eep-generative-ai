@@ -125,6 +125,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Red-teaming a Bedrock application over repeated attempts: outcomes judged by content, counts with
     intervals, and settings kept as evidence.
 * - {doc}`module-2/01-evaluating-llms`
+  - Four ways a model goes off track: concept drift, label drift, behavioral
+    drift, and model collapse, each with what changes and the matching fix.
+* - {doc}`module-2/01-evaluating-llms`
   - Regional drift in a Bedrock application: counts per Region, each Region against its own baseline, and
     knowledge base manifests compared across Regions.
 * - {doc}`module-2/01-evaluating-llms`

@@ -460,6 +460,113 @@ An evaluation describes a model on the data you tested. Production data moves. *
 
 Treat evaluation as continuous. Keep a fixed **golden test set** of representative and adversarial cases and re-run it after every change to catch regressions, sample live traffic for fresh review, watch input statistics and user feedback for shifts, and re-run the full evaluation whenever the model, the prompt, the retrieved data, or the world it describes changes.
 
+### Behavioral drift: pin every part, then test for regressions
+
+The kinds of drift above come from the data and the world. A Bedrock application can also drift while its users and
+their questions stay the same. **Behavioral drift** is a change in a generative system's outputs caused by a change to
+its model, its prompts, its retrieval, or its tools. Its controls are **version pinning**, so that each part changes
+only through a deliberate deployment, and **regression testing**, so that each change is measured before it ships.
+The companion textbook separates behavioral drift from concept drift, label drift, and model collapse, with a demo
+of the matching fix for each ([Four ways models go off track](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#four-ways-models-go-off-track-concept-drift-label-drift-behavioral-drift-and-model-collapse)).
+{ref}`Figure 2.4 <fig-bk-drift-types>` sets the four side by side.
+
+```{figure} ../_static/figures/bk_drift_types.*
+:name: fig-bk-drift-types
+:alt: Four numbered panels. Step 1, concept drift, in which the probability of the label given the input changes. A new phishing kit produces mail that scores like legitimate mail. You notice it when accuracy on fresh labels falls, even if input statistics hold still. The fix is retraining on fresh labeled data, sometimes with new features; in the demo, recall rose from 0 to 45.9 percent. Step 2, label or prior drift, in which the share of each label changes while what each class looks like does not. A campaign lifts phishing from 10 to 40 percent of mail. You notice it when the predicted rate no longer matches the true rate. The fix is re-estimating the priors and adjusting the outputs or threshold without retraining; in the demo, recall rose from 44 to 78 percent. Step 3, behavioral drift, in which a generative system's outputs change because its model, prompt, retrieval index, or tools changed. You notice it with a regression test on a golden set against a pinned baseline. The fix is pinning every component's version, changing one at a time, and gating each change on the regression suite; in the demo a tools change shipped and the prompt, index, and model changes were blocked. Step 4, model collapse, in which models are trained on earlier models' output. Rare cases vanish generation by generation. The fix is keeping the real data and adding synthetic data to it rather than replacing it, filtering synthetic data, and tracking provenance; in the demo, 203 of 484 rare types were left after 10 generations of replacement and all 484 when data accumulated.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.4: Four ways a model goes off track, what changes in each, and the fix that matches it
+```
+
+Steps 1 and 2 are the concept and label drift defined above: the right answer changes, which needs fresh labels, or
+the mix of answers changes, which needs the class priors re-estimated rather than a new model. Step 3 is the one this
+subsection controls. Step 4, model collapse, concerns anyone who trains on model output: if you fine-tune on data a
+model generated and later use the tuned model to generate more training data, keep the original human data in every
+round and record where each example came from.
+
+**Pin each part on Bedrock.** Each of the four parts has a version you can name.
+
+- **Model.** Call a model ID that carries its version, such as one ending in v1:0, rather than relying on whatever a
+  name resolves to. Bedrock models move through three lifecycle states, Active, Legacy, and End-of-Life, and
+  GetFoundationModel reports the state in its modelLifecycle field; a model launched on Bedrock on or after
+  September 7, 2026 stays available for at least 12 months before its end-of-life date
+  ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html)). Treat the move to a newer model
+  as a tested change, not a silent swap.
+- **Prompt.** In Prompt management, CreatePromptVersion makes a static snapshot of a prompt for production, and the
+  application calls that version rather than the draft
+  ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-deploy.html)).
+  {ref}`Figure 2.70 <fig-bk-prompt-baseline>` in Module 2, chapter 4, adds recorded hashes and alerts on change.
+- **Retrieval.** A knowledge base changes whenever its data source syncs. Each sync is an ingestion job with its own
+  ID, syncs process only added, modified, or deleted documents, and a sync schedule runs them automatically
+  ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-sync.html)). Record the ingestion job ID with
+  every evaluation, and rerun the golden set after every sync, scheduled ones included.
+- **Tools.** An agent alias points to a version of the agent, and versions are immutable snapshots numbered from 1
+  ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/deploy-agent.html)). Change an action group or its schema
+  in the draft, create a new version, and move the alias only after the regression suite passes.
+
+**Gate every change.** Rerun the same golden set, with the same grader, for a candidate that differs from the pinned
+baseline in one part, and block it if the pass rate falls by more than a tolerance you set in advance. The code below
+shows the gate. The quality of each version is simulated; in practice the golden set and a Bedrock evaluation job
+measure it.
+
+```python
+import hashlib
+
+# One golden set of 400 cases. Each case has a fixed difficulty, so every rerun is comparable.
+CASES = [int(hashlib.sha256(f"case-{i}".encode()).hexdigest(), 16) % 10_000 / 10_000 for i in range(400)]
+
+# Simulated effect of each version on quality. In practice the golden set and its grader measure this.
+QUALITY = {"model_id": {"vendor.chat-v1:0": 0.95, "vendor.chat-v1:1": 0.89},
+           "prompt_version": {"7": 0.0, "8": -0.04},
+           "kb_ingestion_job": {"job-0412": 0.0, "job-0419": -0.03},
+           "agent_version": {"2": 0.0, "3": 0.0}}
+
+def pass_rate(cfg):
+    q = sum(QUALITY[part][version] for part, version in cfg.items())
+    return sum(c < q for c in CASES) / len(CASES)
+
+baseline = {"model_id": "vendor.chat-v1:0", "prompt_version": "7", "kb_ingestion_job": "job-0412", "agent_version": "2"}
+TOLERANCE = 0.02
+b = pass_rate(baseline)
+print(f"{'pinned baseline':<46}{b:>7.1%}")
+for part, new in [("agent_version", "3"), ("prompt_version", "8"), ("kb_ingestion_job", "job-0419"),
+                  ("model_id", "vendor.chat-v1:1")]:
+    r = pass_rate({**baseline, part: new})          # change one part at a time
+    verdict = "BLOCK" if b - r > TOLERANCE else "ship"
+    print(f"{part + ' ' + baseline[part] + ' -> ' + new:<46}{r:>7.1%}{r - b:>+8.1%}  {verdict}")
+```
+
+```text
+pinned baseline                                 95.2%
+agent_version 2 -> 3                            95.2%   +0.0%  ship
+prompt_version 7 -> 8                           92.2%   -3.0%  BLOCK
+kb_ingestion_job job-0412 -> job-0419           93.0%   -2.2%  BLOCK
+model_id vendor.chat-v1:0 -> vendor.chat-v1:1   91.5%   -3.7%  BLOCK
+```
+
+The new agent version passed the same 95.2 percent as the baseline and ships. The new prompt version, the new
+ingestion job, and the new model version each fell by more than the 2-point tolerance and are blocked, and because
+each candidate changed one part, each block names its cause. Without pinning, the same drop would arrive with no
+deployment to point to.
+
+### Check your understanding: behavioral drift with no deployment
+
+Try this question before you open the answer. A Bedrock assistant starts refusing more questions after a weekend with
+no deployment. Its model ID and prompt version are pinned, and its knowledge base has a daily sync schedule. Where do
+you look first?
+
+- **A.** The model lifecycle page, for a new model version
+- **B.** The knowledge base's ingestion job history, for a sync that changed what the assistant retrieves
+- **C.** The training data of the foundation model, for model collapse
+- **D.** The class priors of the golden set, for label drift
+
+```{admonition} Answer
+:class: dropdown
+**B.** With the model and prompt pinned, the part that can change without a deployment is retrieval: a scheduled sync is an ingestion job that can add, modify, or delete documents, so the history shows what changed and when. A new model version (A) does not reach a pinned model ID, the assistant's operator does not retrain the foundation model (C), and a golden set's mix of cases (D) does not change between runs.
+```
+
 ### Drift between Regions: one application, two populations
 
 Many Bedrock applications run in more than one AWS Region, for latency, for capacity, or because data about people in
@@ -492,7 +599,7 @@ differences are intended, such as a return window that is shorter in one Region 
 which differences are missed syncs. Raw invocation logs hold prompts about people, so keep them in their Region and
 send only counts to a central account.
 
-{ref}`Figure 2.4 <fig-bk-regional-drift>` shows the approach in six steps. Step 1 is one application in two Regions.
+{ref}`Figure 2.5 <fig-bk-regional-drift>` shows the approach in six steps. Step 1 is one application in two Regions.
 Step 2 lists what to count in each Region. Step 3 compares each Region with its own past. Step 4 shows a difference
 that is not drift. Step 5 compares the knowledge bases. Step 6 lists the responses.
 
@@ -503,7 +610,7 @@ that is not drift. Step 5 compares the knowledge bases. Step 6 lists the respons
 :align: center
 :class: anim-fig
 
-Figure 2.4: Regional drift in a Bedrock application: counts per Region, own baselines, and knowledge bases that drift apart
+Figure 2.5: Regional drift in a Bedrock application: counts per Region, own baselines, and knowledge bases that drift apart
 ```
 
 The code below builds weekly counts in each Region from stub invocation records, compares each Region with its own
@@ -624,7 +731,7 @@ problem, raising a threshold hides a change that is still there, and treating th
 The companion textbook shows all three with one alarm and three different causes
 ([Measure, Then Manage](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#measure-then-manage-drift-beyond-tolerance-as-a-reassessment-trigger)).
 
-{ref}`Figure 2.5 <fig-bk-measure-manage>` shows the sequence in six steps. Step 1 lists what Measure watches on
+{ref}`Figure 2.6 <fig-bk-measure-manage>` shows the sequence in six steps. Step 1 lists what Measure watches on
 Bedrock. Step 2 is the record the alarm opens. Step 3 is the analysis checklist. Step 4 maps causes to treatments.
 Step 5 is the decision record. Step 6 lists what not to do.
 
@@ -635,7 +742,7 @@ Step 5 is the decision record. Step 6 lists what not to do.
 :align: center
 :class: anim-fig
 
-Figure 2.5: When a Bedrock application drifts past tolerance: find the cause, then choose and record the treatment
+Figure 2.6: When a Bedrock application drifts past tolerance: find the cause, then choose and record the treatment
 ```
 
 The code below encodes the analysis as a triage function that names a cause before it names a treatment, runs it on
@@ -754,7 +861,7 @@ Swap answer order between runs, use a judge from a different model family than
 the models under test, and validate its scores against a sample of human ratings
 before you rely on them, as the case study above did.
 
-{ref}`Figure 2.6 <fig-bk-eval-options>` sets the four options side by side. Step 1 is programmatic evaluation,
+{ref}`Figure 2.7 <fig-bk-eval-options>` sets the four options side by side. Step 1 is programmatic evaluation,
 which scores accuracy, robustness, and toxicity on a dataset. Step 2 is human evaluation, by your own team or an
 AWS-managed work team. Step 3 is LLM-as-a-judge, which grades correctness, faithfulness, harmfulness, or a custom
 rubric. Step 4 is RAG evaluation, which scores context relevance and coverage and checks citations. Step 5 is the
@@ -769,7 +876,7 @@ against a sample of human ratings.
 :align: center
 :class: anim-fig
 
-Figure 2.6: Four ways to evaluate on Amazon Bedrock
+Figure 2.7: Four ways to evaluate on Amazon Bedrock
 ```
 
 ```{admonition} Worked example: choosing what to measure
@@ -815,6 +922,9 @@ The points below summarize how to evaluate a model and how to read the results.
   **data drift** and **concept drift** change what correct looks like.
 - **Report attack success over repeated attempts**: give k of n with an interval, read zero of n as a rate
   below about 3/n, report per attempt and per attack, and record the model, settings, and guardrail version.
+- **Behavioral drift**: a change to the model, prompt, retrieval, or tools changes outputs for the same input;
+  pin each part (versioned model ID, prompt version, ingestion job, agent version), change one at a time, and
+  gate every change on a golden-set regression test.
 - **Drift between Regions**: give each Region its own baseline and golden set, alert on the Region rather
   than the service, compare knowledge base manifests across Regions, and send counts, not records, to a
   central account.

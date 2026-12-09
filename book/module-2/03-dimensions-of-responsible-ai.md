@@ -14,7 +14,7 @@ shows up in generative AI. Treat this as the working vocabulary you will use whe
 assessing and improving any AI system. A **risk** here is the possibility of an
 adverse event affecting one or more of these dimensions.
 
-{ref}`Figure 2.12 <fig-bk-rai-dimensions>` shows the eight dimensions that the sections of this chapter cover.
+{ref}`Figure 2.13 <fig-bk-rai-dimensions>` shows the eight dimensions that the sections of this chapter cover.
 
 Steps 1 to 8 go around the hub: controllability, to monitor and steer behavior; privacy and security, to
 protect data and models; safety, to prevent harmful output and misuse; fairness, to weigh the impact on every group;
@@ -29,7 +29,7 @@ chain.
 :align: center
 :class: anim-fig
 
-Figure 2.12: The eight dimensions of responsible AI
+Figure 2.13: The eight dimensions of responsible AI
 ```
 
 ## Privacy and security
@@ -121,7 +121,7 @@ jailbreaking, prompt injection, and adversarial attacks, the subject of Chapter 
 
 The group criteria above become concrete when a model screens people. Suppose a recruiting team uses a Bedrock model to shortlist applicants for an analyst role. The test that US employers and auditors have used most often for such tools is the **four-fifths rule**, and it has a limit that an individual-level test fills.
 
-{ref}`Figure 2.13 <fig-bk-four-fifths>` works one example. Steps 1 and 2 are the counts: a Bedrock hiring
+{ref}`Figure 2.14 <fig-bk-four-fifths>` works one example. Steps 1 and 2 are the counts: a Bedrock hiring
 assistant shortlists 50 of 100 applicants from group A and 30 of 100 from group B, selection rates of 0.50 and 0.30.
 Step 3 divides 0.30 by 0.50 to get an impact ratio of 0.60, below 0.80, so the result is flagged for review. Step 4
 tests significance, because small samples mislead in both directions, with an exact or two-proportion test alongside
@@ -139,7 +139,7 @@ recorded.
 :align: center
 :class: anim-fig
 
-Figure 2.13: Screening a Bedrock hiring assistant for adverse impact
+Figure 2.14: Screening a Bedrock hiring assistant for adverse impact
 ```
 
 #### Selection rates and the impact ratio
@@ -242,7 +242,7 @@ answer into an auditable one. You will build RAG yourself in Module 3.
 
 A global explanation describes how a model behaves across all inputs; a local explanation says why it produced one output. Global methods such as permutation importance show what drives a model in general. Local methods such as SHAP values and counterfactuals explain an individual outcome, and SHAP can produce both kinds, because the average of the absolute SHAP values over many outputs ranks the features for the model as a whole {cite}`lundberg2020local`. Panels 1 to 3 of the figure show the three views for a small phishing-URL detector, which the companion textbook works in runnable code ([Global and Local Explanations](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#global-and-local-explanations-permutation-importance-shap-and-counterfactuals)). Panel 4 shows how to get the same views from a model on Bedrock.
 
-{ref}`Figure 2.14 <fig-bk-xai-global-local>` explains one phishing-URL detector and then an LLM call. Step 1 is
+{ref}`Figure 2.15 <fig-bk-xai-global-local>` explains one phishing-URL detector and then an LLM call. Step 1 is
 permutation importance, the accuracy lost when one column is shuffled across the test set: `ip_host` matters most, at
 0.034, against a test accuracy of 0.928. Step 2 explains one URL whose host is an IP address: from an average score of
 0.072, `ip_host = 1` adds 0.699 and the other features add or subtract small amounts, and the values sum to the score,
@@ -259,7 +259,7 @@ the whole prompt; and temperature 0 with a cache keeps repeated calls consistent
 :align: center
 :class: anim-fig
 
-Figure 2.14: Global and local explanations, and how to get them from an LLM triage call on Bedrock
+Figure 2.15: Global and local explanations, and how to get them from an LLM triage call on Bedrock
 ```
 
 #### Prompt fields as features
