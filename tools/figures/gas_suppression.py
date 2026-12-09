@@ -14,8 +14,9 @@ ALT = (
     "ventilation shuts down and an abort switch is available, people leave, the agent discharges, and the sealed room "
     "holds the concentration. Step 2, who is still inside at discharge, five of six people with a 10 second delay, "
     "two with 30 seconds, and none with 60 seconds, one of them slowed by ear defenders. Step 3, hold time, where a "
-    "sealed room stayed above the extinguishing level for 19.7 minutes while unsealed cable penetrations lasted 3.1 "
-    "minutes and a propped-open door 0.9 minutes, against a hold of about 10 minutes. Step 4, early detection, where "
+    "sealed room kept 85 percent of the design concentration for 12.2 minutes while unsealed cable penetrations "
+    "lasted 2.0 minutes and a propped-open door 0.5 minutes, against the 10 minutes that NFPA 2001 calls for. "
+    "Step 4, early detection, where "
     "aspirating smoke detection alerted 5.5 minutes after ignition against 37.3 minutes for a spot smoke detector, in "
     "a simulated smoldering fire. Step 5, hazards, where carbon dioxide at its 34 percent minimum design "
     "concentration is lethal, so it belongs only in normally unoccupied spaces with a lockout, and the noise of an "
@@ -66,13 +67,13 @@ def figure(p):
                             "*where the alarm cannot be heard."], 2, size=12, gap=18)
 
     panel(p, 596, y2, 566, h2, "The room must hold the agent", PURPLE, "#f6f2fb", 3)
-    hbars(p, 810, y2 + 54, 230, [("sealed room", 19.7, GREEN), ("unsealed cable holes", 3.1, RED),
-                                 ("door propped open", 0.9, RED)], 20, 3, lambda v: f"{v} min")
-    lx = 810 + 230 * 10 / 20
+    hbars(p, 810, y2 + 54, 230, [("sealed room", 12.2, GREEN), ("unsealed cable holes", 2.0, RED),
+                                 ("door propped open", 0.5, RED)], 13, 3, lambda v: f"{v} min")
+    lx = 810 + 230 * 10 / 13
     p.raw(f'<line x1="{lx:.1f}" y1="{y2 + 46}" x2="{lx:.1f}" y2="{y2 + 140}" stroke="{INK}" stroke-width="1.5" '
           f'stroke-dasharray="4 3"/>', step=3)
-    p.text(lx, y2 + 154, "about 10 min hold", 11, MUTED, "bold", anchor="middle", step=3)
-    lines(p, 612, y2 + 180, ["A door fan test checks the room before it matters."], 3, size=12)
+    p.text(lx, y2 + 154, "10 min (NFPA 2001)", 11, MUTED, "bold", anchor="middle", step=3)
+    lines(p, 612, y2 + 180, ["Minutes holding 85% of the design concentration; a door fan test checks."], 3, size=12)
 
     y3, h3 = 474, 196
     panel(p, 18, y3, 566, h3, "Early detection buys minutes", GREEN, "#f1f8f1", 4)

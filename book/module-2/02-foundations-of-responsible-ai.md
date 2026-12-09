@@ -269,8 +269,8 @@ Figure 2.10: Governance that stays current: assess impact and risk, know what ea
   the groups the application serves and compare error rates, since an average can hide a group that fares worse.
 - **Know what each document is.** ISO/IEC 42001 is the one AI standard in the figure that leads to a certificate,
   and the AWS certificate covers AWS's AI management system for Amazon Bedrock, not your application. The NIST AI RMF
-  is voluntary, MITRE ATLAS is a knowledge base of attacks, and ISO/IEC 27090, published in October 2026, is guidance
-  on AI-specific security threats ([ISO](https://www.iso.org/standard/56581.html)), so nobody can be certified
+  is voluntary, MITRE ATLAS is a knowledge base of attacks, and ISO/IEC 27090, published on October 14, 2026, is guidance
+  on AI-specific security threats ([IEC webstore](https://webstore.iec.ch/en/publication/117332)), so nobody can be certified
   against any of them.
 - **Reassess on events, not only on the calendar.** The NIST Cybersecurity Framework 2.0 asks that supplier risks be
   managed over the course of the relationship ([NIST CSWP 29](https://doi.org/10.6028/NIST.CSWP.29)). On Bedrock, two
