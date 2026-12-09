@@ -425,6 +425,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
   - Metering Converse usage per task to catch a runaway loop that stays under every
     limit.
 * - {doc}`module-3/04-agents`
+  - Controls you can use during an incident: a feature flag to switch a capability off, limits on every run,
+    and oversight that can act.
+* - {doc}`module-3/04-agents`
   - Separating an agent that proposes a payment from the service that approves
     it.
 * - {doc}`module-3/04-agents`
