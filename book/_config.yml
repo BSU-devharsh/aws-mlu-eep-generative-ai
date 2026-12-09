@@ -63,7 +63,7 @@ html:
     <div>
       Adapted from the AWS Machine Learning University Generative AI curriculum.
       <br>
-      Course content licensed under the terms in the source repository.
+      Text licensed under CC BY-SA 4.0 and sample code under MIT-0; full terms in the source repository.
     </div>
 
 # Launch buttons (Binder / Colab) are disabled because the labs need

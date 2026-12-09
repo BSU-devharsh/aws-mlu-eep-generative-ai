@@ -132,6 +132,22 @@ Read the chapter for a lesson first, then open its lab. The chapters give you th
 vocabulary and mental model that make the lab code easy to follow.
 ```
 
+## Acknowledgment: use of AI
+
+This adaptation was prepared with help from Claude, an AI assistant made by Anthropic. Claude helped research and
+draft new sections, write the code examples and the scripts that draw the figures, and check references and builds.
+The author chose the topics, directed the work, and is responsible for the content, including any errors. If you find
+one, please open an issue in the source repository.
+
+## License
+
+The text of this book is licensed under the Creative Commons Attribution-ShareAlike 4.0 International license
+(CC BY-SA 4.0), and its sample code under the MIT No Attribution license (MIT-0). The book adapts material from the
+AWS Machine Learning University Generative AI curriculum, Copyright Amazon.com, Inc. or its affiliates, which is
+released under the same two licenses. The LICENSE, LICENSE-SAMPLECODE, and LICENSE-SUMMARY files in the
+[source repository](https://github.com/BSU-devharsh/aws-mlu-eep-generative-ai) hold the full terms and the
+adaptation notice.
+
 Let's begin with the fundamentals.
 
 ---
