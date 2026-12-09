@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 584" width="1180" height="584" role="img" aria-labelledby="t d"><title id="t">Recovering from an AI incident: freeze the pipeline, build one UTC timeline, and return to known-good</title><desc id="d">Four numbered panels. Step 1, signs of pipeline compromise, an unapproved self-hosted runner, a new secret without a change ticket, and a new workflow file, as in the Shai-Hulud 2.0 worm of November 2025, which registered infected machines as runners named SHA1HULUD and added a discussion.yaml workflow, so the response is to freeze releases and model promotion, isolate and image the runner host, export the logs, revoke the secrets the runner could read, and block artifacts it built, because deleting the runner first destroys evidence. Step 2, one timeline in UTC, where events sorted as written put a token read at 09:12 before the runner at 14:05 and the model push at 19:50 last, while in UTC the runner registered at 14:05, read the token at 14:12, and pushed the model at 14:20, and a local time without an offset can be ambiguous, as 01:30 on November 1, 2026 in New York is either 05:30 or 06:30 UTC. Step 3, retention against dwell time, with poison entering 30 days before detection, so hourly snapshots kept 3 days and daily snapshots kept 14 days hold no clean point while weekly snapshots kept 12 weeks hold 8, beside a median dwell time of 14 days in 2025 and 122 days for espionage. Step 4, recovery to known-good, where deleting the poisoned document found, re-indexing the current corpus, or restoring the latest snapshot each passed 1 of 3 golden queries and rebuilding from sources that match the approved manifest passed all 3, and the model returns to checkpoint v5, whose hash matches the registry and whose training data predates the poison, instead of the tampered v7.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+</defs>
+<rect width="1180" height="584" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Recovering from an AI incident: freeze the pipeline, build one UTC timeline, and return to known-good</text>
+<g class="st s1"><rect x="18.0" y="54.0" width="566.0" height="250.0" rx="12" fill="#fdf3f2" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
+<g class="st s1"><text x="34.0" y="84.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="start">Signs of pipeline compromise: freeze, then investigate</text></g>
+<g class="st s1"><text x="34.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Unapproved self-hosted runner, a secret with no change ticket,</text></g>
+<g class="st s1"><text x="34.0" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">a new workflow file: a tampered model can ship signed.</text></g>
+<g class="st s1"><text x="34.0" y="158.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Shai-Hulud 2.0 (Nov 2025): runners named SHA1HULUD</text></g>
+<g class="st s1"><text x="34.0" y="179.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">and a discussion.yaml workflow as a backdoor.</text></g>
+<g class="st s1"><text x="34.0" y="200.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Freeze releases and model promotion from the pipeline.</text></g>
+<g class="st s1"><text x="34.0" y="221.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Isolate and image the runner host; export the logs.</text></g>
+<g class="st s1"><text x="34.0" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Revoke what the runner could read; block what it built.</text></g>
+<g class="st s1"><text x="34.0" y="263.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">Deleting the runner first destroys the evidence.</text></g>
+<g class="st s2"><rect x="596.0" y="54.0" width="566.0" height="250.0" rx="12" fill="#f4f7fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s2"><text x="612.0" y="84.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">One timeline, in UTC</text></g>
+<g class="st s2"><text x="708.0" y="140.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="bold" text-anchor="end">as written</text></g>
+<g class="st s2"><line x1="716" y1="136" x2="1100" y2="136" stroke="#9aa5b1" stroke-width="2"/></g>
+<g class="st s2"><circle cx="723.0" cy="136" r="6" fill="#d9822b" stroke="#ffffff" stroke-width="2"/></g>
+<g class="st s2"><text x="723.0" y="124.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#d9822b" font-weight="bold" text-anchor="middle">token 09:12</text></g>
+<g class="st s2"><circle cx="893.5" cy="136" r="6" fill="#c0392b" stroke="#ffffff" stroke-width="2"/></g>
+<g class="st s2"><text x="893.5" y="158.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#c0392b" font-weight="bold" text-anchor="middle">runner 14:05</text></g>
+<g class="st s2"><circle cx="908.6" cy="136" r="6" fill="#1f4e9c" stroke="#ffffff" stroke-width="2"/></g>
+<g class="st s2"><text x="908.6" y="124.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#1f4e9c" font-weight="bold" text-anchor="middle">workflow 14:31</text></g>
+<g class="st s2"><circle cx="1094.2" cy="136" r="6" fill="#6a3d9a" stroke="#ffffff" stroke-width="2"/></g>
+<g class="st s2"><text x="1094.2" y="158.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6a3d9a" font-weight="bold" text-anchor="middle">model 19:50</text></g>
+<g class="st s2"><text x="708.0" y="204.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="bold" text-anchor="end">in UTC</text></g>
+<g class="st s2"><line x1="716" y1="200" x2="1100" y2="200" stroke="#9aa5b1" stroke-width="2"/></g>
+<g class="st s2"><circle cx="746.0" cy="200" r="6" fill="#c0392b" stroke="#ffffff" stroke-width="2"/></g>
+<g class="st s2"><text x="746.0" y="188.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#c0392b" font-weight="bold" text-anchor="middle">runner 14:05</text></g>
+<g class="st s2"><circle cx="833.2" cy="200" r="6" fill="#d9822b" stroke="#ffffff" stroke-width="2"/></g>
+<g class="st s2"><text x="833.2" y="222.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#d9822b" font-weight="bold" text-anchor="middle">token 14:12</text></g>
+<g class="st s2"><circle cx="932.9" cy="200" r="6" fill="#6a3d9a" stroke="#ffffff" stroke-width="2"/></g>
+<g class="st s2"><text x="932.9" y="188.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6a3d9a" font-weight="bold" text-anchor="middle">model 14:20</text></g>
+<g class="st s2"><circle cx="1070.0" cy="200" r="6" fill="#1f4e9c" stroke="#ffffff" stroke-width="2"/></g>
+<g class="st s2"><text x="1070.0" y="222.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#1f4e9c" font-weight="bold" text-anchor="middle">workflow 14:31</text></g>
+<g class="st s2"><text x="612.0" y="250.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">As written, the model push looks hours after the attack.</text></g>
+<g class="st s2"><text x="612.0" y="271.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">In UTC it came 15 minutes after the rogue runner appeared.</text></g>
+<g class="st s2"><text x="612.0" y="292.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">01:30 on Nov 1 in New York is 05:30 or 06:30 UTC: keep offsets.</text></g>
+<g class="st s3"><rect x="18.0" y="316.0" width="566.0" height="250.0" rx="12" fill="#fbf6ef" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
+<g class="st s3"><text x="34.0" y="346.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#d9822b" font-weight="bold" text-anchor="start">Keep a recovery point older than the poison</text></g>
+<g class="st s3"><text x="186.0" y="385.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="end">hourly, 3 days</text></g>
+<g class="st s3"><rect x="543.1" y="372.0" width="12.9" height="18.0" rx="4" fill="#52606d" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
+<g class="st s3"><text x="186.0" y="415.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="end">daily, 14 days</text></g>
+<g class="st s3"><rect x="496.0" y="402.0" width="60.0" height="18.0" rx="4" fill="#52606d" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
+<g class="st s3"><text x="186.0" y="445.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="end">weekly, 12 weeks</text></g>
+<g class="st s3"><rect x="196.0" y="432.0" width="360.0" height="18.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s3"><line x1="427.4" y1="362" x2="427.4" y2="470" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="6 4"/></g>
+<g class="st s3"><text x="427.4" y="486.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="middle">poison enters, day -30</text></g>
+<g class="st s3"><text x="554.0" y="486.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="end">found</text></g>
+<g class="st s3"><text x="34.0" y="510.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Clean recovery points: hourly 0, daily 0, weekly 8.</text></g>
+<g class="st s3"><text x="34.0" y="531.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Median dwell time 14 days in 2025; espionage 122 days.</text></g>
+<g class="st s3"><text x="34.0" y="552.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">More frequent snapshots do not help if none predate it.</text></g>
+<g class="st s4"><rect x="596.0" y="316.0" width="566.0" height="250.0" rx="12" fill="#f1f8f1" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s4"><text x="612.0" y="346.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">Return to known-good, not to the latest</text></g>
+<g class="st s4"><text x="612.0" y="378.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Golden queries passed, of 3:</text></g>
+<g class="st s4"><text x="612.0" y="399.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">Delete the poisoned document you found: 1</text></g>
+<g class="st s4"><text x="612.0" y="420.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">Re-index the current corpus: 1</text></g>
+<g class="st s4"><text x="612.0" y="441.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">Restore the latest snapshot: 1</text></g>
+<g class="st s4"><text x="612.0" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">Rebuild from sources that match the manifest: 3</text></g>
+<g class="st s4"><text x="612.0" y="483.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">Model: back to v5, hash verified, trained before the poison;</text></g>
+<g class="st s4"><text x="612.0" y="504.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">v7 fails its registry hash.</text></g>
+<g class="st s4"><text x="612.0" y="525.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">Serving the corrupted model meanwhile prolongs the incident.</text></g>
+<g class="st s1"><circle cx="560" cy="76" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="560.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="1138" cy="76" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1138.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="560" cy="338" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="560.0" y="342.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1138" cy="338" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1138.0" y="342.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+</svg>

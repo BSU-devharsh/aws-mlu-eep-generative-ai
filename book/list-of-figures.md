@@ -221,6 +221,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Five whys and a fishbone for a Bedrock incident in which an assistant leaked
     another user's order.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Recovering from an AI incident: freezing a compromised pipeline, one timeline in UTC, retention older than
+    the poison, and a known-good model and knowledge base.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Terraform, Docker Compose, and Prometheus around a Bedrock application, and
     the main security risk at each layer.
 * - {doc}`module-2/04-improving-security-and-safety`
