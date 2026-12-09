@@ -788,7 +788,7 @@ Figure 1.7: Why transformers replaced RNNs: parallel steps and short paths, at t
 
 In step 1 a recurrent network computes each hidden state from the one before, so n tokens need n steps in order,
 and a GPU's thousands of cores cannot start step 10 before step 9 is done. In step 2 the first token reaches the last
-through n - 1 hops, and the signal fades on the way; {ref}`Figure 1.9 <fig-bk-vanishing-gradients>`, later in this
+through n - 1 hops, and the signal fades on the way; {ref}`Figure 1.10 <fig-bk-vanishing-gradients>`, later in this
 chapter, measures that fading. In step 3 a self-attention layer scores every pair of tokens at once, in a constant
 number of sequential operations whatever the length, so when a model trains, or reads a prompt, a GPU processes the
 whole layer in parallel. In step 4 any token reaches any other in one hop, which fixed the long-range weakness. Step 5
@@ -889,11 +889,104 @@ language models?
 **C.** The transformer, introduced in *Attention Is All You Need* in 2017, is the architecture behind today's large language models. The LSTM (A) and the gated recurrent unit (B) are recurrent designs that the transformer largely replaced for language, and the Chinchilla study (D) came later and refined how to train transformers, trading model size against training tokens.
 ```
 
+## Three kinds of AI, attention in numbers, and answers that stay current
+
+Three ideas from this chapter come up again whenever you design a Bedrock application: what kind of AI you are
+building, what an attention layer actually computes, and how retrieval keeps answers current.
+{ref}`Figure 1.8 <fig-bk-ai-foundations>` puts them side by side.
+
+```{figure} ../_static/figures/bk_ai_foundations.*
+:name: fig-bk-ai-foundations
+:alt: Four numbered panels. Step 1, three kinds of AI system, where narrow AI such as a spam filter is trained for one task, a foundation model is trained on broad data and adapted to many tasks, and an agentic system wraps a foundation model so it can plan and call tools. Step 2, scaled dot-product attention, softmax of Q times K transposed divided by the square root of d_k, times V, shown as a four-token grid where each token attends only to itself and earlier tokens and each row sums to 1, and where without the scaling the largest weight in a row averaged 0.96 at d_k of 512 instead of 0.36. Step 3, the share of 56 days on which answers matched a policy that changed six times, 100 percent for retrieval synced on each change, 89 percent for a nightly sync, 36 percent for weekly fine-tuning, and 5 percent for a summary written into the system prompt on day 0. Step 4, one retrieval request in order, where the query is embedded, a similarity search runs against the vector store, the top chunks are added to the prompt, and the model answers without any change to its weights.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 1.8: Foundations: what kind of AI it is, how attention computes, and how retrieval keeps answers current
+```
+
+- **Narrow AI, foundation models, and agentic systems.** Narrow AI addresses specific application areas, such as
+  image recognition or translation, and a 2016 White House report described general AI, as capable as a person across
+  the full range of cognitive tasks, as a notional future system
+  ([NSTC](https://www.govinfo.gov/content/pkg/GOVPUB-PREX23-PURL-gpo75059/pdf/GOVPUB-PREX23-PURL-gpo75059.pdf)). The
+  models on Bedrock are foundation models, trained on broad data and adapted to many tasks. An agentic system, such
+  as a Bedrock agent, wraps a model in a loop that plans and calls tools, and Anthropic separates workflows, which
+  follow predefined code paths, from agents, which direct their own tool use
+  ([Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)).
+- **What one attention layer computes.** Each token gets a query, a key, and a value. The layer scores every query
+  against every key, divides by the square root of the key dimension, applies softmax, and returns the weighted sum
+  of the values {cite}`vaswani2017attention`. Without the division, scores for large key dimensions grow so large
+  that the softmax puts nearly all its weight on one token. A decoder-only model masks later positions, so each token
+  attends only to itself and earlier tokens.
+- **Answers that stay current.** At runtime a knowledge base converts the query to a vector with its embedding model,
+  searches the vector index for similar chunks, and adds those chunks to the prompt before the model answers
+  ([How knowledge bases work](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html)). Answers
+  are only as current as the last ingestion job, so start one when the source changes instead of waiting for a
+  schedule. Weekly fine-tuning lags by design, and a policy summary pasted into the system prompt goes stale at the
+  first change and is limited by the context window.
+
+The code below computes causal attention weights for three tokens by hand, then counts the hours in one week during
+which answers reflect an older version of a policy that changed three times.
+
+```python
+import math
+
+# 1. Scaled dot-product attention for three tokens with a causal mask (d_k = 4; toy vectors).
+Q = [[1, 0, 1, 0], [0, 1, 0, 1], [1, 1, 0, 0]]
+K = [[1, 0, 0, 1], [0, 1, 1, 0], [1, 1, 1, 1]]
+V = [[1.0, 0.0], [0.0, 1.0], [0.5, 0.5]]
+d_k = len(Q[0])
+for i, q in enumerate(Q):
+    scores = [sum(a * b for a, b in zip(q, K[j])) / math.sqrt(d_k) if j <= i else -math.inf for j in range(len(K))]
+    exps = [math.exp(s) if s > -math.inf else 0.0 for s in scores]       # masked scores get weight 0
+    w = [e / sum(exps) for e in exps]
+    out = [sum(w[j] * V[j][c] for j in range(len(V))) for c in range(2)]
+    print(f"token {i + 1}: weights {[round(x, 2) for x in w]} -> output {[round(x, 2) for x in out]}")
+
+# 2. Hours in one week during which an answer reflects an older version of a policy that changed three times.
+changes = [30, 77, 140]                                   # hours after Monday 00:00 when the source changed
+def stale_hours(ready_times):
+    stale = 0
+    for h in range(168):
+        current = sum(c <= h for c in changes)
+        known = sum(any(c <= t <= h for t in ready_times) for c in changes)   # changes indexed by hour h
+        stale += known < current
+    return stale
+plans = {"ingestion job on each change": changes,
+         "nightly ingestion job at 02:00": list(range(2, 168, 24)),
+         "weekly fine-tune, live 48 hours after the week ends": []}
+for name, ready in plans.items():
+    print(f"{name:<52}{stale_hours(ready):>4} of 168 hours stale")
+```
+
+Each row of weights sums to 1, and the zeros are the masked later tokens. An ingestion job started on each change
+leaves no stale hours, a nightly job leaves 47, and a weekly fine-tune that goes live after the week ends leaves 138
+of the 168. The cybersecurity textbook's section on
+[narrow, foundation, and agentic AI, attention, and keeping answers current](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#narrow-foundation-and-agentic-ai-how-attention-computes-and-keeping-answers-current)
+measures why the square-root scaling matters and compares a prompt summary as well.
+
+### Check your understanding: retrieval order
+
+Try this question before you open the answer. A user asks a question of an application built on a Bedrock knowledge
+base. What happens immediately before the relevant chunks are added to the prompt?
+
+- **A.** The model is fine-tuned on the chunks
+- **B.** The query is converted to a vector with the knowledge base's embedding model, and a similarity search runs against the vector index
+- **C.** The knowledge base starts an ingestion job
+- **D.** A guardrail filters the model's answer
+
+```{admonition} Answer
+:class: dropdown
+**B.** At runtime the query is embedded and the vector index is searched for similar chunks, and only then is the
+prompt augmented with them. Retrieval never changes the model's weights (A). Ingestion jobs run when the data
+source is synced, not on each query (C), and an output guardrail acts after the model answers (D).
+```
+
 ## Architecture families and what they cost to run
 
 The transformer is one of several neural network families, and the others still matter. They power embedding and image models, one of them sits inside every transformer block, and new ones compete to make long context cheaper. Knowing them helps you read a model card, size a deployment, and judge a claim that a new model runs faster.
 
-{ref}`Figure 1.8 <fig-bk-arch-map>` has four panels. Step 1 nests the terms, machine learning around deep
+{ref}`Figure 1.9 <fig-bk-arch-map>` has four panels. Step 1 nests the terms, machine learning around deep
 learning around transformers around LLMs, and contrasts a typical machine learning model, which learns one task from
 labeled data with features chosen by people, with an LLM, which predicts the next token after learning from huge
 amounts of unlabeled text. Step 2 lists nine architecture families, each with how it works and one security link,
@@ -910,7 +1003,7 @@ billion active: memory follows the total, and the cost of each token follows the
 :align: center
 :class: anim-fig
 
-Figure 1.8: From machine learning to LLMs: architecture families and what they cost to run
+Figure 1.9: From machine learning to LLMs: architecture families and what they cost to run
 ```
 
 {ref}`Table 1.6 <tbl-1-nn-families>` lists the families, how each processes its input, where you meet it, and the papers that defined it.
@@ -970,7 +1063,7 @@ Two costs explain why the families keep changing. Attention compares every token
 
 The vanishing gradient is easy to measure. Training a recurrent network multiplies the error signal by one Jacobian matrix for each time step it travels back, so its size behaves like a power of the distance: it shrinks toward zero when the factors are below one and grows without bound when they are above one, the exploding gradient. The LSTM gives the signal a path that adds instead of multiplies. Its cell state is updated as the forget gate times the old state plus new input, so the gradient along it is a product of forget-gate values, and in the original design of [Hochreiter and Schmidhuber](https://doi.org/10.1162/neco.1997.9.8.1735) there was no forget gate at all; [Gers, Schmidhuber, and Cummins](https://doi.org/10.1162/089976600300015015) added it in 2000 so that a cell could reset itself. Exploding gradients have a separate fix, [gradient norm clipping](https://proceedings.mlr.press/v28/pascanu13.html), which rescales a gradient whose norm passes a threshold and keeps its direction. The transformers behind Bedrock's text models sidestep the chain entirely, because attention links every token to every earlier one in a single step and lets a whole sequence train in parallel, at the price of work that grows with the square of the context.
 
-{ref}`Figure 1.9 <fig-bk-vanishing-gradients>` gathers the argument in four panels. Step 1 unrolls a plain
+{ref}`Figure 1.10 <fig-bk-vanishing-gradients>` gathers the argument in four panels. Step 1 unrolls a plain
 recurrent network over time: the error signal flows back through one Jacobian per step, so factors below 1 make the
 gradient vanish and factors above 1 make it explode, as Hochreiter described in 1991 and Bengio and colleagues in
 1994. Step 2 is the LSTM's fix, a cell state updated by addition, so the gradient along it is a product of forget-gate
@@ -988,7 +1081,7 @@ any two tokens at a cost that grows with the square of the context.
 :align: center
 :class: anim-fig
 
-Figure 1.9: Why plain recurrent networks forget, and what LSTMs, clipping, and attention change
+Figure 1.10: Why plain recurrent networks forget, and what LSTMs, clipping, and attention change
 ```
 
 The snippet measures the gradient that reaches step 0 from steps 10, 50, and 100 for a tanh recurrent network, for linear recurrences just below and above a spectral radius of one, and along an LSTM cell, then clips an exploded gradient.
@@ -1217,6 +1310,10 @@ The points below summarize how foundation models are built, run, and trusted.
   token, processes input in parallel, and learns through self-supervision.
 - **Encoder-only** models excel at understanding, **decoder-only** at generation,
   and **encoder-decoder** at sequence-to-sequence tasks.
+- Most deployed AI is **narrow**; Bedrock serves **foundation models**, and an **agentic system** wraps one
+  in a loop that plans and calls tools. Attention computes `softmax(QK^T / sqrt(d_k)) V`, and a knowledge base
+  embeds the query and searches the index before it adds chunks to the prompt, so answers are as current as the
+  last ingestion job.
 - Generating text is limited mostly by memory bandwidth: at batch size 1 every token reads every weight
   from GPU memory, so fewer bytes of weights (smaller or quantized models) and shared work (batching, prompt
   caching) are what make inference faster.

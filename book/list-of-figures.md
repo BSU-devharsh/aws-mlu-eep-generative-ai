@@ -73,6 +73,9 @@ The Module 1 figures show how models are reached, prompted, and built, along wit
     length against all-pairs attention, the price of n squared pairs, and the
     scale it needs.
 * - {doc}`module-1/02-foundation-models-and-llms`
+  - Narrow AI, foundation models, and agentic systems; scaled dot-product attention with a causal mask; and how
+    retrieval, fine-tuning, and prompt summaries keep answers current.
+* - {doc}`module-1/02-foundation-models-and-llms`
   - Machine learning and LLMs, the architecture families, the cost of attention
     against a state space model, and mixture-of-experts sizing.
 * - {doc}`module-1/02-foundation-models-and-llms`
