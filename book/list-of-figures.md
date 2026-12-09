@@ -256,6 +256,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Concentration risk: four processes on one model, and the same processes behind
     the Converse API with a tested fallback.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Gas fire suppression: early detection, the pre-discharge alarm and time delay, a sealed room that holds the
+    agent, and the hazards to people and drives.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Chaos testing a Bedrock application: FIS Lambda actions for the tools, a chaos flag for the model and the
     knowledge base, and stop conditions on task success.
 * - {doc}`module-2/04-improving-security-and-safety`
