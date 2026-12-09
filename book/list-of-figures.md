@@ -128,6 +128,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Four ways a model goes off track: concept drift, label drift, behavioral
     drift, and model collapse, each with what changes and the matching fix.
 * - {doc}`module-2/01-evaluating-llms`
+  - Knowing the real and synthetic mix: what it does to retraining, to a test score, and to a manifest's
+    declared share.
+* - {doc}`module-2/01-evaluating-llms`
   - Regional drift in a Bedrock application: counts per Region, each Region against its own baseline, and
     knowledge base manifests compared across Regions.
 * - {doc}`module-2/01-evaluating-llms`

@@ -497,7 +497,7 @@ round and record where each example came from.
 - **Prompt.** In Prompt management, CreatePromptVersion makes a static snapshot of a prompt for production, and the
   application calls that version rather than the draft
   ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-deploy.html)).
-  {ref}`Figure 2.71 <fig-bk-prompt-baseline>` in Module 2, chapter 4, adds recorded hashes and alerts on change.
+  {ref}`Figure 2.72 <fig-bk-prompt-baseline>` in Module 2, chapter 4, adds recorded hashes and alerts on change.
 - **Retrieval.** A knowledge base changes whenever its data source syncs. Each sync is an ingestion job with its own
   ID, syncs process only added, modified, or deleted documents, and a sync schedule runs them automatically
   ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-sync.html)). Record the ingestion job ID with
@@ -567,6 +567,95 @@ you look first?
 **B.** With the model and prompt pinned, the part that can change without a deployment is retrieval: a scheduled sync is an ingestion job that can add, modify, or delete documents, so the history shows what changed and when. A new model version (A) does not reach a pinned model ID, the assistant's operator does not retrain the foundation model (C), and a golden set's mix of cases (D) does not change between runs.
 ```
 
+### Knowing the mix: real and synthetic data in distillation and evaluation
+
+Model collapse, step 4 of {ref}`Figure 2.4 <fig-bk-drift-types>`, has a cause you can count: the share of synthetic data in what a model
+trains and is tested on. Knowing that mix guides training, because models retrained on their own output lose quality
+or diversity unless each round contains enough fresh real data {cite}`alemohammad2024mad`, while a large enough real
+share keeps retraining stable {cite}`bertrand2024stability`. It also sets how far to trust a score, and it has to be
+measured, because data labeled human may not be: one study estimated that 33 to 46 percent of crowd workers used an
+LLM on a summarization task {cite}`veselovsky2023artificial`. The companion textbook runs all three effects in code
+([Knowing the mix](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#knowing-the-mix-the-real-and-synthetic-share-of-training-and-test-data)).
+{ref}`Figure 2.5 <fig-bk-data-mix>` shows them.
+
+```{figure} ../_static/figures/bk_data_mix.*
+:name: fig-bk-data-mix
+:alt: Five numbered panels from one simulation. Step 1, the mix guides training. After 10 generations of retraining, a model that saw 0 percent fresh real data each generation still produced 116 of 400 rare message types, 35 percent of what all-real training kept; 5 percent real kept 186, 55 percent; 20 percent real kept 269, 80 percent; 50 percent real kept 319, 95 percent; and 100 percent real kept 336. Step 2, the mix informs trust. One phishing detector scored 0.899 on a real test set and 0.949 on a synthetic test set, because the generator writes few hard cases, and 0.934 on a test set that was 70 percent synthetic with the mix unrecorded, overstating accuracy by 0.035. Step 3, the mix must be measured. A training manifest declares 25 percent synthetic data, but if 33 to 46 percent of a vendor's declared-human text was written with an LLM, as measured among crowd workers, the synthetic share is 35 to 39 percent, plus 5 percent of unknown origin. Step 4, what to record for every example, which is its origin as human, synthetic, or unknown, the generator and version, the prompt or seed, any filter, the date, and the share of each origin in the training, validation, and test splits, the origin of data that EU AI Act Article 10(2)(b) asks about. Step 5, how to use it, which is to keep fresh real data in every retraining round, evaluate on held-out real data and report synthetic results separately, verify vendor claims of human data, and flag a split whose synthetic or unknown share passes a set limit.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.5: Know the mix: the real share of the data guides training, sets trust, and must be measured
+```
+
+In step 1, half real data per round keeps 95 percent of the rare cases that all-real training keeps, and no real data
+keeps 35 percent. In step 2, one detector scores 0.899 on real test data and 0.949 on synthetic test data, so a test
+set that is 70 percent synthetic overstates it by 0.035. In step 3, a manifest that declares 25 percent synthetic data
+holds 35 to 39 percent if a vendor's human-labeled text was LLM-written at the measured crowd-work rates.
+
+**Where synthetic data enters on Bedrock.** Amazon Bedrock Model Distillation generates responses from a teacher
+model, which AWS calls synthetic data, may add data synthesis such as generating similar prompts, and fine-tunes the
+student model on the result; it can also take responses from your production invocation logs
+([Customize a model with distillation](https://docs.aws.amazon.com/bedrock/latest/userguide/model-distillation.html)).
+Both sources are model output. A distilled model is a useful product, but if its outputs later feed another
+distillation or fine-tuning round, the loop of step 1 has begun, so the share of real examples in each round is the
+number to watch. Evaluation sets drift the same way when generated edge cases are added to them over time.
+
+**Record the origin and check the mix.** Give every example an origin, human, synthetic, or unknown, with the
+generator and version, the job or log it came from, and the date, and keep a manifest per split. The snippet reports
+each split's mix and flags a split whose human share falls below a limit the team set.
+
+```python
+# A manifest for a distilled triage model: every example carries its origin, and each split reports its mix.
+MANIFEST = [  # (split, origin, source, examples)
+    ("train", "human", "analyst-labeled tickets", 6_000),
+    ("train", "synthetic", "teacher responses, distillation job", 15_000),
+    ("train", "synthetic", "invocation logs, production model", 4_000),
+    ("train", "unknown", "vendor set, origin unverified", 2_000),
+    ("test", "human", "held-out analyst labels", 1_500),
+    ("test", "synthetic", "generated edge cases", 2_500),
+]
+LIMITS = {"train": {"human_min": 0.30}, "test": {"human_min": 0.90}}   # chosen by the team, reviewed like code
+
+for split in ("train", "test"):
+    rows = [r for r in MANIFEST if r[0] == split]
+    total = sum(r[3] for r in rows)
+    share = {o: sum(r[3] for r in rows if r[1] == o) / total for o in ("human", "synthetic", "unknown")}
+    ok = share["human"] >= LIMITS[split]["human_min"]
+    print(f"{split:<6} n={total:>6,}  human {share['human']:.0%}  synthetic {share['synthetic']:.0%}"
+          f"  unknown {share['unknown']:.0%}  {'ok' if ok else 'FLAG: human share below ' + format(LIMITS[split]['human_min'], '.0%')}")
+```
+
+```text
+train  n=27,000  human 22%  synthetic 70%  unknown 7%  FLAG: human share below 30%
+test   n= 4,000  human 38%  synthetic 62%  unknown 0%  FLAG: human share below 90%
+```
+
+Both splits are flagged. The training split is 70 percent synthetic, so the next distillation round should add
+analyst-labeled data before it adds more teacher responses. The test split is worse for a different reason: with 62
+percent generated edge cases, its score says more about the generator than about real tickets, so report the score
+on the 1,500 held-out human examples as the headline number and the synthetic score separately. Treat the vendor set
+as unknown until the vendor shows how it verified that the text is human.
+
+### Check your understanding: the mix behind a score
+
+Try this question before you open the answer. A distilled triage model scores 0.95 on a test set of 4,000 examples,
+2,500 of them generated by the teacher model. On the 1,500 analyst-labeled examples alone it scores 0.89. Which number
+should the release report lead with?
+
+- **A.** 0.95, because the full test set is larger
+- **B.** 0.89, the score on held-out human data, with the synthetic score reported separately
+- **C.** The average of the two, 0.92
+- **D.** Neither, because test sets must be entirely synthetic
+
+```{admonition} Answer
+:class: dropdown
+**B.** The generated examples come from the same family of model that trained the student, and generators tend to
+write fewer of the hard cases that real tickets contain, so the mixed score overstates what users will see. A larger
+set (A) does not fix a biased mix, an average (C) still hides it, and an all-synthetic test set (D) would measure only
+the generator.
+```
+
 ### Drift between Regions: one application, two populations
 
 Many Bedrock applications run in more than one AWS Region, for latency, for capacity, or because data about people in
@@ -599,7 +688,7 @@ differences are intended, such as a return window that is shorter in one Region 
 which differences are missed syncs. Raw invocation logs hold prompts about people, so keep them in their Region and
 send only counts to a central account.
 
-{ref}`Figure 2.5 <fig-bk-regional-drift>` shows the approach in six steps. Step 1 is one application in two Regions.
+{ref}`Figure 2.6 <fig-bk-regional-drift>` shows the approach in six steps. Step 1 is one application in two Regions.
 Step 2 lists what to count in each Region. Step 3 compares each Region with its own past. Step 4 shows a difference
 that is not drift. Step 5 compares the knowledge bases. Step 6 lists the responses.
 
@@ -610,7 +699,7 @@ that is not drift. Step 5 compares the knowledge bases. Step 6 lists the respons
 :align: center
 :class: anim-fig
 
-Figure 2.5: Regional drift in a Bedrock application: counts per Region, own baselines, and knowledge bases that drift apart
+Figure 2.6: Regional drift in a Bedrock application: counts per Region, own baselines, and knowledge bases that drift apart
 ```
 
 The code below builds weekly counts in each Region from stub invocation records, compares each Region with its own
@@ -731,7 +820,7 @@ problem, raising a threshold hides a change that is still there, and treating th
 The companion textbook shows all three with one alarm and three different causes
 ([Measure, Then Manage](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#measure-then-manage-drift-beyond-tolerance-as-a-reassessment-trigger)).
 
-{ref}`Figure 2.6 <fig-bk-measure-manage>` shows the sequence in six steps. Step 1 lists what Measure watches on
+{ref}`Figure 2.7 <fig-bk-measure-manage>` shows the sequence in six steps. Step 1 lists what Measure watches on
 Bedrock. Step 2 is the record the alarm opens. Step 3 is the analysis checklist. Step 4 maps causes to treatments.
 Step 5 is the decision record. Step 6 lists what not to do.
 
@@ -742,7 +831,7 @@ Step 5 is the decision record. Step 6 lists what not to do.
 :align: center
 :class: anim-fig
 
-Figure 2.6: When a Bedrock application drifts past tolerance: find the cause, then choose and record the treatment
+Figure 2.7: When a Bedrock application drifts past tolerance: find the cause, then choose and record the treatment
 ```
 
 The code below encodes the analysis as a triage function that names a cause before it names a treatment, runs it on
@@ -861,7 +950,7 @@ Swap answer order between runs, use a judge from a different model family than
 the models under test, and validate its scores against a sample of human ratings
 before you rely on them, as the case study above did.
 
-{ref}`Figure 2.7 <fig-bk-eval-options>` sets the four options side by side. Step 1 is programmatic evaluation,
+{ref}`Figure 2.8 <fig-bk-eval-options>` sets the four options side by side. Step 1 is programmatic evaluation,
 which scores accuracy, robustness, and toxicity on a dataset. Step 2 is human evaluation, by your own team or an
 AWS-managed work team. Step 3 is LLM-as-a-judge, which grades correctness, faithfulness, harmfulness, or a custom
 rubric. Step 4 is RAG evaluation, which scores context relevance and coverage and checks citations. Step 5 is the
@@ -876,7 +965,7 @@ against a sample of human ratings.
 :align: center
 :class: anim-fig
 
-Figure 2.7: Four ways to evaluate on Amazon Bedrock
+Figure 2.8: Four ways to evaluate on Amazon Bedrock
 ```
 
 ```{admonition} Worked example: choosing what to measure
@@ -925,6 +1014,9 @@ The points below summarize how to evaluate a model and how to read the results.
 - **Behavioral drift**: a change to the model, prompt, retrieval, or tools changes outputs for the same input;
   pin each part (versioned model ID, prompt version, ingestion job, agent version), change one at a time, and
   gate every change on a golden-set regression test.
+- **Know the mix**: record each example's origin, human, synthetic, or unknown, and report each split's mix;
+  keep fresh real data in every distillation or fine-tuning round, lead with the score on held-out human data,
+  and treat unverified vendor data as unknown.
 - **Drift between Regions**: give each Region its own baseline and golden set, alert on the Region rather
   than the service, compare knowledge base manifests across Regions, and send counts, not records, to a
   central account.

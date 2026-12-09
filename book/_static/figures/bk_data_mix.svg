@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 642" width="1180" height="642" role="img" aria-labelledby="t d"><title id="t">Know the mix: the real share of the data guides training, sets trust, and must be measured</title><desc id="d">Five numbered panels from one simulation. Step 1, the mix guides training. After 10 generations of retraining, a model that saw 0 percent fresh real data each generation still produced 116 of 400 rare message types, 35 percent of what all-real training kept; 5 percent real kept 186, 55 percent; 20 percent real kept 269, 80 percent; 50 percent real kept 319, 95 percent; and 100 percent real kept 336. Step 2, the mix informs trust. One phishing detector scored 0.899 on a real test set and 0.949 on a synthetic test set, because the generator writes few hard cases, and 0.934 on a test set that was 70 percent synthetic with the mix unrecorded, overstating accuracy by 0.035. Step 3, the mix must be measured. A training manifest declares 25 percent synthetic data, but if 33 to 46 percent of a vendor&#x27;s declared-human text was written with an LLM, as measured among crowd workers, the synthetic share is 35 to 39 percent, plus 5 percent of unknown origin. Step 4, what to record for every example, which is its origin as human, synthetic, or unknown, the generator and version, the prompt or seed, any filter, the date, and the share of each origin in the training, validation, and test splits, the origin of data that EU AI Act Article 10(2)(b) asks about. Step 5, how to use it, which is to keep fresh real data in every retraining round, evaluate on held-out real data and report synthetic results separately, verify vendor claims of human data, and flag a split whose synthetic or unknown share passes a set limit.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+</defs>
+<rect width="1180" height="642" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Know the mix: the real share of the data guides training, sets trust, and must be measured</text>
+<g class="st s1"><rect x="18.0" y="54.0" width="372.0" height="340.0" rx="12" fill="#f4f7fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s1"><text x="34.0" y="82.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">The mix guides training</text></g>
+<g class="st s1"><text x="34.0" y="104.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Rare types kept after 10 generations</text></g>
+<g class="st s1"><line x1="40" y1="316" x2="370" y2="316" stroke="#52606d" stroke-width="1.2"/></g>
+<g class="st s1"><rect x="51.9" y="258.0" width="42.2" height="58.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s1"><text x="73.0" y="250.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">116</text></g>
+<g class="st s1"><text x="73.0" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">0%</text></g>
+<g class="st s1"><text x="73.0" y="350.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">35%</text></g>
+<g class="st s1"><rect x="117.9" y="223.0" width="42.2" height="93.0" rx="3" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s1"><text x="139.0" y="215.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">186</text></g>
+<g class="st s1"><text x="139.0" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">5%</text></g>
+<g class="st s1"><text x="139.0" y="350.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">55%</text></g>
+<g class="st s1"><rect x="183.9" y="181.5" width="42.2" height="134.5" rx="3" fill="#c9a227" fill-opacity="1" stroke="#c9a227" stroke-width="1"/></g>
+<g class="st s1"><text x="205.0" y="173.5" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">269</text></g>
+<g class="st s1"><text x="205.0" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">20%</text></g>
+<g class="st s1"><text x="205.0" y="350.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">80%</text></g>
+<g class="st s1"><rect x="249.9" y="156.5" width="42.2" height="159.5" rx="3" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s1"><text x="271.0" y="148.5" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">319</text></g>
+<g class="st s1"><text x="271.0" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">50%</text></g>
+<g class="st s1"><text x="271.0" y="350.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">95%</text></g>
+<g class="st s1"><rect x="315.9" y="148.0" width="42.2" height="168.0" rx="3" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s1"><text x="337.0" y="140.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">336</text></g>
+<g class="st s1"><text x="337.0" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">100%</text></g>
+<g class="st s1"><text x="337.0" y="350.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">100%</text></g>
+<g class="st s1"><text x="204.0" y="376.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">fresh real share per round; % of all-real</text></g>
+<g class="st s2"><rect x="404.0" y="54.0" width="372.0" height="340.0" rx="12" fill="#f6f2fb" fill-opacity="1" stroke="#6a3d9a" stroke-width="2"/></g>
+<g class="st s2"><text x="420.0" y="82.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#6a3d9a" font-weight="bold" text-anchor="start">The mix informs trust</text></g>
+<g class="st s2"><text x="420.0" y="104.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">One detector, three test sets</text></g>
+<g class="st s2"><line x1="430" y1="316" x2="750" y2="316" stroke="#52606d" stroke-width="1.2"/></g>
+<g class="st s2"><rect x="449.2" y="163.2" width="68.3" height="152.8" rx="3" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s2"><text x="483.3" y="155.2" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">0.899</text></g>
+<g class="st s2"><text x="483.3" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">real</text></g>
+<g class="st s2"><text x="483.3" y="350.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle"></text></g>
+<g class="st s2"><rect x="555.9" y="154.7" width="68.3" height="161.3" rx="3" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s2"><text x="590.0" y="146.7" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">0.949</text></g>
+<g class="st s2"><text x="590.0" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">synthetic</text></g>
+<g class="st s2"><text x="590.0" y="350.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">few hard cases</text></g>
+<g class="st s2"><rect x="662.5" y="157.2" width="68.3" height="158.8" rx="3" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s2"><text x="696.7" y="149.2" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">0.934</text></g>
+<g class="st s2"><text x="696.7" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">70% synth.</text></g>
+<g class="st s2"><text x="696.7" y="350.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">mix unrecorded</text></g>
+<g class="st s2"><text x="590.0" y="376.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#c0392b" font-weight="bold" text-anchor="middle">unrecorded mix overstates accuracy by 0.035</text></g>
+<g class="st s3"><rect x="790.0" y="54.0" width="372.0" height="340.0" rx="12" fill="#fbf6ef" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
+<g class="st s3"><text x="806.0" y="82.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#d9822b" font-weight="bold" text-anchor="start">Measure it, do not assume it</text></g>
+<g class="st s3"><text x="806.0" y="104.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Declared versus measured synthetic share</text></g>
+<g class="st s3"><text x="806.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">human, in house</text></g>
+<g class="st s3"><text x="1140.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="end">40,000</text></g>
+<g class="st s3"><text x="806.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">vendor, declared human</text></g>
+<g class="st s3"><text x="1140.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="end">30,000</text></g>
+<g class="st s3"><text x="806.0" y="198.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">synthetic, generator-v2</text></g>
+<g class="st s3"><text x="1140.0" y="198.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="end">25,000</text></g>
+<g class="st s3"><text x="806.0" y="224.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">unknown origin</text></g>
+<g class="st s3"><text x="1140.0" y="224.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="end">5,000</text></g>
+<g class="st s3"><text x="806.0" y="264.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="start">Declared synthetic: 25%</text></g>
+<g class="st s3"><text x="806.0" y="292.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">If 33 to 46% of the vendor&#x27;s text is</text></g>
+<g class="st s3"><text x="806.0" y="312.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">LLM-written, as among crowd workers:</text></g>
+<g class="st s3"><text x="806.0" y="344.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#c0392b" font-weight="bold" text-anchor="start">35 to 39% synthetic, + 5% unknown</text></g>
+<g class="st s4"><rect x="18.0" y="410.0" width="566.0" height="214.0" rx="10" fill="#f1f8f1" fill-opacity="1" stroke="#2e7d32" stroke-width="1.8"/></g>
+<g class="st s4"><text x="34.0" y="440.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">Record for every example</text></g>
+<g class="st s4"><text x="48.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">origin: human, synthetic, or unknown</text></g>
+<g class="st s4"><text x="48.0" y="506.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">generator, version, prompt or seed, filters</text></g>
+<g class="st s4"><text x="48.0" y="536.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">date collected or generated</text></g>
+<g class="st s4"><text x="48.0" y="566.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">share of each origin per split: train, validation, test</text></g>
+<g class="st s4"><text x="48.0" y="596.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">EU AI Act Art. 10(2)(b): the origin of data</text></g>
+<g class="st s5"><rect x="596.0" y="410.0" width="566.0" height="214.0" rx="10" fill="#f7f7f7" fill-opacity="1" stroke="#52606d" stroke-width="1.8"/></g>
+<g class="st s5"><text x="612.0" y="440.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Use it</text></g>
+<g class="st s5"><text x="626.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">keep fresh real data in every round; accumulate, do not replace</text></g>
+<g class="st s5"><text x="626.0" y="506.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">evaluate on held-out real data; report synthetic tests separately</text></g>
+<g class="st s5"><text x="626.0" y="536.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">verify vendor claims that data is human</text></g>
+<g class="st s5"><text x="626.0" y="566.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">flag a split whose synthetic or unknown share passes a limit</text></g>
+<g class="st s1"><circle cx="366" cy="76" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="366.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="752" cy="76" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="752.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="1138" cy="76" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="1138.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="558" cy="432" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="558.0" y="436.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="1136" cy="432" r="12" fill="#52606d" stroke="#fff" stroke-width="2"/><text x="1136.0" y="436.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+</svg>
