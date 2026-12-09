@@ -60,7 +60,7 @@ It helps to think of a prompt as having up to four parts. Consider this example:
 Not every prompt needs all four, but naming them gives you a checklist. When an
 answer disappoints, it is usually because one component is missing or ambiguous.
 
-{ref}`Figure 1.9 <fig-bk-prompt-anatomy>` labels the four parts of the example prompt and adds the inference parameters that the next section describes.
+{ref}`Figure 1.10 <fig-bk-prompt-anatomy>` labels the four parts of the example prompt and adds the inference parameters that the next section describes.
 
 Steps 1 to 4 are the parts: the context, the instruction, the input, and the output format. Step 5 is the
 LLM, with the inference parameters that shape its reply: temperature, top-p, and maximum tokens. Step 6 is the
@@ -73,7 +73,7 @@ response, a bulleted summary of the email.
 :align: center
 :class: anim-fig
 
-Figure 1.9: The parts of a prompt and the knobs that shape the response
+Figure 1.10: The parts of a prompt and the knobs that shape the response
 ```
 
 ```{admonition} Definition
@@ -380,7 +380,7 @@ covers that attack and how to control these settings in production.
 People reach for four words when an application does not behave the same way
 twice: *random*, *stochastic*, *aleatoric*, and *intermittent*. In everyday
 speech they blur together, but each one answers a different question and points
-to a different fix. {ref}`Figure 1.10 <fig-bk-uncertainty-terms>` sets the four side by side, and {ref}`Table 1.10 <tbl-1-uncertainty-terms>`
+to a different fix. {ref}`Figure 1.11 <fig-bk-uncertainty-terms>` sets the four side by side, and {ref}`Table 1.10 <tbl-1-uncertainty-terms>`
 states the question each word answers.
 
 Step 1 is random: an outcome not known in advance, drawn from any distribution, of which the uniform roll of
@@ -398,7 +398,7 @@ errors that call for retries with backoff and jitter.
 :align: center
 :class: anim-fig
 
-Figure 1.10: Four words for unpredictability in a Bedrock application
+Figure 1.11: Four words for unpredictability in a Bedrock application
 ```
 
 ```{list-table} Table 1.10: Four words for unpredictability, and the question each answers
@@ -657,7 +657,7 @@ an agent's tool call that sends a payment is not, and Module 3's
 
 Retries handle a 429 that comes and goes. When throttling comes back at every peak, the fix is in what you send. HTTP defines 429 Too Many Requests for a client that has sent too many requests in a given amount of time, with an optional `Retry-After` header that says how long to wait {cite}`rfc6585`. On Bedrock a 429 means the request was not admitted, and the error type says why. A `ThrottlingException` means an account quota or a service rate limit, and `ModelNotReadyException` also uses 429. A 503 means the Region is short of capacity, not that you exceeded a quota, and some model APIs return 529 `overloaded_error` for a transient overload {cite}`aws2026bedrockscaling`.
 
-{ref}`Figure 1.11 <fig-bk-bedrock-429>` follows one request. Step 1 is a Converse request with 3,000 input
+{ref}`Figure 1.12 <fig-bk-bedrock-429>` follows one request. Step 1 is a Converse request with 3,000 input
 tokens, 1,000 tokens written to the prompt cache, and max_tokens set to 32,000. Step 2 is admission: Bedrock reserves
 the input plus the cache write plus max_tokens against the model's tokens-per-minute quota in the Region, 36,000 tokens
 here, against 5,250 if max_tokens were 1,250. Step 3 is the outcome: if the reservation fits, the model runs, the
@@ -676,7 +676,7 @@ honoring Retry-After, and moving offline work to batch inference or the Flex tie
 :align: center
 :class: anim-fig
 
-Figure 1.11: What a 429 from Amazon Bedrock counts: tokens reserved at admission, not tokens used
+Figure 1.12: What a 429 from Amazon Bedrock counts: tokens reserved at admission, not tokens used
 ```
 
 On the `bedrock-runtime` endpoint, each model has quotas per Region on tokens per minute (TPM) and tokens per day, and some models also have a requests-per-minute quota. Tokens count at two moments {cite}`aws2026tokenburndown`:
@@ -757,7 +757,7 @@ Try this question before you open the answer. A team's Converse calls send about
 
 Two other status codes deserve the same care as a 429. Bedrock reports errors with the usual HTTP meanings: `AccessDeniedException` is 403, `ValidationException` is 400, `ResourceNotFoundException` is 404, and `ThrottlingException` is 429 {cite}`aws2026bedrockerrors`. The surprises sit at both ends of that list.
 
-{ref}`Figure 1.12 <fig-bk-bedrock-200-403>` covers both ends. Step 1 is the call, Converse with a guardrail and
+{ref}`Figure 1.13 <fig-bk-bedrock-200-403>` covers both ends. Step 1 is the call, Converse with a guardrail and
 maxTokens set. Step 2 is an HTTP 200, whose stopReason must be read before the output is used: end_turn is a finished
 answer, tool_use asks the application to run a tool and call again, max_tokens means the answer was cut off, and
 guardrail_intervened means the guardrail blocked or masked the content. Step 3 is an HTTP 403 AccessDeniedException,
@@ -773,7 +773,7 @@ access is governed with IAM and service control policies.
 :align: center
 :class: anim-fig
 
-Figure 1.12: A 200 from Bedrock is not always an answer, and a 403 is always about policy
+Figure 1.13: A 200 from Bedrock is not always an answer, and a 403 is always about policy
 ```
 
 **An HTTP 200 only means Bedrock produced a response.** What the response is, you learn from its `stopReason`. Besides `end_turn` for a finished answer and `tool_use` for a tool request, the values include `max_tokens` for an answer that was cut off, `content_filtered`, `model_context_window_exceeded`, and `guardrail_intervened` {cite}`aws2026conversestop`. When a guardrail blocks a request, the call still succeeds: `stopReason` is `guardrail_intervened`, the output holds the blocked message you configured, and the usage shows zero tokens. A sensitive-information filter set to `ANONYMIZE` reports the same `guardrail_intervened` while returning a usable answer with each detected value replaced by a placeholder such as `{EMAIL}`, so `stopReason` alone cannot tell masking from blocking; only the guardrail trace can, and that trace carries the unmasked values, so treat it as sensitive and keep it out of ordinary logs {cite}`aws2026guardrailsconverse`. The same page warns that a guardrail passed in `guardrailConfig` does not evaluate tool results, tool definitions, or the arguments of tool calls, which matters for the agents in Module 3. An application that shows `output` without checking `stopReason` will present truncated answers as complete and refusals as answers, and its success rate will look perfect while users see refusals.
@@ -977,7 +977,7 @@ compiled grammars are cached for 24 hours. Set `maxTokens` high enough for the w
 off at the token limit returns incomplete JSON even with structured outputs on
 ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html)).
 
-{ref}`Figure 1.13 <fig-bk-tail-piggy>` follows one morning through the pipeline in six steps. Step 1 is the door
+{ref}`Figure 1.14 <fig-bk-tail-piggy>` follows one morning through the pipeline in six steps. Step 1 is the door
 data: a badge log, a people counter, and a free-text note for each cycle. Step 2 is code counting: only the cycles
 with more people than badges, 08:03 and 08:10, go on, and 08:20 stops. Step 3 is the Converse request with
 `outputConfig.textFormat` and the schema, whose label is tailgating, piggybacking, authorized, or unclear. Step 4 is
@@ -993,7 +993,7 @@ video review when the label is unclear, and the raw note kept with the answer.
 :align: center
 :class: anim-fig
 
-Figure 1.13: Code counts, the model reads the note, a person decides: labeling a door incident with Bedrock
+Figure 1.14: Code counts, the model reads the note, a person decides: labeling a door incident with Bedrock
 ```
 
 The snippet runs the code steps without AWS credentials. It flags the cycles with more people than badges, checks

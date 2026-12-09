@@ -69,6 +69,10 @@ The Module 1 figures show how models are reached, prompted, and built, along wit
   - The PEFT family and QLoRA: where each method trains, NF4, the memory each
     approach needs, and the fine-tuning paths around Bedrock.
 * - {doc}`module-1/02-foundation-models-and-llms`
+  - Why transformers replaced recurrent networks: sequential steps and path
+    length against all-pairs attention, the price of n squared pairs, and the
+    scale it needs.
+* - {doc}`module-1/02-foundation-models-and-llms`
   - Machine learning and LLMs, the architecture families, the cost of attention
     against a state space model, and mixture-of-experts sizing.
 * - {doc}`module-1/02-foundation-models-and-llms`

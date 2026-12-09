@@ -768,11 +768,132 @@ like Titan Text Embeddings (encoder-style, understanding) and a *generative* mod
 like Amazon Nova (decoder-style, generation) maps onto the flavors above.
 ```
 
+### Why transformers replaced recurrent networks
+
+Two properties of self-attention explain why transformers largely replaced recurrent networks for language: every
+token attends to every other token, and the whole sequence is computed in parallel. Vaswani and colleagues compared
+the two designs on three measures: the work per layer, the number of operations that must run one after another,
+and the longest path a signal travels between two positions {cite}`vaswani2017attention`.
+{ref}`Figure 1.7 <fig-bk-transformer-vs-rnn>` puts them side by side.
+
+```{figure} ../_static/figures/bk_transformer_vs_rnn.*
+:name: fig-bk-transformer-vs-rnn
+:alt: Six numbered panels. Step 1, a recurrent network reads tokens x1 to x6 one at a time, each hidden state waiting for the one before, so n tokens take n sequential steps. Step 2, information from the first token reaches the last through n minus 1 hops and fades on the way, the vanishing gradient. Step 3, self-attention scores every pair of tokens at once, so a layer handles the whole sequence in parallel on a GPU during training and prompt reading. Step 4, any token reaches any other in one hop, which fixes the long-range weakness. Step 5, the price, n squared pairs per layer and head, 4,096 pairs for 64 tokens and about 17.2 billion for 131,072 tokens, which is why every model has a finite context window. Step 6, the scale it needs, the 2017 transformer trained on 4.5 million English-German sentence pairs on 8 NVIDIA P100 GPUs for 3.5 days, and Chinchilla in 2022 trained 70 billion parameters on 1.4 trillion tokens, about 20 tokens per parameter.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 1.7: Why transformers replaced RNNs: parallel steps and short paths, at the price of n squared pairs
+```
+
+In step 1 a recurrent network computes each hidden state from the one before, so n tokens need n steps in order,
+and a GPU's thousands of cores cannot start step 10 before step 9 is done. In step 2 the first token reaches the last
+through n - 1 hops, and the signal fades on the way; {ref}`Figure 1.9 <fig-bk-vanishing-gradients>`, later in this
+chapter, measures that fading. In step 3 a self-attention layer scores every pair of tokens at once, in a constant
+number of sequential operations whatever the length, so when a model trains, or reads a prompt, a GPU processes the
+whole layer in parallel. In step 4 any token reaches any other in one hop, which fixed the long-range weakness. Step 5
+is the price: n squared pairs per layer and head, so work and memory grow with the square of the length, and every
+model has a finite **context window**. Generation keeps one sequential loop, because each new token depends on the
+ones before it, which is the decode step described earlier in this chapter. Step 6 is the scale: the 2017 big
+transformer trained on about 4.5 million English-German sentence pairs on one machine with 8 NVIDIA P100 GPUs for 3.5
+days {cite}`vaswani2017attention`, and the Chinchilla study found that compute-optimal training grows the number of
+training tokens in step with model size, training a 70-billion-parameter model on 1.4 trillion tokens
+{cite}`hoffmann2022chinchilla`.
+
+The code below works out the three measures for real sizes, with the model width d = 512 of the 2017 base model.
+
+```python
+# Table 1 of Vaswani et al. (2017), worked out for real sizes. One layer, model width d.
+D = 512   # d_model of the 2017 base transformer
+
+def recurrent(n, d=D):
+    """A recurrent layer: n steps, each waiting for the last; each step multiplies the state by a d x d matrix."""
+    return {"sequential steps": n, "longest path": n - 1, "multiply-adds": n * d * d}
+
+def self_attention(n, d=D):
+    """A self-attention layer: all n x n token pairs scored at once; scores and weighted sums cost about n*n*d."""
+    return {"sequential steps": 1, "longest path": 1, "multiply-adds": n * n * d}
+
+print(f"{'tokens n':>9} | {'RNN steps':>10} {'attn steps':>10} | {'RNN path':>9} {'attn path':>9} |"
+      f" {'attn / RNN work':>15} | {'scores per head':>16}")
+for n in (64, 512, 4_096, 32_768, 131_072):
+    r, a = recurrent(n), self_attention(n)
+    print(f"{n:>9,} | {r['sequential steps']:>10,} {a['sequential steps']:>10} | {r['longest path']:>9,}"
+          f" {a['longest path']:>9} | {a['multiply-adds'] / r['multiply-adds']:>14,.2f}x | {n * n:>16,}")
+
+print(f"\nAttention costs less than recurrence while n < d = {D} and more after; the ratio is n / d.")
+print("The steps column is why transformers train fast on GPUs: in training and prompt reading, a layer")
+print("handles every position at once. Generation still adds one token at a time.")
+print("The last column is why the context window is finite: the pairs grow with the square of the length.")
+
+# What the 2017 result and later scaling took (Vaswani et al., 2017; Hoffmann et al., 2022)
+print("\n2017 transformer (big, English to German): 4.5 million sentence pairs, 8 NVIDIA P100 GPUs,")
+print("300,000 steps, 3.5 days")
+chinchilla_params, chinchilla_tokens = 70e9, 1.4e12
+print(f"Chinchilla (2022): {chinchilla_params / 1e9:.0f}B parameters trained on {chinchilla_tokens / 1e12:.1f}T tokens,"
+      f" {chinchilla_tokens / chinchilla_params:.0f} tokens per parameter")
+```
+
+```text
+ tokens n |  RNN steps attn steps |  RNN path attn path | attn / RNN work |  scores per head
+       64 |         64          1 |        63         1 |           0.12x |            4,096
+      512 |        512          1 |       511         1 |           1.00x |          262,144
+    4,096 |      4,096          1 |     4,095         1 |           8.00x |       16,777,216
+   32,768 |     32,768          1 |    32,767         1 |          64.00x |    1,073,741,824
+  131,072 |    131,072          1 |   131,071         1 |         256.00x |   17,179,869,184
+
+Attention costs less than recurrence while n < d = 512 and more after; the ratio is n / d.
+The steps column is why transformers train fast on GPUs: in training and prompt reading, a layer
+handles every position at once. Generation still adds one token at a time.
+The last column is why the context window is finite: the pairs grow with the square of the length.
+
+2017 transformer (big, English to German): 4.5 million sentence pairs, 8 NVIDIA P100 GPUs,
+300,000 steps, 3.5 days
+Chinchilla (2022): 70B parameters trained on 1.4T tokens, 20 tokens per parameter
+```
+
+The recurrent layer's sequential steps and longest path grow with the length, while self-attention keeps both at 1.
+The work column is the price: at 64 tokens attention does 0.12 times the work of the recurrent layer, it breaks even
+at n = d = 512, and at 131,072 tokens it does 256 times as much, with 17.2 billion scores per head in every layer.
+That is why each model on Bedrock lists a maximum context length, and why a longer prompt costs more input tokens and
+takes longer to read. Transformers also did not remove the need for scale: they reach their quality only with large
+datasets and accelerators, which is why most teams adapt a hosted foundation model rather than train one.
+
+### Check your understanding: why transformers replaced RNNs
+
+Try this question before you open the answer. Why did transformers largely replace recurrent networks for language
+tasks?
+
+- **A.** They need far less training data
+- **B.** They train in parallel and capture long-range dependencies better
+- **C.** They have no limit on context length
+- **D.** They read tokens strictly one at a time, which keeps word order
+
+```{admonition} Answer
+:class: dropdown
+**B.** A self-attention layer handles every position at once, so training runs in parallel on GPUs, and any token reaches any other in one hop, which captures long-range dependencies that recurrent networks lose. Transformers need large datasets, not less data (A), they still have a finite context window because the pairs grow with the square of the length (C), and reading one token at a time (D) describes the recurrent networks they replaced; transformers keep word order with positional information instead.
+```
+
+### Check your understanding: the milestone
+
+Try this question before you open the answer. Which milestone is most associated with the modern wave of large
+language models?
+
+- **A.** The 1997 introduction of the LSTM
+- **B.** The 2014 introduction of the gated recurrent unit
+- **C.** The 2017 introduction of the transformer architecture
+- **D.** The 2022 Chinchilla scaling study
+
+```{admonition} Answer
+:class: dropdown
+**C.** The transformer, introduced in *Attention Is All You Need* in 2017, is the architecture behind today's large language models. The LSTM (A) and the gated recurrent unit (B) are recurrent designs that the transformer largely replaced for language, and the Chinchilla study (D) came later and refined how to train transformers, trading model size against training tokens.
+```
+
 ## Architecture families and what they cost to run
 
 The transformer is one of several neural network families, and the others still matter. They power embedding and image models, one of them sits inside every transformer block, and new ones compete to make long context cheaper. Knowing them helps you read a model card, size a deployment, and judge a claim that a new model runs faster.
 
-{ref}`Figure 1.7 <fig-bk-arch-map>` has four panels. Step 1 nests the terms, machine learning around deep
+{ref}`Figure 1.8 <fig-bk-arch-map>` has four panels. Step 1 nests the terms, machine learning around deep
 learning around transformers around LLMs, and contrasts a typical machine learning model, which learns one task from
 labeled data with features chosen by people, with an LLM, which predicts the next token after learning from huge
 amounts of unlabeled text. Step 2 lists nine architecture families, each with how it works and one security link,
@@ -789,7 +910,7 @@ billion active: memory follows the total, and the cost of each token follows the
 :align: center
 :class: anim-fig
 
-Figure 1.7: From machine learning to LLMs: architecture families and what they cost to run
+Figure 1.8: From machine learning to LLMs: architecture families and what they cost to run
 ```
 
 {ref}`Table 1.6 <tbl-1-nn-families>` lists the families, how each processes its input, where you meet it, and the papers that defined it.
@@ -849,7 +970,7 @@ Two costs explain why the families keep changing. Attention compares every token
 
 The vanishing gradient is easy to measure. Training a recurrent network multiplies the error signal by one Jacobian matrix for each time step it travels back, so its size behaves like a power of the distance: it shrinks toward zero when the factors are below one and grows without bound when they are above one, the exploding gradient. The LSTM gives the signal a path that adds instead of multiplies. Its cell state is updated as the forget gate times the old state plus new input, so the gradient along it is a product of forget-gate values, and in the original design of [Hochreiter and Schmidhuber](https://doi.org/10.1162/neco.1997.9.8.1735) there was no forget gate at all; [Gers, Schmidhuber, and Cummins](https://doi.org/10.1162/089976600300015015) added it in 2000 so that a cell could reset itself. Exploding gradients have a separate fix, [gradient norm clipping](https://proceedings.mlr.press/v28/pascanu13.html), which rescales a gradient whose norm passes a threshold and keeps its direction. The transformers behind Bedrock's text models sidestep the chain entirely, because attention links every token to every earlier one in a single step and lets a whole sequence train in parallel, at the price of work that grows with the square of the context.
 
-{ref}`Figure 1.8 <fig-bk-vanishing-gradients>` gathers the argument in four panels. Step 1 unrolls a plain
+{ref}`Figure 1.9 <fig-bk-vanishing-gradients>` gathers the argument in four panels. Step 1 unrolls a plain
 recurrent network over time: the error signal flows back through one Jacobian per step, so factors below 1 make the
 gradient vanish and factors above 1 make it explode, as Hochreiter described in 1991 and Bengio and colleagues in
 1994. Step 2 is the LSTM's fix, a cell state updated by addition, so the gradient along it is a product of forget-gate
@@ -867,7 +988,7 @@ any two tokens at a cost that grows with the square of the context.
 :align: center
 :class: anim-fig
 
-Figure 1.8: Why plain recurrent networks forget, and what LSTMs, clipping, and attention change
+Figure 1.9: Why plain recurrent networks forget, and what LSTMs, clipping, and attention change
 ```
 
 The snippet measures the gradient that reaches step 0 from steps 10, 50, and 100 for a tanh recurrent network, for linear recurrences just below and above a spectral radius of one, and along an LSTM cell, then clips an exploded gradient.
@@ -1099,6 +1220,9 @@ The points below summarize how foundation models are built, run, and trusted.
 - Generating text is limited mostly by memory bandwidth: at batch size 1 every token reads every weight
   from GPU memory, so fewer bytes of weights (smaller or quantized models) and shared work (batching, prompt
   caching) are what make inference faster.
+- Transformers replaced recurrent networks because self-attention trains in parallel and links any two tokens
+  in one step; the price is work that grows with the square of the length, a finite context window, and the large
+  datasets and accelerators needed to train them.
 - Beyond the transformer, neural networks come in families: MLPs, autoencoders,
   recurrent, convolutional, graph, generative, and **state space models**, whose
   cost grows linearly with the context while attention's grows with its square.
