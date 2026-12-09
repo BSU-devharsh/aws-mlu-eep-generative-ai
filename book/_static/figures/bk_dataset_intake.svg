@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 588" width="1180" height="588" role="img" aria-labelledby="t d"><title id="t">An open dataset is a supply chain: gate it, record where it came from, and know where it runs</title><desc id="d">Four numbered panels. Step 1, what an open dataset can carry and what each check proves, poisoned rows, label errors, and a license that forbids the intended use, with label errors averaging at least 3.3 percent across 10 benchmark test sets and licenses omitted on more than 70 percent and wrong on more than 50 percent of datasets on popular hosting sites, while a checksum and a malware scan show only that the file is intact as published and a dataset card states the publisher&#x27;s claims, and in the demo a model trained on the file as received scored 99.9 percent accuracy while its hidden trigger worked every time. Step 2, the intake gate, from the source to quarantine, checks, approval, and an internal mirror, comparing the hash with the publisher&#x27;s, reading the license at the original source, and screening for label disagreement, rare one-sided tokens, duplicates, and personal data, which in the demo removed 52 of 60 label errors and all 25 trigger rows and cut trigger success to 0, while the label check alone missed every poison. Step 3, three records for three questions, provenance for origin, license, and consent, lineage for every transformation and which data version trained which model, and a tamper-evident chain of custody for who handled the data, when, and why, which in the demo broke at entry 2 when one actor was rewritten, noting that classification and retention schedules do not show where data came from, and that CycloneDX ML-BOM and SPDX 3.0 AI and Dataset profiles carry these facts. Step 4, the AI risk register, the inventory of where each system runs, and the AIBOM of what each contains are joined so an advisory about a dataset found 2 affected deployments and one about a library found 3, each with its owner, while bans, meetings, and more feeds located none.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f2933" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f2933"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-cloud" viewBox="0 0 100 100">
+<path d="M22 74 C8 74 4 56 18 50 C16 34 36 26 46 36 C52 20 78 22 80 42 C96 42 98 72 80 74 Z"
+ fill="url(#g-cloud)" stroke="#5b9bd5" stroke-width="2"/>
+<path d="M26 66 C20 66 18 60 22 58" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+</symbol>
+<symbol id="i-lock" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M32 44 V30 a18 18 0 0 1 36 0 V44" fill="none" stroke="#7d8796" stroke-width="7"/>
+<rect x="22" y="42" width="56" height="44" rx="6" fill="url(#g-gold)" stroke="#a5760e" stroke-width="1.4"/>
+<circle cx="50" cy="60" r="6" fill="#5d4006"/><rect x="47.5" y="62" width="5" height="12" rx="2" fill="#5d4006"/>
+</symbol>
+<symbol id="i-search" viewBox="0 0 100 100">
+<circle cx="42" cy="42" r="24" fill="#e3f2fd" stroke="#2f6fae" stroke-width="7"/>
+<line x1="60" y1="60" x2="86" y2="86" stroke="#5b6570" stroke-width="11" stroke-linecap="round"/>
+<path d="M30 34 a14 14 0 0 1 12 -8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-check" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="url(#g-green)" stroke="#1b5e20" stroke-width="2"/>
+<path d="M32 51 L45 64 L69 38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-database" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M24 22 v56 a26 9 0 0 0 52 0 v-56" fill="url(#g-db)" stroke="#4f5964" stroke-width="1.2"/>
+<path d="M24 41 a26 9 0 0 0 52 0 M24 60 a26 9 0 0 0 52 0" fill="none" stroke="#5f6a76" stroke-width="1.2"/>
+<ellipse cx="50" cy="22" rx="26" ry="9" fill="#f1f3f5" stroke="#4f5964" stroke-width="1.2"/>
+<ellipse cx="50" cy="22" rx="18" ry="5" fill="#dfe4e9"/>
+</symbol>
+<symbol id="i-warning" viewBox="0 0 100 100">
+<path d="M50 10 L92 86 H8 Z" fill="url(#g-gold)" stroke="#a5760e" stroke-width="3" stroke-linejoin="round"/>
+<rect x="46" y="36" width="8" height="28" rx="3" fill="#3e2a00"/><circle cx="50" cy="73" r="5" fill="#3e2a00"/>
+</symbol>
+<symbol id="i-document" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M26 8 H62 L76 22 V90 H26 Z" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.2"/>
+<path d="M62 8 V22 H76" fill="#d5dbe2" stroke="#6b7785" stroke-width="1.2"/>
+<g stroke="#9aa6b3" stroke-width="2.4" stroke-linecap="round"><line x1="34" y1="34" x2="68" y2="34"/><line x1="34" y1="44" x2="68" y2="44"/><line x1="34" y1="54" x2="60" y2="54"/><line x1="34" y1="64" x2="66" y2="64"/></g>
+</symbol>
+<symbol id="i-rack" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="24" y="10" width="52" height="82" rx="3" fill="url(#g-steel)" stroke="#14181d" stroke-width="1.2"/>
+<rect x="29" y="15" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="18" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="20.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="20.5" r="1.4" fill="#4fc3f7"/><rect x="29" y="30" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="33" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="35.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="35.5" r="1.4" fill="#4fc3f7"/><rect x="29" y="45" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="48" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="50.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="50.5" r="1.4" fill="#4fc3f7"/><rect x="29" y="60" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="63" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="65.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="65.5" r="1.4" fill="#4fc3f7"/><rect x="29" y="75" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="78" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="80.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="80.5" r="1.4" fill="#4fc3f7"/></symbol>
+<symbol id="i-logbook" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="12" width="58" height="78" rx="3" fill="#8d6e63" stroke="#4e342e" stroke-width="1.4"/>
+<rect x="28" y="16" width="50" height="70" rx="2" fill="url(#g-paper)"/>
+<line x1="34" y1="26" x2="72" y2="26" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="35" x2="72" y2="35" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="44" x2="72" y2="44" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="53" x2="72" y2="53" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="62" x2="72" y2="62" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="71" x2="72" y2="71" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="80" x2="72" y2="80" stroke="#9aa6b3" stroke-width="2.2"/>
+<g fill="#6b7785" font-family="Courier, monospace" font-size="6"><text x="34" y="24">09:14</text><text x="34" y="33">09:15</text></g>
+</symbol>
+</defs>
+<rect width="1180" height="588" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">An open dataset is a supply chain: gate it, record where it came from, and know where it runs</text>
+<g class="st s1"><rect x="18.0" y="54.0" width="566.0" height="258.0" rx="12" fill="#fdf3f2" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
+<g class="st s1"><text x="34.0" y="84.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="start">What an open dataset can carry, and what checks prove</text></g>
+<g class="st s1"><text x="34.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Poisoned rows, label errors, a license that forbids your use.</text></g>
+<g class="st s1"><text x="34.0" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Label errors: at least 3.3% on average across 10 test sets.</text></g>
+<g class="st s1"><text x="34.0" y="158.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Licenses: omitted on over 70%, wrong on over 50% of datasets.</text></g>
+<g class="st s1"><text x="34.0" y="179.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Checksum and malware scan: intact as published, nothing more.</text></g>
+<g class="st s1"><text x="34.0" y="200.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Dataset card: the publisher&#x27;s claims, not verification.</text></g>
+<g class="st s1"><text x="34.0" y="221.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Evaluation after training: misses targeted poisoning.</text></g>
+<g class="st s1"><text x="34.0" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">Demo: 99.9% accuracy, and the trigger worked every time.</text></g>
+<g class="st s1"><text x="34.0" y="263.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">A mirror that altered 3 labels failed the hash check.</text></g>
+<g class="st s2"><rect x="596.0" y="54.0" width="566.0" height="258.0" rx="12" fill="#f1f8f1" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s2"><text x="612.0" y="84.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">The intake gate, before anything trains on it</text></g>
+<g class="st s2"><use href="#i-cloud" x="631.0" y="113.0" width="42" height="42"/><text x="652.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">source</text><text x="652.0" y="185.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">pin version</text></g>
+<g class="st s2"><use href="#i-lock" x="744.0" y="113.0" width="42" height="42"/><text x="765.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">quarantine</text><text x="765.0" y="185.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">no training</text></g>
+<g class="st s2"><use href="#i-search" x="857.0" y="113.0" width="42" height="42"/><text x="878.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">checks</text><text x="878.0" y="185.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">hash, license</text></g>
+<g class="st s2"><use href="#i-check" x="970.0" y="113.0" width="42" height="42"/><text x="991.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">approve</text><text x="991.0" y="185.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">named owner</text></g>
+<g class="st s2"><use href="#i-database" x="1083.0" y="113.0" width="42" height="42"/><text x="1104.0" y="170.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">mirror</text><text x="1104.0" y="185.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">serve from here</text></g>
+<g class="st s2"><path d="M677.0 134.0 L740.0 134.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M790.0 134.0 L853.0 134.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M903.0 134.0 L966.0 134.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s2"><path d="M1016.0 134.0 L1079.0 134.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s2"><text x="612.0" y="214.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Screen for label disagreement, rare one-sided tokens,</text></g>
+<g class="st s2"><text x="612.0" y="235.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">duplicates, and personal data; read the license at the source.</text></g>
+<g class="st s2"><text x="612.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">Demo: 52 of 60 label errors and all 25 trigger rows removed;</text></g>
+<g class="st s2"><text x="612.0" y="277.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">trigger success fell from 100% to 0%.</text></g>
+<g class="st s2"><text x="612.0" y="298.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">The label check alone missed every poison.</text></g>
+<g class="st s3"><rect x="18.0" y="324.0" width="566.0" height="246.0" rx="12" fill="#f6f2fb" fill-opacity="1" stroke="#6a3d9a" stroke-width="2"/></g>
+<g class="st s3"><text x="34.0" y="354.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#6a3d9a" font-weight="bold" text-anchor="start">Three records answer three different questions</text></g>
+<g class="st s3"><text x="34.0" y="386.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Provenance: where it came from, license, and consent.</text></g>
+<g class="st s3"><text x="34.0" y="407.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Lineage: each transformation; which data trained which model.</text></g>
+<g class="st s3"><text x="34.0" y="428.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Chain of custody: who handled it, when, and why; tamper-evident.</text></g>
+<g class="st s3"><text x="34.0" y="449.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">Demo: rewriting one actor broke the hash chain at entry 2.</text></g>
+<g class="st s3"><text x="34.0" y="470.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">Classification says how sensitive; retention, how long.</text></g>
+<g class="st s3"><text x="34.0" y="491.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">Neither says where the data came from.</text></g>
+<g class="st s3"><text x="34.0" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Bills: CycloneDX ML-BOM; SPDX 3.0 AI and Dataset profiles.</text></g>
+<g class="st s3"><text x="34.0" y="533.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">AI RMF GOVERN 1.6: inventory your AI systems.</text></g>
+<g class="st s4"><rect x="596.0" y="324.0" width="566.0" height="246.0" rx="12" fill="#f4f7fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s4"><text x="612.0" y="354.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">From an advisory to every affected deployment</text></g>
+<g class="st s4"><use href="#i-warning" x="645.0" y="387.0" width="42" height="42"/><text x="666.0" y="444.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">advisory</text><text x="666.0" y="459.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">dataset or library</text></g>
+<g class="st s4"><use href="#i-document" x="786.0" y="387.0" width="42" height="42"/><text x="807.0" y="444.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">AIBOM</text><text x="807.0" y="459.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">what it contains</text></g>
+<g class="st s4"><use href="#i-rack" x="927.0" y="387.0" width="42" height="42"/><text x="948.0" y="444.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">inventory</text><text x="948.0" y="459.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">where it runs</text></g>
+<g class="st s4"><use href="#i-logbook" x="1068.0" y="387.0" width="42" height="42"/><text x="1089.0" y="444.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">register</text><text x="1089.0" y="459.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">owner and risk</text></g>
+<g class="st s4"><path d="M691.0 408.0 L782.0 408.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s4"><path d="M832.0 408.0 L923.0 408.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s4"><path d="M973.0 408.0 L1064.0 408.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s4"><text x="612.0" y="494.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">Demo: reviews-2k 1.0 found in 2 deployments, owner m.chen.</text></g>
+<g class="st s4"><text x="612.0" y="515.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">tokenizer-lib 0.9.1 found in 3 deployments, 2 owners.</text></g>
+<g class="st s4"><text x="612.0" y="536.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">Bans, meetings, and more feeds: 0 deployments located.</text></g>
+<g class="st s4"><text x="612.0" y="557.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Compare deployments with the AIBOM to catch drift.</text></g>
+<g class="st s1"><circle cx="560" cy="76" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="560.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="1138" cy="76" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1138.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="560" cy="346" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="560.0" y="350.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1138" cy="346" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1138.0" y="350.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+</svg>
