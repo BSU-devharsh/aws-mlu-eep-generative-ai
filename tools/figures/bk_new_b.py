@@ -15,9 +15,9 @@ g.icon("shield", 300, 200, 80, "Input guardrail", step=1); g.icon("robot", 550, 
 g.icon("user", 1010, 200, 70, "Response", step=4)
 g.arrow([(124, 200), (256, 200)], "prompt", BLUE, step=1, size=12, width=2.4); g.arrow([(344, 200), (500, 200)], "allowed", GREEN, step=2, size=12, width=2.4)
 g.arrow([(600, 200), (756, 200)], "draft", BLUE, step=3, size=12, width=2.4); g.arrow([(844, 200), (970, 200)], "safe output", GREEN, step=4, size=12, width=2.4)
-g.arrow([(300, 246), (300, 300), (80, 300), (80, 250)], "blocked: refusal or safer reply", RED, step=5, size=12, width=2, dash=True, label_at=.5, label_dy=20)
+g.arrow([(256, 226), (124, 226)], None, RED, step=5, width=2, dash=True); g.text(190, 284, "blocked: refusal or safer reply", 12, RED, "bold", step=5)
 for n_, x in [(1, 260), (2, 506), (3, 760), (4, 980)]: g.badge(n_, x, 140, step=n_, color=GREEN if n_ in (2, 4) else BLUE)
-g.badge(5, 330, 300, step=5, color=RED)
+g.badge(5, 318, 280, step=5, color=RED)
 pol = [("Denied topics", "cross"), ("Content filters", "warning"), ("Word filters", "search"), ("PII filters", "idcard")]
 g.text(40, 380, "Amazon Bedrock Guardrails policies, applied across models:", 14, INK, "bold", "start", step=6); g.badge(6, 24, 374, step=6)
 for k, (lab, ic) in enumerate(pol):

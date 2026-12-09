@@ -117,8 +117,7 @@ def draw(name):
         p.arrow([(x + 50, 624), (x + 50, 660)], None, INK, step=3)
         p.text(x + 50, 680, f"y{j + 1}", 14, INK, "bold", step=3)
         if j < 2:
-            p.arrow([(x + 100, 640), (x + 130, 640), (x + 130, 530), (x + 210, 530), (x + 210, 548)], None, PURPLE,
-                    step=3)
+            p.arrow([(x + 102, 587), (x + 158, 587)], None, PURPLE, step=3)
     p.text(530, 592, "...", 18, INK, "bold", step=3)
     p.text(40, 740, "Each output feeds the next call, as in OFB mode;", 12.5, INK, anchor="start", step=3)
     p.text(40, 758, L["f3"] + ".", 12.5, INK, anchor="start", step=3)

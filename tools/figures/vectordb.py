@@ -37,7 +37,8 @@ def draw(name):
     p.icon("user-laptop", 80, 262, 46, "question", step=2)
     p.arrow([(108, 262), (222, 262)], None, GREEN, step=2)
     p.icon("chip", 250, 262, 46, "same model", step=2)
-    p.arrow([(278, 262), (540, 262), (540, 140), (492, 140)], "nearest 10, fast", GREEN, step=2, label_at=0.3)
+    p.arrow([(276, 246), (436, 164)], None, GREEN, step=2)
+    p.text(372, 226, "nearest 10, fast", 12, GREEN, "bold", anchor="start", step=2)
     p.text(40, 338, "Its job: store embeddings and find the most similar ones", 12.5, INK, "bold", anchor="start",
            step=2)
     p.text(40, 360, "quickly, with approximate nearest neighbor search.", 12.5, INK, "bold", anchor="start", step=2)

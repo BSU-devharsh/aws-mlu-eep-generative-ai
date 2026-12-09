@@ -65,8 +65,9 @@ def draw_ch02(name="ch02_prg_prf"):
     p.arrow([(222, 478), (342, 478)], "HILL\n1999", BLUE, step=3, label_dy=-24)
     p.arrow([(528, 478), (648, 478)], "GGM tree\n1986", PURPLE, step=4, label_dy=-24)
     p.arrow([(834, 478), (954, 478)], "Luby-Rackoff\n1988", ORANGE, step=5, label_dy=-24)
-    p.arrow([(700, 540), (700, 560), (486, 560), (486, 542)], "PRF to PRG: counter mode", PURPLE, step=4,
-            label_dy=18, size=12.5)
+    p.arrow([(648, 506), (530, 506)], None, PURPLE, step=4)
+    p.text(589, 526, "PRF to PRG:", 12, PURPLE, "bold", step=4)
+    p.text(589, 542, "counter mode", 12, PURPLE, "bold", step=4)
     # 6. what each builds
     p.box(336, 606, 200, 84, "Stream cipher\nc = m XOR G(k)\nEAV-secure; never reuse k", step=6, kind="ok", size=13)
     p.box(642, 606, 200, 84, "Randomized encryption\nc = (r, F_k(r) XOR m)\nCPA-secure with a fresh r", step=6,
