@@ -247,9 +247,112 @@ regulators increasingly expect. Consult the official framework
 text; details and companion profiles are periodically updated.
 ```
 
+## Keeping the assessment current: impact, triggers, exceptions, and training
+
+The AI RMF's Govern and Map functions set up a risk assessment. This section covers five habits that keep it honest
+after launch. {ref}`Figure 2.10 <fig-bk-governance-triggers>` shows them in order.
+
+```{figure} ../_static/figures/bk_governance_triggers.*
+:name: fig-bk-governance-triggers
+:alt: Five numbered panels. Step 1, risk assessment versus impact assessment, where the risk register for a triage model lists a breach, an outage, and a fine, while an impact assessment under ISO/IEC 42005 finds the model misses 5.2 percent of urgent cases in a large patient group and 20.9 percent in a small one. Step 2, what each document is, where ISO/IEC 42001 is certifiable, while the NIST AI RMF is a voluntary framework, MITRE ATLAS a knowledge base, and ISO/IEC 27090 and ISO/IEC 42005 are guidance, so claims of AI RMF certification or ATLAS compliance cannot be true. Step 3, vendor events, where an acquisition by a company in another country and a move of processing to a new Region reopen the assessment, while a SOC 2 Type 2 renewal, a new support tier, and a user interface redesign are only recorded. Step 4, a clinical tool with a known weakness and a replacement 60 days away, where keeping it unchanged gives 48 expected harmful outputs, shutting it down delays 7,200 patients, fine-tuning it changes the approved version, and restricting it with compensating controls under a time-limited exception gives about 1 harmful output, no delays, and keeps the approved version. Step 5, Kirkpatrick's four levels for two training cohorts with the same reaction and quiz scores, where only the cohort with manager follow-up cut data loss prevention paste events from 29 to 14 per 100 staff, raised sanctioned tool use from 40 to 78 percent, and cut data exposure incidents from 6 to 2 a quarter.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.10: Governance that stays current: assess impact and risk, know what each framework is, reassess on events, end exceptions
+```
+
+- **Assess impact on people as well as risk to the organization.** A risk register lists breaches, outages, and
+  fines. An AI system impact assessment asks how the system and its foreseeable uses may affect individuals, groups,
+  or society, and ISO/IEC 42005:2025 gives guidance for it across the lifecycle
+  ([ISO](https://www.iso.org/standard/42005)). For a Bedrock application, split your labeled evaluation results by
+  the groups the application serves and compare error rates, since an average can hide a group that fares worse.
+- **Know what each document is.** ISO/IEC 42001 is the one AI standard in the figure that leads to a certificate,
+  and the AWS certificate covers AWS's AI management system for Amazon Bedrock, not your application. The NIST AI RMF
+  is voluntary, MITRE ATLAS is a knowledge base of attacks, and ISO/IEC 27090, published in October 2026, is guidance
+  on AI-specific security threats ([ISO](https://www.iso.org/standard/56581.html)), so nobody can be certified
+  against any of them.
+- **Reassess on events, not only on the calendar.** The NIST Cybersecurity Framework 2.0 asks that supplier risks be
+  managed over the course of the relationship ([NIST CSWP 29](https://doi.org/10.6028/NIST.CSWP.29)). On Bedrock, two
+  events deserve a trigger. A model version you validated can move from Active to Legacy and then to end of life,
+  and its state appears in the modelLifecycle field of GetFoundationModel
+  ([model lifecycle](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html)). A switch from a
+  geographic cross-Region inference profile, which keeps processing within a geography such as the US or the EU, to
+  a global profile, which can route requests to supported commercial Regions worldwide, changes where your prompts
+  and outputs are processed
+  ([cross-Region inference](https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html),
+  [global](https://docs.aws.amazon.com/bedrock/latest/userguide/global-cross-region-inference.html)). A change of
+  control at a vendor that builds on Bedrock for you is a third. A console redesign or a new support plan is not.
+- **End every exception on a date.** When a validated model shows a weakness and its replacement still needs
+  testing, keep the validated model ID, narrow the use with guardrails and human confirmation, and record a
+  time-limited exception with an owner and an expiry date, rather than swapping in an untested version or switching
+  the application off.
+- **Measure training by what people do.** Kirkpatrick's four levels are reaction, learning, behavior, and results
+  ([Kirkpatrick Partners](https://kirkpatrickpartners.com/the-kirkpatrick-model/)). Quiz scores show learning; the
+  share of AI use that goes through your sanctioned Bedrock application, and fewer pastes of sensitive data into
+  other tools, show behavior.
+
+The code below compares miss rates by group, sorts a change log into events that reopen the assessment and events to
+record, and flags an exception that has run past its expiry date.
+
+```python
+from datetime import date
+
+# 1. Impact by group from labeled evaluation results: urgent cases the app called non-urgent (toy counts).
+results = {"group A": (790, 41), "group B": (196, 41)}          # (urgent cases, missed)
+for group, (urgent, missed) in results.items():
+    print(f"{group}: missed {missed / urgent:.1%} of urgent cases")
+
+# 2. Change log for one Bedrock application. Events that change the model, where requests are processed,
+#    who controls the supplier, or the use reopen the assessment; the rest are recorded.
+REASONS = {"model_lifecycle": "the validated model version is moving to Legacy",
+           "inference_scope": "requests may now be processed in Regions outside the original geography",
+           "change_of_control": "a different company now controls the supplier",
+           "new_use": "new users, data, or decisions"}
+events = [("2026-11-02", "model_lifecycle", "modelLifecycle status LEGACY for the pinned model ID"),
+          ("2026-11-10", "inference_scope", "switched from a US geographic profile to a global profile"),
+          ("2026-11-15", None, "console redesign"),
+          ("2026-11-20", None, "new premium support plan")]
+for day, kind, note in events:
+    print(day, "REASSESS" if kind else "record  ", note, "|", REASONS.get(kind, "no change to model, data flow, or use"))
+
+# 3. Time-limited exceptions end on a date: renew with a new approval or close.
+today = date(2026, 12, 9)
+exceptions = [("EX-14", "letter input off, clinician confirms every triage level", "clinical lead", date(2027, 2, 6)),
+              ("EX-09", "legacy model kept while the replacement is evaluated", "app owner", date(2026, 12, 1))]
+for ex_id, what, owner, expires in exceptions:
+    left = (expires - today).days
+    print(ex_id, owner, f"{left} days left" if left >= 0 else f"EXPIRED {-left} days ago: close it or renew it")
+```
+
+Group B's miss rate is four times group A's, a gap that an average over both groups would hide. The Legacy notice and the
+switch to a global profile reopen the assessment; the console redesign and the support plan are recorded. EX-09
+expired eight days ago, so its owner must close it or renew it with a new approval. The cybersecurity textbook's
+section on
+[impact, framework claims, vendor triggers, clinical exceptions, and training results](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#impact-versus-risk-framework-claims-vendor-triggers-clinical-exceptions-and-training-results)
+works through a clinical exception and a training evaluation in more depth.
+
+### Check your understanding: reassessment triggers
+
+Try this question before you open the answer. To cut cost, a team moves its Bedrock application from a US
+geographic cross-Region inference profile to a global profile. The model is the same. What should happen?
+
+- **A.** Nothing, because the model did not change
+- **B.** Reopen the risk and impact assessment, because requests may now be processed in Regions outside the US, and check any data residency commitments
+- **C.** Ask AWS for a new ISO/IEC 42001 certificate for the application
+- **D.** Wait for the next annual review
+
+```{admonition} Answer
+:class: dropdown
+**B.** A global profile can route requests to supported commercial Regions worldwide, so where prompts and outputs
+are processed changes even though the model does not (A). AWS's ISO/IEC 42001 certificate covers its AI management
+system, not your application (C), and an event that changes the data flow should reopen the assessment now rather
+than at the next scheduled review (D).
+```
+
 ## The EU AI Act: Article 50 versus Article 15
 
-Two articles of the EU AI Act {cite}`eu2024aiact` touch almost every generative AI application, and they are easy to confuse. Article 50 is about transparency: telling people that they are dealing with AI and marking what AI generates. Article 15 is about engineering quality: how accurate, robust, and secure a high-risk system must be. Article 50 applies to many systems at any risk level, while Article 15 applies only to high-risk systems but reaches into how they are built and tested. {ref}`Figure 2.10 <fig-bk-art50-vs-art15>` sets the two side by side.
+Two articles of the EU AI Act {cite}`eu2024aiact` touch almost every generative AI application, and they are easy to confuse. Article 50 is about transparency: telling people that they are dealing with AI and marking what AI generates. Article 15 is about engineering quality: how accurate, robust, and secure a high-risk system must be. Article 50 applies to many systems at any risk level, while Article 15 applies only to high-risk systems but reaches into how they are built and tested. {ref}`Figure 2.11 <fig-bk-art50-vs-art15>` sets the two side by side.
 
 The top lane shows the four duties of Article 50, which apply at any risk level from August 2, 2026. Step 1,
 a provider's Bedrock agent tells the person that it is an AI system, under Article 50(1). Step 2, a provider's
@@ -268,7 +371,7 @@ conformity assessment before the system goes on the market, under Articles 16 an
 :align: center
 :class: anim-fig
 
-Figure 2.10: Article 50 versus Article 15: transparency versus accuracy, robustness, and cybersecurity
+Figure 2.11: Article 50 versus Article 15: transparency versus accuracy, robustness, and cybersecurity
 ```
 
 ### Article 50: tell people and mark the output
@@ -328,7 +431,7 @@ The Act's heaviest duties fall on the provider of a high-risk system, and a team
 
 Article 25(1) treats any distributor, importer, deployer, or other third party as the provider of a high-risk AI system, with every provider obligation of Article 16, if it puts its own name or trademark on a high-risk system already on the market, makes a substantial modification to a high-risk system so that it remains high-risk, or changes the intended purpose of a system that was not high-risk, including a general-purpose system, so that it becomes high-risk ([AI Act Service Desk](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-25)). The first two triggers start from a system that is already high-risk. The third is the one that surprises teams: a general support chatbot becomes a high-risk system the moment someone uses it to rank job applicants or to score credit, uses listed in Annex III.
 
-{ref}`Figure 2.11 <fig-bk-ai-act-art25>` has four panels. Step 1 gives the default roles: the provider develops
+{ref}`Figure 2.12 <fig-bk-ai-act-art25>` has four panels. Step 1 gives the default roles: the provider develops
 the system and places it on the market under its own name, with the obligations of Articles 9 to 17 and 43, and the
 deployer uses it under its own authority, with the duties of Articles 26 and 27. Steps 2 to 4 are the three triggers
 of Article 25(1) that make any distributor, importer, deployer, or other third party the provider of a high-risk
@@ -347,7 +450,7 @@ high-risk obligations apply after the 2026 Digital Omnibus.
 :align: center
 :class: anim-fig
 
-Figure 2.11: EU AI Act Article 25: when the team that changes a high-risk system becomes its provider
+Figure 2.12: EU AI Act Article 25: when the team that changes a high-risk system becomes its provider
 ```
 
 ### What the initial provider still owes
@@ -486,7 +589,7 @@ section was written, a tracker at Trinity College Dublin's AI Accountability Lab
 models whose summaries appeared to be missing, and graded most summaries between C and C+ for transparency and
 usefulness; it graded the summary for Amazon Nova 2 Lite C+ on both {cite}`blankvoort2026summaries`.
 
-{ref}`Figure 2.12 <fig-bk-gpai-training-summary>` follows a provider through these duties. Step 1 lists the six kinds of
+{ref}`Figure 2.13 <fig-bk-gpai-training-summary>` follows a provider through these duties. Step 1 lists the six kinds of
 source that Section 2 of the template asks about. Step 2 is the copyright policy: a crawler reads robots.txt, finds a
 group that disallows it, and skips the site. Step 3 is the summary in its three template sections, published with the
 model and updated after further training. Step 4 lists what stays private. Step 5 is the Bedrock view: calling a model
@@ -501,7 +604,7 @@ dates on a timeline.
 :align: center
 :class: anim-fig
 
-Figure 2.12: What the provider of a Bedrock model must publish about its training data
+Figure 2.13: What the provider of a Bedrock model must publish about its training data
 ```
 
 ### What it means for your team
@@ -622,7 +725,7 @@ Article 53 sets what a model provider must publish in the EU. Three US and commu
 the other side: what a model's terms let you verify, whether training on someone's work is lawful, and what keeps
 your own weights, prompts, and data protected. The companion textbook covers all three with case law
 ([Open, fair, and secret](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#open-fair-and-secret-open-source-ai-fair-use-and-trade-secrets)).
-{ref}`Figure 2.13 <fig-bk-ip-openness>` summarizes them.
+{ref}`Figure 2.14 <fig-bk-ip-openness>` summarizes them.
 
 ```{figure} ../_static/figures/bk_ip_openness.*
 :name: fig-bk-ip-openness
@@ -631,7 +734,7 @@ your own weights, prompts, and data protected. The companion textbook covers all
 :align: center
 :class: anim-fig
 
-Figure 2.13: Open, fair, and secret: what open source AI requires, how fair use is weighed, and what keeps a trade secret
+Figure 2.14: Open, fair, and secret: what open source AI requires, how fair use is weighed, and what keeps a trade secret
 ```
 
 **Open source AI is more than open weights.** Version 1.0 of the Open Source Initiative's definition, from October 28,
@@ -710,7 +813,7 @@ Bedrock (D).
 
 ## Social scoring: the Article 5 line for Bedrock apps
 
-Article 50 and Article 15 regulate systems that may be built. Article 5 lists practices that may not be built at all, and social scoring is the one a generative AI team is most likely to drift into by accident. A foundation model can read support chats, reviews, or social media posts and return a rating, so a score built from data that was collected for a different purpose takes only a prompt. This section explains where the EU AI Act draws the line and how to stay on the right side of it. {ref}`Figure 2.14 <fig-bk-social-scoring>` walks through the test.
+Article 50 and Article 15 regulate systems that may be built. Article 5 lists practices that may not be built at all, and social scoring is the one a generative AI team is most likely to drift into by accident. A foundation model can read support chats, reviews, or social media posts and return a rating, so a score built from data that was collected for a different purpose takes only a prompt. This section explains where the EU AI Act draws the line and how to stay on the right side of it. {ref}`Figure 2.15 <fig-bk-social-scoring>` walks through the test.
 
 Step 1 asks whether the system scores people over time on their social behavior or personal traits. Step 2
 asks whether the score leads to worse treatment of the person or the group. Step 3 applies two tests, either of which
@@ -729,7 +832,7 @@ creditworthiness from financial data is high-risk but not prohibited.
 :align: center
 :class: anim-fig
 
-Figure 2.14: Is this AI score prohibited social scoring? A Bedrock view
+Figure 2.15: Is this AI score prohibited social scoring? A Bedrock view
 ```
 
 ### The test in Article 5(1)(c\)
@@ -796,6 +899,9 @@ The points below summarize the foundations that the next two chapters build on.
 - **Risk assessment** is define -> identify and evaluate -> summarize, with risk
   quantified as **likelihood x severity** per the NIST framework.
 - **Governance** ties the practice together across teams.
+- Keep assessments current: assess **impact on people** as well as risk, reopen the assessment on
+  events such as a model moving to **Legacy** or a switch to a **global** inference profile, and give
+  every **exception** an owner and an expiry date.
 - In the EU AI Act, **Article 50** requires disclosure and machine-readable marking of AI
   output at any risk level, while **Article 15** requires accuracy, robustness, and
   cybersecurity from high-risk systems.

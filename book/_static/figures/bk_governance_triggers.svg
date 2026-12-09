@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 598" width="1180" height="598" role="img" aria-labelledby="t d"><title id="t">Governance that stays current: assess impact and risk, know what each framework is, reassess on events, end exceptions</title><desc id="d">Five numbered panels. Step 1, risk assessment versus impact assessment, where the risk register for a triage model lists a breach, an outage, and a fine, while an impact assessment under ISO/IEC 42005 finds the model misses 5.2 percent of urgent cases in a large patient group and 20.9 percent in a small one. Step 2, what each document is, where ISO/IEC 42001 is certifiable, while the NIST AI RMF is a voluntary framework, MITRE ATLAS a knowledge base, and ISO/IEC 27090 and ISO/IEC 42005 are guidance, so claims of AI RMF certification or ATLAS compliance cannot be true. Step 3, vendor events, where an acquisition by a company in another country and a move of processing to a new Region reopen the assessment, while a SOC 2 Type 2 renewal, a new support tier, and a user interface redesign are only recorded. Step 4, a clinical tool with a known weakness and a replacement 60 days away, where keeping it unchanged gives 48 expected harmful outputs, shutting it down delays 7,200 patients, fine-tuning it changes the approved version, and restricting it with compensating controls under a time-limited exception gives about 1 harmful output, no delays, and keeps the approved version. Step 5, Kirkpatrick&#x27;s four levels for two training cohorts with the same reaction and quiz scores, where only the cohort with manager follow-up cut data loss prevention paste events from 29 to 14 per 100 staff, raised sanctioned tool use from 40 to 78 percent, and cut data exposure incidents from 6 to 2 a quarter.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+</defs>
+<rect width="1180" height="598" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Governance that stays current: assess impact and risk, know what each framework is, reassess on events, end exceptions</text>
+<g class="st s1"><rect x="18.0" y="54.0" width="376.0" height="262.0" rx="12" fill="#f4f7fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s1"><text x="34.0" y="84.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">Risk to the organization, impact on people</text></g>
+<g class="st s1"><text x="34.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Risk register: breach, outage, fine.</text></g>
+<g class="st s1"><text x="34.0" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Impact assessment (ISO/IEC 42005):</text></g>
+<g class="st s1"><text x="34.0" y="158.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">urgent cases the triage model misses</text></g>
+<g class="st s1"><text x="140.0" y="204.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="end">large group A</text></g>
+<g class="st s1"><rect x="150.0" y="190.0" width="37.3" height="18.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s1"><text x="195.3" y="204.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">5.2%</text></g>
+<g class="st s1"><text x="140.0" y="232.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="end">small group B</text></g>
+<g class="st s1"><rect x="150.0" y="218.0" width="150.0" height="18.0" rx="4" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s1"><text x="308.0" y="232.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">20.9%</text></g>
+<g class="st s1"><text x="34.0" y="274.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="start">The register never sees the gap.</text></g>
+<g class="st s1"><text x="34.0" y="293.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="start">ISO/IEC 42001 requires both assessments.</text></g>
+<g class="st s2"><rect x="402.0" y="54.0" width="376.0" height="262.0" rx="12" fill="#f6f2fb" fill-opacity="1" stroke="#6a3d9a" stroke-width="2"/></g>
+<g class="st s2"><text x="418.0" y="84.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#6a3d9a" font-weight="bold" text-anchor="start">What each document is</text></g>
+<g class="st s2"><text x="722.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="bold" text-anchor="middle">certifiable?</text></g>
+<g class="st s2"><text x="418.0" y="138.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">ISO/IEC 42001</text></g>
+<g class="st s2"><text x="540.0" y="138.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">management system</text></g>
+<g class="st s2"><text x="722.0" y="138.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">yes</text></g>
+<g class="st s2"><text x="418.0" y="166.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">NIST AI RMF</text></g>
+<g class="st s2"><text x="540.0" y="166.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">voluntary framework</text></g>
+<g class="st s2"><text x="722.0" y="166.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s2"><text x="418.0" y="194.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">MITRE ATLAS</text></g>
+<g class="st s2"><text x="540.0" y="194.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">knowledge base</text></g>
+<g class="st s2"><text x="722.0" y="194.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s2"><text x="418.0" y="222.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">ISO/IEC 27090</text></g>
+<g class="st s2"><text x="540.0" y="222.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">security guidance</text></g>
+<g class="st s2"><text x="722.0" y="222.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s2"><text x="418.0" y="250.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">ISO/IEC 42005</text></g>
+<g class="st s2"><text x="540.0" y="250.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">impact guidance</text></g>
+<g class="st s2"><text x="722.0" y="250.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s2"><text x="418.0" y="290.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="start">AI RMF certified or ATLAS compliant: cannot be true.</text></g>
+<g class="st s3"><rect x="786.0" y="54.0" width="376.0" height="262.0" rx="12" fill="#fbf6ef" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
+<g class="st s3"><text x="802.0" y="84.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#d9822b" font-weight="bold" text-anchor="start">Vendor events: reassess or record</text></g>
+<g class="st s3"><text x="802.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Reassess (GV.SC-07, over the relationship):</text></g>
+<g class="st s3"><text x="802.0" y="139.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">acquired by a company in another country</text></g>
+<g class="st s3"><text x="802.0" y="162.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">processing moved to a new Region</text></g>
+<g class="st s3"><text x="802.0" y="185.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Record only:</text></g>
+<g class="st s3"><text x="802.0" y="208.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">SOC 2 Type 2 renewed, unqualified opinion</text></g>
+<g class="st s3"><text x="802.0" y="231.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">new premium support tier</text></g>
+<g class="st s3"><text x="802.0" y="254.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">user interface redesign</text></g>
+<g class="st s3"><text x="802.0" y="277.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">Write change notice into the contract.</text></g>
+<g class="st s4"><rect x="18.0" y="328.0" width="566.0" height="252.0" rx="12" fill="#fdf3f2" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
+<g class="st s4"><text x="34.0" y="358.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="start">A weakness found, the replacement 60 days away</text></g>
+<g class="st s4"><text x="320.0" y="386.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="bold" text-anchor="middle">harmful outputs</text></g>
+<g class="st s4"><text x="420.0" y="386.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="bold" text-anchor="middle">patients delayed</text></g>
+<g class="st s4"><text x="520.0" y="386.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="bold" text-anchor="middle">version changed</text></g>
+<g class="st s4"><text x="34.0" y="414.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">keep it unchanged</text></g>
+<g class="st s4"><text x="320.0" y="414.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">48</text></g>
+<g class="st s4"><text x="420.0" y="414.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">0</text></g>
+<g class="st s4"><text x="520.0" y="414.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s4"><text x="34.0" y="442.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">shut it down today</text></g>
+<g class="st s4"><text x="320.0" y="442.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">0</text></g>
+<g class="st s4"><text x="420.0" y="442.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">7,200</text></g>
+<g class="st s4"><text x="520.0" y="442.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s4"><text x="34.0" y="470.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">fine-tune it now</text></g>
+<g class="st s4"><text x="320.0" y="470.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">14.4</text></g>
+<g class="st s4"><text x="420.0" y="470.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">0</text></g>
+<g class="st s4"><text x="520.0" y="470.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">yes</text></g>
+<g class="st s4"><text x="34.0" y="498.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">restrict + controls + exception</text></g>
+<g class="st s4"><text x="320.0" y="498.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">1.0</text></g>
+<g class="st s4"><text x="420.0" y="498.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">0</text></g>
+<g class="st s4"><text x="520.0" y="498.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s4"><text x="34.0" y="538.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">Exception: owner, compensating controls, residual risk</text></g>
+<g class="st s4"><text x="34.0" y="557.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">accepted, and an expiry tied to the replacement.</text></g>
+<g class="st s5"><rect x="596.0" y="328.0" width="566.0" height="252.0" rx="12" fill="#f1f8f1" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s5"><text x="612.0" y="358.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">Kirkpatrick&#x27;s four levels for AI-use training</text></g>
+<g class="st s5"><text x="860.0" y="386.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="bold" text-anchor="middle">training only</text></g>
+<g class="st s5"><text x="1040.0" y="386.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="bold" text-anchor="middle">+ manager follow-up</text></g>
+<g class="st s5"><text x="612.0" y="414.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">1 Reaction</text></g>
+<g class="st s5"><text x="860.0" y="414.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="middle">4.6 / 5</text></g>
+<g class="st s5"><text x="1040.0" y="414.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">4.5 / 5</text></g>
+<g class="st s5"><text x="612.0" y="440.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">2 Learning (quiz)</text></g>
+<g class="st s5"><text x="860.0" y="440.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="middle">92%</text></g>
+<g class="st s5"><text x="1040.0" y="440.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">91%</text></g>
+<g class="st s5"><text x="612.0" y="466.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">3 DLP pastes per 100</text></g>
+<g class="st s5"><text x="860.0" y="466.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="middle">29 to 29</text></g>
+<g class="st s5"><text x="1040.0" y="466.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">29 to 14</text></g>
+<g class="st s5"><text x="612.0" y="492.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">3 Sanctioned tool use</text></g>
+<g class="st s5"><text x="860.0" y="492.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="middle">41% to 43%</text></g>
+<g class="st s5"><text x="1040.0" y="492.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">40% to 78%</text></g>
+<g class="st s5"><text x="612.0" y="518.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">4 Incidents a quarter</text></g>
+<g class="st s5"><text x="860.0" y="518.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="middle">6 to 6</text></g>
+<g class="st s5"><text x="1040.0" y="518.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">6 to 2</text></g>
+<g class="st s5"><text x="612.0" y="558.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">Levels 1 and 2 matched; only behavior and results told them apart.</text></g>
+<g class="st s1"><circle cx="370" cy="76" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="370.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="754" cy="76" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="754.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="1138" cy="76" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="1138.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="560" cy="350" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="560.0" y="354.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="1138" cy="350" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1138.0" y="354.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+</svg>

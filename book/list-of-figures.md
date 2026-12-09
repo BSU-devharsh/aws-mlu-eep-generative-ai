@@ -146,6 +146,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - The NIST AI Risk Management Framework, with Govern across Map, Measure, and
     Manage.
 * - {doc}`module-2/02-foundations-of-responsible-ai`
+  - Keeping an assessment current: impact versus risk, what each framework is, vendor and Bedrock events that
+    reopen the assessment, a time-limited exception, and Kirkpatrick's four levels.
+* - {doc}`module-2/02-foundations-of-responsible-ai`
   - EU AI Act Article 50 transparency duties versus Article 15 requirements for
     high-risk systems.
 * - {doc}`module-2/02-foundations-of-responsible-ai`
