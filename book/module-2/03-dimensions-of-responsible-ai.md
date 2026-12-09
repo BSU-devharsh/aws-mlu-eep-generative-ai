@@ -360,6 +360,96 @@ Try this question before you open the answer. A team explains a Bedrock phishing
 **C.** Each subset of the six fields is one distinct input, and there are 2 to the 6, or 64, subsets. Six calls (A) give only the effect of removing one field at a time, which is not a Shapley value, and 12 (B) counts each field twice, alone and with all the others, which still misses most subsets. 720 (D) is the number of orders of six fields; the order form of the formula averages over them, but orders that reach the same subset reuse its score, so a cache brings the cost back to 64.
 ```
 
+### SHAP, LIME, and partial dependence: pick the method by the question
+
+The explanations above used SHAP for one output and permutation importance for the whole model. Two more methods
+usually appear beside SHAP, and each answers a different question. **LIME** fits a simple model, usually a sparse
+linear one, to the model's outputs on perturbed copies of one input, weighting each copy by how close it is to that
+input {cite}`ribeiro2016why`. **Partial dependence** shows a feature's average effect: set the feature to one value in
+every row of a dataset, average the outputs, and repeat for each value {cite}`friedman2001greedy`. **Individual
+conditional expectation (ICE)** curves keep one curve per row instead of the average, which shows when groups move in
+opposite directions {cite}`goldstein2015peeking`. The companion textbook computes all three for one phishing-link
+model in runnable code ([SHAP, LIME, and partial dependence side by side](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#shap-lime-and-partial-dependence-side-by-side-a-split-a-surrogate-and-an-average)).
+{ref}`Figure 2.16 <fig-bk-xai-three-ways>` shows the results.
+
+```{figure} ../_static/figures/bk_xai_three_ways.*
+:name: fig-bk-xai-three-ways
+:alt: Three numbered panels and a summary strip, all from one phishing-link model. Step 1, SHAP splits one email's score exactly. From the average score of 0.136, the IP-address host adds 0.452, the outside sender 0.158, the link shortener 0.098, and the old domain subtracts 0.026, reaching the email's score of 0.818. Step 2, LIME samples neighbors of the email, weights them by closeness, and fits a straight-line surrogate. Its slopes are 0.53 for the IP host, 0.35 for the outside sender, 0.17 for the shortener, and minus 0.15 for the old domain; the fit has an R squared of 0.89, the slopes sum to 0.883 rather than 0.681, and they move with the random seed. Step 3, partial dependence averages the model over all emails with the shortener switched off and then on. The average effect is only plus 0.047, while the individual curves rise by 0.178 on average for outside senders and fall by 0.078 for inside senders. Step 4, each method answers its own question. SHAP answers why this score, LIME what the model does near this input, partial dependence what a feature does on average, and ICE curves who differs from that average.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.16: SHAP, LIME, and partial dependence: three answers to three different questions
+```
+
+The model scores emails from four yes-or-no features, and a link shortener raises the score of mail from outside the
+company but lowers it for mail from inside, where the company's own shortener is common. Step 1 splits one outside
+email's score of 0.818 exactly: the values add up to 0.681, the score minus the average of 0.136. Step 2 is LIME for
+the same email. Its slopes rank the features in the same order, but they are slopes of a local line rather than shares
+of the score, so they sum to 0.883, and they shift when the random seed changes. Step 3 is partial dependence for the
+shortener: an average effect of only 0.047 hides a rise of 0.178 for outside senders and a fall of 0.078 for inside
+senders, which only the ICE curves reveal. Step 4 matches each method to its question.
+
+**Count the calls on Bedrock.** For an LLM triage call, treat each prompt field as a feature, as in the previous
+subsection, and cache each distinct input so it is scored once. The LIME library samples 5,000 perturbed inputs per
+explanation by default ([lime documentation](https://lime-ml.readthedocs.io/en/stable/lime.html)), but with five
+fields there are only 32 subsets to mark unknown, so the cache turns those 5,000 samples into the same 32 Converse
+calls that give exact Shapley values. Sampling saves calls only when the fields are many. Partial dependence costs one
+call per email per value, and the same calls give every email's ICE curve. The snippet counts all three.
+
+```python
+import numpy as np
+
+# Converse calls to explain an LLM triage call whose prompt has d fields, with a cache so each
+# distinct input is scored once. LIME's library default is 5,000 perturbed samples per explanation.
+rng = np.random.default_rng(0)
+print(f"{'fields':>6}{'exact SHAP':>12}{'LIME, 5,000 samples':>22}")
+for d in (5, 12, 20):
+    masks = rng.random((5000, d)) < 0.5                  # random subsets of fields marked unknown
+    distinct = len({m.tobytes() for m in masks})          # the cache scores each subset once
+    print(f"{d:>6}{2 ** d:>12,}{distinct:>22,}")
+
+# Partial dependence of one two-valued field (sender inside or outside) over 500 labeled emails:
+# every email is scored once with each value. The same calls give each email's ICE curve.
+emails, values = 500, 2
+print(f"partial dependence and ICE for one field: {emails * values:,} calls")
+```
+
+```text
+fields  exact SHAP   LIME, 5,000 samples
+     5          32                    32
+    12       4,096                 2,923
+    20   1,048,576                 4,991
+partial dependence and ICE for one field: 1,000 calls
+```
+
+With five fields, exact SHAP costs no more than LIME and gives values that add up and do not change between runs. At
+12 fields LIME saves about 29 percent of the calls, and at 20 fields it needs under half a percent of them, which is
+where a sampling method such as LIME or KernelSHAP earns its instability. For a model you host yourself, scikit-learn
+draws partial dependence and ICE curves on one plot when `PartialDependenceDisplay.from_estimator` is given
+`kind='both'` ([scikit-learn documentation](https://scikit-learn.org/stable/modules/generated/sklearn.inspection.PartialDependenceDisplay.html));
+for a model on Bedrock, average the cached scores yourself. Whichever method you use, record the model ID and prompt
+version with the explanation, because a new version needs new explanations.
+
+#### Check your understanding: LIME on a short prompt
+
+Try this question before you open the answer. A team explains a Bedrock triage call whose prompt has five fields. It
+runs LIME with the library's default of 5,000 perturbed samples, each marking a random subset of fields unknown, and
+it caches each distinct input. How many Converse calls does one explanation need?
+
+- **A.** 5
+- **B.** 32
+- **C.** 5,000
+- **D.** 10,000
+
+```{admonition} Answer
+:class: dropdown
+**B.** Five fields have 2 to the 5, or 32, subsets, and every sample is one of them, so the cache scores at most 32
+distinct inputs; with 5,000 samples all 32 appear. Five calls (A) would only remove one field at a time. 5,000 (C) is
+the cost without a cache, and 10,000 (D) double-counts. Because 32 calls also give exact Shapley values, SHAP is the
+better choice here; LIME saves calls only when the fields are many.
+```
+
 ## Governance
 
 Governance is the systems, processes, and structures by which an organization
@@ -407,6 +497,10 @@ The points below collect the dimensions and the main lever for each.
   on overall; **local** ones such as SHAP values and counterfactuals explain one
   output, and averaged SHAP values give a global view too. For an LLM, treat prompt
   fields as features, and keep explanations with analysts.
+- **SHAP** splits one output exactly, **LIME** fits a local surrogate that can shift
+  with the random seed, and **partial dependence** shows a feature's average effect,
+  with **ICE** curves to show who differs. With a few prompt fields and a cache, exact
+  SHAP costs no more Converse calls than LIME.
 - **Fairness** needs both kinds of test: a group screen such as the four-fifths
   rule, with a significance test beside it, and an individual probe such as a
   name swap, which misses proxies on its own.
