@@ -321,6 +321,129 @@ drift (cosine distance of means), shifted week: 0.34
 
 Golden-query recall fell from 1.00 to 0.90 because the one replaced document was a golden query's answer. The planted documents left the average overlap high, 0.87, which is why the per-query count matters: exactly the six targeted queries changed by 40 percent or more. Drift between two normal weeks is essentially zero, while the shifted week moves to 0.34. On Amazon Bedrock, the RAG evaluation jobs described in Module 2 can score retrieval relevance and coverage with an LLM judge; these checks are the cheap, continuous complement you run between those jobs. The cybersecurity textbook's section on [monitoring and responding to AI incidents](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#monitoring-and-responding-to-ai-incidents) covers what to do when one of them fires.
 
+## Retrieval telemetry: who got which documents, under what filter
+
+The checks above watch the index. After a suspected leak, an investigator asks a different question: which documents
+came back for which user, and did the access filter run? Only **retrieval telemetry**, an event your application
+writes after every Retrieve call, can answer it. The OWASP entry for vector and embedding weaknesses lists detailed,
+immutable logs of retrieval activities as a mitigation beside permission-aware retrieval
+([LLM08:2025](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/)). The companion textbook
+works the same case in runnable code
+([Retrieval telemetry](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#retrieval-telemetry-which-documents-came-back-for-whom-and-under-what-filter)).
+{ref}`Figure 3.6 <fig-bk-retrieval-telemetry>` follows one request and the records it leaves.
+
+```{figure} ../_static/figures/bk_retrieval_telemetry.*
+:name: fig-bk-retrieval-telemetry
+:alt: Three rows of numbered steps. Step 1, Alice, whose groups are all and eng, asks a RAG application to summarize the salary bands. Step 2, the application resolves her identity to her groups, but the summarize route never passes the access filter. Step 3, the knowledge base returns chunk d2, which only the hr group may read. Step 4, the model receives the chunk text. Step 5, the answer quotes the salary bands and looks like a good answer. Step 6 shows the four records the request leaves. The answer itself names no document. The API audit log, like a CloudTrail data event that is off by default, says only that the application's role called Retrieve on kb-1. The model invocation log, also off by default, holds the prompt text but no document ID, label, or end user. The retrieval event, which the application must write itself, records the user alice, her groups, the route, the filter as none, and d2 with its allowed group hr, so a rule can flag a leak. Step 7, three detections that only retrieval events support. A leak is a returned chunk whose groups do not meet the user's. A scope violation is an untrusted external email that reaches the model with finance data, the pattern behind EchoLeak. Silent denial is a user whose name resolves to no groups getting zero results again and again. Step 8, the fields to log, which are the trace ID, the verified end user and groups, the filter or none, index version and top k, each document ID with its labels, source, and score, and which chunks went to the model. The OpenTelemetry retrieval span covers top k, document IDs, and the query, so add the user, the filter, and the labels yourself.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.6: One request, four records: only the retrieval event shows who got which documents, and under what filter
+```
+
+In steps 1 to 5, a route that forgot the metadata filter returns a chunk only the hr group may read, and the model
+quotes it fluently. Step 6 shows why the AWS logs cannot catch this on their own. Each one is accurate; none joins
+the end user to the documents and the filter.
+
+- **Model invocation logging** records model inputs and outputs for Converse, ConverseStream, InvokeModel, and
+  InvokeModelWithResponseStream, is disabled by default, and does not cover Retrieve
+  ([Monitor model invocation](https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html)).
+  It holds the chunk text, but no document ID, access label, or end user.
+- **CloudTrail** records Retrieve and RetrieveAndGenerate only as data events for the AWS::Bedrock::KnowledgeBase
+  resource type, which you enable with advanced event selectors and which cost extra
+  ([Monitor Amazon Bedrock API calls using CloudTrail](https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html)).
+  Its userIdentity element names the IAM identity that made the request, which is usually your application's role
+  ([CloudTrail userIdentity element](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-user-identity.html)).
+- **Knowledge base logs** track the status of files during ingestion jobs, not queries
+  ([Monitor knowledge bases using CloudWatch Logs](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-bases-logging.html)).
+- **The Retrieve response** returns each result's content, document ID, location, metadata, and score, but nothing
+  that says which filter ran ([Retrieve](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html)).
+  Your code built the filter, so your code must log it.
+
+Managed knowledge bases add ACL-aware retrieval: you pass a user context and the service returns only documents that
+user may read. AWS states that this is ACL-aware filtering, not a security boundary, because the service does not
+authenticate end users, and that if the email you pass differs from the one in a data source, ACL matching fails
+silently and the user receives no results from that source
+([Access Control Lists awareness enablement](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-acl.html)).
+A steady run of empty results for one user, step 7's silent denial, is visible only in retrieval events.
+
+**Write the event next to the call.** The snippet builds the filter from the verified user's groups with the
+listContains and orAll operators of the Retrieve filter
+([RetrievalFilter](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrievalFilter.html)),
+then turns a Retrieve-shaped response into an event and flags any result whose allowed groups do not meet the
+user's. The response here comes from a route that skipped the filter.
+
+```python
+import json
+
+def acl_filter(groups):
+    """Metadata filter: keep chunks whose allowed_groups list contains one of the user's groups."""
+    clauses = [{"listContains": {"key": "allowed_groups", "value": g}} for g in sorted(groups)]
+    return clauses[0] if len(clauses) == 1 else {"orAll": clauses}
+
+def retrieval_event(trace_id, user, groups, kb_id, flt, response):
+    """The record no AWS log keeps: who asked, which filter ran, and what came back."""
+    results = [{"document_id": r["documentId"], "score": r["score"],
+                "allowed_groups": r["metadata"].get("allowed_groups", []),
+                "source": r["metadata"].get("source")} for r in response["retrievalResults"]]
+    return {"trace_id": trace_id, "user": user, "groups": sorted(groups), "knowledge_base": kb_id,
+            "filter": flt, "results": results,
+            "violations": [r["document_id"] for r in results if not set(r["allowed_groups"]) & set(groups)]}
+
+# In the application: flt = acl_filter(groups); response = client.retrieve(knowledgeBaseId=KB,
+#   retrievalQuery={"text": q}, retrievalConfiguration={"vectorSearchConfiguration":
+#   {"numberOfResults": 5, "filter": flt}}). Here, a Retrieve-shaped response from a route that skipped the filter:
+response = {"retrievalResults": [
+    {"documentId": "salary-bands-2027", "score": 0.81, "metadata": {"allowed_groups": ["hr"], "source": "intranet"}},
+    {"documentId": "expense-policy", "score": 0.42, "metadata": {"allowed_groups": ["all"], "source": "intranet"}}]}
+groups = {"all", "eng"}
+print("filter the route should have sent:", json.dumps(acl_filter(groups)))
+event = retrieval_event("t2", "alice@example.com", groups, "KB12345678", None, response)
+print({k: event[k] for k in ("trace_id", "user", "groups", "knowledge_base", "filter")})
+for r in event["results"]:
+    print("  ", r)
+print("violations:", event["violations"])
+```
+
+```text
+filter the route should have sent: {"orAll": [{"listContains": {"key": "allowed_groups", "value": "all"}}, {"listContains": {"key": "allowed_groups", "value": "eng"}}]}
+{'trace_id': 't2', 'user': 'alice@example.com', 'groups': ['all', 'eng'], 'knowledge_base': 'KB12345678', 'filter': None}
+   {'document_id': 'salary-bands-2027', 'score': 0.81, 'allowed_groups': ['hr'], 'source': 'intranet'}
+   {'document_id': 'expense-policy', 'score': 0.42, 'allowed_groups': ['all'], 'source': 'intranet'}
+violations: ['salary-bands-2027']
+```
+
+The event names the user, her groups, and the missing filter, and its violation list catches the hr-only document
+even though the answer looked normal. Log document IDs and labels rather than chunk text, give the event the same
+trace ID as the model call, and send it to append-only storage. The OpenTelemetry conventions for generative AI now
+define a retrieval span with top k and, as opt-in attributes, the query and the returned document IDs and scores; add
+the user, the filter, and the labels as your own attributes
+([retrieval conventions](https://github.com/open-telemetry/semantic-conventions-genai)). Record each chunk's source
+as well: a rule that flags untrusted chunks, such as external email, entering one prompt with confidential ones
+catches the scope violation behind EchoLeak, CVE-2025-32711, in Microsoft 365 Copilot
+([MSRC](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-32711)).
+
+### Check your understanding: who got the document?
+
+Try this question before you open the answer. A Bedrock RAG application calls Retrieve with its own IAM role and a
+metadata filter built from each user's groups. Model invocation logging and CloudTrail data events for the knowledge
+base are both on. A manager asks whether a contractor received a confidential document last Tuesday. Which record can
+answer?
+
+- **A.** The CloudTrail data event for Retrieve
+- **B.** The model invocation log
+- **C.** A retrieval event the application wrote with the verified end user, the filter, and the returned document IDs
+- **D.** The knowledge base application logs
+
+```{admonition} Answer
+:class: dropdown
+**C.** Only the application knows which person a request came from and which filter it built, and only its own
+event ties them to the returned document IDs. CloudTrail (A) names the IAM identity that made the request, here the
+application's role, and the model invocation log (B) holds the prompt text without document IDs, labels, or the end
+user. The knowledge base application logs (D) track ingestion jobs, not queries.
+```
+
 ## Multimodal embeddings and multimodal RAG
 
 RAG extends beyond text. Multimodal models face three classic challenges:
@@ -379,5 +502,8 @@ The points below summarize how to build and maintain a RAG system.
   approximate nearest neighbor indexes such as HNSW. Turn on **hybrid** search when
   queries carry identifiers, and protect the vectors like the documents, because
   embedding inversion recovers much of the text.
+- Only a **retrieval event** your application writes shows which documents came back
+  for which user and whether the access filter ran. Log the verified user, the
+  filter, and each document ID with its labels and source on every Retrieve call.
 
 Next, we let models act, not just retrieve, with agents.
