@@ -375,12 +375,130 @@ cybersecurity textbook's section on
 [sampling temperature and decoding](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#sampling-temperature-and-decoding-a-security-view)
 covers that attack and how to control these settings in production.
 
+### A chatbot's word is the company's word
+
+A support assistant built on Bedrock speaks for the company that runs it, so the
+limits it must respect have to hold every time. Inference parameters cannot
+promise that on their own. {ref}`Figure 1.11 <fig-bk-chatbot-reliability>` shows the four
+ideas this section covers.
+
+```{figure} ../_static/figures/bk_chatbot_reliability.*
+:name: fig-bk-chatbot-reliability
+:alt: Four numbered panels. Step 1, Moffatt v. Air Canada, decided by the British Columbia Civil Resolution Tribunal on February 14, 2024, in which the airline's chatbot said a bereavement fare could be claimed after travel while the linked policy page said it could not, the tribunal rejected the argument that the chatbot was a separate legal entity, found negligent misrepresentation because the airline did not take reasonable care that its chatbot was accurate, and awarded 650.88 Canadian dollars in damages plus interest and fees. Step 2, a prompt is guidance, so in the demo a system prompt telling the model to follow the refund policy still let 65 of 2,000 conversations at temperature 1.0 and 27 at temperature 0.2 promise refunds the policy does not allow, and OWASP says a system prompt should not be used as a security control. Step 3, a hybrid design lets an explicit rule decide eligibility, the model phrase the answer, and a validator check it, which gave 0 wrong promises, with grounding in the current policy, scope limits, and human review for commitments. Step 4, variation is expected from sampling, version changes, and context, so diagnose from logs of the version, temperature, prompt, and retrieved context, then pin the version, lower the temperature, and standardize the prompt, which cut six phrasings to one in the demo, while batching can still vary output at temperature 0, and none of this calls for an incident response or retraining.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 1.11: A chatbot's word is the company's word: enforce the limits outside the model, and expect variation
+```
+
+- **The company answers for the chatbot.** In *Moffatt v. Air Canada* (2024),
+  the airline's chatbot told a grieving customer he could claim a bereavement
+  fare after travel, while the linked policy page said he could not. The British
+  Columbia Civil Resolution Tribunal rejected the argument that the chatbot was a
+  separate legal entity and found negligent misrepresentation, because the
+  airline had not taken reasonable care that its chatbot was accurate
+  ([decision](https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do)).
+- **A system prompt is guidance.** It raises the chance that the model follows
+  policy, but it does not guarantee it. OWASP says a system prompt should not be
+  used as a security control
+  ([LLM07:2025](https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/)).
+- **A hybrid design enforces the limit.** Code decides what must hold, such as
+  whether a refund is allowed. The model only phrases that decision, and a
+  validator checks the reply before the customer sees it. Amazon Bedrock
+  Guardrails can add denied topics and grounding checks outside the model, but a
+  business rule such as refund eligibility belongs in your own code, and
+  commitments such as refunds can go to a person.
+- **Variation is expected.** Answers change with sampling, a change of model
+  version, and a different prompt or retrieved context, and batching on the
+  server can vary them even at temperature 0, as Thinking Machines Lab showed
+  ([summary](https://simonwillison.net/2025/Sep/11/defeating-nondeterminism)).
+  Diagnose from logs before treating it as an incident: record the model ID,
+  temperature, and prompt template of every call, then pin the model ID, lower
+  the temperature where the model allows it, and use one template.
+
+The code below shows the hybrid pattern with no API calls. The model reply is a
+bad one written by hand, so you can see the validator catch it.
+
+```python
+import json, datetime
+
+# 1. The rule decides. Policy: bereavement fares must be requested before travel.
+def refund_allowed(request_before_travel: bool) -> bool:
+    return request_before_travel
+
+# 2. The model only phrases the decision. This is the Converse request it would get.
+MODEL_ID = "us.amazon.nova-2-lite-v1:0"     # one pinned ID, changed only by a reviewed config change
+TEMPLATE_VERSION = "refund-reply-v3"
+def build_request(question: str, allowed: bool) -> dict:
+    decision = "ELIGIBLE" if allowed else "NOT ELIGIBLE"
+    return {
+        "modelId": MODEL_ID,
+        "system": [{"text": "Write one short, polite reply. State the decision you are given. "
+                            "Do not change it and do not promise anything else."}],
+        "messages": [{"role": "user", "content": [{"text":
+            f"Decision: {decision}. Customer question: {question}"}]}],
+        "inferenceConfig": {"temperature": 0.2, "maxTokens": 120},
+    }
+# reply = boto3.client("bedrock-runtime").converse(**request)["output"]["message"]["content"][0]["text"]
+
+# 3. The validator checks the reply against the rule before the customer sees it.
+PROMISES = ("you will receive a refund", "we will refund", "you can claim the bereavement fare")
+def validate(reply: str, allowed: bool) -> str:
+    promised = any(p in reply.lower() for p in PROMISES)
+    if promised and not allowed:
+        return ("Bereavement fares must be requested before travel, so this ticket does not qualify. "
+                "An agent can review your case if you would like.")
+    return reply
+
+# 4. Log what you need to explain variation later.
+def log_entry(request: dict, reply: str) -> str:
+    return json.dumps({"time_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+                       "model_id": request["modelId"], "template": TEMPLATE_VERSION,
+                       "temperature": request["inferenceConfig"]["temperature"],
+                       "reply_chars": len(reply)})
+
+q = "I already flew to the funeral. Can I still claim the bereavement fare?"
+allowed = refund_allowed(request_before_travel=False)
+req = build_request(q, allowed)
+model_reply = "I'm sorry for your loss. Yes, you can claim the bereavement fare within 90 days."  # a bad reply, written by hand
+final = validate(model_reply, allowed)
+print("rule says allowed:", allowed)
+print("sent to customer:", final)
+print("logged fields:", ", ".join(json.loads(log_entry(req, final))))
+```
+
+The rule said no, the hand-written reply said yes, and the validator sent the
+rule's answer instead. The log keeps the model ID, template version, and
+temperature, which are the first things to compare when the same question starts
+getting different answers. The cybersecurity textbook's section on
+[a chatbot's word](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#a-chatbots-word-is-the-companys-word-liability-enforced-limits-and-expected-variation)
+runs 2,000 refund conversations through both designs and traces a week of
+varying answers to their causes.
+
+#### Check your understanding: chatbot limits
+
+Try this question before you open the answer. A support assistant on Bedrock
+sometimes promises refunds that the policy forbids. Its system prompt already
+says to follow the refund policy, and its temperature is 0.2. What change
+guarantees it stops?
+
+- **A.** Repeat the policy three times in the system prompt
+- **B.** Set the temperature to 0
+- **C.** Let code decide refund eligibility and validate each reply against that decision before it is sent
+- **D.** Add a disclaimer that the chatbot is a separate service
+
+```{admonition} Answer
+:class: dropdown
+**C.** Only a check outside the model holds every time. A and B make a wrong promise less likely but do not rule it out, since a prompt is guidance and temperature 0 does not make output fixed or correct. D did not work for Air Canada: the tribunal held the airline responsible for everything on its website, chatbot included.
+```
+
 ## Random, stochastic, aleatoric, and intermittent
 
 People reach for four words when an application does not behave the same way
 twice: *random*, *stochastic*, *aleatoric*, and *intermittent*. In everyday
 speech they blur together, but each one answers a different question and points
-to a different fix. {ref}`Figure 1.11 <fig-bk-uncertainty-terms>` sets the four side by side, and {ref}`Table 1.10 <tbl-1-uncertainty-terms>`
+to a different fix. {ref}`Figure 1.12 <fig-bk-uncertainty-terms>` sets the four side by side, and {ref}`Table 1.10 <tbl-1-uncertainty-terms>`
 states the question each word answers.
 
 Step 1 is random: an outcome not known in advance, drawn from any distribution, of which the uniform roll of
@@ -398,7 +516,7 @@ errors that call for retries with backoff and jitter.
 :align: center
 :class: anim-fig
 
-Figure 1.11: Four words for unpredictability in a Bedrock application
+Figure 1.12: Four words for unpredictability in a Bedrock application
 ```
 
 ```{list-table} Table 1.10: Four words for unpredictability, and the question each answers
@@ -657,7 +775,7 @@ an agent's tool call that sends a payment is not, and Module 3's
 
 Retries handle a 429 that comes and goes. When throttling comes back at every peak, the fix is in what you send. HTTP defines 429 Too Many Requests for a client that has sent too many requests in a given amount of time, with an optional `Retry-After` header that says how long to wait {cite}`rfc6585`. On Bedrock a 429 means the request was not admitted, and the error type says why. A `ThrottlingException` means an account quota or a service rate limit, and `ModelNotReadyException` also uses 429. A 503 means the Region is short of capacity, not that you exceeded a quota, and some model APIs return 529 `overloaded_error` for a transient overload {cite}`aws2026bedrockscaling`.
 
-{ref}`Figure 1.12 <fig-bk-bedrock-429>` follows one request. Step 1 is a Converse request with 3,000 input
+{ref}`Figure 1.13 <fig-bk-bedrock-429>` follows one request. Step 1 is a Converse request with 3,000 input
 tokens, 1,000 tokens written to the prompt cache, and max_tokens set to 32,000. Step 2 is admission: Bedrock reserves
 the input plus the cache write plus max_tokens against the model's tokens-per-minute quota in the Region, 36,000 tokens
 here, against 5,250 if max_tokens were 1,250. Step 3 is the outcome: if the reservation fits, the model runs, the
@@ -676,7 +794,7 @@ honoring Retry-After, and moving offline work to batch inference or the Flex tie
 :align: center
 :class: anim-fig
 
-Figure 1.12: What a 429 from Amazon Bedrock counts: tokens reserved at admission, not tokens used
+Figure 1.13: What a 429 from Amazon Bedrock counts: tokens reserved at admission, not tokens used
 ```
 
 On the `bedrock-runtime` endpoint, each model has quotas per Region on tokens per minute (TPM) and tokens per day, and some models also have a requests-per-minute quota. Tokens count at two moments {cite}`aws2026tokenburndown`:
@@ -757,7 +875,7 @@ Try this question before you open the answer. A team's Converse calls send about
 
 Two other status codes deserve the same care as a 429. Bedrock reports errors with the usual HTTP meanings: `AccessDeniedException` is 403, `ValidationException` is 400, `ResourceNotFoundException` is 404, and `ThrottlingException` is 429 {cite}`aws2026bedrockerrors`. The surprises sit at both ends of that list.
 
-{ref}`Figure 1.13 <fig-bk-bedrock-200-403>` covers both ends. Step 1 is the call, Converse with a guardrail and
+{ref}`Figure 1.14 <fig-bk-bedrock-200-403>` covers both ends. Step 1 is the call, Converse with a guardrail and
 maxTokens set. Step 2 is an HTTP 200, whose stopReason must be read before the output is used: end_turn is a finished
 answer, tool_use asks the application to run a tool and call again, max_tokens means the answer was cut off, and
 guardrail_intervened means the guardrail blocked or masked the content. Step 3 is an HTTP 403 AccessDeniedException,
@@ -773,7 +891,7 @@ access is governed with IAM and service control policies.
 :align: center
 :class: anim-fig
 
-Figure 1.13: A 200 from Bedrock is not always an answer, and a 403 is always about policy
+Figure 1.14: A 200 from Bedrock is not always an answer, and a 403 is always about policy
 ```
 
 **An HTTP 200 only means Bedrock produced a response.** What the response is, you learn from its `stopReason`. Besides `end_turn` for a finished answer and `tool_use` for a tool request, the values include `max_tokens` for an answer that was cut off, `content_filtered`, `model_context_window_exceeded`, and `guardrail_intervened` {cite}`aws2026conversestop`. When a guardrail blocks a request, the call still succeeds: `stopReason` is `guardrail_intervened`, the output holds the blocked message you configured, and the usage shows zero tokens. A sensitive-information filter set to `ANONYMIZE` reports the same `guardrail_intervened` while returning a usable answer with each detected value replaced by a placeholder such as `{EMAIL}`, so `stopReason` alone cannot tell masking from blocking; only the guardrail trace can, and that trace carries the unmasked values, so treat it as sensitive and keep it out of ordinary logs {cite}`aws2026guardrailsconverse`. The same page warns that a guardrail passed in `guardrailConfig` does not evaluate tool results, tool definitions, or the arguments of tool calls, which matters for the agents in Module 3. An application that shows `output` without checking `stopReason` will present truncated answers as complete and refusals as answers, and its success rate will look perfect while users see refusals.
@@ -977,7 +1095,7 @@ compiled grammars are cached for 24 hours. Set `maxTokens` high enough for the w
 off at the token limit returns incomplete JSON even with structured outputs on
 ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html)).
 
-{ref}`Figure 1.14 <fig-bk-tail-piggy>` follows one morning through the pipeline in six steps. Step 1 is the door
+{ref}`Figure 1.15 <fig-bk-tail-piggy>` follows one morning through the pipeline in six steps. Step 1 is the door
 data: a badge log, a people counter, and a free-text note for each cycle. Step 2 is code counting: only the cycles
 with more people than badges, 08:03 and 08:10, go on, and 08:20 stops. Step 3 is the Converse request with
 `outputConfig.textFormat` and the schema, whose label is tailgating, piggybacking, authorized, or unclear. Step 4 is
@@ -993,7 +1111,7 @@ video review when the label is unclear, and the raw note kept with the answer.
 :align: center
 :class: anim-fig
 
-Figure 1.14: Code counts, the model reads the note, a person decides: labeling a door incident with Bedrock
+Figure 1.15: Code counts, the model reads the note, a person decides: labeling a door incident with Bedrock
 ```
 
 The snippet runs the code steps without AWS credentials. It flags the cycles with more people than badges, checks
@@ -1145,6 +1263,10 @@ The points below are the core habits of good prompting.
 - **Structured outputs** (`outputConfig.textFormat` in Converse) guarantee the shape of a reply, not its
   truth: keep counting in code, include an unclear label, check that cited evidence appears in the
   source, and let a person decide.
+- A company answers for what its chatbot tells customers. A system prompt is
+  guidance, so enforce limits such as refund eligibility in code with a validator,
+  and diagnose varying answers from logs of the model ID, temperature, and
+  template before treating them as an incident.
 - Follow best practices: be clear, specific, positive, and structured, and expect
   to iterate. Respect each model's required prompt format.
 - **In-context learning**, zero-, one-, and few-shot, adapts the model purely

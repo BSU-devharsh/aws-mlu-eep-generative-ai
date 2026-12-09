@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 558" width="1180" height="558" role="img" aria-labelledby="t d"><title id="t">A chatbot&#x27;s word is the company&#x27;s word: enforce the limits outside the model, and expect variation</title><desc id="d">Four numbered panels. Step 1, Moffatt v. Air Canada, decided by the British Columbia Civil Resolution Tribunal on February 14, 2024, in which the airline&#x27;s chatbot said a bereavement fare could be claimed after travel while the linked policy page said it could not, the tribunal rejected the argument that the chatbot was a separate legal entity, found negligent misrepresentation because the airline did not take reasonable care that its chatbot was accurate, and awarded 650.88 Canadian dollars in damages plus interest and fees. Step 2, a prompt is guidance, so in the demo a system prompt telling the model to follow the refund policy still let 65 of 2,000 conversations at temperature 1.0 and 27 at temperature 0.2 promise refunds the policy does not allow, and OWASP says a system prompt should not be used as a security control. Step 3, a hybrid design lets an explicit rule decide eligibility, the model phrase the answer, and a validator check it, which gave 0 wrong promises, with grounding in the current policy, scope limits, and human review for commitments. Step 4, variation is expected from sampling, version changes, and context, so diagnose from logs of the version, temperature, prompt, and retrieved context, then pin the version, lower the temperature, and standardize the prompt, which cut six phrasings to one in the demo, while batching can still vary output at temperature 0, and none of this calls for an incident response or retraining.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f2933" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f2933"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-checklist" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="14" width="56" height="76" rx="4" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.4"/>
+<rect x="38" y="9" width="24" height="10" rx="3" fill="#7d8796"/>
+<path d="M30 32 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="33" x2="70" y2="33" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 48 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="49" x2="70" y2="49" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 64 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="65" x2="70" y2="65" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/>
+<line x1="30" y1="81" x2="70" y2="81" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-robot" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<line x1="50" y1="8" x2="50" y2="18" stroke="#5b6b7d" stroke-width="2.5"/><circle cx="50" cy="7" r="4" fill="#ff9800" stroke="#e65100"/>
+<rect x="24" y="18" width="52" height="40" rx="11" fill="url(#g-robot)" stroke="#4d5d70" stroke-width="1.4"/>
+<rect x="31" y="27" width="38" height="20" rx="7" fill="#183247"/>
+<circle cx="42" cy="37" r="4" fill="#4dd0e1"/><circle cx="58" cy="37" r="4" fill="#4dd0e1"/>
+<rect x="18" y="32" width="6" height="12" rx="2" fill="#7d8ea2"/><rect x="76" y="32" width="6" height="12" rx="2" fill="#7d8ea2"/>
+<path d="M30 92 V70 a8 8 0 0 1 8 -8 h24 a8 8 0 0 1 8 8 V92 Z" fill="url(#g-robot)" stroke="#4d5d70" stroke-width="1.4"/>
+<rect x="40" y="70" width="20" height="10" rx="2" fill="#183247"/><circle cx="45" cy="75" r="1.8" fill="#8fd16a"/><circle cx="55" cy="75" r="1.8" fill="#ff7043"/>
+</symbol>
+<symbol id="i-shield" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M50 8 L84 20 V48 C84 70 68 84 50 92 C32 84 16 70 16 48 V20 Z" fill="url(#g-green)" stroke="#1b5e20" stroke-width="1.6"/>
+<path d="M36 50 L46 60 L66 38" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</symbol>
+</defs>
+<rect width="1180" height="558" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">A chatbot&#x27;s word is the company&#x27;s word: enforce the limits outside the model, and expect variation</text>
+<g class="st s1"><rect x="18.0" y="54.0" width="566.0" height="228.0" rx="12" fill="#fdf3f2" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
+<g class="st s1"><text x="34.0" y="84.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="start">Moffatt v. Air Canada, 2024 BCCRT 149</text></g>
+<g class="st s1"><text x="34.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Chatbot: claim the bereavement fare after travel.</text></g>
+<g class="st s1"><text x="34.0" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Linked policy page: not after travel.</text></g>
+<g class="st s1"><text x="34.0" y="158.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Airline: the chatbot is a separate legal entity.</text></g>
+<g class="st s1"><text x="34.0" y="179.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Tribunal (Feb 14, 2024): no; the airline did not take</text></g>
+<g class="st s1"><text x="34.0" y="200.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">reasonable care that its chatbot was accurate.</text></g>
+<g class="st s1"><text x="34.0" y="221.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Negligent misrepresentation: C$650.88 plus interest and fees.</text></g>
+<g class="st s1"><text x="34.0" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">Correct text elsewhere on the site did not shift the blame.</text></g>
+<g class="st s2"><rect x="596.0" y="54.0" width="566.0" height="228.0" rx="12" fill="#fbf6ef" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
+<g class="st s2"><text x="612.0" y="84.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#d9822b" font-weight="bold" text-anchor="start">A prompt is guidance, not a control</text></g>
+<g class="st s2"><text x="612.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">System prompt: follow the refund policy.</text></g>
+<g class="st s2"><text x="612.0" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">Demo: 65 of 2,000 wrong refund promises at temperature 1.0,</text></g>
+<g class="st s2"><text x="612.0" y="158.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">and 27 at temperature 0.2, from sampling and injected asks.</text></g>
+<g class="st s2"><text x="612.0" y="179.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">OWASP LLM07:2025: a system prompt should not be used</text></g>
+<g class="st s2"><text x="612.0" y="200.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">as a security control; enforce controls outside the model.</text></g>
+<g class="st s2"><text x="612.0" y="221.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Permissions, isolation, validators, and approvals</text></g>
+<g class="st s2"><text x="612.0" y="242.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">apply whatever the model writes.</text></g>
+<g class="st s3"><rect x="18.0" y="296.0" width="566.0" height="246.0" rx="12" fill="#f1f8f1" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s3"><text x="34.0" y="326.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">Hybrid: the rule decides, the model phrases</text></g>
+<g class="st s3"><use href="#i-checklist" x="64.0" y="380.0" width="52" height="52"/><text x="90.0" y="447.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">rule</text><text x="90.0" y="464.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">eligibility</text></g>
+<g class="st s3"><use href="#i-robot" x="224.0" y="380.0" width="52" height="52"/><text x="250.0" y="447.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">model</text><text x="250.0" y="464.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">wording</text></g>
+<g class="st s3"><use href="#i-shield" x="384.0" y="380.0" width="52" height="52"/><text x="410.0" y="447.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">validator</text><text x="410.0" y="464.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">match or override</text></g>
+<g class="st s3"><path d="M118.0 406.0 L222.0 406.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s3"><path d="M278.0 406.0 L382.0 406.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s3"><text x="34.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">Demo: 0 wrong promises at either temperature.</text></g>
+<g class="st s3"><text x="34.0" y="509.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Also: ground in the current policy, limit scope, review commitments.</text></g>
+<g class="st s4"><rect x="596.0" y="296.0" width="566.0" height="246.0" rx="12" fill="#f4f7fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s4"><text x="612.0" y="326.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">Variation is expected: diagnose, then pin</text></g>
+<g class="st s4"><text x="612.0" y="358.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Sources: sampling, version changes, context differences.</text></g>
+<g class="st s4"><text x="612.0" y="379.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Logs tell which: version, temperature, prompt, retrieved text.</text></g>
+<g class="st s4"><text x="612.0" y="400.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Demo: model-v1 to v2 changed the usual phrasing;</text></g>
+<g class="st s4"><text x="612.0" y="421.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">pin the version, temperature 0, one template: 6 phrasings to 1.</text></g>
+<g class="st s4"><text x="612.0" y="442.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="None" text-anchor="start">Batching can still vary output at temperature 0.</text></g>
+<g class="st s4"><text x="612.0" y="463.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">Not a compromise; no incident response, no retraining.</text></g>
+<g class="st s1"><circle cx="560" cy="76" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="560.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="1138" cy="76" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="1138.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="560" cy="318" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="560.0" y="322.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1138" cy="318" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1138.0" y="322.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+</svg>
