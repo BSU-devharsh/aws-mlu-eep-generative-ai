@@ -85,6 +85,9 @@ The Module 1 figures show how models are reached, prompted, and built, along wit
   - The four parts of a prompt and the inference parameters that shape the
     response.
 * - {doc}`module-1/03-prompt-engineering`
+  - Temperature works on the gaps: dividing the logits by T scales every gap, the softmax sees only the gaps, and
+    the top, middle, and bottom shares move in fixed directions.
+* - {doc}`module-1/03-prompt-engineering`
   - A chatbot's word is the company's word: the Air Canada ruling, a prompt as
     guidance, a hybrid design that enforces limits, and expected variation.
 * - {doc}`module-1/03-prompt-engineering`

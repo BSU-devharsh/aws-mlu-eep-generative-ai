@@ -210,6 +210,70 @@ poor token can derail everything after it. Paris stays the top token at every
 temperature, which explains the most common misconception below: lowering the
 temperature cannot fix a model whose most likely answer is wrong.
 
+#### Why dividing changes the shape
+
+Dividing every logit by $T$ multiplies the gap between any two logits by $1/T$, and the softmax depends only on those
+gaps: adding the same number to every logit changes nothing. A temperature below 1 therefore widens every gap to the
+top token and gives it a larger share, and a temperature above 1 narrows the gaps and flattens the distribution
+{cite}`hinton2015distilling`. {ref}`Figure 1.12 <fig-bk-temperature-gaps>` follows a six-token version of the
+example above.
+
+```{figure} ../_static/figures/bk_temperature_gaps.*
+:name: fig-bk-temperature-gaps
+:alt: Four numbered panels for one next-token distribution with logits 6 for Paris, 3.5 for Lyon, 3 for France, 2 for the, 0 for Berlin, and minus 2 for banana. Step 1, dividing by the temperature scales every gap, so the gap from Paris to Lyon is 5 at temperature 0.5, 2.5 at 1, and 1.25 at 2, and the gap to banana is 16, 8, and 4. Step 2, the softmax depends only on those gaps, so the share of Paris is 0.991 at temperature 0.5, 0.867 at 1, and 0.584 at 2. Step 3, shares across temperatures on a log scale from 0.1 to 1,000, where Paris only falls, banana only rises, Lyon rises to a peak of 0.196 near temperature 4.4 and then falls, and all approach the uniform share of one sixth. Step 4, rules that follow, where adding a constant to every logit changes nothing, the order of the tokens never changes, two tied top tokens split the probability and neither reaches 1, the same result comes from raising probabilities to the power 1 over T and renormalizing, and a confidence of 0.9999 at temperature 0.25 reflects the setting rather than the evidence.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 1.12: Temperature works on the gaps: dividing the logits by T stretches or shrinks every gap before the softmax
+```
+
+As the temperature rises, the top token's share only falls and the bottom token's share only rises, but a token in
+the middle can rise and then fall. Two tokens tied at the top stay tied, so near zero each gets about half, and
+neither reaches 1. A probability read at a low temperature also says more about the setting than about the evidence:
+the same logits give Paris 0.867 at 1 and 0.9999 at 0.25. The code below checks each of these claims.
+
+```python
+import math
+
+def softmax(z, T=1.0):
+    m = max(v / T for v in z)
+    e = [math.exp(v / T - m) for v in z]
+    s = sum(e)
+    return [x / s for x in e]
+
+z = [6.0, 3.5, 3.0, 2.0, 0.0, -2.0]                     # Paris, Lyon, France, the, Berlin, banana
+for T in (0.5, 1.0, 2.0):
+    print(f"T = {T}: gap Paris-Lyon {(z[0] - z[1]) / T:.2f}, P(Paris) {softmax(z, T)[0]:.3f}")
+print("adding 100 to every logit changes P(Paris) by", abs(softmax([v + 100 for v in z])[0] - softmax(z)[0]))
+peak, T_peak = max((softmax(z, T)[1], T) for T in [0.05 * 1.1 ** k for k in range(120)])
+print(f"P(Lyon) peaks at {peak:.3f} near T = {T_peak:.1f}, then falls toward 1/6 = {1 / 6:.3f}")
+print("two tied top logits at T = 0.01:", [round(p, 3) for p in softmax([5.0, 5.0, 1.0], 0.01)])
+```
+
+The gap to Lyon doubles at 0.5 and halves at 2, and the top share follows. The shift by 100 changes nothing. Lyon's
+share climbs to 0.196, above the uniform one sixth, before it falls back, and the tie stays at one half each. The
+cybersecurity textbook's subsection on
+[why dividing by the temperature sharpens or flattens](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#why-dividing-by-the-temperature-sharpens-or-flattens)
+adds the entropy check and what this means for confidence scores in security tools.
+
+#### Check your understanding: temperature and gaps
+
+Try this question before you open the answer. Two candidate tokens have logits 4 and 1. You set the temperature to
+0.5. What happens to the gap between them, and to the top token's share?
+
+- **A.** The gap halves to 1.5, and the top token's share falls
+- **B.** The gap doubles to 6, and the top token's share rises
+- **C.** The gap stays 3, and only the sampling speed changes
+- **D.** The gap doubles to 6, and the second token may become the top token
+
+```{admonition} Answer
+:class: dropdown
+**B.** Dividing both logits by 0.5 doubles every gap, from 3 to 6, so the softmax gives the top token a larger share.
+Halving the gap (A) is what a temperature of 2 does. Temperature changes the distribution, not the speed (C), and
+dividing by a positive number never changes the order of the tokens (D).
+```
+
 ### Top-k, top-p, and min-p
 
 Truncation filters remove the unlikely tail before sampling, so that a higher
@@ -379,7 +443,7 @@ covers that attack and how to control these settings in production.
 
 A support assistant built on Bedrock speaks for the company that runs it, so the
 limits it must respect have to hold every time. Inference parameters cannot
-promise that on their own. {ref}`Figure 1.12 <fig-bk-chatbot-reliability>` shows the four
+promise that on their own. {ref}`Figure 1.13 <fig-bk-chatbot-reliability>` shows the four
 ideas this section covers.
 
 ```{figure} ../_static/figures/bk_chatbot_reliability.*
@@ -389,7 +453,7 @@ ideas this section covers.
 :align: center
 :class: anim-fig
 
-Figure 1.12: A chatbot's word is the company's word: enforce the limits outside the model, and expect variation
+Figure 1.13: A chatbot's word is the company's word: enforce the limits outside the model, and expect variation
 ```
 
 - **The company answers for the chatbot.** In *Moffatt v. Air Canada* (2024),
@@ -498,7 +562,7 @@ guarantees it stops?
 People reach for four words when an application does not behave the same way
 twice: *random*, *stochastic*, *aleatoric*, and *intermittent*. In everyday
 speech they blur together, but each one answers a different question and points
-to a different fix. {ref}`Figure 1.13 <fig-bk-uncertainty-terms>` sets the four side by side, and {ref}`Table 1.10 <tbl-1-uncertainty-terms>`
+to a different fix. {ref}`Figure 1.14 <fig-bk-uncertainty-terms>` sets the four side by side, and {ref}`Table 1.10 <tbl-1-uncertainty-terms>`
 states the question each word answers.
 
 Step 1 is random: an outcome not known in advance, drawn from any distribution, of which the uniform roll of
@@ -516,7 +580,7 @@ errors that call for retries with backoff and jitter.
 :align: center
 :class: anim-fig
 
-Figure 1.13: Four words for unpredictability in a Bedrock application
+Figure 1.14: Four words for unpredictability in a Bedrock application
 ```
 
 ```{list-table} Table 1.10: Four words for unpredictability, and the question each answers
@@ -775,7 +839,7 @@ an agent's tool call that sends a payment is not, and Module 3's
 
 Retries handle a 429 that comes and goes. When throttling comes back at every peak, the fix is in what you send. HTTP defines 429 Too Many Requests for a client that has sent too many requests in a given amount of time, with an optional `Retry-After` header that says how long to wait {cite}`rfc6585`. On Bedrock a 429 means the request was not admitted, and the error type says why. A `ThrottlingException` means an account quota or a service rate limit, and `ModelNotReadyException` also uses 429. A 503 means the Region is short of capacity, not that you exceeded a quota, and some model APIs return 529 `overloaded_error` for a transient overload {cite}`aws2026bedrockscaling`.
 
-{ref}`Figure 1.14 <fig-bk-bedrock-429>` follows one request. Step 1 is a Converse request with 3,000 input
+{ref}`Figure 1.15 <fig-bk-bedrock-429>` follows one request. Step 1 is a Converse request with 3,000 input
 tokens, 1,000 tokens written to the prompt cache, and max_tokens set to 32,000. Step 2 is admission: Bedrock reserves
 the input plus the cache write plus max_tokens against the model's tokens-per-minute quota in the Region, 36,000 tokens
 here, against 5,250 if max_tokens were 1,250. Step 3 is the outcome: if the reservation fits, the model runs, the
@@ -794,7 +858,7 @@ honoring Retry-After, and moving offline work to batch inference or the Flex tie
 :align: center
 :class: anim-fig
 
-Figure 1.14: What a 429 from Amazon Bedrock counts: tokens reserved at admission, not tokens used
+Figure 1.15: What a 429 from Amazon Bedrock counts: tokens reserved at admission, not tokens used
 ```
 
 On the `bedrock-runtime` endpoint, each model has quotas per Region on tokens per minute (TPM) and tokens per day, and some models also have a requests-per-minute quota. Tokens count at two moments {cite}`aws2026tokenburndown`:
@@ -875,7 +939,7 @@ Try this question before you open the answer. A team's Converse calls send about
 
 Two other status codes deserve the same care as a 429. Bedrock reports errors with the usual HTTP meanings: `AccessDeniedException` is 403, `ValidationException` is 400, `ResourceNotFoundException` is 404, and `ThrottlingException` is 429 {cite}`aws2026bedrockerrors`. The surprises sit at both ends of that list.
 
-{ref}`Figure 1.15 <fig-bk-bedrock-200-403>` covers both ends. Step 1 is the call, Converse with a guardrail and
+{ref}`Figure 1.16 <fig-bk-bedrock-200-403>` covers both ends. Step 1 is the call, Converse with a guardrail and
 maxTokens set. Step 2 is an HTTP 200, whose stopReason must be read before the output is used: end_turn is a finished
 answer, tool_use asks the application to run a tool and call again, max_tokens means the answer was cut off, and
 guardrail_intervened means the guardrail blocked or masked the content. Step 3 is an HTTP 403 AccessDeniedException,
@@ -891,7 +955,7 @@ access is governed with IAM and service control policies.
 :align: center
 :class: anim-fig
 
-Figure 1.15: A 200 from Bedrock is not always an answer, and a 403 is always about policy
+Figure 1.16: A 200 from Bedrock is not always an answer, and a 403 is always about policy
 ```
 
 **An HTTP 200 only means Bedrock produced a response.** What the response is, you learn from its `stopReason`. Besides `end_turn` for a finished answer and `tool_use` for a tool request, the values include `max_tokens` for an answer that was cut off, `content_filtered`, `model_context_window_exceeded`, and `guardrail_intervened` {cite}`aws2026conversestop`. When a guardrail blocks a request, the call still succeeds: `stopReason` is `guardrail_intervened`, the output holds the blocked message you configured, and the usage shows zero tokens. A sensitive-information filter set to `ANONYMIZE` reports the same `guardrail_intervened` while returning a usable answer with each detected value replaced by a placeholder such as `{EMAIL}`, so `stopReason` alone cannot tell masking from blocking; only the guardrail trace can, and that trace carries the unmasked values, so treat it as sensitive and keep it out of ordinary logs {cite}`aws2026guardrailsconverse`. The same page warns that a guardrail passed in `guardrailConfig` does not evaluate tool results, tool definitions, or the arguments of tool calls, which matters for the agents in Module 3. An application that shows `output` without checking `stopReason` will present truncated answers as complete and refusals as answers, and its success rate will look perfect while users see refusals.
@@ -1095,7 +1159,7 @@ compiled grammars are cached for 24 hours. Set `maxTokens` high enough for the w
 off at the token limit returns incomplete JSON even with structured outputs on
 ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html)).
 
-{ref}`Figure 1.16 <fig-bk-tail-piggy>` follows one morning through the pipeline in six steps. Step 1 is the door
+{ref}`Figure 1.17 <fig-bk-tail-piggy>` follows one morning through the pipeline in six steps. Step 1 is the door
 data: a badge log, a people counter, and a free-text note for each cycle. Step 2 is code counting: only the cycles
 with more people than badges, 08:03 and 08:10, go on, and 08:20 stops. Step 3 is the Converse request with
 `outputConfig.textFormat` and the schema, whose label is tailgating, piggybacking, authorized, or unclear. Step 4 is
@@ -1111,7 +1175,7 @@ video review when the label is unclear, and the raw note kept with the answer.
 :align: center
 :class: anim-fig
 
-Figure 1.16: Code counts, the model reads the note, a person decides: labeling a door incident with Bedrock
+Figure 1.17: Code counts, the model reads the note, a person decides: labeling a door incident with Bedrock
 ```
 
 The snippet runs the code steps without AWS credentials. It flags the cycles with more people than badges, checks
@@ -1244,6 +1308,8 @@ The points below are the core habits of good prompting.
 - **Temperature** divides the logits before the softmax: low values sharpen the
   distribution toward the top token, high values flatten it, and the ranking of
   tokens never changes. Top-k, top-p, and min-p trim the unlikely tail.
+- Dividing by **T** multiplies every gap between logits by 1/T, and the softmax sees only the gaps, so
+  T below 1 gives the top token a larger share; a probability read at low T reflects the setting.
 - Ranges and defaults differ by model, and the newest reasoning models fix them.
   Tune temperature on your own evaluation set, and do not count on temperature
   zero for repeatability or for preventing hallucination.
