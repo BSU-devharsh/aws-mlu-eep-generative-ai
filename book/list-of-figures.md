@@ -55,6 +55,9 @@ The Module 1 figures show how models are reached, prompted, and built, along wit
   - How a request travels through Amazon Bedrock to models from several
     providers.
 * - {doc}`module-1/02-foundation-models-and-llms`
+  - The memory hierarchy on a GPU: how model weights climb from storage to the
+    tensor cores, and why memory bandwidth caps decode speed.
+* - {doc}`module-1/02-foundation-models-and-llms`
   - Verifying a model, importing or quantizing it, evaluating it, and signing it
     before deployment.
 * - {doc}`module-1/02-foundation-models-and-llms`

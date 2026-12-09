@@ -142,6 +142,123 @@ Training and running neural networks is mostly multiplying large matrices, so th
 
 Memory is usually the limit before arithmetic is. Each parameter stored in 16-bit precision takes 2 bytes, so the weights of a 70-billion-parameter model alone take about 140 GB, well beyond the 80 GB of an NVIDIA H100, so the model must be split across GPUs or compressed; serving also needs room for the **KV cache**, which grows with the context length and the number of users served at once. Two techniques stretch memory. **Quantization** stores weights in 8 or 4 bits instead of 16, trading a little accuracy for a smaller footprint. A **mixture-of-experts** (MoE) model splits its layers into many expert networks and routes each token to only a few of them. Its **active parameters**, the ones used for a given token, set the compute cost, but memory must still hold every expert. DeepSeek-V3, for example, has 671 billion parameters, of which 37 billion are active for each token ([DeepSeek-V3 technical report](https://arxiv.org/abs/2412.19437)).
 
+### From storage to registers: the memory hierarchy behind inference
+
+The memory a model runs from is not one place but a chain of levels. On a CPU the chain runs from secondary storage
+through main memory and three levels of cache to the registers, and each step toward the processor is faster and
+smaller. The companion textbook measures that chain on a real machine and shows what leaks at each level
+([The Memory Hierarchy](https://book.com.puter.tips/chapters/01_intro/chapter01.html#the-memory-hierarchy-where-data-lives-and-what-each-level-leaks)).
+A GPU serving a model has the same shape, and {ref}`Figure 1.2 <fig-bk-memory-hierarchy>` follows a model's
+weights up it.
+
+```{figure} ../_static/figures/bk_memory_hierarchy.*
+:name: fig-bk-memory-hierarchy
+:alt: Six levels on a GPU server, climbed in numbered steps by a model's weights. Step 1, storage, the model files in Amazon S3, read when Custom Model Import restores a model that was removed for inactivity. Step 2, host memory on the server. Step 3, GPU high-bandwidth memory, 80 GB at 3.35 TB/s on an H100 SXM, linked to the host by PCIe Gen5 at 128 GB/s; every generated token reads every weight from here. Step 4, the GPU's L2 cache, 50 MB on an H100. Step 5, on-chip SRAM, the shared memory and L1 of each streaming multiprocessor, about 20 MB in total at about 19 TB/s against 1.5 TB/s for HBM on an A100, where FlashAttention keeps attention tiles. Step 6, registers feeding the tensor cores. A side panel gives the rule that at batch size 1, tokens per second cannot exceed HBM bandwidth divided by the bytes of weights, about 209 for an 8-billion-parameter model in BF16 on an H100. A second panel notes LeftoverLocals, CVE-2023-4969, in which on-chip GPU memory left behind by one process let another rebuild an LLM's responses on AMD, Apple, and Qualcomm GPUs.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 1.2: The same hierarchy on a GPU: how model weights climb from storage to the tensor cores
+```
+
+Step 1 is storage: the model files, such as the safetensors files that Custom Model Import reads from Amazon S3.
+Step 2 is the server's host memory. Step 3 is the GPU's **high-bandwidth memory (HBM)**: an NVIDIA H100 SXM has
+80 GB of it at 3.35 TB/s, linked to the host by PCIe Gen5 at 128 GB/s
+([NVIDIA](https://www.nvidia.com/en-us/data-center/h100/)). Step 4 is the GPU's L2 cache, 50 MB on an H100
+([NVIDIA](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/)), and step 5 is the on-chip SRAM
+of each streaming multiprocessor. The FlashAttention paper puts an A100's SRAM at about 20 MB in total and about
+19 TB/s, against 40 GB of HBM at 1.5 TB/s {cite}`dao2022flashattention`. Step 6 is the registers that feed the
+tensor cores. Loading a model climbs steps 1 to 3 once; generating text then streams the weights from HBM through
+steps 4 to 6 for every token.
+
+**Why generating text is limited by memory, not arithmetic.** On modern GPUs arithmetic has outpaced memory, and
+most operations in transformers are limited by memory accesses {cite}`dao2022flashattention`. Text generation shows
+why. Reading the prompt, the **prefill**, handles all the prompt's tokens together, so each weight read from HBM is
+used for many tokens. Writing the answer, the **decode**, produces one token at a time, and at batch size 1 each
+token needs every weight read from HBM again. HBM bandwidth divided by the bytes of weights is therefore a ceiling
+on tokens per second, however fast the arithmetic is. The code below works out that ceiling for two model sizes
+and three precisions.
+
+```python
+HBM_BYTES_PER_S = 3.35e12   # NVIDIA H100 SXM: 3.35 TB/s of HBM bandwidth
+HBM_BYTES = 80e9            # and 80 GB of HBM
+
+def decode_ceiling(params, bytes_per_weight):
+    """Upper bound on tokens per second at batch size 1. Every weight is read from HBM once per token.
+    A model too big for one GPU is split evenly, and each GPU reads its share in parallel."""
+    weights = params * bytes_per_weight
+    gpus = 1
+    while weights / gpus > HBM_BYTES:
+        gpus += 1
+    return weights, gpus, HBM_BYTES_PER_S / (weights / gpus)
+
+print(f"{'model':<7}{'format':<8}{'weights':>9}{'GPUs':>6}{'tokens/s ceiling':>18}")
+for name, params in (("8B", 8e9), ("70B", 70e9)):
+    for fmt, b in (("BF16", 2), ("INT8", 1), ("INT4", 0.5)):
+        weights, gpus, tps = decode_ceiling(params, b)
+        print(f"{name:<7}{fmt:<8}{weights / 1e9:>7.0f} GB{gpus:>6}{tps:>18,.0f}")
+
+_, _, one = decode_ceiling(8e9, 2)
+print(f"\nBatching: 16 requests share each read of the 8B BF16 weights, so the ceiling on total")
+print(f"throughput rises from {one:,.0f} to {16 * one:,.0f} tokens per second, until reading the KV cache or")
+print("doing the arithmetic becomes the limit instead.")
+```
+
+```text
+model  format    weights  GPUs  tokens/s ceiling
+8B     BF16         16 GB     1               209
+8B     INT8          8 GB     1               419
+8B     INT4          4 GB     1               838
+70B    BF16        140 GB     2                48
+70B    INT8         70 GB     1                48
+70B    INT4         35 GB     1                96
+
+Batching: 16 requests share each read of the 8B BF16 weights, so the ceiling on total
+throughput rises from 209 to 3,350 tokens per second, until reading the KV cache or
+doing the arithmetic becomes the limit instead.
+```
+
+The 8B model in BF16, 16 GB of weights, cannot generate more than about 209 tokens per second on one H100 at batch
+size 1. INT8 doubles that ceiling and INT4 doubles it again, which is a large part of why quantized models run
+faster and not only smaller. The 70B model in BF16 needs two GPUs just to hold its 140 GB of weights, and because
+the two read their halves in parallel, it reaches the same 48-token ceiling as INT8 on one GPU. The ceilings
+ignore the KV cache, which is also read for every token and grows with the context; 70 GB of INT8 weights leave
+only 10 GB of HBM for it. Batching is how a provider raises throughput: 16 requests share each read of the weights,
+which lifts the total ceiling to 3,350 tokens per second, while each user still receives one token at a time.
+
+**Where you meet the hierarchy on Bedrock.** Three behaviors you can observe follow from it.
+
+- **Model choice.** A smaller model has fewer bytes of weights to stream from HBM for each token, which is one
+  reason small models answer faster and cost less per token.
+- **Prompt caching.** Bedrock can keep the processed state of a repeated prompt prefix, so a later request skips
+  that part of the prefill; the cache has a five-minute time to live by default, which resets with each hit
+  ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html)).
+  {doc}`Conversational applications <../module-3/02-conversational-applications>` covers how to use it.
+- **Cold starts.** Custom Model Import removes imported models that are not active. Invoking one that was removed
+  returns a ModelNotReadyException while Bedrock restores it, and the time that takes depends on the size of the
+  model ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/invoke-imported-model.html)). In the figure's
+  terms, the weights climb from step 1 again.
+
+```{admonition} Security view
+:class: note
+The memory nearest the arithmetic can leak too. In LeftoverLocals (CVE-2023-4969), Trail of Bits found that GPU local memory, an on-chip region that works like a cache, was not cleared between programs on AMD, Apple, and Qualcomm GPUs, so one process could read what another had left behind and rebuild an LLM's responses; the CERT Coordination Center did not observe the issue on NVIDIA devices {cite}`sorensen2024leftoverlocals` ([CERT/CC VU#446598](https://kb.cert.org/vuls/id/446598)). The companion textbook covers the CPU side of the same problem: cache side channels, cold boot attacks, and Rowhammer ([The Memory Hierarchy](https://book.com.puter.tips/chapters/01_intro/chapter01.html#the-memory-hierarchy-where-data-lives-and-what-each-level-leaks)).
+```
+
+### Check your understanding: what limits decode speed
+
+Try this question before you open the answer. A team serves an 8-billion-parameter model in BF16 on one GPU with
+3.35 TB/s of HBM bandwidth, at batch size 1. Which change raises the ceiling on tokens per second the most?
+
+- **A.** A GPU with twice the arithmetic throughput and the same HBM bandwidth
+- **B.** Quantizing the weights to INT4
+- **C.** A larger L2 cache that still cannot hold the weights
+- **D.** Moving the model files in Amazon S3 to a faster storage class
+
+```{admonition} Answer
+:class: dropdown
+**B.** At batch size 1 every token reads every weight from HBM, so the ceiling is bandwidth divided by the bytes of weights. INT4 cuts the weights from 16 GB to 4 GB and lifts the ceiling from about 209 to about 838 tokens per second. More arithmetic (A) does not help when memory is the limit, an L2 cache that cannot hold the weights (C) still has to refill from HBM for every token, and storage (D) matters only for loading the model, not for each token.
+```
+
 ## Quantization
 
 A **quantized model** stores its numerical parameters, its weights and sometimes its activations, at lower precision than it was trained in: 8-bit or 4-bit integers, or 8-bit floating-point numbers, instead of 32-bit or 16-bit floating-point numbers. Each group of weights keeps a **scale factor**, and every weight is divided by the scale, rounded to the nearest integer the format allows, and stored as that integer. At inference time the integers are multiplied back by the scale. The model loses a little numerical precision and gains a smaller memory footprint, faster inference, and lower energy use, which is what lets large models run on a laptop, a phone, or fewer GPUs.
@@ -232,7 +349,7 @@ print(job["jobArn"])
 
 Give the import role read access only to the verified bucket, so that nobody can import a model that skipped the checks.
 
-{ref}`Figure 1.2 <fig-bk-quantized-pipeline>` puts the steps in order. Step 1 verifies the lab's signed
+{ref}`Figure 1.3 <fig-bk-quantized-pipeline>` puts the steps in order. Step 1 verifies the lab's signed
 original with `model_signing verify`. Step 2 stores it in a versioned S3 bucket, with hashes recorded and only the
 build role able to write. Step 3 imports the full-precision model to Bedrock through Custom Model Import. Step 4 is
 the alternative on your own hardware: quantize it with a pinned tool and settings, and keep a provenance record.
@@ -247,14 +364,14 @@ files that someone else made.
 :align: center
 :class: anim-fig
 
-Figure 1.2: Trusting a quantized model: rebuild it from the verified original
+Figure 1.3: Trusting a quantized model: rebuild it from the verified original
 ```
 
 ### Why model files can run code: pickle and safetensors
 
 Custom Model Import's insistence on safetensors is a security property, not only a convenience. Many open models are still published as PyTorch `.bin` or `.pt` files, which are Python **pickle** streams, and a pickle can name any Python function to call while it loads. Loading an untrusted pickle therefore means running untrusted code in your build environment, with whatever credentials that environment holds. **Safetensors** stores only tensors and a small header of metadata, so loading a file cannot run code ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization-import-model.html)).
 
-{ref}`Figure 1.3 <fig-bk-pickle-scan>` follows one file. Step 1 is a pickle-based model.bin downloaded from a
+{ref}`Figure 1.4 <fig-bk-pickle-scan>` follows one file. Step 1 is a pickle-based model.bin downloaded from a
 public hub. Step 2 is what a scanner reads, the file's opcodes, without running them: `PROTO`, a `GLOBAL` that imports
 posix.system, a string argument, `TUPLE1`, a `REDUCE` that would call the function, and `STOP`. Step 3 compares two
 policies: a denylist that blocks os.system passes the file, because the file names posix.system, while an allowlist
@@ -271,7 +388,7 @@ job.
 :align: center
 :class: anim-fig
 
-Figure 1.3: Why Bedrock Custom Model Import takes safetensors, not pickle files
+Figure 1.4: Why Bedrock Custom Model Import takes safetensors, not pickle files
 ```
 
 Model hubs scan pickle files for dangerous imports, but scanners have repeatedly been evaded. In 2025 alone, attackers hid payloads in deliberately broken or 7z-compressed files ([ReversingLabs](https://www.reversinglabs.com/blog/rl-identifies-malware-ml-model-hosted-on-hugging-face)), and researchers bypassed the widely used PickleScan with renamed extensions, corrupted ZIP checksums, and imports of submodules of blocked packages ([JFrog](https://jfrog.com/blog/unveiling-3-zero-day-vulnerabilities-in-picklescan/)). PyTorch 2.6 made `torch.load` default to `weights_only=True`, which refuses arbitrary imports ([PyTorch](https://pytorch.org/blog/pytorch2-6/)), and even that mode had a code-execution flaw in earlier versions ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2025-32434)). So if a model you want exists only as a pickle, convert it to safetensors once, inside an isolated build with no network access and no credentials, using a current PyTorch with `weights_only=True`; record the hashes of the result; and import only the converted files. The companion textbook shows how scanners read pickle opcodes and why an allowlist catches what a denylist misses ([Pickle Scanning](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#pickle-scanning-how-scanners-work-and-how-they-are-evaded)).
@@ -370,7 +487,7 @@ def admit(envelope, folder, approved_original, builder="https://example.com/buil
 
 Here `approved_original` is the list of digests you recorded in step 2. KMS reports a bad signature by raising `KMSInvalidSignatureException`, not by returning false, so the gate catches that exception. The gate does not rebuild anything: verification compares the signed record with what you expect.
 
-{ref}`Figure 1.4 <fig-bk-model-provenance>` follows the files from build to use. Step 1 is the verified
+{ref}`Figure 1.5 <fig-bk-model-provenance>` follows the files from build to use. Step 1 is the verified
 original in a versioned S3 bucket. Step 2 is an isolated build job with a pinned tool and recipe. Step 3 is its
 output, the quantized files with a SHA-256 digest for each. Step 4 is the evidence, an in-toto Statement whose SLSA
 provenance predicate lists the files and their digests, the original's digests, the tool version and recipe, and the
@@ -387,7 +504,7 @@ unapproved original.
 :align: center
 :class: anim-fig
 
-Figure 1.4: Model provenance: record how the files were built, sign it outside the build, check it before use
+Figure 1.5: Model provenance: record how the files were built, sign it outside the build, check it before use
 ```
 
 Provenance records what the build saw, so it is only as trustworthy as the build platform. In May 2026, attackers poisoned a GitHub Actions cache and read a release workflow's OpenID Connect (OIDC) token from runner memory, then published 84 malicious npm package versions whose provenance was cryptographically valid and named the correct repository {cite}`mcnamara2026shaihulud`. Keep build jobs isolated from one another, do not share caches between untrusted jobs and release jobs, and alert when a release is published from a failed run.
@@ -428,7 +545,7 @@ Chat models add a stage between pretraining and your own adaptation. Their provi
 
 Light fine-tuning usually means **parameter-efficient fine-tuning (PEFT)**, a broad family of techniques, which includes LoRA and QLoRA, that adapts a large pretrained model to new tasks by updating only a tiny fraction of its parameters while the vast majority of the base model stays frozen. Hugging Face's peft library popularized the name and implements dozens of these methods ([PEFT documentation](https://huggingface.co/docs/peft/index)). Low-Rank Adaptation (LoRA) freezes each chosen weight matrix and trains two thin matrices beside it, whose product can later be added into the original {cite}`hu2022lora`. QLoRA quantizes the frozen base model to 4 bits and trains LoRA adapters on top, so large models can be fine-tuned on modest hardware {cite}`dettmers2023qlora`. In one line, QLoRA is LoRA fine-tuning applied to a quantized base model to cut memory use.
 
-{ref}`Figure 1.5 <fig-bk-peft-qlora>` has four panels. Step 1 places each PEFT method in a transformer block:
+{ref}`Figure 1.6 <fig-bk-peft-qlora>` has four panels. Step 1 places each PEFT method in a transformer block:
 prompt tuning learns vectors before the input, prefix tuning learns keys and values in every layer, LoRA and QLoRA add
 low-rank matrices beside the weights, adapters add small bottleneck layers after sublayers, and IA3 learns vectors
 that rescale activations, while the base weights stay frozen. Step 2 is QLoRA: the frozen weight `W0` is stored in
@@ -447,7 +564,7 @@ parameters at 16 bits.
 :align: center
 :class: anim-fig
 
-Figure 1.5: PEFT and QLoRA for Bedrock: train a few weights, then bring the model to Bedrock
+Figure 1.6: PEFT and QLoRA for Bedrock: train a few weights, then bring the model to Bedrock
 ```
 
 The family has older members. Adapters insert small bottleneck layers inside each layer and trained 3.6 percent of the parameters per task while staying within 0.4 percent of full fine-tuning on a language-understanding benchmark {cite}`houlsby2019parameter`. Prefix tuning trains continuous vectors that every layer attends to as virtual tokens, about 0.1 percent of the parameters {cite}`li2021prefix`. Prompt tuning trains only a soft prompt placed before the input, and it matches tuning the whole model once models pass billions of parameters {cite}`lester2021power`. IA3 trains three vectors that rescale keys, values, and feed-forward activations, a tiny number of new parameters {cite}`liu2022fewshot`.
@@ -655,7 +772,7 @@ like Amazon Nova (decoder-style, generation) maps onto the flavors above.
 
 The transformer is one of several neural network families, and the others still matter. They power embedding and image models, one of them sits inside every transformer block, and new ones compete to make long context cheaper. Knowing them helps you read a model card, size a deployment, and judge a claim that a new model runs faster.
 
-{ref}`Figure 1.6 <fig-bk-arch-map>` has four panels. Step 1 nests the terms, machine learning around deep
+{ref}`Figure 1.7 <fig-bk-arch-map>` has four panels. Step 1 nests the terms, machine learning around deep
 learning around transformers around LLMs, and contrasts a typical machine learning model, which learns one task from
 labeled data with features chosen by people, with an LLM, which predicts the next token after learning from huge
 amounts of unlabeled text. Step 2 lists nine architecture families, each with how it works and one security link,
@@ -672,7 +789,7 @@ billion active: memory follows the total, and the cost of each token follows the
 :align: center
 :class: anim-fig
 
-Figure 1.6: From machine learning to LLMs: architecture families and what they cost to run
+Figure 1.7: From machine learning to LLMs: architecture families and what they cost to run
 ```
 
 {ref}`Table 1.6 <tbl-1-nn-families>` lists the families, how each processes its input, where you meet it, and the papers that defined it.
@@ -732,7 +849,7 @@ Two costs explain why the families keep changing. Attention compares every token
 
 The vanishing gradient is easy to measure. Training a recurrent network multiplies the error signal by one Jacobian matrix for each time step it travels back, so its size behaves like a power of the distance: it shrinks toward zero when the factors are below one and grows without bound when they are above one, the exploding gradient. The LSTM gives the signal a path that adds instead of multiplies. Its cell state is updated as the forget gate times the old state plus new input, so the gradient along it is a product of forget-gate values, and in the original design of [Hochreiter and Schmidhuber](https://doi.org/10.1162/neco.1997.9.8.1735) there was no forget gate at all; [Gers, Schmidhuber, and Cummins](https://doi.org/10.1162/089976600300015015) added it in 2000 so that a cell could reset itself. Exploding gradients have a separate fix, [gradient norm clipping](https://proceedings.mlr.press/v28/pascanu13.html), which rescales a gradient whose norm passes a threshold and keeps its direction. The transformers behind Bedrock's text models sidestep the chain entirely, because attention links every token to every earlier one in a single step and lets a whole sequence train in parallel, at the price of work that grows with the square of the context.
 
-{ref}`Figure 1.7 <fig-bk-vanishing-gradients>` gathers the argument in four panels. Step 1 unrolls a plain
+{ref}`Figure 1.8 <fig-bk-vanishing-gradients>` gathers the argument in four panels. Step 1 unrolls a plain
 recurrent network over time: the error signal flows back through one Jacobian per step, so factors below 1 make the
 gradient vanish and factors above 1 make it explode, as Hochreiter described in 1991 and Bengio and colleagues in
 1994. Step 2 is the LSTM's fix, a cell state updated by addition, so the gradient along it is a product of forget-gate
@@ -750,7 +867,7 @@ any two tokens at a cost that grows with the square of the context.
 :align: center
 :class: anim-fig
 
-Figure 1.7: Why plain recurrent networks forget, and what LSTMs, clipping, and attention change
+Figure 1.8: Why plain recurrent networks forget, and what LSTMs, clipping, and attention change
 ```
 
 The snippet measures the gradient that reaches step 0 from steps 10, 50, and 100 for a tanh recurrent network, for linear recurrences just below and above a spectral radius of one, and along an LSTM cell, then clips an exploded gradient.
@@ -979,6 +1096,9 @@ The points below summarize how foundation models are built, run, and trusted.
   token, processes input in parallel, and learns through self-supervision.
 - **Encoder-only** models excel at understanding, **decoder-only** at generation,
   and **encoder-decoder** at sequence-to-sequence tasks.
+- Generating text is limited mostly by memory bandwidth: at batch size 1 every token reads every weight
+  from GPU memory, so fewer bytes of weights (smaller or quantized models) and shared work (batching, prompt
+  caching) are what make inference faster.
 - Beyond the transformer, neural networks come in families: MLPs, autoencoders,
   recurrent, convolutional, graph, generative, and **state space models**, whose
   cost grows linearly with the context while attention's grows with its square.
