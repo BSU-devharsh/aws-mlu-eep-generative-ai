@@ -324,6 +324,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Pinning Bedrock prompt versions: a recorded hash of the default variant, a check on load that fails closed,
     and an EventBridge alert on every prompt change.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Prompts as code: one reviewed path from a prompt file to a published Bedrock prompt version, and no other
+    way to write.
+* - {doc}`module-2/04-improving-security-and-safety`
   - OAuth 2.0 and OpenID Connect around a Bedrock agent: PKCE, ID token checks, RFC 9700, and AgentCore inbound
     JWT authorization, session binding, and on-behalf-of exchange.
 * - {doc}`module-2/04-improving-security-and-safety`
