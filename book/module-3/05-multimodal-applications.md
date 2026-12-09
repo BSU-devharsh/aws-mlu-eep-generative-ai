@@ -85,7 +85,7 @@ accept an image or video as part of the request, retrieve across modalities
 act, for instance, a customer-service agent that looks at a photo of a broken
 device, retrieves the right manual page, and walks the user through a fix.
 
-{ref}`Figure 3.21 <fig-bk-multimodal-agent>` follows that customer-service example from the photo to the answer.
+{ref}`Figure 3.22 <fig-bk-multimodal-agent>` follows that customer-service example from the photo to the answer.
 
 Step 1, the user sends a photo and a question. Step 2, the agent reasons with ReAct: reason, act, observe,
 and repeat. Step 3, it calls an image tool, a multimodal model that describes the damage in the photo. Step 4, it calls
@@ -100,7 +100,7 @@ and orchestration from Bedrock Agents.
 :align: center
 :class: anim-fig
 
-Figure 3.21: A multimodal agent that looks at a photo, retrieves the manual, and walks the user through a fix
+Figure 3.22: A multimodal agent that looks at a photo, retrieves the manual, and walks the user through a fix
 ```
 
 ```{admonition} AWS in practice

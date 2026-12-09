@@ -1374,6 +1374,91 @@ Try this question before you open the answer. IAM Access Analyzer reports two fi
 **D.** The agent's role sits on a path to the training data, so the change goes through review even though it has a single finding, which rules out C. The stale role is dormant, unowned, and reaches nothing sensitive, which makes it low-risk hygiene that can be disabled reversibly at once. A skips the guardrails that keep an automated fix from breaking a job that runs rarely, and B confuses posture management with threat detection, which works on attacks already under way.
 ```
 
+### Keeping secrets out of an agent's reach on AWS
+
+The posture checklist above says to keep tokens in the AgentCore token vault and out of prompts, code, and memory.
+{ref}`Figure 3.21 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
+checklist about tokens can miss: credentials that outlive the person, and copies under other keys.
+
+```{figure} ../_static/figures/bk_secrets_reach.*
+:name: fig-bk-secrets-reach
+:alt: Four numbered panels. Step 1, a credential broker between the model and the service, so the model sees only a tool name and the broker attaches the key on the outbound call, bound to one host, and in the demo a key placed in the system prompt leaked to an injected instruction while the brokered key was not in the context and the call to the attacker's host was refused. Step 2, runtime injection instead of build-time secrets, since an image that added a secret and deleted it in a later layer still serves it in that layer, GitGuardian found 23.8 million new secrets in public GitHub commits in 2024, 70 percent of secrets leaked in 2022 still valid, and more than 100,000 valid secrets in 15 million public Docker Hub images, so a service should fetch its secrets from a vault at start, authenticated by its workload identity, with least privilege, rotation, and audit. Step 3, deprovisioning every credential type, where seven days after a leaver's last day, disabling the SSO account left 4 credentials usable, asking the leaver left 3, waiting for the annual review left 4, and automated deprovisioning of every type left 0, because app sessions, OAuth grants held by third-party apps, personal access tokens, and API keys outlive the SSO account. Step 4, cryptographic erase across every copy, where destroying the primary key K1 left the cross-Region replica under K2 and the backup vault copy under K3 readable, as AWS Backup encrypts backups with the vault's own key, and only destroying all three erased everything, beside the three data states, at rest with disk encryption, in transit with TLS, and in use with confidential computing.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.21: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
+```
+
+- **Broker the credential.** When the tool layer attaches the token on the outbound call, the model sees only a tool
+  name, and no prompt injection or prompt leak can reveal a secret that was never in its context.
+- **Inject at run time.** A Lambda function or container that fetches its secret when it starts, authorized by its
+  own IAM role, ships with no secret in its image or package. Build-time secrets leak at scale: GitGuardian found 23.8
+  million new secrets in public GitHub commits in 2024 and more than 100,000 valid secrets in public Docker Hub images
+  ([State of Secrets Sprawl 2025](https://www.gitguardian.com/state-of-secrets-sprawl-report-2025)).
+- **Revoke every credential type.** Disabling a user stops new sign-ins, but Microsoft's guidance for Entra ID adds
+  revoking refresh tokens, notes that issued access tokens usually last about an hour, and says that applications
+  with their own session tokens must revoke them
+  ([Revoke user access](https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access)). Tokens that an
+  agent's vault holds on a leaver's behalf are credentials too, so revoke them at the provider and remove them rather
+  than assume the corporate account change reached them.
+- **Erase every copy.** S3 replication can encrypt replicas with a different KMS key in the destination Region
+  ([replicating encrypted objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-walkthrough-4.html)),
+  AWS Backup encrypts backups of fully managed resources with the vault's own key
+  ([backup encryption](https://docs.aws.amazon.com/aws-backup/latest/devguide/encryption.html)), and AWS KMS does not
+  delete a multi-Region primary key until all its replica keys are deleted
+  ([deleting keys](https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html)). A cryptographic erase
+  must cover all of them.
+
+The code below builds an erase plan from responses shaped like the S3, AWS Backup, and AWS KMS APIs, with the
+deletion call shown as a comment, then lists a leaver's revocations by credential type.
+
+```python
+# Build a cryptographic erase plan that covers every copy, from responses shaped like the AWS APIs (toy values).
+replication = {"Rules": [{"Destination": {"Bucket": "arn:aws:s3:::kb-docs-replica",               # s3.get_bucket_replication
+               "EncryptionConfiguration": {"ReplicaKmsKeyID": "arn:aws:kms:us-west-2:111122223333:key/k2"}}}]}
+vaults = [{"BackupVaultName": "kb-vault",                                                        # backup.describe_backup_vault
+           "EncryptionKeyArn": "arn:aws:kms:us-east-1:111122223333:key/k3"}]
+source_key = {"KeyMetadata": {"Arn": "arn:aws:kms:us-east-1:111122223333:key/mrk-1",            # kms.describe_key
+              "MultiRegionConfiguration": {"ReplicaKeys": [{"Arn": "arn:aws:kms:eu-west-1:111122223333:key/mrk-1"}]}}}
+
+keys = [source_key["KeyMetadata"]["Arn"]]
+keys += [r["Arn"] for r in source_key["KeyMetadata"].get("MultiRegionConfiguration", {}).get("ReplicaKeys", [])]
+keys += [r["Destination"]["EncryptionConfiguration"]["ReplicaKmsKeyID"] for r in replication["Rules"]]
+keys += [v["EncryptionKeyArn"] for v in vaults]
+for arn in keys:
+    print("schedule deletion:", arn.split(":")[3], arn.split("/")[-1])
+    # kms.schedule_key_deletion(KeyId=arn, PendingWindowInDays=7)  # only after legal holds and owners agree
+print(f"{len(keys)} keys protect copies of this data; destroying only the first would leave {len(keys) - 1} paths readable")
+
+# A leaver checklist by credential type; each line is a separate revocation, run automatically.
+for kind in ["IAM Identity Center user: disable", "IdP refresh tokens: revoke",
+             "OAuth tokens held for the user in the agent's token vault: revoke at the provider and remove",
+             "personal access tokens and API keys the user created: revoke"]:
+    print("leaver:", kind)
+```
+
+Four keys protect copies of the same knowledge base documents: the multi-Region key in two Regions, the replica
+bucket's key, and the backup vault's key. The cybersecurity textbook's section on
+[keeping secrets out of reach](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#keeping-secrets-out-of-reach-brokered-credentials-runtime-injection-complete-revocation-and-every-copy-erased)
+demonstrates the leaked prompt key, the image layer, and the leaver's credentials.
+
+#### Check your understanding: erasing a knowledge base
+
+Try this question before you open the answer. A team must make a knowledge base's source documents unreadable. The
+bucket is encrypted with a customer managed key, replicated to another Region, and backed up with AWS Backup. They
+schedule deletion of the bucket's key. What is still readable when the key is gone?
+
+- **A.** Nothing, since the key protected the bucket
+- **B.** Only the bucket's objects, because the key is still in its waiting period
+- **C.** The replica, if replication used a key in the destination Region, and the backups, which AWS Backup encrypts with the vault's key
+- **D.** Only objects uploaded after the deletion was scheduled
+
+```{admonition} Answer
+:class: dropdown
+**C.** Each copy is protected by its own key, so the erase must also cover the replica's key and the backup vault's key. A assumes one key protects every copy. B is wrong because a key pending deletion cannot be used in any cryptographic operation. D has it backward. The vector store, which holds chunks of the documents under its own encryption, is one more copy to include.
+```
+
 ## In the news
 
 Agents are the most active frontier in AI. **Agentic AI** has expanded into coding
@@ -1449,5 +1534,8 @@ The points below summarize what agents add and how to keep them safe and reliabl
 - **Identity posture** decays: give each agent its own identity and owner, keep
   its tokens in a vault, find unused access with IAM Access Analyzer, and fix
   first what reaches sensitive data.
+- Keep secrets out of an agent's reach: broker credentials, inject them at run time with the function's IAM
+  role, revoke every credential type when someone leaves, and destroy every key that protects any copy, including
+  replica, backup vault, and multi-Region keys, for a cryptographic erase.
 
 Finally, we extend applications across modalities.

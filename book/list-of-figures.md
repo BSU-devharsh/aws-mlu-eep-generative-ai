@@ -457,6 +457,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
 * - {doc}`module-3/04-agents`
   - The identity security posture management loop for a Bedrock account, and
     where ISPM fits beside IGA, ITDR, and AI-SPM.
+* - {doc}`module-3/04-agents`
+  - Keeping secrets out of an agent's reach: brokered credentials, runtime injection, revoking every
+    credential type, and erasing every copy.
 * - {doc}`module-3/05-multimodal-applications`
   - A multimodal agent that looks at a photo, retrieves the manual, and walks
     the user through a fix.
