@@ -180,6 +180,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - A guardrail as one layer: measuring it on your own traffic, defense in depth past the filter, and the
     joins to assess.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Detection under pressure: a threshold set by cost, evasion below it, adversarial training, and why a clean
+    backdoor scan is not proof.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Where the ten Gandalf: Agent Breaker attacks enter an agent, and where to stop
     them.
 * - {doc}`module-2/04-improving-security-and-safety`
