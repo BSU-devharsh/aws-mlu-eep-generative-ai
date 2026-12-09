@@ -247,6 +247,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Before you trust a federated head: data partitions and traffic, collusion and public
     weights, local against global accuracy, and the cost of polynomial ReLU.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Retained prompts and human abuse review: how long, who reviews, whether you can be exempt, and what four
+    providers state.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Crypto-shredding Bedrock data with a customer managed key, and how it fails.
 * - {doc}`module-2/04-improving-security-and-safety`
   - CPU TEEs and GPU confidential computing: where the trusted boundary ends, attestation before a key
