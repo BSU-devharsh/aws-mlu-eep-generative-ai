@@ -248,22 +248,22 @@
 <g class="st s4"><text x="1040.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">levels</text></g>
 <g class="st s4"><text x="1105.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">error</text></g>
 <g class="st s4"><text x="975.0" y="526.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">2</text></g>
-<g class="st s4"><text x="1040.0" y="526.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">2</text></g>
+<g class="st s4"><text x="1040.0" y="526.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">1</text></g>
 <g class="st s4"><text x="1105.0" y="526.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">0.375</text></g>
 <g class="st s4"><text x="975.0" y="552.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">3</text></g>
-<g class="st s4"><text x="1040.0" y="552.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">3</text></g>
+<g class="st s4"><text x="1040.0" y="552.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">2</text></g>
 <g class="st s4"><text x="1105.0" y="552.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">0.375</text></g>
 <g class="st s4"><text x="975.0" y="578.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">4</text></g>
-<g class="st s4"><text x="1040.0" y="578.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">3</text></g>
+<g class="st s4"><text x="1040.0" y="578.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">2</text></g>
 <g class="st s4"><text x="1105.0" y="578.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">0.234</text></g>
 <g class="st s4"><text x="975.0" y="604.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">6</text></g>
-<g class="st s4"><text x="1040.0" y="604.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">4</text></g>
+<g class="st s4"><text x="1040.0" y="604.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">3</text></g>
 <g class="st s4"><text x="1105.0" y="604.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">0.171</text></g>
 <g class="st s4"><text x="975.0" y="630.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">8</text></g>
-<g class="st s4"><text x="1040.0" y="630.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">4</text></g>
+<g class="st s4"><text x="1040.0" y="630.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">3</text></g>
 <g class="st s4"><text x="1105.0" y="630.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">0.135</text></g>
-<g class="st s4"><text x="1040.0" y="660.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">3 and 6 cost a level</text></g>
-<g class="st s4"><text x="1040.0" y="678.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">and buy nothing</text></g>
+<g class="st s4"><text x="1040.0" y="660.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">3 adds a level for nothing;</text></g>
+<g class="st s4"><text x="1040.0" y="678.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">6 costs what 8 costs</text></g>
 <g class="st s4"><text x="614.0" y="734.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Odd terms vanish on a symmetric range; on [-2, 6]</text></g>
 <g class="st s4"><text x="614.0" y="753.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">degree 3 beats 2, 0.259 against 0.475. Clip inputs first:</text></g>
 <g class="st s4"><text x="614.0" y="772.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#c0392b" font-weight="normal" text-anchor="start">at 8, degree 8 returns -900.</text></g>

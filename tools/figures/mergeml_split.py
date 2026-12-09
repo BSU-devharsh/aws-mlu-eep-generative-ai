@@ -1,10 +1,10 @@
 import os
-import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+"""Federating a slice of a network: what shared updates leak, SplitML's input side versus MergeML's head, the feature
+and label channels each opens, and single-key versus all-key decryption with the depth of encrypted inference."""
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
-
-# Federating a slice of a network: what shared updates leak, SplitML's input side versus MergeML's head, the feature
-# and label channels each opens, and single-key versus all-key decryption with the depth of encrypted inference.
 
 LABELS = {
     "ch17_mergeml_split": "SplitML shares the input side, MergeML shares the head: each opens a different channel",
@@ -42,7 +42,8 @@ def draw(name):
             "slice. Top right, SplitML shares the input layer of a 61, 16, 8, 2 network, 992 values, while MergeML "
             "shares the head, 18 values. Bottom left, the feature channel rebuilds an input from a rank-one gradient "
             "and the label channel reads a client's label mix from the head's bias gradient. Bottom right, single "
-            "key against all-key decryption, and the CKKS levels encrypted inference needs.")
+            "key against all-key decryption, and the CKKS levels that encrypted inference through the private "
+            "extractor needs.")
 
     # ---------- 1: what leaks and the two fixes ----------
     p.rect(18, 52, 560, 350, "#f7f9fb", MUTED, 2, rx=12)
@@ -114,16 +115,17 @@ def draw(name):
         p.icon("key", 622 + i * 24, 548, 26, step=4)
     p.text(700, 542, "All keys: decryption needs every share", 13.5, GREEN, "bold", anchor="start", step=4)
     p.text(700, 561, "one share fails, all three succeed", 12.5, INK, anchor="start", step=4)
-    p.text(614, 604, "CKKS levels for inference through 61-16-8-2", 13.5, INK, "bold", anchor="start", step=4)
-    depth = [("degree-2 activation", 7, ORANGE, "needs 7"), ("degree-4 activation", 9, ORANGE, "needs 9"),
+    p.text(614, 604, "CKKS levels for inference through the 61-16-8 extractor", 13.5, INK, "bold", anchor="start",
+           step=4)
+    depth = [("degree-2 activation", 4, ORANGE, "needs 4"), ("degree-4 activation", 6, ORANGE, "needs 6"),
              ("N = 8,192", 2, BLUE, "has 2"), ("N = 16,384", 7, BLUE, "has 7")]
     for i, (lab, v, col, txt) in enumerate(depth):
         y = 618 + i * 27
         p.text(770, y + 14, lab, 12, INK, anchor="end", step=4)
         p.rect(780, y, v * 30, 18, col, col, 1, rx=3, step=4)
         p.text(780 + v * 30 + 6, y + 14, txt, 12, INK, "bold", anchor="start", step=4)
-    p.text(614, 740, "Degree 2 fits N = 16,384 exactly; degree 4 needs a larger ring.", 12.5, INK, anchor="start",
-           step=4)
+    p.text(614, 740, "Degrees 2 and 4 fit N = 16,384, even with 1 more level for the head.", 12.5, INK,
+           anchor="start", step=4)
     p.text(614, 760, "N = 8,192 with 40-bit scales leaves 2 levels: enough to add.", 12.5, INK, anchor="start",
            step=4)
     p.badge(4, 1136, 444, step=4)

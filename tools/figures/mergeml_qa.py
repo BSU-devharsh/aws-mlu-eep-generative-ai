@@ -1,10 +1,10 @@
 import os
-import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+"""The hard questions about head federation: how data is partitioned and what crosses the wire, what colluders and
+public weights reveal, how a skewed federation scores locally and globally, and which polynomial ReLU degrees pay off."""
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
-
-# The hard questions about head federation: how data is partitioned and what crosses the wire, what colluders and
-# public weights reveal, how a skewed federation scores locally and globally, and which polynomial ReLU degrees pay off.
 import numpy as np
 
 LABELS = {
@@ -137,8 +137,8 @@ def draw(name):
     p.text(906, PY(7) + 4, "ReLU", 12, INK, "bold", anchor="start", step=4)
     p.text(PX(6.3), 473, "degree 2", 12, ORANGE, "bold", step=4)
     p.text(845, PY(-1.2), "degree 8 dives", 12, RED, "bold", anchor="end", step=4)
-    ladder = [("degree", "levels", "error"), ("2", "2", "0.375"), ("3", "3", "0.375"), ("4", "3", "0.234"),
-              ("6", "4", "0.171"), ("8", "4", "0.135")]
+    ladder = [("degree", "levels", "error"), ("2", "1", "0.375"), ("3", "2", "0.375"), ("4", "2", "0.234"),
+              ("6", "3", "0.171"), ("8", "3", "0.135")]
     for i, (d, l, e) in enumerate(ladder):
         y = 500 + i * 26
         wasted = d in ("3", "6")
@@ -147,8 +147,8 @@ def draw(name):
         p.text(975, y, d, 12.5, col, wt, step=4)
         p.text(1040, y, l, 12.5, col, wt, step=4)
         p.text(1105, y, e, 12.5, col, wt, step=4)
-    p.text(1040, 660, "3 and 6 cost a level", 12, MUTED, step=4)
-    p.text(1040, 678, "and buy nothing", 12, MUTED, step=4)
+    p.text(1040, 660, "3 adds a level for nothing;", 12, MUTED, step=4)
+    p.text(1040, 678, "6 costs what 8 costs", 12, MUTED, step=4)
     p.text(614, 734, "Odd terms vanish on a symmetric range; on [-2, 6]", 12.5, INK, anchor="start", step=4)
     p.text(614, 753, "degree 3 beats 2, 0.259 against 0.475. Clip inputs first:", 12.5, INK, anchor="start", step=4)
     p.text(614, 772, "at 8, degree 8 returns -900.", 12.5, RED, anchor="start", step=4)

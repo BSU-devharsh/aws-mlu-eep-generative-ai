@@ -3408,12 +3408,16 @@ fixes: encrypt the aggregation and share only one slice. Step 2 is a 61, 16, 8, 
 input layer, 992 values, and MergeML shares the head, 18 values, where FedAvg would send all 1,146. Step 3 shows the
 two leak channels: the feature channel rebuilds one record from a rank-one first-layer gradient, and the label channel
 reads a client's label mix from the head's bias gradient. Step 4 compares decryption: with single-key decryption any
-client can read an intercepted update, while all-key decryption needs every share, and encrypted inference needs 7
-CKKS levels with degree-2 activations and 9 with degree 4.
+client can read an intercepted update, while all-key decryption needs every share, and encrypted inference through
+the private 61-16-8 extractor needs 4 CKKS levels with degree-2 activations and 6 with degree 4. Both fit at ring
+dimension 16,384, which leaves 7 levels, even with 1 more level for the head. The paper's code repository
+([MergeML](https://github.com/devharsh/MergeML)) measured a degree-4 query there at a median of 1,003 milliseconds
+against 623 for degree 2, with no gain in area under the curve. Its README corrects the published short paper, which
+had placed degree 4 at ring dimension 32,768.
 
 ```{figure} ../_static/figures/bk_mergeml_split.*
 :name: fig-bk-mergeml-split
-:alt: Four panels. Step 1, shared updates leak through gradient inversion, property and membership inference, and last-layer gradients that reveal the batch label mix, and the two fixes are encrypting the aggregation and sharing only one slice. Step 2, a 61, 16, 8, 2 network in which SplitML shares the input layer, 992 values, and MergeML shares the head, 18 values, while FedAvg would send all 1,146. Step 3, the feature channel rebuilds one record from a rank-one first-layer gradient and the label channel reads a client's label mix from the head's bias gradient. Step 4, single-key decryption lets any client read an intercepted update while all-key decryption needs every share, and encrypted inference needs 7 CKKS levels with degree-2 activations and 9 with degree 4
+:alt: Four panels. Step 1, shared updates leak through gradient inversion, property and membership inference, and last-layer gradients that reveal the batch label mix, and the two fixes are encrypting the aggregation and sharing only one slice. Step 2, a 61, 16, 8, 2 network in which SplitML shares the input layer, 992 values, and MergeML shares the head, 18 values, while FedAvg would send all 1,146. Step 3, the feature channel rebuilds one record from a rank-one first-layer gradient and the label channel reads a client's label mix from the head's bias gradient. Step 4, single-key decryption lets any client read an intercepted update while all-key decryption needs every share, and encrypted inference through the private extractor needs 4 CKKS levels with degree-2 activations and 6 with degree 4, against 2 available at N equal to 8,192 and 7 at 16,384, so both degrees fit at 16,384 even with 1 more level for the head
 :width: 95%
 :align: center
 :class: anim-fig
@@ -3512,11 +3516,12 @@ third client's ciphertext, but they subtract their own updates from the decrypte
 among four learn only the honest pair's sum; and public weights with one known count reveal every count. Step 3 plots
 local and global accuracy for local-only training, FedAvg, and a shared head, and shows a linear probe that misses a
 ring-shaped attribute that squared features find. Step 4 fits degree-2 and degree-8 polynomials to ReLU: degree 8
-dives outside its fitted range, and degrees 3 and 6 cost a level and buy nothing.
+dives outside its fitted range, degree 3 costs a level more than degree 2 and fits no better, and degree 6 costs as
+many levels as degree 8 and fits worse.
 
 ```{figure} ../_static/figures/bk_mergeml_qa.*
 :name: fig-bk-mergeml-qa
-:alt: Four panels. Step 1, a horizontal partition gives each client whole rows while a vertical partition gives parties columns of the same people, and split learning sends 32 values per row every step, U-shaped split learning 48 per row with labels kept home, and head federation 18 encrypted values per round. Step 2, two clients colluding with the server cannot open the third client's ciphertext but subtract their updates from the decrypted average to recover it, two colluders among four learn only the honest pair's sum, and public weights with one known count reveal every count. Step 3, a dot plot of local and global accuracy for local-only training, FedAvg, and a shared head, and a linear probe that misses a ring-shaped attribute that squared features find. Step 4, degree-2 and degree-8 polynomial fits to ReLU, where degree 8 dives outside its fitted range, and a table showing that degrees 3 and 6 cost a level and buy nothing
+:alt: Four panels. Step 1, a horizontal partition gives each client whole rows while a vertical partition gives parties columns of the same people, and split learning sends 32 values per row every step, U-shaped split learning 48 per row with labels kept home, and head federation 18 encrypted values per round. Step 2, two clients colluding with the server cannot open the third client's ciphertext but subtract their updates from the decrypted average to recover it, two colluders among four learn only the honest pair's sum, and public weights with one known count reveal every count. Step 3, a dot plot of local and global accuracy for local-only training, FedAvg, and a shared head, and a linear probe that misses a ring-shaped attribute that squared features find. Step 4, degree-2 and degree-8 polynomial fits to ReLU, where degree 8 dives outside its fitted range, and a table of levels, 1 for degree 2, 2 for degrees 3 and 4, and 3 for degrees 6 and 8, showing that degree 3 costs a level more than degree 2 for the same error and degree 6 costs as much as degree 8 for a larger error
 :width: 95%
 :align: center
 :class: anim-fig
