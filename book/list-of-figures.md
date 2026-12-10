@@ -321,6 +321,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - One-time codes in Cognito: TOTP with a shared secret and a 30-second window, SMS and email codes
     and their limits, a resend that must not reset the count, and who else can make a valid code.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Authentication and authorization around Bedrock: the four combinations, 403 AccessDeniedException and
+    InvalidClientTokenId, and guest access in a Cognito identity pool with its session-policy cap.
+* - {doc}`module-2/04-improving-security-and-safety`
   - AES in a Bedrock application: one round on the FIPS 197 example, the TLS cipher suite that
     CloudTrail records for each call, and AES-GCM in KMS and the AWS Encryption SDK.
 * - {doc}`module-2/04-improving-security-and-safety`

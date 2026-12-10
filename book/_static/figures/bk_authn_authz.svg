@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 600" width="1180" height="600" role="img" aria-labelledby="t d"><title id="t">Authentication and authorization around Bedrock: four combinations, and guest access in a Cognito identity pool</title><desc id="d">A two-by-two grid. Columns are not authenticated and authenticated; rows are authorized and not authorized. Each cell names the response and an example, and a footer adds a caution.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+</defs>
+<rect width="1180" height="600" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Authentication and authorization around Bedrock: four combinations, and guest access in a Cognito identity pool</text>
+<text x="445.0" y="96.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">Not authenticated</text>
+<text x="925.0" y="96.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="middle">Authenticated</text>
+<text x="194.0" y="203.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="end">Authorized</text>
+<text x="194.0" y="389.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="end">Not authorized</text>
+<g class="st s1"><rect x="690.0" y="110.0" width="470.0" height="176.0" rx="12" fill="#eef7ef" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s1"><text x="712.0" y="150.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#2e7d32" font-weight="bold" text-anchor="start">200 OK</text></g>
+<g class="st s1"><text x="712.0" y="192.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">signed-in user, role allows InvokeModel</text></g>
+<g class="st s1"><text x="712.0" y="228.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="start">Cognito authenticates; IAM authorizes.</text></g>
+<g class="st s2"><rect x="210.0" y="110.0" width="470.0" height="176.0" rx="12" fill="#fdf3e7" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
+<g class="st s2"><text x="232.0" y="150.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#d9822b" font-weight="bold" text-anchor="start">Guest credentials</text></g>
+<g class="st s2"><text x="232.0" y="192.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">anyone with the identity pool ID</text></g>
+<g class="st s2"><text x="232.0" y="228.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="start">The guest role is open to the whole internet.</text></g>
+<g class="st s3"><rect x="690.0" y="296.0" width="470.0" height="176.0" rx="12" fill="#fbeceb" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
+<g class="st s3"><text x="712.0" y="336.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#c0392b" font-weight="bold" text-anchor="start">403 AccessDeniedException</text></g>
+<g class="st s3"><text x="712.0" y="378.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">signed in, role lacks the model</text></g>
+<g class="st s3"><text x="712.0" y="414.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="start">Authenticated, then refused by IAM.</text></g>
+<g class="st s4"><rect x="210.0" y="296.0" width="470.0" height="176.0" rx="12" fill="#fbeceb" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
+<g class="st s4"><text x="232.0" y="336.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#c0392b" font-weight="bold" text-anchor="start">403 InvalidClientTokenId</text></g>
+<g class="st s4"><text x="232.0" y="378.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">an access key that does not exist</text></g>
+<g class="st s4"><text x="232.0" y="414.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="start">AWS answers bad credentials with 403, not 401.</text></g>
+<g class="st s5"><text x="60.0" y="518.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">Enhanced flow: guest sessions are capped by AmazonCognitoUnAuthedIdentitiesSessionPolicy, which lists no</text></g>
+<g class="st s5"><text x="60.0" y="540.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">Bedrock actions. Basic flow: the cap applies only if your app adds it. Best: leave guest access off.</text></g>
+<g class="st s1"><circle cx="1130" cy="142" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1130.0" y="146.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="650" cy="142" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="650.0" y="146.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="1130" cy="328" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1130.0" y="332.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="650" cy="328" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="650.0" y="332.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="32" cy="524" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="32.0" y="528.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+</svg>
