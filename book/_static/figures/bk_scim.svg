@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 772" width="1180" height="772" role="img" aria-labelledby="t d"><title id="t">SCIM into IAM Identity Center for Bedrock users: lifecycle calls, the one-year token, and 12-hour sessions</title><desc id="d">Four panels. Top left, lifecycle events flow from an HR system through an identity provider to an application as SCIM calls. Top right, the PATCH body that disables a user. Bottom left, the bearer token. Bottom right, what remains after the account is disabled.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f4e9c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f4e9c"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-idcard" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="10" y="22" width="80" height="54" rx="5" fill="url(#g-paper)" stroke="#4a6fa5" stroke-width="1.6"/>
+<rect x="10" y="22" width="80" height="12" rx="5" fill="#4a6fa5"/><rect x="10" y="29" width="80" height="5" fill="#4a6fa5"/>
+<rect x="17" y="40" width="24" height="28" rx="2" fill="#dbe7f5"/>
+<circle cx="29" cy="50" r="6" fill="url(#g-skin)"/><path d="M19 68 C19 58 39 58 39 68 Z" fill="#4b5563"/>
+<g stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"><line x1="48" y1="46" x2="82" y2="46"/><line x1="48" y1="55" x2="76" y2="55"/><line x1="48" y1="64" x2="70" y2="64"/></g>
+</symbol>
+<symbol id="i-server" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M28 16 L40 8 L72 8 L60 16 Z" fill="url(#g-steel-top)" stroke="#14181d" stroke-width="1"/>
+<path d="M60 16 L72 8 L72 82 L60 91 Z" fill="#1b1f25" stroke="#14181d" stroke-width="1"/>
+<rect x="28" y="16" width="32" height="75" rx="1.5" fill="url(#g-steel)" stroke="#14181d" stroke-width="1"/>
+<g fill="#59626f" stroke="#14181d" stroke-width=".6">
+<rect x="32" y="21" width="24" height="5" rx="1"/><rect x="32" y="28" width="24" height="5" rx="1"/>
+<rect x="32" y="35" width="24" height="5" rx="1"/><rect x="32" y="42" width="24" height="5" rx="1"/></g>
+<g fill="#8fd16a"><circle cx="53" cy="23.5" r="1"/><circle cx="53" cy="30.5" r="1"/><circle cx="53" cy="37.5" r="1"/></g>
+<g stroke="#3d4450" stroke-width="1"><line x1="32" y1="56" x2="56" y2="56"/><line x1="32" y1="60" x2="56" y2="60"/><line x1="32" y1="64" x2="56" y2="64"/></g>
+<circle cx="44" cy="80" r="3" fill="#2196f3" stroke="#0d47a1" stroke-width=".8"/>
+</symbol>
+<symbol id="i-key" viewBox="0 0 100 100">
+<circle cx="32" cy="50" r="18" fill="url(#g-gold)" stroke="#a5760e" stroke-width="2"/>
+<circle cx="28" cy="50" r="6" fill="#fff8e1" stroke="#a5760e" stroke-width="1.5"/>
+<path d="M48 45 H90 V55 H84 V64 H76 V55 H70 V62 H62 V55 H48 Z" fill="url(#g-gold)" stroke="#a5760e" stroke-width="2"/>
+</symbol>
+</defs>
+<rect width="1180" height="772" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">SCIM into IAM Identity Center for Bedrock users: lifecycle calls, the one-year token, and 12-hour sessions</text>
+<rect x="18.0" y="52.0" width="572.0" height="352.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Your IdP provisions IAM Identity Center</text>
+<g class="st s1"><use href="#i-idcard" x="57.0" y="115.0" width="46" height="46"/><text x="80.0" y="176.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">HR system</text></g>
+<g class="st s1"><use href="#i-server" x="276.0" y="114.0" width="48" height="48"/><text x="300.0" y="177.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Okta or Entra ID</text><text x="300.0" y="192.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">SCIM client</text></g>
+<g class="st s1"><use href="#i-server" x="486.0" y="114.0" width="48" height="48"/><text x="510.0" y="177.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">IAM Identity Center</text><text x="510.0" y="192.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">SCIM service provider</text></g>
+<g class="st s1"><path d="M108.0 128.0 L270.0 128.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/><text data-al="0" x="189.0" y="120.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">event</text></g>
+<g class="st s1"><path d="M330.0 128.0 L480.0 128.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/><text data-al="1" x="405.0" y="120.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">SCIM</text></g>
+<g class="st s1"><rect x="36.0" y="232.0" width="536.0" height="40.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="1.5"/></g>
+<g class="st s1"><text x="52.0" y="257.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Joiner</text></g>
+<g class="st s1"><text x="140.0" y="257.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">user and group created; permission set for Bedrock</text></g>
+<g class="st s2"><rect x="36.0" y="284.0" width="536.0" height="40.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="1.5"/></g>
+<g class="st s2"><text x="52.0" y="309.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#d9822b" font-weight="bold" text-anchor="start">Mover</text></g>
+<g class="st s2"><text x="140.0" y="309.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">group membership changes the permission sets</text></g>
+<g class="st s3"><rect x="36.0" y="336.0" width="536.0" height="40.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="1.5"/></g>
+<g class="st s3"><text x="52.0" y="361.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Leaver</text></g>
+<g class="st s3"><text x="140.0" y="361.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">user disabled or deleted by the IdP</text></g>
+<rect x="608.0" y="52.0" width="554.0" height="352.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="626.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">A disable request, if your IdP sends one</text>
+<g class="st s4"><text x="626.0" y="114.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="start">PATCH /Users/2819c223</text></g>
+<g class="st s4"><rect x="626.0" y="128.0" width="518.0" height="96.0" rx="6" fill="#f4f6f8" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s4"><text x="640.0" y="156.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">{&quot;schemas&quot;: [&quot;urn:ietf:params:scim:api:messages:2.0:PatchOp&quot;],</text></g>
+<g class="st s4"><text x="640.0" y="180.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start"> &quot;Operations&quot;: [{&quot;op&quot;: &quot;replace&quot;,</text></g>
+<g class="st s4"><text x="640.0" y="204.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">                 &quot;path&quot;: &quot;active&quot;, &quot;value&quot;: false}]}</text></g>
+<g class="st s4"><text x="626.0" y="258.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">200 OK, active is now false</text></g>
+<g class="st s4"><text x="626.0" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Sync intervals and deprovisioning behavior are set by your</text></g>
+<g class="st s4"><text x="626.0" y="352.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">IdP. After SCIM is on, the console can&#x27;t add or edit users.</text></g>
+<rect x="18.0" y="420.0" width="572.0" height="334.0" rx="12" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="36.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">The SCIM token lasts one year</text>
+<g class="st s5"><use href="#i-key" x="57.0" y="497.0" width="46" height="46"/></g>
+<g class="st s5"><rect x="130.0" y="482.0" width="440.0" height="42.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="1.5"/></g>
+<g class="st s5"><text x="146.0" y="508.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Token expires</text></g>
+<g class="st s5"><text x="556.0" y="508.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="end">sync stops</text></g>
+<g class="st s5"><rect x="130.0" y="536.0" width="440.0" height="42.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="1.5"/></g>
+<g class="st s5"><text x="146.0" y="562.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Identity Store API edits</text></g>
+<g class="st s5"><text x="556.0" y="562.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="end">drift from the IdP</text></g>
+<g class="st s5"><text x="36.0" y="680.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Rotate it when the reminders start, 90 days before expiry, and deny</text></g>
+<g class="st s5"><text x="36.0" y="698.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">identitystore Create, Update, and Delete with an SCP if unused.</text></g>
+<rect x="608.0" y="420.0" width="554.0" height="334.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="626.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">After a leaver is disabled</text>
+<g class="st s6"><text x="626.0" y="498.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">AWS access portal</text></g>
+<g class="st s6"><rect x="830.0" y="482.0" width="170.0" height="22.0" rx="3" fill="#eef1f4" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s6"><rect x="830.0" y="482.0" width="4.0" height="22.0" rx="3" fill="#2e7d32" fill-opacity="0.85" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s6"><text x="1010.0" y="498.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="start">immediately</text></g>
+<g class="st s6"><text x="626.0" y="556.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Application sessions</text></g>
+<g class="st s6"><rect x="830.0" y="540.0" width="170.0" height="22.0" rx="3" fill="#eef1f4" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s6"><rect x="830.0" y="540.0" width="6.8" height="22.0" rx="3" fill="#d9822b" fill-opacity="0.85" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s6"><text x="1010.0" y="556.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#d9822b" font-weight="bold" text-anchor="start">within 30 minutes</text></g>
+<g class="st s6"><text x="626.0" y="614.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">IAM role sessions</text></g>
+<g class="st s6"><rect x="830.0" y="598.0" width="170.0" height="22.0" rx="3" fill="#eef1f4" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s6"><rect x="830.0" y="598.0" width="170.0" height="22.0" rx="3" fill="#c0392b" fill-opacity="0.85" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s6"><text x="1010.0" y="614.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#c0392b" font-weight="bold" text-anchor="start">up to 12 hours</text></g>
+<g class="st s6"><text x="626.0" y="694.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Keep a Deny SCP on identitystore:userId in place for 12 hours, so</text></g>
+<g class="st s6"><text x="626.0" y="712.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">an open session can&#x27;t keep calling InvokeModel.</text></g>
+<g class="st s1"><circle cx="548" cy="252" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="548.0" y="256.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="548" cy="304" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="548.0" y="308.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="548" cy="356" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="548.0" y="360.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1132" cy="114" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1132.0" y="118.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="552" cy="612" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="552.0" y="616.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="1146" cy="448" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1146.0" y="452.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+</svg>

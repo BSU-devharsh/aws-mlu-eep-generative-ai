@@ -327,6 +327,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Authentication and authorization around Bedrock: the four combinations, 403 AccessDeniedException and
     InvalidClientTokenId, and guest access in a Cognito identity pool with its session-policy cap.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - SCIM into IAM Identity Center for Bedrock users: joiner, mover, and leaver calls, the one-year SCIM
+    token, drift, and IAM role sessions that outlive a disabled user.
+* - {doc}`module-2/04-improving-security-and-safety`
   - AES in a Bedrock application: one round on the FIPS 197 example, the TLS cipher suite that
     CloudTrail records for each call, and AES-GCM in KMS and the AWS Encryption SDK.
 * - {doc}`module-2/04-improving-security-and-safety`
