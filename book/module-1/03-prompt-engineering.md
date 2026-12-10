@@ -382,7 +382,8 @@ A few beliefs about inference parameters are widespread and wrong, and each one 
 - **Temperature zero is deterministic.** It is greedy in principle, but hosted
   services batch your request with others and floating-point arithmetic depends
   on the order of operations, so the output can still vary, as the
-  non-determinism discussion in the previous chapter shows. If you need
+  non-determinism discussion in the previous chapter shows and the section on
+  why temperature 0 still varies, below, traces step by step. If you need
   repeatable results, store the outputs instead of regenerating them.
 - **A lower temperature prevents hallucination.** It removes random detours, but
   if the model's most likely answer is wrong, temperature zero returns that wrong
@@ -418,6 +419,126 @@ print(response["output"]["message"]["content"][0]["text"])
 For a model from Claude 4.7 onward, leave `temperature` out entirely and put
 any instruction about style in the prompt.
 
+### Why temperature 0 still varies on Bedrock
+
+The misconceptions above note that temperature 0 is not deterministic on a hosted service. This section shows why,
+one step at a time, and what you can do about it on Bedrock. Two things make a reply vary. Sampling is deliberate,
+and temperature 0 turns it off. The second is numerical, and temperature 0 does not reach it.
+{ref}`Figure 1.13 <fig-bk-llm-nondeterminism>` follows one Converse request through six steps.
+
+```{figure} ../_static/figures/bk_llm_nondeterminism.*
+:name: fig-bk-llm-nondeterminism
+:alt: Six numbered panels. Step 1, a Converse request at temperature 0 and requests from other customers go to a Bedrock endpoint, where the batch depends on other customers' traffic and a cross-Region inference profile also picks the Region. Step 2, a kernel splits each sum into 16 partial sums for a batch of 1, 4 for a batch of 4, and 1 for a batch of 16, and on a shared service these kernels belong to the provider. Step 3, rounding depends on the order, since (0.1 + 1e20) - 1e20 is 0 while 0.1 + (1e20 - 1e20) is 0.1. Step 4, after born on May 11, 1918, in, the tokens Queens and New York City are nearly tied, and in the Thinking Machines test 992 of 1,000 runs said Queens, New York and 8 said New York City at token 103. Step 5, every later token builds on the flip, giving 80 distinct replies from 1,000 requests. Step 6, what to do on Bedrock, which is turn on model invocation logging and keep each reply with its model ID and settings, test the label, schema, or refusal rather than the exact bytes, serve repeats from a cache keyed on the model ID, settings, and prompt, and when serving a model yourself with vLLM set VLLM_BATCH_INVARIANT=1.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 1.13: Why the same Converse request at temperature 0 can return different text, and what to do on Amazon Bedrock
+```
+
+- **Steps 1 and 2, the batch.** A model server groups requests into batches so that one pass through the model
+  serves several. On a hosted service, how many requests share your batch depends on traffic you cannot see, and a
+  cross-Region inference profile also routes each request to one of the destination Regions it defines
+  ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-profiles-support.html)). Thinking Machines
+  Lab found that the kernels in a model server give the same bits every time for the same batch, but split their
+  sums into more parts when the batch is small, so the order of the additions for your request depends on its batch
+  ([Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)).
+- **Step 3, rounding.** Floating-point arithmetic rounds after every operation, so the order matters: in Python,
+  (0.1 + 1e20) - 1e20 is 0, while 0.1 + (1e20 - 1e20) is 0.1. The logits for your request can differ in their last
+  bits from one batch to the next.
+- **Steps 4 and 5, a near tie and the ripple.** Those bits matter only when two tokens are nearly tied. In the
+  Thinking Machines test, 1,000 requests at temperature 0 matched for 102 tokens. At token 103, 992 continued with
+  Queens, New York and 8 with New York City, and because each token depends on every token before it, the 1,000
+  replies came out as 80 distinct completions. Lower precision makes ties easier to flip. With bfloat16 arithmetic
+  and greedy decoding, Yuan and colleagues measured swings of up to 9 percent in accuracy on a reasoning model as
+  the number of GPUs, the GPU type, and the batch size changed {cite}`yuan2025nondeterminism`.
+- **Step 6, what you control.** On Bedrock you choose the model ID or inference profile, `inferenceConfig`, and
+  the prompt. You do not choose the batch, the kernels, or the hardware, and settings will not remove the
+  variation. Claude models from 4.7 onward reject non-default sampling values, as {ref}`Table 1.9 <tbl-1-param-ranges>`
+  notes. `inferenceConfig` has no seed field
+  ([AWS](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InferenceConfiguration.html)). Where a
+  model accepts one, as Cohere Command R and R+ do through InvokeModel, AWS calls it best effort and says that
+  determinism cannot be totally guaranteed
+  ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-cohere-command-r-plus.html)). A seed
+  fixes the random draws of sampling, not the order of additions.
+
+Four habits follow.
+
+1. **Keep the reply instead of regenerating it.** Turn on model invocation logging and store each reply with its
+   model ID and settings. That record, not a rerun, shows what the model said.
+2. **Test the property, not the bytes.** Assert the label, the schema, or the refusal, and run each evaluation
+   several times, as Module 2 does for attack success rates.
+3. **Cache repeats.** If the same question must get the same answer, serve repeats from a cache keyed on the model
+   ID, the settings, and the prompt, as {doc}`../module-3/02-conversational-applications` describes.
+4. **Use batch-invariant kernels where you serve a model yourself.** With vLLM on your own instances,
+   `VLLM_BATCH_INVARIANT=1` makes output independent of the batch size and the order of requests in a batch
+   ([vLLM](https://docs.vllm.ai/en/v0.32.0/features/batch_invariance/)). In the Thinking Machines test, batch-invariant
+   kernels gave 1,000 identical completions out of 1,000, and a timing workload took 42 seconds instead of 26.
+
+The snippet below needs no AWS account. It rebuilds the near tie with two token rows that hold the same 1,024 numbers
+in a different order, lets a toy server's load pick the batch size for 1,000 requests, and compares a byte-for-byte
+test with a property test.
+
+```python
+import random, struct
+from collections import Counter
+from functools import lru_cache
+
+def f32(x):                                     # round to single precision, as a GPU kernel does
+    return struct.unpack("f", struct.pack("f", x))[0]
+
+def dot(w, h, splits):                          # one sum of products, split into `splits` partial sums
+    size, total = -(-len(w) // splits), 0.0
+    for k in range(0, len(w), size):
+        part = 0.0
+        for i in range(k, min(k + size, len(w))):
+            part = f32(part + f32(w[i] * h[i]))
+        total = f32(total + part)
+    return total
+
+print("order matters:", (0.1 + 1e20) - 1e20, "vs", 0.1 + (1e20 - 1e20))
+rng = random.Random(7)
+queens = [f32(rng.uniform(-1, 1)) for _ in range(1024)]
+nyc = queens[:]; random.Random(2).shuffle(nyc)  # the same numbers in another order: an exact tie on paper
+h = [0.5] * 1024
+
+@lru_cache(maxsize=None)
+def reply(batch, invariant=False):              # greedy decoding at one near tie
+    splits = 4 if invariant else max(1, 16 // batch)   # small batches split each sum to keep 16 cores busy
+    word = "Queens, New York" if dot(queens, h, splits) >= dot(nyc, h, splits) else "New York City"
+    return f"Feynman was born on May 11, 1918, in {word}."
+
+load = random.Random(3).choices([1, 2, 4, 8, 16], weights=[5, 10, 20, 35, 30], k=1000)  # traffic you cannot see
+for invariant in (False, True):
+    print("batch-invariant:" if invariant else "default kernel: ", dict(Counter(reply(b, invariant) for b in load)))
+golden = reply(16)
+print("byte-for-byte test fails", sum(reply(b) != golden for b in load), "of 1,000 runs")
+print("property test fails     ", sum("New York" not in reply(b) for b in load), "of 1,000 runs")
+```
+
+With the default kernel, 903 of the 1,000 replies say Queens, New York and 97 say New York City, so the byte-for-byte
+test fails 97 times while the property test never fails. With a fixed split, all 1,000 replies match. The
+cybersecurity textbook's subsection on
+[why temperature zero still varies](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#why-temperature-zero-still-varies-rounding-batches-and-side-channels)
+covers what this means for security: batch neighbors as a side channel, and how to check that a provider ran the
+model it claims.
+
+#### Check your understanding: temperature 0 on Bedrock
+
+Try this question before you open the answer. A nightly test sends the same prompt to the same model ID on Bedrock
+at temperature 0 and compares the reply byte for byte with a stored copy. About 1 run in 20 fails, although the model
+ID, the prompt, and the settings never change. What should the team do?
+
+- **A.** Open a security incident, since the reply must have been tampered with
+- **B.** Add a seed to `inferenceConfig`
+- **C.** Assert the property the test exists for, such as the label or the schema, keep logged replies as the record, and track the failure rate over repeated runs
+- **D.** Retry the call until the reply matches the stored copy
+
+```{admonition} Answer
+:class: dropdown
+**C.** The batch a request joins changes the order of floating-point additions, so temperature 0 can still return different text, and nothing here points to tampering (A). `inferenceConfig` has no seed field, and a seed would not fix the order of additions anyway (B). Retrying until the bytes match (D) hides real regressions instead of testing for them.
+```
+
 ### Temperature elsewhere in machine learning
 
 The same division of logits by a temperature appears in two other places you
@@ -443,7 +564,7 @@ covers that attack and how to control these settings in production.
 
 A support assistant built on Bedrock speaks for the company that runs it, so the
 limits it must respect have to hold every time. Inference parameters cannot
-promise that on their own. {ref}`Figure 1.13 <fig-bk-chatbot-reliability>` shows the four
+promise that on their own. {ref}`Figure 1.14 <fig-bk-chatbot-reliability>` shows the four
 ideas this section covers.
 
 ```{figure} ../_static/figures/bk_chatbot_reliability.*
@@ -453,7 +574,7 @@ ideas this section covers.
 :align: center
 :class: anim-fig
 
-Figure 1.13: A chatbot's word is the company's word: enforce the limits outside the model, and expect variation
+Figure 1.14: A chatbot's word is the company's word: enforce the limits outside the model, and expect variation
 ```
 
 - **The company answers for the chatbot.** In *Moffatt v. Air Canada* (2024),
@@ -562,7 +683,7 @@ guarantees it stops?
 People reach for four words when an application does not behave the same way
 twice: *random*, *stochastic*, *aleatoric*, and *intermittent*. In everyday
 speech they blur together, but each one answers a different question and points
-to a different fix. {ref}`Figure 1.14 <fig-bk-uncertainty-terms>` sets the four side by side, and {ref}`Table 1.10 <tbl-1-uncertainty-terms>`
+to a different fix. {ref}`Figure 1.15 <fig-bk-uncertainty-terms>` sets the four side by side, and {ref}`Table 1.10 <tbl-1-uncertainty-terms>`
 states the question each word answers.
 
 Step 1 is random: an outcome not known in advance, drawn from any distribution, of which the uniform roll of
@@ -580,7 +701,7 @@ errors that call for retries with backoff and jitter.
 :align: center
 :class: anim-fig
 
-Figure 1.14: Four words for unpredictability in a Bedrock application
+Figure 1.15: Four words for unpredictability in a Bedrock application
 ```
 
 ```{list-table} Table 1.10: Four words for unpredictability, and the question each answers
@@ -839,7 +960,7 @@ an agent's tool call that sends a payment is not, and Module 3's
 
 Retries handle a 429 that comes and goes. When throttling comes back at every peak, the fix is in what you send. HTTP defines 429 Too Many Requests for a client that has sent too many requests in a given amount of time, with an optional `Retry-After` header that says how long to wait {cite}`rfc6585`. On Bedrock a 429 means the request was not admitted, and the error type says why. A `ThrottlingException` means an account quota or a service rate limit, and `ModelNotReadyException` also uses 429. A 503 means the Region is short of capacity, not that you exceeded a quota, and some model APIs return 529 `overloaded_error` for a transient overload {cite}`aws2026bedrockscaling`.
 
-{ref}`Figure 1.15 <fig-bk-bedrock-429>` follows one request. Step 1 is a Converse request with 3,000 input
+{ref}`Figure 1.16 <fig-bk-bedrock-429>` follows one request. Step 1 is a Converse request with 3,000 input
 tokens, 1,000 tokens written to the prompt cache, and max_tokens set to 32,000. Step 2 is admission: Bedrock reserves
 the input plus the cache write plus max_tokens against the model's tokens-per-minute quota in the Region, 36,000 tokens
 here, against 5,250 if max_tokens were 1,250. Step 3 is the outcome: if the reservation fits, the model runs, the
@@ -858,7 +979,7 @@ honoring Retry-After, and moving offline work to batch inference or the Flex tie
 :align: center
 :class: anim-fig
 
-Figure 1.15: What a 429 from Amazon Bedrock counts: tokens reserved at admission, not tokens used
+Figure 1.16: What a 429 from Amazon Bedrock counts: tokens reserved at admission, not tokens used
 ```
 
 On the `bedrock-runtime` endpoint, each model has quotas per Region on tokens per minute (TPM) and tokens per day, and some models also have a requests-per-minute quota. Tokens count at two moments {cite}`aws2026tokenburndown`:
@@ -939,7 +1060,7 @@ Try this question before you open the answer. A team's Converse calls send about
 
 Two other status codes deserve the same care as a 429. Bedrock reports errors with the usual HTTP meanings: `AccessDeniedException` is 403, `ValidationException` is 400, `ResourceNotFoundException` is 404, and `ThrottlingException` is 429 {cite}`aws2026bedrockerrors`. The surprises sit at both ends of that list.
 
-{ref}`Figure 1.16 <fig-bk-bedrock-200-403>` covers both ends. Step 1 is the call, Converse with a guardrail and
+{ref}`Figure 1.17 <fig-bk-bedrock-200-403>` covers both ends. Step 1 is the call, Converse with a guardrail and
 maxTokens set. Step 2 is an HTTP 200, whose stopReason must be read before the output is used: end_turn is a finished
 answer, tool_use asks the application to run a tool and call again, max_tokens means the answer was cut off, and
 guardrail_intervened means the guardrail blocked or masked the content. Step 3 is an HTTP 403 AccessDeniedException,
@@ -955,7 +1076,7 @@ access is governed with IAM and service control policies.
 :align: center
 :class: anim-fig
 
-Figure 1.16: A 200 from Bedrock is not always an answer, and a 403 is always about policy
+Figure 1.17: A 200 from Bedrock is not always an answer, and a 403 is always about policy
 ```
 
 **An HTTP 200 only means Bedrock produced a response.** What the response is, you learn from its `stopReason`. Besides `end_turn` for a finished answer and `tool_use` for a tool request, the values include `max_tokens` for an answer that was cut off, `content_filtered`, `model_context_window_exceeded`, and `guardrail_intervened` {cite}`aws2026conversestop`. When a guardrail blocks a request, the call still succeeds: `stopReason` is `guardrail_intervened`, the output holds the blocked message you configured, and the usage shows zero tokens. A sensitive-information filter set to `ANONYMIZE` reports the same `guardrail_intervened` while returning a usable answer with each detected value replaced by a placeholder such as `{EMAIL}`, so `stopReason` alone cannot tell masking from blocking; only the guardrail trace can, and that trace carries the unmasked values, so treat it as sensitive and keep it out of ordinary logs {cite}`aws2026guardrailsconverse`. The same page warns that a guardrail passed in `guardrailConfig` does not evaluate tool results, tool definitions, or the arguments of tool calls, which matters for the agents in Module 3. An application that shows `output` without checking `stopReason` will present truncated answers as complete and refusals as answers, and its success rate will look perfect while users see refusals.
@@ -1159,7 +1280,7 @@ compiled grammars are cached for 24 hours. Set `maxTokens` high enough for the w
 off at the token limit returns incomplete JSON even with structured outputs on
 ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html)).
 
-{ref}`Figure 1.17 <fig-bk-tail-piggy>` follows one morning through the pipeline in six steps. Step 1 is the door
+{ref}`Figure 1.18 <fig-bk-tail-piggy>` follows one morning through the pipeline in six steps. Step 1 is the door
 data: a badge log, a people counter, and a free-text note for each cycle. Step 2 is code counting: only the cycles
 with more people than badges, 08:03 and 08:10, go on, and 08:20 stops. Step 3 is the Converse request with
 `outputConfig.textFormat` and the schema, whose label is tailgating, piggybacking, authorized, or unclear. Step 4 is
@@ -1175,7 +1296,7 @@ video review when the label is unclear, and the raw note kept with the answer.
 :align: center
 :class: anim-fig
 
-Figure 1.17: Code counts, the model reads the note, a person decides: labeling a door incident with Bedrock
+Figure 1.18: Code counts, the model reads the note, a person decides: labeling a door incident with Bedrock
 ```
 
 The snippet runs the code steps without AWS credentials. It flags the cycles with more people than badges, checks
@@ -1313,6 +1434,10 @@ The points below are the core habits of good prompting.
 - Ranges and defaults differ by model, and the newest reasoning models fix them.
   Tune temperature on your own evaluation set, and do not count on temperature
   zero for repeatability or for preventing hallucination.
+- Temperature 0 still varies on a shared service: the batch your request joins changes the order of
+  floating-point additions, and a near tie can flip a token that the rest of the reply builds on. Keep replies
+  through invocation logging, test properties instead of bytes, cache repeats, and use batch-invariant kernels
+  where you serve a model yourself.
 - **Random** means the next outcome is unknown, under any distribution, and
   **stochastic** is its technical synonym for processes such as generation.
   **Aleatoric** uncertainty is built into the question and needs a clarifying
