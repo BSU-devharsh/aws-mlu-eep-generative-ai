@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 772" width="1180" height="772" role="img" aria-labelledby="t d"><title id="t">One-time codes for a Bedrock application in Cognito: TOTP, SMS, email, and who else can make a valid code</title><desc id="d">Four panels. Top left, codes made on a device and codes sent out of band. Top right, either an HOTP look-ahead window or the effect of resetting a count. Bottom left, TOTP clock drift. Bottom right, which attacker can make a valid code for each factor.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}.s7{animation-delay:5.40s}.s8{animation-delay:6.30s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f4e9c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f4e9c"/></marker><marker id="a-d9822b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#d9822b"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-phone" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="32" y="10" width="36" height="80" rx="7" fill="#22272e" stroke="#0d1014" stroke-width="1.2"/>
+<rect x="35.5" y="18" width="29" height="62" rx="2" fill="url(#g-screen)"/>
+<path d="M35.5 18 h29 v18 Q50 30 35.5 40 Z" fill="#fff" opacity=".18"/>
+<rect x="44" y="13" width="12" height="2" rx="1" fill="#555d68"/>
+<circle cx="50" cy="85" r="2.2" fill="#3a414b"/>
+</symbol>
+<symbol id="i-key" viewBox="0 0 100 100">
+<circle cx="32" cy="50" r="18" fill="url(#g-gold)" stroke="#a5760e" stroke-width="2"/>
+<circle cx="28" cy="50" r="6" fill="#fff8e1" stroke="#a5760e" stroke-width="1.5"/>
+<path d="M48 45 H90 V55 H84 V64 H76 V55 H70 V62 H62 V55 H48 Z" fill="url(#g-gold)" stroke="#a5760e" stroke-width="2"/>
+</symbol>
+<symbol id="i-server" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M28 16 L40 8 L72 8 L60 16 Z" fill="url(#g-steel-top)" stroke="#14181d" stroke-width="1"/>
+<path d="M60 16 L72 8 L72 82 L60 91 Z" fill="#1b1f25" stroke="#14181d" stroke-width="1"/>
+<rect x="28" y="16" width="32" height="75" rx="1.5" fill="url(#g-steel)" stroke="#14181d" stroke-width="1"/>
+<g fill="#59626f" stroke="#14181d" stroke-width=".6">
+<rect x="32" y="21" width="24" height="5" rx="1"/><rect x="32" y="28" width="24" height="5" rx="1"/>
+<rect x="32" y="35" width="24" height="5" rx="1"/><rect x="32" y="42" width="24" height="5" rx="1"/></g>
+<g fill="#8fd16a"><circle cx="53" cy="23.5" r="1"/><circle cx="53" cy="30.5" r="1"/><circle cx="53" cy="37.5" r="1"/></g>
+<g stroke="#3d4450" stroke-width="1"><line x1="32" y1="56" x2="56" y2="56"/><line x1="32" y1="60" x2="56" y2="60"/><line x1="32" y1="64" x2="56" y2="64"/></g>
+<circle cx="44" cy="80" r="3" fill="#2196f3" stroke="#0d47a1" stroke-width=".8"/>
+</symbol>
+<symbol id="i-user2-phone" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M18 94 C18 66 32 58 50 58 C68 58 82 66 82 94 Z" fill="url(#g-suit2)" stroke="#11161c" stroke-width="1"/>
+<path d="M44 58 L50 70 L56 58 Z" fill="#fff"/>
+<rect x="45" y="48" width="10" height="11" fill="url(#g-skin)"/>
+<ellipse cx="50" cy="34" rx="15" ry="17" fill="url(#g-skin)" stroke="#c89273" stroke-width=".8"/>
+<path d="M33 30 C33 12 67 12 67 30 L68 46 C64 40 62 34 60 30 C52 32 44 31 38 26 C36 34 34 40 32 46 Z" fill="#1f1a17"/><rect x="66" y="64" width="13" height="22" rx="2.5" fill="#22272e" transform="rotate(18 72 75)"/><rect x="68" y="67" width="9" height="15" rx="1" fill="url(#g-screen)" transform="rotate(18 72 75)"/></symbol>
+<symbol id="i-tower" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<g stroke="#5b6570" stroke-width="2.6" fill="none" stroke-linecap="round">
+<path d="M50 26 L34 92 M50 26 L66 92"/><path d="M40 66 L60 66 M37 80 L63 80 M43 50 L57 50"/><path d="M40 66 L57 50 M60 66 L43 50 M37 80 L60 66 M63 80 L40 66"/></g>
+<circle cx="50" cy="24" r="4" fill="#c0392b"/>
+<g fill="none" stroke="#1e88e5" stroke-width="2.8" stroke-linecap="round">
+<path d="M38 14 a16 16 0 0 0 0 20"/><path d="M62 14 a16 16 0 0 1 0 20"/><path d="M30 8 a26 26 0 0 0 0 32"/><path d="M70 8 a26 26 0 0 1 0 32"/></g>
+</symbol>
+</defs>
+<rect width="1180" height="772" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">One-time codes for a Bedrock application in Cognito: TOTP, SMS, email, and who else can make a valid code</text>
+<rect x="18.0" y="52.0" width="572.0" height="352.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Cognito offers three one-time codes</text>
+<g class="st s1"><use href="#i-phone" x="65.0" y="115.0" width="50" height="50"/><text x="90.0" y="180.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Authenticator app</text><text x="90.0" y="195.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">holds the secret</text></g>
+<g class="st s1"><use href="#i-key" x="283.0" y="135.0" width="34" height="34"/></g>
+<g class="st s1"><text x="300.0" y="184.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">shared secret</text></g>
+<g class="st s1"><use href="#i-server" x="475.0" y="115.0" width="50" height="50"/><text x="500.0" y="180.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Cognito</text><text x="500.0" y="195.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">retains the same secret</text></g>
+<g class="st s1"><path d="M122.0 128.0 L466.0 128.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/><text data-al="0" x="208.0" y="120.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">TOTP code</text></g>
+<g class="st s1"><text x="36.0" y="222.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Made on the device: HMAC-SHA-1 only; Cognito has no hardware tokens</text></g>
+<g class="st s2"><use href="#i-user2-phone" x="65.0" y="261.0" width="50" height="50"/><text x="90.0" y="326.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">User</text></g>
+<g class="st s2"><use href="#i-tower" x="276.0" y="262.0" width="48" height="48"/><text x="300.0" y="325.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">SNS or SES</text></g>
+<g class="st s2"><use href="#i-server" x="475.0" y="261.0" width="50" height="50"/><text x="500.0" y="326.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Cognito</text></g>
+<g class="st s2"><path d="M466.0 274.0 L334.0 274.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#a-d9822b)" stroke-linejoin="round"/><text data-al="1" x="400.0" y="266.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#d9822b" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">random code</text></g>
+<g class="st s2"><path d="M266.0 274.0 L122.0 274.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#a-d9822b)" stroke-linejoin="round"/><text data-al="2" x="194.0" y="266.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#d9822b" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">SMS or email</text></g>
+<g class="st s2"><text x="36.0" y="352.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Sent out of band: email MFA needs the Essentials or Plus plan and</text></g>
+<g class="st s2"><text x="36.0" y="370.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">your own SES; once SMS is configured, it can&#x27;t be disabled.</text></g>
+<rect x="608.0" y="52.0" width="554.0" height="352.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="626.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">A resend must not reset the failed-attempt count</text>
+<g class="st s3"><text x="626.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">chance that guessing finds a random 6-digit code</text></g>
+<g class="st s3"><text x="626.0" y="146.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">count kept, 100 tries</text></g>
+<g class="st s3"><rect x="626.0" y="156.0" width="380.0" height="26.0" rx="3" fill="#eef1f4" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s3"><rect x="626.0" y="156.0" width="7.5" height="26.0" rx="3" fill="#2e7d32" fill-opacity="0.85" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s3"><text x="1016.0" y="175.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">0.01%</text></g>
+<g class="st s4"><text x="626.0" y="232.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">reset on 50 resends, 5,100 tries</text></g>
+<g class="st s4"><rect x="626.0" y="242.0" width="380.0" height="26.0" rx="3" fill="#eef1f4" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s4"><rect x="626.0" y="242.0" width="380.0" height="26.0" rx="3" fill="#c0392b" fill-opacity="0.85" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s4"><text x="1016.0" y="261.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">0.51%</text></g>
+<g class="st s4"><text x="626.0" y="352.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">NIST SP 800-63B-4: generating a new code shall not reset the</text></g>
+<g class="st s4"><text x="626.0" y="370.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">failed count. Keep the count in any code flow you build.</text></g>
+<rect x="18.0" y="420.0" width="572.0" height="334.0" rx="12" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text x="36.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">TOTP: Cognito accepts 30 s either way</text>
+<g class="st s5"><rect x="60.0" y="466.0" width="90.0" height="34.0" rx="3" fill="#ffffff" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s5"><text x="105.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">step n - 2</text></g>
+<g class="st s5"><rect x="156.0" y="466.0" width="90.0" height="34.0" rx="3" fill="#e7f3e8" fill-opacity="1" stroke="#2e7d32" stroke-width="1.5"/></g>
+<g class="st s5"><text x="201.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">step n - 1</text></g>
+<g class="st s5"><rect x="252.0" y="466.0" width="90.0" height="34.0" rx="3" fill="#e7f3e8" fill-opacity="1" stroke="#2e7d32" stroke-width="1.5"/></g>
+<g class="st s5"><text x="297.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">step n</text></g>
+<g class="st s5"><rect x="348.0" y="466.0" width="90.0" height="34.0" rx="3" fill="#e7f3e8" fill-opacity="1" stroke="#2e7d32" stroke-width="1.5"/></g>
+<g class="st s5"><text x="393.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">step n + 1</text></g>
+<g class="st s5"><rect x="444.0" y="466.0" width="90.0" height="34.0" rx="3" fill="#ffffff" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s5"><text x="489.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">step n + 2</text></g>
+<g class="st s5"><text x="156.0" y="518.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="start">accepted: within 30 s before or after the attempt</text></g>
+<g class="st s6"><text x="36.0" y="552.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">clock off by +20 s</text></g>
+<g class="st s6"><rect x="200.0" y="538.0" width="280.0" height="20.0" rx="3" fill="#ffffff" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s6"><rect x="200.0" y="538.0" width="280.0" height="20.0" rx="3" fill="#2e7d32" fill-opacity="0.85" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s6"><text x="488.0" y="553.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="start">30 of 30 s</text></g>
+<g class="st s6"><text x="36.0" y="588.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">clock off by +45 s</text></g>
+<g class="st s6"><rect x="200.0" y="574.0" width="280.0" height="20.0" rx="3" fill="#ffffff" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s6"><rect x="200.0" y="574.0" width="140.0" height="20.0" rx="3" fill="#d9822b" fill-opacity="0.85" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s6"><text x="488.0" y="589.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#d9822b" font-weight="bold" text-anchor="start">15 of 30 s</text></g>
+<g class="st s6"><text x="36.0" y="624.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">clock off by -40 s</text></g>
+<g class="st s6"><rect x="200.0" y="610.0" width="280.0" height="20.0" rx="3" fill="#ffffff" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s6"><rect x="200.0" y="610.0" width="186.7" height="20.0" rx="3" fill="#d9822b" fill-opacity="0.85" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s6"><text x="488.0" y="625.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#d9822b" font-weight="bold" text-anchor="start">20 of 30 s</text></g>
+<g class="st s6"><text x="36.0" y="660.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">clock off by +75 s</text></g>
+<g class="st s6"><rect x="200.0" y="646.0" width="280.0" height="20.0" rx="3" fill="#ffffff" fill-opacity="1" stroke="#c5ccd3" stroke-width="1"/></g>
+<g class="st s6"><rect x="200.0" y="646.0" width="3.0" height="20.0" rx="3" fill="#c0392b" fill-opacity="0.85" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s6"><text x="488.0" y="661.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#c0392b" font-weight="bold" text-anchor="start">0 of 30 s</text></g>
+<g class="st s6"><text x="36.0" y="704.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Rates assume one 30-second step either way. A user whose</text></g>
+<g class="st s6"><text x="36.0" y="722.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">phone clock is wrong can get ERROR from VerifySoftwareToken.</text></g>
+<rect x="608.0" y="420.0" width="554.0" height="334.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text x="626.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Who else can make a valid code</text>
+<g class="st s7"><text x="858.0" y="478.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">TOTP</text></g>
+<g class="st s7"><text x="932.0" y="478.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">SMS</text></g>
+<g class="st s7"><text x="1006.0" y="478.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">email</text></g>
+<g class="st s7"><text x="1080.0" y="478.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">passkey</text></g>
+<g class="st s7"><rect x="622.0" y="496.0" width="526.0" height="36.0" rx="4" fill="#f7f9fb" fill-opacity="1" stroke="#e1e5ea" stroke-width="1"/></g>
+<g class="st s7"><text x="634.0" y="519.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">relays what the user types</text></g>
+<g class="st s7"><text x="858.0" y="519.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle">yes</text></g>
+<g class="st s7"><text x="932.0" y="519.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle">yes</text></g>
+<g class="st s7"><text x="1006.0" y="519.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle">yes</text></g>
+<g class="st s7"><text x="1080.0" y="519.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s7"><rect x="622.0" y="540.0" width="526.0" height="36.0" rx="4" fill="#ffffff" fill-opacity="1" stroke="#e1e5ea" stroke-width="1"/></g>
+<g class="st s7"><text x="634.0" y="563.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">moves the phone number</text></g>
+<g class="st s7"><text x="858.0" y="563.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s7"><text x="932.0" y="563.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle">yes</text></g>
+<g class="st s7"><text x="1006.0" y="563.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s7"><text x="1080.0" y="563.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s7"><rect x="622.0" y="584.0" width="526.0" height="36.0" rx="4" fill="#f7f9fb" fill-opacity="1" stroke="#e1e5ea" stroke-width="1"/></g>
+<g class="st s7"><text x="634.0" y="607.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">reads the mailbox</text></g>
+<g class="st s7"><text x="858.0" y="607.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s7"><text x="932.0" y="607.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s7"><text x="1006.0" y="607.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle">yes</text></g>
+<g class="st s7"><text x="1080.0" y="607.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s7"><rect x="622.0" y="628.0" width="526.0" height="36.0" rx="4" fill="#ffffff" fill-opacity="1" stroke="#e1e5ea" stroke-width="1"/></g>
+<g class="st s7"><text x="634.0" y="651.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">steals the stored secrets</text></g>
+<g class="st s7"><text x="858.0" y="651.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle">yes</text></g>
+<g class="st s7"><text x="932.0" y="651.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s7"><text x="1006.0" y="651.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s7"><text x="1080.0" y="651.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">no</text></g>
+<g class="st s8"><text x="626.0" y="704.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Turn on TOTP and passkeys, and leave SMS and email off, for the</text></g>
+<g class="st s8"><text x="626.0" y="722.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">people who can reach your agents, knowledge bases, and logs.</text></g>
+<g class="st s1"><circle cx="150" cy="152" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="150.0" y="156.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="196" cy="300" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="196.0" y="304.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="1132" cy="169" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1132.0" y="173.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1132" cy="255" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1132.0" y="259.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="552" cy="483" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="552.0" y="487.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="574.0" cy="566.0" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="574.0" y="570.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+<g class="st s7"><circle cx="1146" cy="456" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1146.0" y="460.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">7</text></g>
+<g class="st s8"><circle cx="1146" cy="712" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1146.0" y="716.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">8</text></g>
+</svg>

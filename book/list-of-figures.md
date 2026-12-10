@@ -318,6 +318,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - What a login proves in a Bedrock application: a trusted path for agent approvals, a relayed
     one-time code, an origin-bound passkey in Cognito, and false matches in 1:n matching.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - One-time codes in Cognito: TOTP with a shared secret and a 30-second window, SMS and email codes
+    and their limits, a resend that must not reset the count, and who else can make a valid code.
+* - {doc}`module-2/04-improving-security-and-safety`
   - AES in a Bedrock application: one round on the FIPS 197 example, the TLS cipher suite that
     CloudTrail records for each call, and AES-GCM in KMS and the AWS Encryption SDK.
 * - {doc}`module-2/04-improving-security-and-safety`
