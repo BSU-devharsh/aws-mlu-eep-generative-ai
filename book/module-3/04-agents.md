@@ -751,11 +751,117 @@ Try this question before you open the answer. Your Bedrock agent triages crash r
 **B.** A demangler decodes the names exactly, the pattern check rejects anything that is not a mangled name, and the argument list means no shell ever interprets the model's input. The model's own decoding (A) can be wrong with no sign that it is, a shell tool (C) hands the agent every program on the host, and a command string run with `shell=True` (D) lets an injected `$(...)` or `;` run as a command.
 ```
 
+### PE files and the Microsoft C++ ABI: which demangler the tool should pick
+
+The tool above handles names from GCC and Clang, and it leaves MSVC names alone. An agent that triages Windows crash
+dumps or a DLL's exports needs the next step, and it is easy to take the wrong one. A Windows program is a Portable
+Executable (PE) file, but the PE format does not say how the C++ inside was compiled. The name does.
+{ref}`Figure 3.14 <fig-bk-pe-msabi>` follows one class through two toolchains.
+
+```{figure} ../_static/figures/bk_pe_msabi.*
+:name: fig-bk-pe-msabi
+:alt: Six numbered panels. Step 1, rect.cpp with class Rect and a virtual area method goes to MSVC or clang-cl under the Microsoft C++ ABI and to MinGW GCC or Clang under the Itanium C++ ABI, and both write a COFF object file. Step 2, a linker builds the PE image, with an MS-DOS stub, the PE signature, a COFF file header holding the Machine field, an optional header marking PE32 or PE32+, a section table, and .text, .rdata, and .reloc sections. Step 3, the same method is ?area@Rect@@UBEHXZ for x86 MSVC with __thiscall, ?area@Rect@@UEBAHXZ for x64 MSVC with __cdecl, and _ZNK4Rect4areaEv for x64 MinGW. Step 4, the x86 build reads the fields through ECX and the x64 build through RCX. Step 5, the Microsoft vftable has the RTTI Complete Object Locator at vptr-4 and one deleting destructor slot, while the Itanium vtable has offset to top, typeinfo, two destructors, and area. Step 6, the agent's tool routes names beginning with a question mark to llvm-undname and names beginning with _Z to c++filt, reads Machine from the PE header, expects Itanium names in MinGW-built PE files, and never lets the model decode the letters itself.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.14: Which demangler a Bedrock agent's tool should pick: the name decides the C++ ABI, not the PE file
+```
+
+- **Steps 1 and 2, the container.** Microsoft's specification describes image files and object files together and
+  calls them PE and COFF files ([Microsoft](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format)). A
+  compiler writes COFF object files, and the linker packs them into a PE image that starts with an MS-DOS stub, the
+  PE signature, a COFF file header whose Machine field names the processor, and an optional header. Nothing there
+  records the C++ rules the compiler followed.
+- **Step 3, the rules.** MSVC follows the Microsoft C++ ABI, whose decorated names begin with `?`; on x86,
+  `?area@Rect@@UBEHXZ` decodes to `public: virtual int __thiscall Rect::area(void) const`, and on x64 the same method
+  is `?area@Rect@@UEBAHXZ`, with __cdecl. A PE file can also hold Itanium names: LLVM documents a Windows environment
+  that combines the Itanium C++ ABI with the COFF and PE formats
+  ([LLVM](https://llvm.org/docs/HowToBuildWindowsItaniumPrograms.html)), and a MinGW build of the same class exports
+  `_ZNK4Rect4areaEv`.
+- **Step 4, the register.** On 32-bit x86, member functions use __thiscall and receive `this` in ECX, and on x64 the
+  compiler accepts and ignores __thiscall ([Microsoft](https://learn.microsoft.com/en-us/cpp/cpp/thiscall)), so
+  `this` arrives in RCX as the first argument. A model that assumes ECX for every Windows binary misreads every x64
+  stack trace.
+- **Step 5, the table.** In the Microsoft ABI, a pointer to the RTTI Complete Object Locator sits just before the
+  vftable, and a virtual destructor takes one slot, which MSVC fills with the vector deleting destructor
+  ([LLVM](https://github.com/llvm/llvm-project/pull/170337)). The Itanium ABI gives a virtual destructor two entries.
+- **Step 6, the tool.** Route by the name's prefix, read the machine type from the PE header and pass it to the model
+  as data, and reject anything that matches neither pattern.
+
+The snippet extends the demangling tool. It reads the Machine field from the first bytes of a PE image, routes each
+name to llvm-undname or c++filt by its prefix with an argument list and a timeout, and rejects a name that carries a
+shell fragment. It needs no AWS account, and it reports a missing demangler instead of failing.
+
+```python
+import re
+import shutil
+import struct
+import subprocess
+
+MACHINES = {0x14C: "x86: member functions take this in ECX (__thiscall)",
+            0x8664: "x64: this is the first argument, in RCX"}
+MSVC = re.compile(r"\?[A-Za-z0-9_?@$]{1,200}")         # Microsoft C++ ABI decorated names
+ITANIUM = re.compile(r"_?_Z[A-Za-z0-9_.]{1,200}")       # Itanium C++ ABI, used by GCC, Clang, and MinGW
+
+def machine_of(image):                                   # read the PE header, never guess from the file name
+    if image[:2] != b"MZ":
+        raise ValueError("no MS-DOS stub")
+    pe = struct.unpack_from("<I", image, 0x3C)[0]
+    if image[pe:pe + 4] != b"PE\0\0":
+        raise ValueError("no PE signature")
+    return struct.unpack_from("<H", image, pe + 4)[0]
+
+def demangle(name):                                      # the name's prefix picks the tool, not the file format
+    if MSVC.fullmatch(name):
+        tool = "llvm-undname"
+    elif ITANIUM.fullmatch(name):
+        tool = "c++filt"
+    else:
+        return "rejected: not a mangled C++ name"
+    if not shutil.which(tool):
+        return f"{tool} is not installed"
+    out = subprocess.run([tool, name], capture_output=True, text=True, timeout=5).stdout
+    return f"{tool}: {out.strip().splitlines()[-1]}"
+
+def stub_image(machine):                                 # the first bytes of a PE image, enough for machine_of
+    head = bytearray(b"MZ" + bytes(62))
+    struct.pack_into("<I", head, 0x3C, 0x40)
+    return bytes(head) + b"PE\0\0" + struct.pack("<H", machine)
+
+samples = {0x14C: ["?area@Rect@@UBEHXZ"],
+           0x8664: ["?area@Rect@@UEBAHXZ", "_ZNK4Rect4areaEv", "?area$(id)"]}
+for machine, names in samples.items():
+    print(f"PE Machine 0x{machine_of(stub_image(machine)):x} -> {MACHINES[machine]}")
+    for n in names:
+        print(f"  {n:<22} {demangle(n)}")
+```
+
+The x86 name decodes with __thiscall and the x64 names without it, the MinGW name inside the same x64 image goes to
+c++filt, and the name with `$(id)` never reaches a program. The cybersecurity textbook's subsection on
+[PE versus the Microsoft C++ ABI](https://book.com.puter.tips/chapters/15_malware/chapter15.html#pe-versus-the-microsoft-c-abi-the-container-and-the-compilers-rules)
+compiles the class for all three targets, disassembles it, and reads both virtual function tables.
+
+#### Check your understanding: PE files and C++ names
+
+Try this question before you open the answer. Your agent's tool receives a 64-bit DLL whose exports include
+`_ZNK4Rect4areaEv` and must report each function's signature and where `this` arrives. Which plan is correct?
+
+- **A.** Send every name from a PE file to llvm-undname, because PE files use the Microsoft C++ ABI, and report `this` in ECX
+- **B.** Send `_Z` names to c++filt and `?` names to llvm-undname, read Machine 0x8664 from the PE header, and report `this` in RCX
+- **C.** Ask the model to decode the names, since it knows the Microsoft decoration letters
+- **D.** Reject the DLL, because a PE file cannot contain Itanium names
+
+```{admonition} Answer
+:class: dropdown
+**B.** The prefix, not the file format, names the ABI, so a MinGW DLL's `_Z` names go to c++filt. The Machine field says x64, where `this` is the first argument, in RCX. A assumes the format implies the ABI and that x64 uses __thiscall, C trades an exact decoding for a guess, and D rejects a valid file.
+```
+
 ### Shadow mode, confirmation, and sampling: graduated autonomy for a Bedrock agent
 
 Human oversight of an agent comes in stages. In **shadow mode** the agent decides every case, but its decisions are only recorded beside the ones people actually make, and none takes effect. **Human-in-the-loop** puts a person's approval before each action, and **human-on-the-loop** lets the agent act while a person monitors and can step in. Above all three, the people in command choose the stage for each action, set its limits, and can withdraw the agent; some product writing calls that level human-over-the-loop, but the established term is human-in-command. Bedrock Agents supports each stage. Return of control hands the agent's chosen function and parameters to your application instead of a Lambda function ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-returncontrol.html)), so the application can log the proposal and execute nothing, which is shadow mode. User confirmation, or the approval service of the previous section, is the gate. A Lambda function that executes the action, with logs that people sample, is on the loop, and IAM permissions, AgentCore Policy, and spending limits are the bounds set in command.
 
-{ref}`Figure 3.14 <fig-bk-oversight-ladder>` has four panels. Step 1 shows four stages of autonomy: shadow
+{ref}`Figure 3.15 <fig-bk-oversight-ladder>` has four panels. Step 1 shows four stages of autonomy: shadow
 mode, where the agent proposes and nothing executes; in the loop, where a person approves each action; on the loop,
 where the agent acts and a person watches; and out of the loop, within preset limits, all under a human in command who
 chooses the stage and sets the limits. Step 2 gives the 95 percent upper bound on the error rate after 300, 1,500, and
@@ -771,7 +877,7 @@ bounds a week of injected errors.
 :align: center
 :class: anim-fig
 
-Figure 3.14: Human oversight for a Bedrock agent: shadow mode, confirmation, monitoring, and limits
+Figure 3.15: Human oversight for a Bedrock agent: shadow mode, confirmation, monitoring, and limits
 ```
 
 Each promotion needs evidence. A clean record does not prove a zero error rate: after zero disagreements in n shadow decisions, the 95 percent upper bound on the rate is about 3/n ([Hanley and Lippman-Hand](https://doi.org/10.1001/jama.1983.03330370053031)), so 300 clean decisions show a rate below 1 percent, and with disagreements the exact binomial bound of Clopper and Pearson applies. On the loop, a reviewer who samples a share s of executed actions sees, on average, the first wrong one only after about 1/s of them have run. The snippet handles a returnControl payload in shadow mode, records the proposal beside the refund a person made, tells the agent that nothing was executed, and then applies a promotion gate to the log.
@@ -873,7 +979,7 @@ Try this question before you open the answer. A refund agent agreed with people 
 
 An agent fails in more ways than a single prompt does, so test it four ways. Regression testing repeats known test cases. Fuzzing hunts for edge-case failures automatically: it generates random or structured input variations to find crashes, parsing errors, and unsafe behavior that normal tests miss. Spike testing applies sudden bursts of traffic. Soak testing runs a steady load for many hours. NIST counts historical test cases and fuzzing among the eleven minimum techniques it recommends for developer verification {cite}`black2021nist8397`. The companion textbook runs all four tests against a small parser in code ([Four Kinds of Testing](https://book.com.puter.tips/chapters/09_exploitation/chapter09.html#four-kinds-of-testing-regression-fuzzing-spike-and-soak)); this section applies them to a Bedrock agent.
 
-{ref}`Figure 3.15 <fig-bk-test-types>` has four panels. Step 1 is regression: golden prompts with known
+{ref}`Figure 3.16 <fig-bk-test-types>` has four panels. Step 1 is regression: golden prompts with known
 outcomes, such as a refund of 42.50 that goes through and a refund of 900 that the agent asks about again, all pass on
 every change to the model, prompt, guardrail, or handler. Step 2 is fuzzing: a fuzzer mutates the event the agent sends
 to an action group Lambda handler and an oracle checks each reply; a naive handler fails 2,647 of 3,000 events,
@@ -890,7 +996,7 @@ whole history is resent, against at most 2,550 when only the last 4 turns are ke
 :align: center
 :class: anim-fig
 
-Figure 3.15: Four tests for a Bedrock agent: golden prompts, fuzzed action calls, a spike, and long sessions
+Figure 3.16: Four tests for a Bedrock agent: golden prompts, fuzzed action calls, a spike, and long sessions
 ```
 
 Regression tests for an agent are golden prompts: requests whose right outcome you know, such as a refund that should go through, a refund over the limit that the agent should ask about again, and every failure that a fuzzer or a user has found. They are the golden test set of {doc}`../module-2/01-evaluating-llms`, aimed at actions. Rerun them whenever the model version, the prompt, a guardrail, or a handler changes, and check each outcome with code, such as the amount the refund handler received, rather than by reading the reply.
@@ -1135,7 +1241,7 @@ Isolation settings deserve testing, not trust. In March 2026, researchers at Bey
 When an agent browses through AgentCore Browser, every request it sends carries a `User-Agent` header, just as a
 person's browser does. That string tells a website far less than it seems to, and the sites your agent visits, like
 the site you run yourself, need a better way to tell a known agent from a scraper.
-{ref}`Figure 3.16 <fig-bk-ua-engines>` covers the string, the engine underneath it, and the signed identity that
+{ref}`Figure 3.17 <fig-bk-ua-engines>` covers the string, the engine underneath it, and the signed identity that
 replaces it.
 
 ```{figure} ../_static/figures/bk_ua_engines.*
@@ -1145,7 +1251,7 @@ replaces it.
 :align: center
 :class: anim-fig
 
-Figure 3.16: What an agent's browser says about itself: User-Agent tokens, the engine underneath, and a signed identity
+Figure 3.17: What an agent's browser says about itself: User-Agent tokens, the engine underneath, and a signed identity
 ```
 
 - **Steps 1 and 2, a string built from imitation.** HTTP defines the header as products and comments listed in
@@ -1248,7 +1354,7 @@ names Googlebot. Which rule is sound?
 
 ## Sandboxing tool code: seccomp profiles
 
-An agent that runs code, or a tool server that parses files users upload, is a process that may one day run an attacker's instructions. Whatever that code then tries, it has to ask the kernel through system calls. **Seccomp**, short for secure computing mode, lets a process install a filter that decides which system calls it may make, and a **seccomp profile** is the set of rules a container runtime turns into that filter. A typical model server or tool server needs a few dozen of the hundreds of calls Linux offers, so a profile removes most of the kernel an attacker could reach. {ref}`Figure 3.17 <fig-bk-seccomp-filter>` shows where the filter sits and who sets it on AWS.
+An agent that runs code, or a tool server that parses files users upload, is a process that may one day run an attacker's instructions. Whatever that code then tries, it has to ask the kernel through system calls. **Seccomp**, short for secure computing mode, lets a process install a filter that decides which system calls it may make, and a **seccomp profile** is the set of rules a container runtime turns into that filter. A typical model server or tool server needs a few dozen of the hundreds of calls Linux offers, so a profile removes most of the kernel an attacker could reach. {ref}`Figure 3.18 <fig-bk-seccomp-filter>` shows where the filter sits and who sets it on AWS.
 
 Step 1, a model server or tool sandbox makes normal calls such as read, futex, and sendto, while injected
 attacker code tries unshare and mount. Step 2, the seccomp filter, a small BPF program, checks each call's number and
@@ -1266,7 +1372,7 @@ EKS with EC2 nodes you set the profile, and on ECS with Fargate AWS runs the con
 :align: center
 :class: anim-fig
 
-Figure 3.17: Seccomp for model servers and agent tools on AWS
+Figure 3.18: Seccomp for model servers and agent tools on AWS
 ```
 
 ### What the filter can and cannot do
@@ -1323,7 +1429,7 @@ Try this question before you open the answer. Your team hosts an MCP tool server
 
 Seccomp narrows what a container can ask the kernel, but every container on a node still shares that kernel. For code no one has reviewed, such as code an agent writes or a converter that parses files from the internet, the stronger choice is to put a second kernel between the code and the host.
 
-{ref}`Figure 3.18 <fig-bk-sandbox-layers>` compares four places where agent and tool code can run on AWS.
+{ref}`Figure 3.19 <fig-bk-sandbox-layers>` compares four places where agent and tool code can run on AWS.
 Step 1 is an EKS pod on EC2 with runc, where the code reaches the node kernel shared by all pods through a seccomp
 RuntimeDefault filter that you set. Step 2 is an EKS pod with gVisor, where the code talks to the Sentry, a user-space
 kernel, and only a few calls reach the node kernel, but you install runsc yourself. Step 3 is an EKS Nitro Sandbox,
@@ -1338,7 +1444,7 @@ AWS runs and wipes. Step 5 lists the trade-offs: start-up time and overhead, com
 :align: center
 :class: anim-fig
 
-Figure 3.18: Where agent and tool code can run on AWS, and the kernel an attacker must break
+Figure 3.19: Where agent and tool code can run on AWS, and the kernel an attacker must break
 ```
 
 There are two ways to add that kernel. **gVisor** gives the container a kernel written in Go that runs in user space: its Sentry handles the application's system calls itself, and only a small, seccomp-filtered set of calls reaches the host. It ships as the `runsc` runtime, at the cost of some compatibility and extra overhead on every system call ([gVisor](https://gvisor.dev/docs)). A **microVM** gives the workload a real guest kernel inside a lightweight virtual machine, as Kata Containers does per pod. On AWS you rarely need to build either yourself:
@@ -1354,7 +1460,7 @@ Two cautions apply to all of them. Sandboxed pods often cannot use GPUs, so a se
 
 If you install gVisor on EC2 nodes yourself, it helps to know what you are installing, because many diagrams online still show the design from before 2023.
 
-{ref}`Figure 3.19 <fig-bk-gvisor-arch>` looks inside gVisor on an EKS node. Step 1, an EKS pod with a
+{ref}`Figure 3.20 <fig-bk-gvisor-arch>` looks inside gVisor on an EKS node. Step 1, an EKS pod with a
 RuntimeClass for runsc reaches runsc, which you install on EC2 nodes and which starts the sandbox and the Gofer. Step
 2, the systrap platform, or KVM on bare metal, traps the tool's system calls. Step 3, the Sentry, a kernel written in
 Go, handles them and reaches the host kernel only through a strict seccomp filter. Step 4, the Gofer owns the
@@ -1370,7 +1476,7 @@ inside gVisor, while the host still needs the patch.
 :align: center
 :class: anim-fig
 
-Figure 3.19: Inside gVisor on an EKS node: one kernel in Go between a tool and the host
+Figure 3.20: Inside gVisor on an EKS node: one kernel in Go between a tool and the host
 ```
 
 The systrap platform, the default since mid-2023, traps each system call the tool makes and hands it to the Sentry, which answers it in Go with its own network stack and file layer ([gVisor platform guide](https://gvisor.dev/docs/architecture_guide/platforms)). The Gofer, a separate process outside the sandbox, owns the container's files. It used to serve every file operation over a chatty 9P protocol; it now speaks LISAFS, and since June 2023 its directfs mode passes the Sentry file descriptors for each mount so the Sentry can open files itself, relative to those descriptors and without following symbolic links ([gVisor blog](https://www.gvisor.dev/blog/2023/06/27/directfs/)). Two practical points follow for a Bedrock team. Your node's own security sensors cannot see the calls the Sentry handles, so connect a monitor such as Falco to gVisor's trace points ([gVisor documentation](https://gvisor.dev/docs/tutorials/falco)). And a second kernel buys time, not a patch: when the Copy Fail flaw in the Linux kernel's crypto interface (CVE-2026-31431) was disclosed on April 29, 2026, its public exploit failed inside the gVisor sandbox of the Dangerzone document converter, because gVisor does not support the vulnerable protocol ([Dangerzone](https://dangerzone.rocks/news/2026-05-06-april-is-the-cruelest-month/)), yet the EC2 nodes underneath still needed the kernel update ([CERT/CC](https://kb.cert.org/vuls/id/260001)).
@@ -1407,7 +1513,7 @@ Try this question before you open the answer. A team runs agent tool containers 
 
 Every piece of code that calls Bedrock runs inside a virtual machine, so the hypervisor that runs those machines is part of your security story even though you never touch it. Robert P. Goldberg's 1973 thesis split hypervisors into two types: a Type 1 hypervisor runs on the bare hardware, and a Type 2 hypervisor runs as an application on a host operating system ([Goldberg, 1973](https://apps.dtic.mil/sti/pdfs/AD0772809.pdf)).
 
-{ref}`Figure 3.20 <fig-bk-hypervisor-types>` sets two stacks side by side. Step 1 is a Type 1 hypervisor,
+{ref}`Figure 3.21 <fig-bk-hypervisor-types>` sets two stacks side by side. Step 1 is a Type 1 hypervisor,
 the Nitro Hypervisor under EC2, which runs on the hardware with instances on top. Step 2 is a Type 2 hypervisor, such
 as VirtualBox or Workstation, which runs as an application on a laptop's operating system. Step 3 lists the Nitro
 Hypervisor, Firecracker, and AgentCore Runtime as the hypervisors under a Bedrock application. Step 4 traces an escape
@@ -1422,7 +1528,7 @@ notes.
 :align: center
 :class: anim-fig
 
-Figure 3.20: The hypervisors under a Bedrock application, and where escapes happen
+Figure 3.21: The hypervisors under a Bedrock application, and where escapes happen
 ```
 
 On AWS the Type 1 hypervisor is the **Nitro Hypervisor**, a custom, minimized hypervisor based on KVM. The device emulation that once ran in a privileged management VM, the Dom0 of the older Xen hosts, moved onto separate Nitro Cards, so an EC2 host needs no general-purpose management VM at all ([AWS Nitro whitepaper](https://docs.aws.amazon.com/whitepapers/latest/security-design-of-aws-nitro-system/the-nitro-system-journey.html)). Serverless compute adds a layer of its own. **Firecracker**, an open-source virtual machine monitor built on KVM, starts the microVMs that run Lambda functions and Fargate tasks ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2018/11/firecracker-lightweight-virtualization-for-serverless-computing)), and every AgentCore Runtime session runs in its own Firecracker microVM ([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/run-agents-securely-and-efficiently-with-the-next-generation-agentcore-runtime/)).
@@ -1451,7 +1557,7 @@ Try this question before you open the answer. A Bedrock application runs its ret
 
 Bedrock runs and patches the hosts behind its models, but the tool servers, vector stores, and self-hosted models around an agent often run on EC2 instances that you own, and those start from firmware like any PC. A boot loader that has been tampered with runs before every control in this chapter, so check how your instances boot. The companion textbook explains legacy BIOS, UEFI, and Secure Boot from the ground up ([From BIOS to UEFI](https://book.com.puter.tips/chapters/01_intro/chapter01.html#from-bios-to-uefi-how-a-pc-starts)).
 
-{ref}`Figure 3.21 <fig-bk-ec2-boot>` follows an instance's boot. Step 1, an AMI's boot mode parameter is uefi,
+{ref}`Figure 3.22 <fig-bk-ec2-boot>` follows an instance's boot. Step 1, an AMI's boot mode parameter is uefi,
 legacy-bios, or uefi-preferred, and with no value Graviton instance types boot UEFI while Intel and AMD instance types
 boot legacy BIOS. Step 2, UEFI Secure Boot checks each boot binary against keys in the instance's UEFI variable store.
 Step 3, NitroTPM, a virtual TPM 2.0, records the boot stages in its PCRs. Step 4, the instance can prove its boot state
@@ -1467,7 +1573,7 @@ do not support UEFI Secure Boot.
 :align: center
 :class: anim-fig
 
-Figure 3.21: Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM on EC2
+Figure 3.22: Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM on EC2
 ```
 
 EC2 supports both boot modes, and an AMI says which one it needs with a boot mode parameter of `uefi`, `legacy-bios`, or `uefi-preferred`. When the AMI sets none, Graviton instance types boot UEFI and Intel and AMD instance types boot legacy BIOS ([AWS documentation](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-boot.html)). The difference matters because the two protections below exist only on a UEFI boot.
@@ -1493,7 +1599,7 @@ Try this question before you open the answer. A team runs a self-hosted embeddin
 
 ## Identity posture for agents: ISPM on AWS
 
-Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). {ref}`Figure 3.22 <fig-bk-ispm-loop>` shows the loop as it applies to a Bedrock account.
+Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). {ref}`Figure 3.23 <fig-bk-ispm-loop>` shows the loop as it applies to a Bedrock account.
 
 Step 1 discovers IAM users and roles and agent and tool identities. Step 2 correlates trust policies, role
 chains, and effective access into a graph. Step 3 finds weak posture, such as unused roles and keys, unused actions,
@@ -1510,7 +1616,7 @@ management asks whether AI models and data are exposed.
 :align: center
 :class: anim-fig
 
-Figure 3.22: Identity security posture management for a Bedrock account
+Figure 3.23: Identity security posture management for a Bedrock account
 ```
 
 ### What AWS gives you
@@ -1579,7 +1685,7 @@ Try this question before you open the answer. IAM Access Analyzer reports two fi
 ### Keeping secrets out of an agent's reach on AWS
 
 The posture checklist above says to keep tokens in the AgentCore token vault and out of prompts, code, and memory.
-{ref}`Figure 3.23 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
+{ref}`Figure 3.24 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
 checklist about tokens can miss: credentials that outlive the person, and copies under other keys.
 
 ```{figure} ../_static/figures/bk_secrets_reach.*
@@ -1589,7 +1695,7 @@ checklist about tokens can miss: credentials that outlive the person, and copies
 :align: center
 :class: anim-fig
 
-Figure 3.23: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
+Figure 3.24: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
 ```
 
 - **Broker the credential.** When the tool layer attaches the token on the outbound call, the model sees only a tool
@@ -1703,6 +1809,8 @@ The points below summarize what agents add and how to keep them safe and reliabl
 - For exact transformations such as demangling C++ names, give the agent a
   **deterministic tool**, c++filt run with an argument list behind a strict input
   check and a timeout, instead of trusting the model's own decoding.
+- A **PE file** is the container, not the C++ rules: route `?` names to llvm-undname and `_Z` names to c++filt
+  even inside a PE file, and read the Machine field before reporting where `this` arrives (ECX on x86, RCX on x64).
 - Grant an agent autonomy in stages: **shadow mode** through return of control,
   then user confirmation, then execution with sampled review, each step earned
   with evidence such as the rule of three, under limits that the people in
