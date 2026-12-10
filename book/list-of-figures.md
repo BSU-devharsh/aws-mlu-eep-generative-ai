@@ -315,6 +315,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Checks that hold in a Bedrock application: tool calls checked per call, stale plans,
     retried actions with a record of intent, and inference through a structured knowledge base.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - SQL injection through a Bedrock agent: taint through the model into a tool parameter, sqlmap in
+    a test stage, model-written SQL limited to views, and bound parameters against an f-string query.
+* - {doc}`module-2/04-improving-security-and-safety`
   - What a login proves in a Bedrock application: a trusted path for agent approvals, a relayed
     one-time code, an origin-bound passkey in Cognito, and false matches in 1:n matching.
 * - {doc}`module-2/04-improving-security-and-safety`

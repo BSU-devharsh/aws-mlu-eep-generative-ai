@@ -4885,6 +4885,123 @@ less. What follows?
 **B.** Each answer passes the group-size rule, but the department total minus the published tenure row is the suppressed row, which here holds one person. That is a tracker. A ignores the difference between answers, C misreads what Guardrails inspects, and D describes no Redshift feature.
 ```
 
+### SQL injection through a Bedrock agent: tool parameters, model-written SQL, and the tools that find it
+
+SQL injection happens when text becomes query code. In a Bedrock application the text often passes through the model
+first. An agent copies part of the user's message into a tool parameter, such as a customer name, and the tool's
+Lambda function puts it into a query. Or the model writes the whole query, as a knowledge base on structured data
+does when its `GenerateQuery` operation turns a question into SQL. The companion textbook covers the tools that find
+SQL injection, from taint analysis and Bandit to sqlmap and the practice application Vulpy
+([Finding SQL injection with tools](https://book.com.puter.tips/chapters/10_web_security/chapter10.html#finding-sql-injection-with-tools-taint-analysis-bandit-pixy-sqlmap-and-practice-targets)).
+
+{ref}`Figure 2.66 <fig-bk-sqli-tools>` follows both paths. Steps 1 and 2 are taint through the model: the user's chat
+text is the source, the model filling a tool parameter is a propagation step, and the tool's query is the sink, so a
+bound parameter, not the model, is what ends the path. Steps 3 and 4 are sqlmap pointed at the tool's HTTP endpoint in
+a test stage, with the warning that its highest risk level can update every row. Step 5 is SQL that a model writes,
+which may read the `order_summary` view and nothing else. Step 6 compares an f-string query with a bound one for the
+same injected name and shows a model-written `DELETE` refused.
+
+```{figure} ../_static/figures/bk_sqli_tools.*
+:name: fig-bk-sqli-tools
+:alt: Four panels. Top left, steps 1 and 2, taint flows from the user's chat text, through the model filling the customer parameter, to the tool running the SQL, and a bound parameter or int() leaves no path; Bandit B608 in continuous integration flags an f-string query in the tool's Lambda code. Top right, steps 3 and 4, a tester sends yes-or-no questions to the tool's API in a test stage with sqlmap's techniques B boolean blind, E error-based, U UNION query, S stacked queries, T time-based blind, and Q inline queries, and risk 3 adds OR-based tests that can update every row, so test stages only. Bottom left, step 5, model-written SQL may SELECT from the order_summary view but a DELETE on the orders table and a SELECT on the payroll table are denied, and GenerateQuery returns SQL without running it. Bottom right, step 6, an f-string query given Ana quote OR 1 equals 1 returns all 3 orders, a bound parameter returns 0 orders for the same text and Ana's 2 orders for Ana, and the authorizer denies a model-written DELETE
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.66: SQL injection through a Bedrock agent: taint through the model, bound parameters, and model-written SQL
+```
+
+- **The model is not a sanitizer.** Whatever the user types can reach a tool parameter, through a prompt injection or
+  simply because the model copies the text. Bind every parameter in the action group's Lambda with your database
+  driver's placeholders, and run Bandit in continuous integration, whose rule B608 flags SQL-like strings built with
+  f-strings, `%`, `+`, or `.format()` and reports Medium severity when they go straight to `execute`
+  ([Bandit B608](https://bandit.readthedocs.io/en/latest/plugins/b608_hardcoded_sql_expressions.html)).
+- **Model-written SQL cannot be parameterized, so limit what it can do.** `GenerateQuery` returns the SQL without
+  running it ([Generate a query for structured data](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-generate-query.html)),
+  which gives your code a chance to check it. Run it as a database user that can read only the views it needs, allow
+  a single statement, and log each generated query with the user who asked for it.
+- **Test the tool, not the chat.** sqlmap tests HTTP parameters, so point it at the tool's API in a test stage, where
+  the parameters are explicit. Its `--risk 3` adds OR-based tests that, in an `UPDATE` statement, can update every row
+  of the table, and every run reminds you that testing without prior mutual consent is illegal
+  ([sqlmap usage](https://github.com/sqlmapproject/sqlmap/wiki/usage)). Practice first on a deliberately vulnerable
+  application, such as Vulpy, with its BAD and GOOD versions
+  ([Vulpy](https://github.com/fportantier/vulpy)).
+
+The snippet below runs a tool query with an f-string and with a bound parameter, then runs model-written SQL under a
+SQLite authorizer that allows reads of one view only. It uses an in-memory database and calls no AWS service.
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE orders (id INTEGER, customer TEXT, total REAL);
+INSERT INTO orders VALUES (1, 'Ana', 40.0), (2, 'Ana', 15.5), (3, 'Bob', 99.0);
+CREATE TABLE payroll (name TEXT, salary REAL);
+INSERT INTO payroll VALUES ('Ana', 91000);
+CREATE VIEW order_summary AS
+  SELECT customer, COUNT(*) AS orders, SUM(total) AS spent FROM orders GROUP BY customer;
+""")
+
+# An action group's Lambda receives `customer` from the agent, which copied it from the user's chat text.
+def tool_fstring(customer):
+    return db.execute(f"SELECT id FROM orders WHERE customer = '{customer}'").fetchall()
+def tool_bound(customer):
+    return db.execute("SELECT id FROM orders WHERE customer = ?", (customer,)).fetchall()
+for customer in ("Ana", "Ana' OR '1'='1"):
+    print(f"customer={customer!r:18} f-string: {len(tool_fstring(customer))} orders | "
+          f"bound: {len(tool_bound(customer))} orders")
+
+# SQL that a model wrote, for example the text GenerateQuery returns: one statement, reads of the view only.
+ALLOWED = {"order_summary"}
+def authorizer(action, arg1, arg2, dbname, source):
+    if action in (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_FUNCTION):
+        return sqlite3.SQLITE_OK
+    if action == sqlite3.SQLITE_READ and (arg1 in ALLOWED or source in ALLOWED):
+        return sqlite3.SQLITE_OK
+    return sqlite3.SQLITE_DENY
+def run_model_sql(sql):
+    db.set_authorizer(authorizer)
+    try:
+        return f"{len(db.execute(sql).fetchall())} rows"
+    except (sqlite3.DatabaseError, sqlite3.ProgrammingError) as e:
+        return f"refused ({type(e).__name__}: {e})"
+    finally:
+        db.set_authorizer(None)
+for sql in ("SELECT customer, spent FROM order_summary ORDER BY spent DESC",
+            "SELECT name, salary FROM payroll",
+            "DELETE FROM orders",
+            "SELECT * FROM order_summary; DROP TABLE orders"):
+    print(f"{sql[:48]:48} -> {run_model_sql(sql)}")
+print("orders still present:", db.execute("SELECT COUNT(*) FROM orders").fetchone()[0])
+```
+
+```text
+customer='Ana'              f-string: 2 orders | bound: 2 orders
+customer="Ana' OR '1'='1"   f-string: 3 orders | bound: 0 orders
+SELECT customer, spent FROM order_summary ORDER  -> 2 rows
+SELECT name, salary FROM payroll                 -> refused (DatabaseError: access to payroll.name is prohibited)
+DELETE FROM orders                               -> refused (DatabaseError: not authorized)
+SELECT * FROM order_summary; DROP TABLE orders   -> refused (ProgrammingError: You can only execute one statement at a time.)
+orders still present: 3
+```
+
+#### Check your understanding: SQL injection through an agent
+
+Try this question before you open the answer. An agent's action group looks up orders with
+`f"SELECT * FROM orders WHERE customer = '{customer}'"`, where the agent fills `customer` from the chat. A reviewer
+says the model would never pass a malicious value. What is the best response?
+
+- **A.** Agree, because the model rewrites user text before calling the tool
+- **B.** Add a guardrail that blocks the word OR in user messages
+- **C.** Bind `customer` as a query parameter, add Bandit to continuous integration, and test the tool's endpoint in a test stage
+- **D.** Run sqlmap with `--risk 3` against production to be sure
+
+```{admonition} Answer
+:class: dropdown
+**C.** The model copies text into parameters, so it is a propagation step, not a sanitizer, and a bound parameter keeps any value as data. A trusts the model, B is a filter that a tampered payload such as oR gets past, and D can update every row of a production table.
+```
+
 ### What a login proves in a Bedrock application: approvals, one-time codes, passkeys, and 1:n matching
 
 A login proves less than it seems. A password proves only that someone knew the secret, a one-time code proves only
@@ -4897,7 +5014,7 @@ ask for, and any feature that matches a person against stored embeddings. Bedroc
 as passwords, since anyone who holds a bearer key is its owner as far as Bedrock can tell, as the SigV4 section of this
 module explains.
 
-{ref}`Figure 2.66 <fig-bk-login-proves>` has four panels. Top left, step 1, a user types yes into text that
+{ref}`Figure 2.67 <fig-bk-login-proves>` has four panels. Top left, step 1, a user types yes into text that
 the model wrote; step 2 replaces it with a dialog that your application builds from the returnControl fields; and step
 3 sets requireConfirmation to ENABLED. Top right, step 4, a user sends a TOTP code to a phishing proxy, which relays the
 same code to the Cognito sign-in within 30 seconds, and the code is accepted. Bottom left, step 5, a passkey on a
@@ -4913,7 +5030,7 @@ and 100 percent for 1,000,000.
 :align: center
 :class: anim-fig
 
-Figure 2.66: What a login proves in a Bedrock application: approvals, one-time codes, passkeys, and 1:n matching
+Figure 2.67: What a login proves in a Bedrock application: approvals, one-time codes, passkeys, and 1:n matching
 ```
 
 #### Sign people in with passkeys, not codes they can be tricked into relaying
@@ -4938,7 +5055,7 @@ They differ in where the code is made and who else can make it. The companion te
 one-time password, from HOTP counters to SIM swaps
 ([OTP, HOTP, and TOTP](https://book.com.puter.tips/chapters/11_network_defense/chapter11.html#otp-hotp-and-totp-where-the-code-comes-from-how-long-it-lives-and-who-else-can-make-it)).
 
-{ref}`Figure 2.67 <fig-bk-otp-kinds>` has four panels. Step 1 is TOTP: an authenticator app and Cognito hold the
+{ref}`Figure 2.68 <fig-bk-otp-kinds>` has four panels. Step 1 is TOTP: an authenticator app and Cognito hold the
 same secret, Cognito accepts only HMAC-SHA-1 codes, and it supports no hardware tokens. Step 2 is a random code that
 Cognito sends through Amazon SNS or your own Amazon SES. Steps 3 and 4 compare a failed-attempt count that a resend
 keeps, 100 guesses and a 0.01 percent chance, with one that each of 50 resends resets, 5,100 guesses and 0.51
@@ -4953,7 +5070,7 @@ Steps 7 and 8 list who else can make a valid code and recommend TOTP and passkey
 :align: center
 :class: anim-fig
 
-Figure 2.67: One-time codes for a Bedrock application in Cognito: TOTP, SMS, email, and who else can make a valid code
+Figure 2.68: One-time codes for a Bedrock application in Cognito: TOTP, SMS, email, and who else can make a valid code
 ```
 
 - **TOTP keeps a shared secret on both sides.** `AssociateSoftwareToken` returns a unique secret, and Cognito
@@ -5058,7 +5175,7 @@ receives may call `InvokeModel`. A request can pass one check and fail the other
 the four combinations and the status code each one gets
 ([Authentication without authorization](https://book.com.puter.tips/chapters/01_intro/chapter01.html#authentication-without-authorization-and-authorization-without-authentication)).
 
-{ref}`Figure 2.68 <fig-bk-authn-authz>` crosses the two questions for a Bedrock application. Step 1 is a signed-in
+{ref}`Figure 2.69 <fig-bk-authn-authz>` crosses the two questions for a Bedrock application. Step 1 is a signed-in
 user whose role allows `InvokeModel`, so the call succeeds. Step 2 is guest access in a Cognito identity pool: anyone
 who knows the identity pool ID gets credentials for the guest role, without a login. Step 3 is a signed-in user whose
 role lacks the model, which Bedrock refuses with 403 `AccessDeniedException`. Step 4 is an access key that does not
@@ -5072,7 +5189,7 @@ guest sessions in the enhanced flow.
 :align: center
 :class: anim-fig
 
-Figure 2.68: Authentication and authorization around Bedrock: four combinations, and guest access in a Cognito identity pool
+Figure 2.69: Authentication and authorization around Bedrock: four combinations, and guest access in a Cognito identity pool
 ```
 
 - **A guest grant goes to everyone.** Anyone who knows your identity pool ID can request credentials for the guest
@@ -5199,7 +5316,7 @@ published test vectors
 ([Inside AES and DES](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-aes-and-des-rounds-s-boxes-and-key-schedules)).
 This section shows where that cipher runs in a Bedrock application and how to see it.
 
-{ref}`Figure 2.69 <fig-bk-aes-des>` has two parts. The top part runs AES-128 round 1 on the example of FIPS 197
+{ref}`Figure 2.70 <fig-bk-aes-des>` has two parts. The top part runs AES-128 round 1 on the example of FIPS 197
 Appendix C.1 as five 4 by 4 byte states: step 1 is SubBytes, step 2 ShiftRows, step 3 MixColumns, and step 4
 AddRoundKey, and step 5 notes the 10, 12, or 14 rounds and the key schedule. The bottom part shows where AES runs in a
 Bedrock call. Step 6, your application reaches bedrock-runtime over TLS 1.3, for example with TLS_AES_128_GCM_SHA256.
@@ -5213,7 +5330,7 @@ and data in the KMS hardware security modules and in the AWS Encryption SDK, whi
 :align: center
 :class: anim-fig
 
-Figure 2.69: AES in a Bedrock application: one round on the FIPS 197 example, and where AES runs in each call
+Figure 2.70: AES in a Bedrock application: one round on the FIPS 197 example, and where AES runs in each call
 ```
 
 #### The cipher suite of each call
@@ -5294,7 +5411,7 @@ encodings, and the fault attack on CRT signing
 ([Inside RSA](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-rsa-key-generation-crt-decryption-oaep-pss-and-faults)).
 This section maps those pieces to the KMS options and dates you will choose between.
 
-{ref}`Figure 2.70 <fig-bk-rsa-inside>` has four panels. Step 1 is a KMS key spec, RSA_2048, RSA_3072, or
+{ref}`Figure 2.71 <fig-bk-rsa-inside>` has four panels. Step 1 is a KMS key spec, RSA_2048, RSA_3072, or
 RSA_4096, with n equal to pq, e usually 65537, and d the inverse of e modulo lcm(p - 1, q - 1). Step 2 is CRT
 decryption, which reduces the ciphertext modulo p and modulo q and recombines the halves, while the private key never
 leaves KMS unencrypted. Step 3 is RSAES_OAEP_SHA_256, which masks a data block and a 32-byte seed with MGF1, with an
@@ -5310,7 +5427,7 @@ key size, and KMS also offers the ML-DSA key specs ML_DSA_44, ML_DSA_65, and ML_
 :align: center
 :class: anim-fig
 
-Figure 2.70: RSA keys in AWS KMS for a Bedrock application: CRT, OAEP and PSS inside, and the retirement dates
+Figure 2.71: RSA keys in AWS KMS for a Bedrock application: CRT, OAEP and PSS inside, and the retirement dates
 ```
 
 #### Choosing a key spec and an algorithm
@@ -5397,7 +5514,7 @@ block, not the key, retired the cipher
 ([Inside Triple DES](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-triple-des-ede-keying-options-and-meet-in-the-middle)).
 This section shows where that knowledge matters around Bedrock.
 
-{ref}`Figure 2.71 <fig-bk-tdes-inside>` has four panels. Steps 1 and 2 pass a 64-bit block through E with
+{ref}`Figure 2.72 <fig-bk-tdes-inside>` has four panels. Steps 1 and 2 pass a 64-bit block through E with
 K1, D with K2, and E with K3, and list the three keying options: three independent keys, rated 112 bits; K3 equal to
 K1, rated 80 bits or less; and one key, which is single DES. Step 3 shows why: with one key the first encryption and
 the middle decryption cancel, so EDE equals single DES, while three encryptions in a row are nonstandard. Steps 4 and
@@ -5413,7 +5530,7 @@ offers no Triple DES key spec, Bedrock calls use TLS 1.2 or later, and new keys 
 :align: center
 :class: anim-fig
 
-Figure 2.71: Triple DES next to a Bedrock application: how EDE works, why it rates 112 bits, and where it still runs
+Figure 2.72: Triple DES next to a Bedrock application: how EDE works, why it rates 112 bits, and where it still runs
 ```
 
 #### Where Triple DES still runs
@@ -5488,7 +5605,7 @@ pseudorandom permutation (PRP) such as AES is not yet an encryption scheme
 ([Keyed or Not, Invertible or Not](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#keyed-or-not-invertible-or-not-hashes-prfs-prps-encryption-schemes-and-encodings)).
 This section maps each kind to the place it appears around a Bedrock call.
 
-{ref}`Figure 2.72 <fig-bk-keyed-map>` is a two by two map, with rows for no key and a secret key and columns for
+{ref}`Figure 2.73 <fig-bk-keyed-map>` is a two by two map, with rows for no key and a secret key and columns for
 can be inverted and not inverted. Step 1, encoding, which anyone inverts, holds the Base64 image bytes in Converse, the
 SigV4 canonical request, and the hex signature. Step 2, a hash, which no one inverts, holds the SHA-256 of the request
 body and of the canonical request inside every SigV4 signature. Step 3, a PRP or block cipher, which the key inverts,
@@ -5504,7 +5621,7 @@ Encryption SDK. Step 6, a trapdoor permutation, holds RSA KMS keys with OAEP and
 :align: center
 :class: anim-fig
 
-Figure 2.72: Where each kind of primitive appears around one Bedrock call
+Figure 2.73: Where each kind of primitive appears around one Bedrock call
 ```
 
 #### Where each one appears
@@ -5528,7 +5645,7 @@ uses it alone. TLS wraps it in a scheme such as AES-GCM, and KMS encrypts with A
 the AES section explains. RSA KMS keys, the trapdoor permutations of the RSA section, add OAEP or PSS before the RSA
 step.
 
-{ref}`Figure 2.73 <fig-bk-keyed-tests>` has four panels. Step 1 is the PRF game against plain SHA-256: the
+{ref}`Figure 2.74 <fig-bk-keyed-tests>` has four panels. Step 1 is the PRF game against plain SHA-256: the
 adversary computes SHA-256 of its query itself and wins every time, an advantage of 1.00, against 0.00 for HMAC-SHA256
 with a secret key. Step 2 encrypts four equal plaintext blocks: they stay equal under AES alone in ECB mode but become
 four different blocks under AES-GCM with a fresh nonce. Step 3 turns password=hunter2 into cGFzc3dvcmQ9aHVudGVyMg== in
@@ -5543,7 +5660,7 @@ encoding of each request.
 :align: center
 :class: anim-fig
 
-Figure 2.73: Four tests behind a Bedrock call: the PRF game, repeated blocks, Base64 bodies, and SigV4&#x27;s canonical form
+Figure 2.74: Four tests behind a Bedrock call: the PRF game, repeated blocks, Base64 bodies, and SigV4&#x27;s canonical form
 ```
 
 #### Proving that an agent's tool call was not changed
@@ -5607,7 +5724,7 @@ because NIST rates each algorithm by its security strength, the number b such th
 cheaper than searching 2^2048 keys. The companion textbook works through why
 ([Security Strength in Bits](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#security-strength-in-bits-why-key-length-is-not-security)).
 
-{ref}`Figure 2.74 <fig-bk-sec-strength>` has three panels. The left panel draws horizontal bars of
+{ref}`Figure 2.75 <fig-bk-sec-strength>` has three panels. The left panel draws horizontal bars of
 security strength in bits, with dashed lines at 112 and 128. Step 1 is the TDES_3KEY payment key, 168 key bits rated
 112. Step 2 is TLS with AES-128-GCM at 128 and the KMS symmetric key, AES-256-GCM, at 256. Step 3 is the KMS asymmetric
 keys: RSA_2048 at 112, RSA_3072 at 128, ECC_NIST_P256 at 128, and ECC_NIST_P384 at 192. Step 4 is KMS ML_DSA_65 at NIST
@@ -5623,7 +5740,7 @@ lattice schemes are believed to hold.
 :align: center
 :class: anim-fig
 
-Figure 2.74: Security strength of the keys and ciphers around a Bedrock application
+Figure 2.75: Security strength of the keys and ciphers around a Bedrock application
 ```
 
 #### Reading the ratings
@@ -5701,7 +5818,7 @@ companion textbook opens the MD5 and SHA-256 compression functions, traces a rea
 digest with the length extension attack
 ([Inside MD5 and SHA-256](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-md5-and-sha-256-rounds-a-real-collision-and-length-extension)).
 
-{ref}`Figure 2.75 <fig-bk-md5-sha256>` has four panels. Step 1 is the MD5 compression function over four
+{ref}`Figure 2.76 <fig-bk-md5-sha256>` has four panels. Step 1 is the MD5 compression function over four
 32-bit words for 64 steps, broken for collisions since 2004 and never to be used for signatures. Step 2 is the SHA-256
 compression function over eight 32-bit words for 64 rounds, with no practical attack. Steps 3 and 4 show a real
 collision: two 128-byte messages whose chaining values differ after the first block and match after the second, so
@@ -5717,7 +5834,7 @@ fine-tuning files belong in a manifest signed with KMS.
 :align: center
 :class: anim-fig
 
-Figure 2.75: MD5 and SHA-256 around a Bedrock application: inside each hash, a real collision, and what to use
+Figure 2.76: MD5 and SHA-256 around a Bedrock application: inside each hash, a real collision, and what to use
 ```
 
 #### Which hash is where
@@ -5790,7 +5907,7 @@ learning. The companion textbook follows one computation through CKKS, from enco
 and bootstrapping, with a toy implementation
 ([Inside CKKS](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-ckks-encode-encrypt-multiply-relinearize-rescale-and-bootstrap)).
 
-{ref}`Figure 2.76 <fig-bk-ckks-inside>` has four panels. Step 1 encodes numbers as the values of one
+{ref}`Figure 2.77 <fig-bk-ckks-inside>` has four panels. Step 1 encodes numbers as the values of one
 polynomial at the roots of X^N + 1, scaled by DELTA and rounded. Step 2 is Ring-LWE encryption with a small secret key,
 and decryption that returns the message plus a small error. Steps 3 and 4 multiply: the product of two ciphertexts has
 three parts, relinearization folds it back to two, and rescaling divides by DELTA and drops one modulus, from 2^100 to
@@ -5805,13 +5922,13 @@ client decrypts the score, 2.814001 for an exact 2.814.
 :align: center
 :class: anim-fig
 
-Figure 2.76: CKKS next to a Bedrock agent: how the scheme works and a private scoring flow
+Figure 2.77: CKKS next to a Bedrock agent: how the scheme works and a private scoring flow
 ```
 
 #### Where CKKS fits, and where it does not
 
 A Bedrock model cannot read ciphertext, so CKKS does not hide a prompt from the model that answers it. What it can do
-is keep a sensitive input away from every component that only needs to compute with it. In the flow of steps 5 to 7 in {ref}`Figure 2.76 <fig-bk-ckks-inside>`, a
+is keep a sensitive input away from every component that only needs to compute with it. In the flow of steps 5 to 7 in {ref}`Figure 2.77 <fig-bk-ckks-inside>`, a
 client encrypts its features and keeps the secret key. The Bedrock agent never handles the numbers: it passes a
 pointer to the ciphertext in S3 to a Lambda tool, the tool computes a linear score on the ciphertext, and the client
 decrypts the result. The agent can still decide when to call the tool and what to say about the decrypted score once
@@ -5881,7 +5998,7 @@ builds SHA-3 from its standard, FIPS 202, checks every SHA-3 function against Py
 SHA-3 digest cannot be extended
 ([Inside SHA-3](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-sha-3-the-sponge-keccak-f-1600-and-why-length-extension-fails)).
 
-{ref}`Figure 2.77 <fig-bk-sha3-sponge>` has three panels. Steps 1 and 2 are the sponge construction over a
+{ref}`Figure 2.78 <fig-bk-sha3-sponge>` has three panels. Steps 1 and 2 are the sponge construction over a
 1600-bit state split into a rate r and a capacity c: message blocks P0, P1, and P2 are absorbed into the rate with the
 permutation f after each block, and output blocks Z0 and Z1 are squeezed from the rate, while the capacity is never
 XORed with input and never output; SHA3-256 and SHAKE256 use r = 1088 and c = 512. Step 3 is Keccak-f[1600], 25 lanes
@@ -5898,7 +6015,7 @@ result is an ordinary ML-DSA signature that verifies with the public key alone.
 :align: center
 :class: anim-fig
 
-Figure 2.77: SHA-3 around a Bedrock application: the sponge, Keccak-f[1600], and SHAKE256 in KMS ML-DSA signing
+Figure 2.78: SHA-3 around a Bedrock application: the sponge, Keccak-f[1600], and SHAKE256 in KMS ML-DSA signing
 ```
 
 #### What the sponge changes
@@ -5985,7 +6102,7 @@ companion textbook builds the curve arithmetic, ECDH, and ECDSA by hand, checks 
 private key from two signatures that reused one nonce
 ([Inside elliptic curves](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-elliptic-curves-point-arithmetic-ecdh-ecdsa-and-the-reused-nonce)).
 
-{ref}`Figure 2.78 <fig-bk-ecc-inside>` has four panels. Step 1 plots the 13 points of a toy curve over F_11,
+{ref}`Figure 2.79 <fig-bk-ecc-inside>` has four panels. Step 1 plots the 13 points of a toy curve over F_11,
 marks the multiples of P = (0,5), and gives the chord-and-tangent formulas. Steps 2 and 3 compute Q = dG by
 double-and-add, with 254 doublings and 131 additions for a 255-bit d, and run ECDH, in which Alice and Bob exchange dA G
 and dB G and both compute dA dB G after checking the received point. Step 4 is ECDSA signing, with r from kG and s
@@ -6001,7 +6118,7 @@ an AES-256-GCM key shared with a partner.
 :align: center
 :class: anim-fig
 
-Figure 2.78: Elliptic curves around a Bedrock application: the group law, ECDH, ECDSA, and ECC keys in KMS
+Figure 2.79: Elliptic curves around a Bedrock application: the group law, ECDH, ECDSA, and ECC keys in KMS
 ```
 
 #### Signing with ECC keys in KMS
@@ -6086,7 +6203,7 @@ FIPS 140-3 levels, with a local stand-in that refuses a swapped row
 ([Inside Envelope Encryption](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-envelope-encryption-data-keys-encryption-context-the-kms-key-hierarchy-and-hsms)).
 This section applies it to the transcripts of a multi-tenant chat application.
 
-{ref}`Figure 2.79 <fig-bk-envelope-inside>` has four panels. Steps 1 to 4 encrypt a record: the
+{ref}`Figure 2.80 <fig-bk-envelope-inside>` has four panels. Steps 1 to 4 encrypt a record: the
 application calls GenerateDataKey with a key and an encryption context, receives a plaintext data key and a wrapped
 copy from a KMS hardware security module, encrypts the record locally with AES-256-GCM using the context as additional
 authenticated data, and stores the wrapped key, IV, ciphertext, and context while dropping the plaintext key. Steps 5
@@ -6104,7 +6221,7 @@ request quota.
 :align: center
 :class: anim-fig
 
-Figure 2.79: Envelope encryption around Bedrock: data keys, encryption context, and the HSMs behind KMS
+Figure 2.80: Envelope encryption around Bedrock: data keys, encryption context, and the HSMs behind KMS
 ```
 
 #### One data key per transcript, bound to its context
@@ -6229,7 +6346,7 @@ measures ML-KEM, and explains the hybrid key exchange that TLS 1.3 now uses
 A Bedrock application meets the pattern in three places: envelope encryption with KMS data keys, which is its
 symmetric cousin, ML-KEM keys in KMS, and the TLS connections the application opens to AWS.
 
-{ref}`Figure 2.80 <fig-bk-kem-dem>` has four panels. Steps 1 and 2 are the pattern: a sender runs KEM.Encap on
+{ref}`Figure 2.81 <fig-bk-kem-dem>` has four panels. Steps 1 and 2 are the pattern: a sender runs KEM.Encap on
 the recipient's public key to get a key K and an encapsulation enc, a DEM encrypts the data under K, and the receiver
 runs KEM.Decap to recover K and open the ciphertext. Step 3 is the HPKE base mode key schedule, from an X25519 value to
 an AES-128-GCM key and nonce, with every label starting HPKE-v1. Step 4 gives the ML-KEM-768 sizes, 1,184, 1,088, and
@@ -6245,7 +6362,7 @@ hybrid ML-KEM TLS, which CloudTrail records as X25519MLKEM768 in tlsDetails.keyE
 :align: center
 :class: anim-fig
 
-Figure 2.80: KEM/DEM around a Bedrock application: HPKE, ML-KEM keys in KMS, and post-quantum TLS
+Figure 2.81: KEM/DEM around a Bedrock application: HPKE, ML-KEM keys in KMS, and post-quantum TLS
 ```
 
 #### ML-KEM keys in KMS
@@ -6335,7 +6452,7 @@ A Bedrock application adds parts that no package manager installs: a foundation 
 weights you never receive, the documents behind a knowledge base, and the guardrail and prompt versions it pins. An
 AI bill of materials (AIBOM) records those next to the code.
 
-{ref}`Figure 2.81 <fig-bk-bom-inside>` has four panels. Steps 1 to 3 are the parts of a CycloneDX 1.7
+{ref}`Figure 2.82 <fig-bk-bom-inside>` has four panels. Steps 1 to 3 are the parts of a CycloneDX 1.7
 document: metadata, a library component, a machine learning model with a model card, a dataset, the dependency graph,
 and a VEX statement that marks a jinja2 vulnerability as not affected. Step 4 is the SPDX 3.0.1 graph, where an AI
 package is trainedOn a dataset package and both declare a license. Step 5 lists the 17 data fields of the 2026 SBOM
@@ -6351,7 +6468,7 @@ migration task.
 :align: center
 :class: anim-fig
 
-Figure 2.81: An AI bill of materials for a Bedrock application: CycloneDX, SPDX 3, and the 2026 minimum elements
+Figure 2.82: An AI bill of materials for a Bedrock application: CycloneDX, SPDX 3, and the 2026 minimum elements
 ```
 
 #### What the AIBOM can say about a hosted model
@@ -6464,7 +6581,7 @@ that your AIBOM lists. What should the AIBOM show?
 
 A model customization job reads its training data from Amazon S3, and a knowledge base syncs documents from a data
 source, so an open dataset that reaches either one is a supply-chain dependency. It can carry poisoned rows, wrong
-labels, or a license that forbids your use. {ref}`Figure 2.82 <fig-bk-dataset-intake>` shows the gate it should pass
+labels, or a license that forbids your use. {ref}`Figure 2.83 <fig-bk-dataset-intake>` shows the gate it should pass
 and the records that let you find it later.
 
 ```{figure} ../_static/figures/bk_dataset_intake.*
@@ -6474,7 +6591,7 @@ and the records that let you find it later.
 :align: center
 :class: anim-fig
 
-Figure 2.82: An open dataset is a supply chain: gate it, record where it came from, and know where it runs
+Figure 2.83: An open dataset is a supply chain: gate it, record where it came from, and know where it runs
 ```
 
 - **What checks prove.** A hash that matches the publisher's shows that you have the file the publisher released,
@@ -6579,7 +6696,7 @@ configuration can switch in version 8 without review, and a prompt copied into a
 be edited there. So the release pipeline records a hash when a version is approved, the application checks it when
 the prompt loads, and an alert fires when anyone edits a prompt.
 
-{ref}`Figure 2.83 <fig-bk-prompt-baseline>` shows the controls in six steps. Step 1 is the version: a draft becomes
+{ref}`Figure 2.84 <fig-bk-prompt-baseline>` shows the controls in six steps. Step 1 is the version: a draft becomes
 version 7 through CreatePromptVersion, and the application calls Converse with the version ARN. Step 2 is approval:
 the release pipeline hashes the version's default variant, which holds the template, the model ID, the inference
 settings, and the tool configuration, and stores the hash where the prompt's editors cannot write. Step 3 is the
@@ -6595,7 +6712,7 @@ compares how fast each control notices a change.
 :align: center
 :class: anim-fig
 
-Figure 2.83: Pinning Bedrock prompt versions: a recorded hash, a check on load, and an alert on every change
+Figure 2.84: Pinning Bedrock prompt versions: a recorded hash, a check on load, and an alert on every change
 ```
 
 #### What to hash, and where the check runs
@@ -6705,7 +6822,7 @@ Keep each prompt's default variant, the template, model ID, inference settings, 
 a repository, and let a merge to the main branch be the only event that publishes a new version. The companion
 textbook runs six pull requests through these rules in code
 ([Prompts as code](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#prompts-as-code-required-review-before-production)).
-{ref}`Figure 2.84 <fig-bk-prompts-as-code>` shows the path.
+{ref}`Figure 2.85 <fig-bk-prompts-as-code>` shows the path.
 
 ```{figure} ../_static/figures/bk_prompts_as_code.*
 :name: fig-bk-prompts-as-code
@@ -6714,7 +6831,7 @@ textbook runs six pull requests through these rules in code
 :align: center
 :class: anim-fig
 
-Figure 2.84: Prompts as code: one reviewed path to production, and no other way to write
+Figure 2.85: Prompts as code: one reviewed path to production, and no other way to write
 ```
 
 Steps 1 to 4 run in the repository. A CODEOWNERS file assigns the prompt directory to a reviewer team, and GitHub
@@ -6807,7 +6924,7 @@ security best current practice of January 2025
 is where those rules apply first: the authorization code flow with PKCE, redirect URIs registered and matched exactly,
 and no implicit or password grant.
 
-{ref}`Figure 2.85 <fig-bk-oauth-inside>` has four panels. Steps 1 to 5 are the authorization code flow
+{ref}`Figure 2.86 <fig-bk-oauth-inside>` has four panels. Steps 1 to 5 are the authorization code flow
 with PKCE between a client app, an OpenID provider, and an API. Step 6 is an RS256 ID token, with its header, payload,
 and signature, and the six checks a client makes on the signature, algorithm, issuer, audience, expiry, and nonce.
 Step 7 lists six rules of RFC 9700, the OAuth security best current practice. Step 8 puts OAuth around a Bedrock agent
@@ -6822,7 +6939,7 @@ binding, and an on-behalf-of exchange in which sub stays the user, act names the
 :align: center
 :class: anim-fig
 
-Figure 2.85: OAuth 2.0 and OpenID Connect around a Bedrock agent: PKCE, ID tokens, RFC 9700, and AgentCore
+Figure 2.86: OAuth 2.0 and OpenID Connect around a Bedrock agent: PKCE, ID tokens, RFC 9700, and AgentCore
 ```
 
 #### Inbound: who may call the agent
@@ -6941,7 +7058,7 @@ a Traffic Light Protocol (TLP) marking, checks it, and pages through a TAXII col
 This section covers the second form: turning a prose report into STIX indicators with a model, without letting the
 model decide what gets shared.
 
-{ref}`Figure 2.86 <fig-bk-stix-inside>` has four panels. Steps 1 to 4 draw a STIX 2.1 bundle as a graph of an
+{ref}`Figure 2.87 <fig-bk-stix-inside>` has four panels. Steps 1 to 4 draw a STIX 2.1 bundle as a graph of an
 indicator, a malware family, an attack pattern, a sighting, and observables, all created by one identity and marked TLP
 GREEN. Step 5 lists the properties an indicator must carry and the deterministic ids of observables. Steps 6 and 7 are
 a TAXII 2.1 client paging through a collection, which gets 406 for a request that does not ask for the TAXII media type.
@@ -6956,7 +7073,7 @@ them before code adds ids, the TLP marking, and the author and publishes them to
 :align: center
 :class: anim-fig
 
-Figure 2.86: STIX 2.1 and TAXII 2.1 around Bedrock: a bundle, an indicator, paging, and checked extraction
+Figure 2.87: STIX 2.1 and TAXII 2.1 around Bedrock: a bundle, an indicator, paging, and checked extraction
 ```
 
 #### A schema fixes the shape, not the truth
@@ -7048,7 +7165,7 @@ EPSS, KEV, and Likely Exploited Vulnerabilities (LEV) say about exploitation, an
 ([Inside the Numbers](https://book.com.puter.tips/chapters/08_scanning/chapter08.html#inside-the-numbers-cve-records-cvss-3-1-epss-kev-lev-and-bod-26-04)).
 This section applies those numbers to Amazon Inspector findings for a Bedrock application.
 
-{ref}`Figure 2.87 <fig-bk-vuln-scores>` has four panels. Steps 1 to 3 show one CVE record, CVE-2024-56326,
+{ref}`Figure 2.88 <fig-bk-vuln-scores>` has four panels. Steps 1 to 3 show one CVE record, CVE-2024-56326,
 assigned by the GitHub CNA in December 2024, with a CNA container that lists CWE-1336 and a CVSS 4.0 score of 5.4
 Medium, and a CISA ADP container with a CVSS 3.1 score of 7.8 High; step 4 notes that since April 2026 the NVD enriches
 KEV entries and federal software first. Step 5 works the CVSS 3.1 formulas on the Jinja vector: ISS 0.915, Impact 5.87,
@@ -7064,7 +7181,7 @@ with SearchVulnerabilities, and treats a function behind a public API route diff
 :align: center
 :class: anim-fig
 
-Figure 2.87: Vulnerability numbers around Bedrock: CVE records, CVSS, EPSS, KEV, and Inspector findings
+Figure 2.88: Vulnerability numbers around Bedrock: CVE records, CVSS, EPSS, KEV, and Inspector findings
 ```
 
 #### What Inspector reports, and what it cannot know
@@ -7162,7 +7279,7 @@ an Inspector score of 5.3, on a Lambda function behind a public API route. The o
 
 The ranking above sorts findings, but a team still has to decide what to do about each one, and the numbers answer different questions. CVSS rates how bad exploitation would be, EPSS estimates whether attackers will try it in the next 30 days, and KEV records whether anyone already has. A base CVSS score carries no threat data at all: CVSS 4.0 adds an Exploit Maturity metric for that, and when nobody sets it the score assumes the worst case, Attacked ([CVSS v4.0 specification](https://www.first.org/cvss/v4.0/specification-document)). Stakeholder-Specific Vulnerability Categorization (SSVC) turns the evidence into an action instead of a number. CISA's tree ([SSVC](https://cisa.gov/ssvc)) takes Exploitation, Automatable, and Technical Impact, which CISA publishes in the CISA-ADP container of each CVE record it enriches, adds a mission and well-being rating that only your team can supply, and ends in Track, Track*, Attend, or Act. CERT/CC publishes the tree as a table ([SSVC repository](https://github.com/CERTCC/SSVC)).
 
-{ref}`Figure 2.88 <fig-bk-vuln-signals>` has four panels. Step 1 lists eight KEV entries with CVSS, EPSS,
+{ref}`Figure 2.89 <fig-bk-vuln-signals>` has four panels. Step 1 lists eight KEV entries with CVSS, EPSS,
 and CISA SSVC decisions at low, medium, and high mission and well-being, from Apache Log4j2 at 10.0, 1.000, and Attend,
 Act, Act to Broadcom VMware ESX at 2.7, 0.009, and Track, Track, Attend; a CVSS cutoff of 7 flags five of the eight and
 an EPSS cutoff of 0.5 flags three. Step 2 sorts the 1,811 KEV entries of December 3, 2026 by CVSS band, 644 Critical,
@@ -7178,7 +7295,7 @@ Step 3 runs the same entries through CISA's SSVC tree: 1,068 Track and 743 Atten
 :align: center
 :class: anim-fig
 
-Figure 2.88: CVSS, EPSS, KEV, and SSVC together: eight KEV entries, all 1,811, and CISA&#x27;s tree
+Figure 2.89: CVSS, EPSS, KEV, and SSVC together: eight KEV entries, all 1,811, and CISA&#x27;s tree
 ```
 
 The signals disagree even on flaws that are all known to be exploited. On December 3, 2026, the [KEV catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) held 1,811 entries: 226 of them scored below High in CVSS, 432 had an EPSS score below 0.1 that day, and CISA's tree sent the same entries to 1,068 Track and 743 Attend when mission and well-being was rated low, but to 1,661 Act and 150 Attend when it was rated high. The companion textbook joins the whole catalog with its CVE records and EPSS scores and reviews three empirical comparisons of the systems ([Four Signals, Four Questions](https://book.com.puter.tips/chapters/08_scanning/chapter08.html#four-signals-four-questions-combining-cvss-epss-kev-and-ssvc)). The snippet applies CISA's tree to four Inspector findings. It reads CISA's three decision points from the CVE Services API and combines them with the team's rating of each workload, mission prevalence and public well-being impact, through the table in CISA's guide.
@@ -7273,7 +7390,7 @@ Try this question before you open the answer. A Lambda tool has a finding with a
 
 SSVC decides what to do about each finding; a second question is how quickly the team actually does it. Counts answer a different question. The number of Inspector findings grows with coverage, and the number closed grows fastest when the easy ones close first. Speed is the time from detection to fix for each finding, summarized by severity or SSVC decision and compared with a target from your policy, such as the 3, 14, and 60-day federal deadlines of CISA's BOD 26-04 ([CISA](https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk)). The usual summary, mean time to remediate (MTTR), needs three corrections. Report the median beside the mean, because a few slow fixes pull the mean up. Report the share fixed within target, counting only findings whose deadline has passed. And count the findings still open, because a mean or median over closed findings ignores them; survival analysis, such as the Kaplan-Meier estimator, treats each open finding as lasting at least its current age ([Elastic Security Labs](https://www.elastic.co/security-labs/blog/time-to-patch-metrics)). Field data show the stakes: Verizon's 2026 Data Breach Investigations Report found only 26 percent of KEV vulnerabilities fully remediated, with a median of 43 days to a full patch among those that were ([Verizon](https://www.verizon.com/business/resources/reports/dbir/)).
 
-{ref}`Figure 2.89 <fig-bk-remediation-speed>` has four panels. Step 1 separates counts from speed:
+{ref}`Figure 2.90 <fig-bk-remediation-speed>` has four panels. Step 1 separates counts from speed:
 findings found grow with scanner coverage, tools deployed say what was bought, and tickets closed rise when easy items
 close first, while speed is a duration per finding from detection to fix, summarized by priority and compared with a
 target; MTTR can also mean time to repair or to respond. Steps 2 to 4 are three measures of speed per priority: the
@@ -7291,7 +7408,7 @@ found a median of about 100 days with a quarter still open after a year.
 :align: center
 :class: anim-fig
 
-Figure 2.89: How fast findings get fixed: counts, three measures, a misleading MTTR, field data
+Figure 2.90: How fast findings get fixed: counts, three measures, a misleading MTTR, field data
 ```
 
 Amazon Inspector gives each finding a `firstObservedAt` time, a `status` of `ACTIVE`, `SUPPRESSED`, or `CLOSED`, and an `updatedAt` time, which for a closed finding approximates when the fix was confirmed. The snippet reports, for each severity, the closed-only median, a Kaplan-Meier median that counts active findings, the share fixed within the team's target, and the oldest active finding, and it lists suppressed findings separately.
@@ -7397,7 +7514,7 @@ MCP clients follow
 The error-handling section of {doc}`../module-1/03-prompt-engineering` covers the codes Bedrock returns to your own
 code. This section covers the codes your application returns to its callers.
 
-{ref}`Figure 2.90 <fig-bk-http-201-401>` has four panels. Steps 1 to 3, a client sends POST /conversations
+{ref}`Figure 2.91 <fig-bk-http-201-401>` has four panels. Steps 1 to 3, a client sends POST /conversations
 with a bearer token and the API answers 201 Created with a Location header naming the new conversation; the owner comes
 from the token, and only an ownership check stops one user from reading another user's conversation. Step 4, a retry
 after a lost 201 creates a second conversation unless an Idempotency-Key makes the retry return the same 201, and 202
@@ -7416,7 +7533,7 @@ a 500.
 :align: center
 :class: anim-fig
 
-Figure 2.90: 201 Created and 401 Unauthorized around Bedrock: new conversations, challenges, and AWS answers
+Figure 2.91: 201 Created and 401 Unauthorized around Bedrock: new conversations, challenges, and AWS answers
 ```
 
 #### 201 from Bedrock, and 401 from the services in front of it
@@ -7549,7 +7666,7 @@ asked to start a conversation, and why?
 
 A Bedrock application is rarely one process. A chat front end calls a retriever, the retriever calls a knowledge base and a model, and a reports job reads usage data. Strong service authentication with scoped identities protects these internal APIs, so a compromised service cannot freely call others. Trust by IP address and shared passwords are weak, and logging without authentication records abuse rather than preventing it. NIST SP 800-207A describes the same change as a move from policies based on network parameters, such as IP addresses and subnets, to policies based on application and service identities ([NIST SP 800-207A](https://csrc.nist.gov/pubs/sp/800/207/a/final)).
 
-{ref}`Figure 2.91 <fig-bk-s2s-identity>` has four panels. Step 1, a retriever that allows the 10.0.0.0/8
+{ref}`Figure 2.92 <fig-bk-s2s-identity>` has four panels. Step 1, a retriever that allows the 10.0.0.0/8
 network accepts a search call from chat-frontend and the same call from a compromised reports service, because an
 address says where a request came from, not which service sent it. Step 2, chat-frontend, reports, and the retriever
 share one secret, so the log can only say that the caller held it. Step 3, an access log records the search after the
@@ -7565,7 +7682,7 @@ base and InvokeModel on one model.
 :align: center
 :class: anim-fig
 
-Figure 2.91: Service-to-service authentication around a Bedrock application: scoped roles, not network trust
+Figure 2.92: Service-to-service authentication around a Bedrock application: scoped roles, not network trust
 ```
 
 #### What goes wrong with addresses, shared keys, and logs
@@ -7659,7 +7776,7 @@ Try this question before you open the answer. A retriever on VPC Lattice uses th
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
 
-{ref}`Figure 2.92 <fig-bk-ai-scribe>` follows the scribe. Steps 1 to 3 are the data flow, from a recorded
+{ref}`Figure 2.93 <fig-bk-ai-scribe>` follows the scribe. Steps 1 to 3 are the data flow, from a recorded
 consultation, to a scribe built on Bedrock that transcribes the audio and drafts the note, to a physician who reviews
 and signs it. Steps 4 to 7 are four controls. Step 4 assesses before go-live with a GDPR data protection impact
 assessment and a HIPAA risk analysis. Step 5 signs the contracts: the AWS BAA through AWS Artifact and the AWS GDPR Data
@@ -7675,7 +7792,7 @@ hosting.
 :align: center
 :class: anim-fig
 
-Figure 2.92: An AI scribe on Amazon Bedrock across Germany and the United States
+Figure 2.93: An AI scribe on Amazon Bedrock across Germany and the United States
 ```
 
 #### HIPAA on AWS
@@ -7711,7 +7828,7 @@ the agreements that are active for the calling account
 textbook works the same questions for any claims vendor, including a 2016 settlement over a missing agreement
 ([An AI Claims Vendor](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html#an-ai-claims-vendor-payment-without-authorization-but-not-without-a-baa)).
 
-{ref}`Figure 2.93 <fig-bk-claims-vendor>` shows the vendor's controls in six steps. Step 1 is the BAA chain from
+{ref}`Figure 2.94 <fig-bk-claims-vendor>` shows the vendor's controls in six steps. Step 1 is the BAA chain from
 the health plan, through the vendor, to AWS. Step 2 is a gate in code that refuses to send PHI until the plan BAA,
 an active AWS BAA, and a risk analysis that covers the pipeline are all on record. Step 3 is the minimum necessary
 prompt, which sends 7 of 12 claim fields. Step 4 is the Converse call in a HIPAA-eligible service, with encrypted
@@ -7725,7 +7842,7 @@ reports as evidence, not as a substitute for the agreements.
 :align: center
 :class: anim-fig
 
-Figure 2.93: An AI claims vendor on Bedrock: a gate before PHI, a minimum necessary prompt, and the BAA chain
+Figure 2.94: An AI claims vendor on Bedrock: a gate before PHI, a minimum necessary prompt, and the BAA chain
 ```
 
 The snippet runs without AWS credentials. It refuses to send PHI until three records are true, then builds a
@@ -7810,7 +7927,7 @@ PCI DSS forbids storing a card's security code after authorization, even if it i
 
 The scribe needs identifiable data, because the note goes into the patient's chart. Many other health uses of Bedrock do not: summarizing trends across clinics, drafting quality reports, or testing prompts on realistic notes. For those, de-identify the records first, so that the data is no longer PHI under HIPAA. HIPAA's **Safe Harbor method** requires removing 18 kinds of identifiers of the patient and of relatives, employers, and household members, with no actual knowledge that the rest could identify the person; the other route, **Expert Determination**, has a qualified expert certify and document that the risk is very small ([45 CFR 164.514](https://www.law.cornell.edu/cfr/text/45/164.514)).
 
-{ref}`Figure 2.94 <fig-bk-safe-harbor>` de-identifies one record. Step 1 shows a patient record with a name,
+{ref}`Figure 2.95 <fig-bk-safe-harbor>` de-identifies one record. Step 1 shows a patient record with a name,
 a birth date for a 92-year-old, an admission date, a five-digit ZIP code, a medical record number, and a free-text note.
 Step 2 suppresses the name. Step 3 generalizes the birth date to age 90 or older, the admission date to its year, and the
 ZIP code to 000, because its prefix 059 covers 20,000 or fewer people. Step 4 replaces the medical record number with a
@@ -7825,7 +7942,7 @@ zero.
 :align: center
 :class: anim-fig
 
-Figure 2.94: De-identifying a clinical record before it reaches a Bedrock model
+Figure 2.95: De-identifying a clinical record before it reaches a Bedrock model
 ```
 
 Most of the work is mechanical. Names are **suppressed**; dates are **generalized** to the year, ages over 89 to a single 90-or-older category, and ZIP codes to their first three digits, or to 000 for the 17 three-digit prefixes that HHS lists as covering 20,000 or fewer people. A random study code may replace the record number, but HHS does not allow a code derived from the identifier, such as a hash, or partial identifiers such as initials or the last four digits of a Social Security number ([HHS guidance](https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html)).
@@ -7884,7 +8001,7 @@ Try this question before you open the answer. A US startup sells an AI scribe, b
 
 The Safe Harbor steps above generalize ZIP codes and ages, and generalizing groups records that end up with the same values. That is the idea behind k-anonymity: every combination of quasi-identifiers, the attributes such as ZIP code and age that someone can match against a voter list, must appear at least k times {cite}`sweeney2002kanonymity`. k-anonymity only ensures that each group has at least k records, so if a group shares one sensitive value, membership in the group reveals it. This is the homogeneity attack, and l-diversity and t-closeness address it. The checks matter whenever a table goes into a knowledge base, a fine-tuning job, or an evaluation set, because Bedrock will then serve, learn, or score whatever the table gives away.
 
-{ref}`Figure 2.95 <fig-bk-kanon-attacks>` has four panels. Step 1 is a hospital release generalized to a
+{ref}`Figure 2.96 <fig-bk-kanon-attacks>` has four panels. Step 1 is a hospital release generalized to a
 3-digit ZIP prefix and an age decade, with four groups of three records each, so k is 3 everywhere, while l is 1, 2,
 3, and 3 and t is 0.67, 0.67, 0.75, and 0.25, and the first group lists diabetes three times. Steps 2 to 5 are four
 attacks by someone with a voter list: homogeneity, background knowledge, similarity, and composition. Step 6 states what
@@ -7900,12 +8017,12 @@ because guardrails that redact names do not make a table anonymous.
 :align: center
 :class: anim-fig
 
-Figure 2.95: Before a table reaches Bedrock: k-anonymity, four attacks, l-diversity, and t-closeness
+Figure 2.96: Before a table reaches Bedrock: k-anonymity, four attacks, l-diversity, and t-closeness
 ```
 
 #### Four attacks that a k-anonymous table does not stop
 
-In {ref}`Figure 2.95 <fig-bk-kanon-attacks>` every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
+In {ref}`Figure 2.96 <fig-bk-kanon-attacks>` every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
 
 #### What to measure before upload
 
@@ -7952,7 +8069,7 @@ def publish_if_safe(rows, category, k_min=5, l_min=3, t_max=0.3):
     return {"published": True, "ingestionJobId": job["ingestionJob"]["ingestionJobId"]}
 ```
 
-On the twelve records in {ref}`Figure 2.95 <fig-bk-kanon-attacks>`, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
+On the twelve records in {ref}`Figure 2.96 <fig-bk-kanon-attacks>`, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
 
 #### Check your understanding: a 4-anonymous table in a knowledge base
 
@@ -8003,7 +8120,7 @@ reports how much of the budget the queries have used
 800-226, finalized in March 2025, explains how to evaluate such guarantees
 ([NIST](https://csrc.nist.gov/pubs/sp/800/226/final)).
 
-{ref}`Figure 2.96 <fig-bk-hash-dp>` follows one transcript in six steps. Step 1 is a support transcript that names
+{ref}`Figure 2.97 <fig-bk-hash-dp>` follows one transcript in six steps. Step 1 is a support transcript that names
 the same customer twice, written two ways. Step 2 finds each address with a regular expression and normalizes it.
 Step 3 calls KMS `GenerateMac` with an HMAC key, so both mentions become the same token. Step 4 shows what the
 Bedrock model, the logs, and the knowledge base receive: tokens only. Step 5 explains why an unkeyed SHA-256 is
@@ -8017,7 +8134,7 @@ identifiers, not aggregates.
 :align: center
 :class: anim-fig
 
-Figure 2.96: Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential privacy for shared counts
+Figure 2.97: Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential privacy for shared counts
 ```
 
 The snippet runs without AWS credentials. It replaces each address with an HMAC token, using a local demonstration
@@ -8255,6 +8372,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **Mediate every tool call** with the user's identity at the moment it runs, make writes conditional so a stale
   plan cannot double-book, record intent before a retried action, and remember that two allowed totals from a
   **structured knowledge base** can subtract to one person's value.
+- **The model is not a sanitizer.** Bind every parameter in an action group's tool, run **Bandit** in continuous
+  integration, give model-written SQL a read-only user that sees only views, and point **sqlmap** only at a test
+  stage you may test, never with `--risk 3` against production.
 - A login proves less than it seems. Sign people in with **passkeys**, since NIST does not count one-time codes
   as phishing-resistant; build agent **approval dialogs** from the `returnControl` fields, not the model's text;
   and treat matching against every enrolled person as **1:n identification**, whose false matches grow with n.
