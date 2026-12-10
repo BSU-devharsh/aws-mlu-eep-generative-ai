@@ -476,6 +476,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
   - Four tests for a Bedrock agent: golden prompts, fuzzed action group events,
     a spike above the quota, and long sessions that resend their history.
 * - {doc}`module-3/04-agents`
+  - What an agent's browser says about itself: User-Agent tokens, the engine underneath, and a signed identity
+    verified by AWS WAF Bot Control.
+* - {doc}`module-3/04-agents`
   - How a seccomp profile filters the system calls of a model or tool server,
     and who sets the filter on AWS.
 * - {doc}`module-3/04-agents`

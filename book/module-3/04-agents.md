@@ -1130,9 +1130,125 @@ Policy and Evaluations were announced in preview on December 2, 2025 and reached
 Isolation settings deserve testing, not trust. In March 2026, researchers at BeyondTrust disclosed that the Code Interpreter's Sandbox network mode still let DNS queries out, enough to run commands and move data over DNS. AWS fixed the DNS path in April 2026 and recommends VPC mode when you need full control of traffic. The companion textbook explains this case and the output-side controls that contain an agent ([Section 17.13, The Output Channel as an Exfiltration Path](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#the-output-channel-as-an-exfiltration-path)).
 ```
 
+### What an agent's browser says about itself
+
+When an agent browses through AgentCore Browser, every request it sends carries a `User-Agent` header, just as a
+person's browser does. That string tells a website far less than it seems to, and the sites your agent visits, like
+the site you run yourself, need a better way to tell a known agent from a scraper.
+{ref}`Figure 3.16 <fig-bk-ua-engines>` covers the string, the engine underneath it, and the signed identity that
+replaces it.
+
+```{figure} ../_static/figures/bk_ua_engines.*
+:name: fig-bk-ua-engines
+:alt: Six numbered panels. Step 1, a Safari User-Agent string split into Mozilla/5.0, a compatibility token sent by nearly all browsers, the platform Macintosh with Intel Mac OS X 10_15_7 as a frozen value, AppleWebKit/605.1.15 as the rendering engine, KHTML like Gecko as a compatibility comment, and Version/26.0 Safari/605.1.15 as the browser. Step 2, the tokens piling up from NCSA Mosaic through Netscape, Internet Explorer, Konqueror, and Safari to Chrome, each copying the tokens that sniffers checked. Step 3, Chrome and Edge on Blink and V8, Safari on WebKit and JavaScriptCore, Firefox on Gecko and SpiderMonkey, and AgentCore Browser as a managed Chrome browser whose requests carry a Chrome User-Agent. Step 4, an agent sends a signed request to AWS WAF, which labels it verified, invalid, expired, or unknown_bot under Web Bot Auth and RFC 9421. Step 5, in CloudTrail the userAgent field is what the caller reports, up to 1 KB, while userIdentity comes from the credentials that signed the call. Step 6, turn on browserSigning, act on Bot Control labels rather than User-Agent text, keep the Knowledge Bases crawler's custom suffix out of robots.txt, and never authorize a request because its User-Agent names a trusted bot.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.16: What an agent's browser says about itself: User-Agent tokens, the engine underneath, and a signed identity
+```
+
+- **Steps 1 and 2, a string built from imitation.** HTTP defines the header as products and comments listed in
+  decreasing order of significance ([RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)). Nearly every browser
+  starts with `Mozilla/5.0`, which MDN calls the general token for Mozilla compatibility, sent for historical reasons
+  ([MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent)). The `(KHTML, like Gecko)`
+  comment and the `Safari` token in Chrome's string were each copied so that sites sniffing for older browsers would
+  send their full pages ([WebAIM](https://webaim.org/blog/user-agent-string-history/)).
+- **Step 3, the engine underneath.** A browser is a shell around a rendering engine and a JavaScript engine: Blink
+  and V8 in Chrome and Edge, WebKit and JavaScriptCore in Safari, and Gecko and SpiderMonkey in Firefox. AgentCore
+  Browser gives your agent a managed Chrome browser, and Playwright connects to it over the Chrome DevTools Protocol
+  ([AWS](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-onboarding.html)), so the pages your
+  agent opens run on Blink and V8 and its requests carry a Chrome User-Agent. Chrome freezes its platform and minor
+  version in that string, so the string says little about the machine
+  ([Chromium](https://www.chromium.org/updates/ua-reduction)).
+- **Step 4, a signed identity.** Anyone can send any string, so a site cannot tell your agent from a scraper by its
+  User-Agent. Web Bot Auth, a draft IETF protocol, signs each request with HTTP Message Signatures (RFC 9421).
+  AgentCore Browser added it in preview on October 30, 2025: you turn it on with the `browserSigning` setting when you
+  create a browser tool, and AgentCore registers the public keys with bot control vendors such as Akamai, Cloudflare,
+  and HUMAN Security
+  ([AWS](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-web-bot-auth.html)). On a site you run,
+  AWS WAF Bot Control from version 4.0 verifies these signatures, labels each request verified, invalid, expired, or
+  unknown_bot, and allows verified AI agent traffic by default
+  ([AWS Security Blog](https://aws.amazon.com/blogs/security/authenticate-legitimate-ai-agent-traffic-with-aws-waf-bot-control)).
+- **Step 5, logs.** In CloudTrail, the `userAgent` field of a Bedrock call records the agent through which the request
+  was made, such as the console, an SDK, or the CLI, up to 1 KB
+  ([AWS](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html)).
+  Like any User-Agent, the caller's software supplies it. Attribute a call with `userIdentity`, which comes from the
+  credentials that signed the request.
+- **Step 6, a crawler you run.** The Knowledge Bases Web Crawler crawls as `bedrockbot` and looks first for
+  `bedrockbot-UUID` rules in robots.txt, as {doc}`../module-2/02-foundations-of-responsible-ai` shows. You can add a
+  User-Agent suffix so that a site can allowlist your crawler in its bot protection, and AWS notes that the suffix does
+  not need to go in robots.txt
+  ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/webcrawl-data-source-connector.html)); leaving it out of
+  that public file keeps it from being published. Treat the suffix as a convenience, not a credential, because the
+  site and anyone who reads its logs see it on every request.
+
+The snippet below needs no AWS account. It takes five hand-written records in the shape of AWS WAF log entries, names
+the engine each User-Agent claims, and decides each request by its Bot Control label instead of its string.
+
+```python
+WBA = "awswaf:managed:aws:bot-control:bot:web_bot_auth:"
+CHROME = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+          "Chrome/143.0.0.0 Safari/537.36")
+GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+
+def engine(ua):                                 # most specific tokens first; Chrome strings also say Safari
+    if "Firefox/" in ua and "Gecko/" in ua:
+        return "Gecko"
+    if "Chrome/" in ua or "Edg/" in ua:
+        return "Blink"
+    if "AppleWebKit/" in ua and "Safari/" in ua:
+        return "WebKit"
+    return "not a browser engine"
+
+def decide(req):                                # act on the Bot Control label, never on the string
+    status = next((lab[len(WBA):] for lab in req["labels"] if lab.startswith(WBA)), None)
+    if status == "verified":
+        return "allow: the signature verified"
+    if status == "invalid":
+        return "block: the signature failed"
+    if status in ("expired", "unknown_bot"):
+        return f"challenge: signature {status.replace('_', ' ')}"
+    return "ordinary visitor rules: the User-Agent proves nothing"
+
+requests = [   # hand-written records in the shape of AWS WAF log entries
+    {"who": "your agent, browserSigning on", "ua": CHROME, "labels": [WBA + "verified"]},
+    {"who": "a person in Chrome", "ua": CHROME, "labels": []},
+    {"who": "a scraper copying Chrome", "ua": CHROME, "labels": []},
+    {"who": "a scraper claiming Googlebot", "ua": GOOGLEBOT, "labels": []},
+    {"who": "an agent with an expired key", "ua": CHROME, "labels": [WBA + "expired"]},
+]
+for r in requests:
+    print(f"{r['who']:<31} engine {engine(r['ua']):<21} -> {decide(r)}")
+print("distinct User-Agent strings among the four Chrome requests:",
+      len({r["ua"] for r in requests if r["ua"] == CHROME}))
+```
+
+Four of the five requests send the same Chrome string, so the string cannot separate your signed agent from a person
+or a scraper; only the `verified` label does. The request that claims Googlebot gets ordinary visitor rules, because
+a claim is not a verification. The cybersecurity textbook's subsection on
+[browsers, engines, and the User-Agent string](https://book.com.puter.tips/chapters/10_web_security/chapter10.html#browsers-engines-and-the-user-agent-string)
+traces how the tokens piled up and verifies a claimed crawler with forward-confirmed reverse DNS.
+
+#### Check your understanding: agents and User-Agent strings
+
+Try this question before you open the answer. Your site runs behind AWS WAF with Bot Control version 4.0. Some
+requests come from your own agent in AgentCore Browser with `browserSigning` on, and others carry a User-Agent that
+names Googlebot. Which rule is sound?
+
+- **A.** Allow any request whose User-Agent names Googlebot or Chrome
+- **B.** Allow requests labeled `web_bot_auth:verified`, handle the rest with your normal bot rules, and verify a claimed crawler by DNS or its operator's published addresses
+- **C.** Block every request whose User-Agent starts with `Mozilla/5.0`
+- **D.** Require every visitor to send a secret User-Agent suffix
+
+```{admonition} Answer
+:class: dropdown
+**B.** A signature that Bot Control verified identifies the sender; a User-Agent string does not, so A trusts a claim anyone can make. Nearly every browser sends `Mozilla/5.0`, so C blocks people. A suffix every visitor must send (D) is a shared secret in a header that the site's logs record, not an identity.
+```
+
 ## Sandboxing tool code: seccomp profiles
 
-An agent that runs code, or a tool server that parses files users upload, is a process that may one day run an attacker's instructions. Whatever that code then tries, it has to ask the kernel through system calls. **Seccomp**, short for secure computing mode, lets a process install a filter that decides which system calls it may make, and a **seccomp profile** is the set of rules a container runtime turns into that filter. A typical model server or tool server needs a few dozen of the hundreds of calls Linux offers, so a profile removes most of the kernel an attacker could reach. {ref}`Figure 3.16 <fig-bk-seccomp-filter>` shows where the filter sits and who sets it on AWS.
+An agent that runs code, or a tool server that parses files users upload, is a process that may one day run an attacker's instructions. Whatever that code then tries, it has to ask the kernel through system calls. **Seccomp**, short for secure computing mode, lets a process install a filter that decides which system calls it may make, and a **seccomp profile** is the set of rules a container runtime turns into that filter. A typical model server or tool server needs a few dozen of the hundreds of calls Linux offers, so a profile removes most of the kernel an attacker could reach. {ref}`Figure 3.17 <fig-bk-seccomp-filter>` shows where the filter sits and who sets it on AWS.
 
 Step 1, a model server or tool sandbox makes normal calls such as read, futex, and sendto, while injected
 attacker code tries unshare and mount. Step 2, the seccomp filter, a small BPF program, checks each call's number and
@@ -1150,7 +1266,7 @@ EKS with EC2 nodes you set the profile, and on ECS with Fargate AWS runs the con
 :align: center
 :class: anim-fig
 
-Figure 3.16: Seccomp for model servers and agent tools on AWS
+Figure 3.17: Seccomp for model servers and agent tools on AWS
 ```
 
 ### What the filter can and cannot do
@@ -1207,7 +1323,7 @@ Try this question before you open the answer. Your team hosts an MCP tool server
 
 Seccomp narrows what a container can ask the kernel, but every container on a node still shares that kernel. For code no one has reviewed, such as code an agent writes or a converter that parses files from the internet, the stronger choice is to put a second kernel between the code and the host.
 
-{ref}`Figure 3.17 <fig-bk-sandbox-layers>` compares four places where agent and tool code can run on AWS.
+{ref}`Figure 3.18 <fig-bk-sandbox-layers>` compares four places where agent and tool code can run on AWS.
 Step 1 is an EKS pod on EC2 with runc, where the code reaches the node kernel shared by all pods through a seccomp
 RuntimeDefault filter that you set. Step 2 is an EKS pod with gVisor, where the code talks to the Sentry, a user-space
 kernel, and only a few calls reach the node kernel, but you install runsc yourself. Step 3 is an EKS Nitro Sandbox,
@@ -1222,7 +1338,7 @@ AWS runs and wipes. Step 5 lists the trade-offs: start-up time and overhead, com
 :align: center
 :class: anim-fig
 
-Figure 3.17: Where agent and tool code can run on AWS, and the kernel an attacker must break
+Figure 3.18: Where agent and tool code can run on AWS, and the kernel an attacker must break
 ```
 
 There are two ways to add that kernel. **gVisor** gives the container a kernel written in Go that runs in user space: its Sentry handles the application's system calls itself, and only a small, seccomp-filtered set of calls reaches the host. It ships as the `runsc` runtime, at the cost of some compatibility and extra overhead on every system call ([gVisor](https://gvisor.dev/docs)). A **microVM** gives the workload a real guest kernel inside a lightweight virtual machine, as Kata Containers does per pod. On AWS you rarely need to build either yourself:
@@ -1238,7 +1354,7 @@ Two cautions apply to all of them. Sandboxed pods often cannot use GPUs, so a se
 
 If you install gVisor on EC2 nodes yourself, it helps to know what you are installing, because many diagrams online still show the design from before 2023.
 
-{ref}`Figure 3.18 <fig-bk-gvisor-arch>` looks inside gVisor on an EKS node. Step 1, an EKS pod with a
+{ref}`Figure 3.19 <fig-bk-gvisor-arch>` looks inside gVisor on an EKS node. Step 1, an EKS pod with a
 RuntimeClass for runsc reaches runsc, which you install on EC2 nodes and which starts the sandbox and the Gofer. Step
 2, the systrap platform, or KVM on bare metal, traps the tool's system calls. Step 3, the Sentry, a kernel written in
 Go, handles them and reaches the host kernel only through a strict seccomp filter. Step 4, the Gofer owns the
@@ -1254,7 +1370,7 @@ inside gVisor, while the host still needs the patch.
 :align: center
 :class: anim-fig
 
-Figure 3.18: Inside gVisor on an EKS node: one kernel in Go between a tool and the host
+Figure 3.19: Inside gVisor on an EKS node: one kernel in Go between a tool and the host
 ```
 
 The systrap platform, the default since mid-2023, traps each system call the tool makes and hands it to the Sentry, which answers it in Go with its own network stack and file layer ([gVisor platform guide](https://gvisor.dev/docs/architecture_guide/platforms)). The Gofer, a separate process outside the sandbox, owns the container's files. It used to serve every file operation over a chatty 9P protocol; it now speaks LISAFS, and since June 2023 its directfs mode passes the Sentry file descriptors for each mount so the Sentry can open files itself, relative to those descriptors and without following symbolic links ([gVisor blog](https://www.gvisor.dev/blog/2023/06/27/directfs/)). Two practical points follow for a Bedrock team. Your node's own security sensors cannot see the calls the Sentry handles, so connect a monitor such as Falco to gVisor's trace points ([gVisor documentation](https://gvisor.dev/docs/tutorials/falco)). And a second kernel buys time, not a patch: when the Copy Fail flaw in the Linux kernel's crypto interface (CVE-2026-31431) was disclosed on April 29, 2026, its public exploit failed inside the gVisor sandbox of the Dangerzone document converter, because gVisor does not support the vulnerable protocol ([Dangerzone](https://dangerzone.rocks/news/2026-05-06-april-is-the-cruelest-month/)), yet the EC2 nodes underneath still needed the kernel update ([CERT/CC](https://kb.cert.org/vuls/id/260001)).
@@ -1291,7 +1407,7 @@ Try this question before you open the answer. A team runs agent tool containers 
 
 Every piece of code that calls Bedrock runs inside a virtual machine, so the hypervisor that runs those machines is part of your security story even though you never touch it. Robert P. Goldberg's 1973 thesis split hypervisors into two types: a Type 1 hypervisor runs on the bare hardware, and a Type 2 hypervisor runs as an application on a host operating system ([Goldberg, 1973](https://apps.dtic.mil/sti/pdfs/AD0772809.pdf)).
 
-{ref}`Figure 3.19 <fig-bk-hypervisor-types>` sets two stacks side by side. Step 1 is a Type 1 hypervisor,
+{ref}`Figure 3.20 <fig-bk-hypervisor-types>` sets two stacks side by side. Step 1 is a Type 1 hypervisor,
 the Nitro Hypervisor under EC2, which runs on the hardware with instances on top. Step 2 is a Type 2 hypervisor, such
 as VirtualBox or Workstation, which runs as an application on a laptop's operating system. Step 3 lists the Nitro
 Hypervisor, Firecracker, and AgentCore Runtime as the hypervisors under a Bedrock application. Step 4 traces an escape
@@ -1306,7 +1422,7 @@ notes.
 :align: center
 :class: anim-fig
 
-Figure 3.19: The hypervisors under a Bedrock application, and where escapes happen
+Figure 3.20: The hypervisors under a Bedrock application, and where escapes happen
 ```
 
 On AWS the Type 1 hypervisor is the **Nitro Hypervisor**, a custom, minimized hypervisor based on KVM. The device emulation that once ran in a privileged management VM, the Dom0 of the older Xen hosts, moved onto separate Nitro Cards, so an EC2 host needs no general-purpose management VM at all ([AWS Nitro whitepaper](https://docs.aws.amazon.com/whitepapers/latest/security-design-of-aws-nitro-system/the-nitro-system-journey.html)). Serverless compute adds a layer of its own. **Firecracker**, an open-source virtual machine monitor built on KVM, starts the microVMs that run Lambda functions and Fargate tasks ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2018/11/firecracker-lightweight-virtualization-for-serverless-computing)), and every AgentCore Runtime session runs in its own Firecracker microVM ([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/run-agents-securely-and-efficiently-with-the-next-generation-agentcore-runtime/)).
@@ -1335,7 +1451,7 @@ Try this question before you open the answer. A Bedrock application runs its ret
 
 Bedrock runs and patches the hosts behind its models, but the tool servers, vector stores, and self-hosted models around an agent often run on EC2 instances that you own, and those start from firmware like any PC. A boot loader that has been tampered with runs before every control in this chapter, so check how your instances boot. The companion textbook explains legacy BIOS, UEFI, and Secure Boot from the ground up ([From BIOS to UEFI](https://book.com.puter.tips/chapters/01_intro/chapter01.html#from-bios-to-uefi-how-a-pc-starts)).
 
-{ref}`Figure 3.20 <fig-bk-ec2-boot>` follows an instance's boot. Step 1, an AMI's boot mode parameter is uefi,
+{ref}`Figure 3.21 <fig-bk-ec2-boot>` follows an instance's boot. Step 1, an AMI's boot mode parameter is uefi,
 legacy-bios, or uefi-preferred, and with no value Graviton instance types boot UEFI while Intel and AMD instance types
 boot legacy BIOS. Step 2, UEFI Secure Boot checks each boot binary against keys in the instance's UEFI variable store.
 Step 3, NitroTPM, a virtual TPM 2.0, records the boot stages in its PCRs. Step 4, the instance can prove its boot state
@@ -1351,7 +1467,7 @@ do not support UEFI Secure Boot.
 :align: center
 :class: anim-fig
 
-Figure 3.20: Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM on EC2
+Figure 3.21: Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM on EC2
 ```
 
 EC2 supports both boot modes, and an AMI says which one it needs with a boot mode parameter of `uefi`, `legacy-bios`, or `uefi-preferred`. When the AMI sets none, Graviton instance types boot UEFI and Intel and AMD instance types boot legacy BIOS ([AWS documentation](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-boot.html)). The difference matters because the two protections below exist only on a UEFI boot.
@@ -1377,7 +1493,7 @@ Try this question before you open the answer. A team runs a self-hosted embeddin
 
 ## Identity posture for agents: ISPM on AWS
 
-Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). {ref}`Figure 3.21 <fig-bk-ispm-loop>` shows the loop as it applies to a Bedrock account.
+Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). {ref}`Figure 3.22 <fig-bk-ispm-loop>` shows the loop as it applies to a Bedrock account.
 
 Step 1 discovers IAM users and roles and agent and tool identities. Step 2 correlates trust policies, role
 chains, and effective access into a graph. Step 3 finds weak posture, such as unused roles and keys, unused actions,
@@ -1394,7 +1510,7 @@ management asks whether AI models and data are exposed.
 :align: center
 :class: anim-fig
 
-Figure 3.21: Identity security posture management for a Bedrock account
+Figure 3.22: Identity security posture management for a Bedrock account
 ```
 
 ### What AWS gives you
@@ -1463,7 +1579,7 @@ Try this question before you open the answer. IAM Access Analyzer reports two fi
 ### Keeping secrets out of an agent's reach on AWS
 
 The posture checklist above says to keep tokens in the AgentCore token vault and out of prompts, code, and memory.
-{ref}`Figure 3.22 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
+{ref}`Figure 3.23 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
 checklist about tokens can miss: credentials that outlive the person, and copies under other keys.
 
 ```{figure} ../_static/figures/bk_secrets_reach.*
@@ -1473,7 +1589,7 @@ checklist about tokens can miss: credentials that outlive the person, and copies
 :align: center
 :class: anim-fig
 
-Figure 3.22: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
+Figure 3.23: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
 ```
 
 - **Broker the credential.** When the tool layer attaches the token on the outbound call, the model sees only a tool
@@ -1601,6 +1717,9 @@ The points below summarize what agents add and how to keep them safe and reliabl
   is stateless. Tool descriptions are untrusted input.
 - **AgentCore** runs and governs agents built with any framework; its Policy
   service enforces tool rules at the gateway, outside the model.
+- A **User-Agent** string is a pile of compatibility tokens that anyone can send. AgentCore Browser is a managed
+  Chrome browser, so its pages run on Blink and V8; let sites verify your agent with Web Bot Auth signatures, and on
+  your own site act on AWS WAF Bot Control labels, not on the string.
 - **Seccomp** profiles limit the system calls a model or tool server can make;
   Kubernetes runs Pods Unconfined unless you set `RuntimeDefault` or enable
   seccomp-default, while AgentCore sessions run in their own microVMs.
