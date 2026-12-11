@@ -497,7 +497,7 @@ round and record where each example came from.
 - **Prompt.** In Prompt management, CreatePromptVersion makes a static snapshot of a prompt for production, and the
   application calls that version rather than the draft
   ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-deploy.html)).
-  {ref}`Figure 2.91 <fig-bk-prompt-baseline>` in Module 2, chapter 4, adds recorded hashes and alerts on change.
+  {ref}`Figure 2.92 <fig-bk-prompt-baseline>` in Module 2, chapter 4, adds recorded hashes and alerts on change.
 - **Retrieval.** A knowledge base changes whenever its data source syncs. Each sync is an ingestion job with its own
   ID, syncs process only added, modified, or deleted documents, and a sync schedule runs them automatically
   ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-sync.html)). Record the ingestion job ID with

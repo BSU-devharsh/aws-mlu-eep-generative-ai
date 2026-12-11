@@ -248,6 +248,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Five whys and a fishbone for a Bedrock incident in which an assistant leaked
     another user's order.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Playbooks and tabletop exercises for an incident in a Bedrock application: a CACAO 2.0 workflow, validation,
+    the HSEEP ladder, injects, scoring, and AI-specific steps.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Recovering from an AI incident: freezing a compromised pipeline, one timeline in UTC, retention older than
     the poison, and a known-good model and knowledge base.
 * - {doc}`module-2/04-improving-security-and-safety`
