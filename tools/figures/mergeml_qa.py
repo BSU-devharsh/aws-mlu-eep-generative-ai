@@ -136,7 +136,7 @@ def draw(name):
             p.raw(f'<polyline points="{" ".join(sg)}" fill="none" stroke="{col}" stroke-width="2.4"/>', 4)
     p.text(906, PY(7) + 4, "ReLU", 12, INK, "bold", anchor="start", step=4)
     p.text(PX(6.3), 473, "degree 2", 12, ORANGE, "bold", step=4)
-    p.text(845, PY(-1.2), "degree 8 dives", 12, RED, "bold", anchor="end", step=4)
+    p.text(PX(4) - 6, PY(-1.2), "degree 8 dives", 12, RED, "bold", anchor="end", step=4)
     ladder = [("degree", "levels", "error"), ("2", "1", "0.375"), ("3", "2", "0.375"), ("4", "2", "0.234"),
               ("6", "3", "0.171"), ("8", "3", "0.135")]
     for i, (d, l, e) in enumerate(ladder):
