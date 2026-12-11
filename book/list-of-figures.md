@@ -224,6 +224,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - A reported phishing email taken apart: a new sender, two buttons and one page on cloud storage, the link read
     as host, bucket, and object, defanged indicators, and reports to the sender's and the host's providers.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Verify, do not judge: Amazon's 2026 scam guidance, its three verification paths and answers, the one-time
+    code relay, and a verify tool with a guardrail denied topic in a Bedrock assistant.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Threat modeling a Bedrock application, with one threat and one control per
     component.
 * - {doc}`module-2/04-improving-security-and-safety`
