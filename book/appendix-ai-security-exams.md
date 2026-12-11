@@ -110,16 +110,16 @@ SecAI+ weights its four domains at 17 percent for basic AI concepts, 40 percent 
   - Full
 * - 3.1
   - AI-enabled security tools (editor, browser, and command-line assistants, chatbots, MCP servers) and their uses, from linting and vulnerability analysis to anomaly detection, fraud detection, and summarization
-  - {doc}`3.4 <module-3/04-agents>` (The Model Context Protocol); {doc}`2.4 <module-2/04-improving-security-and-safety>` (Triaging a reported phishing email; Linting; AI for security, and security for AI); {doc}`Primer: AI and tools reference <primer/ai-and-tools-reference>`
-  - Partial
+  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (AI at a Bedrock team's change gate); {doc}`3.4 <module-3/04-agents>` (The Model Context Protocol); {doc}`2.4 <module-2/04-improving-security-and-safety>` (Triaging a reported phishing email; Linting; AI for security, and security for AI); {doc}`Primer: AI and tools reference <primer/ai-and-tools-reference>`
+  - Full
 * - 3.2
   - AI-enhanced attacks: deepfakes, impersonation and disinformation, reconnaissance, social engineering, obfuscation, data correlation, and automated attack generation
   - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Verifying a message instead of judging it); {doc}`2.2 <module-2/02-foundations-of-responsible-ai>` (The EU AI Act: Article 50)
   - Full
 * - 3.3
   - AI-driven automation: low-code and no-code scripting, summarization, ticket handling, AI-assisted change approval, automated deployment and rollback, agents, and AI in continuous integration and delivery pipelines with code scanning and model tests
-  - {doc}`3.4 <module-3/04-agents>` (Separating initiation from approval; Testing an agent); {doc}`2.4 <module-2/04-improving-security-and-safety>` (Prompts as configuration items; Keeping setup in code; Linting); {doc}`Primer: practical workflow <primer/practical-ai-workflow>`
-  - Partial
+  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (AI at a Bedrock team's change gate; Prompts as configuration items; Keeping setup in code; Linting); {doc}`3.4 <module-3/04-agents>` (Separating initiation from approval; Testing an agent); {doc}`Primer: practical workflow <primer/practical-ai-workflow>`
+  - Full
 * - 4.1
   - AI governance structures: an AI center of excellence, AI policies and procedures, and AI roles from data scientist to AI auditor
   - {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>` (Governance; Running the AI security program)
