@@ -183,6 +183,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
   - SHAP, LIME, and partial dependence with ICE curves: three answers to three
     different questions.
+* - {doc}`module-2/03-dimensions-of-responsible-ai`
+  - The AI security program around a Bedrock account: charter, board and center of excellence,
+    roles, an inventory tiered by impact, and key risk indicators.
 * - {doc}`module-2/04-improving-security-and-safety`
   - Guardrails on the way into and out of a model.
 * - {doc}`module-2/04-improving-security-and-safety`

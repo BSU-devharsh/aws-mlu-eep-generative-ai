@@ -122,8 +122,8 @@ SecAI+ weights its four domains at 17 percent for basic AI concepts, 40 percent 
   - Partial
 * - 4.1
   - AI governance structures: an AI center of excellence, AI policies and procedures, and AI roles from data scientist to AI auditor
-  - {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>` (Governance)
-  - Partial
+  - {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>` (Governance; Running the AI security program)
+  - Full
 * - 4.2
   - AI risks: responsible AI principles; bias, data leakage, reputational harm, accuracy, intellectual property, and autonomous systems; shadow IT and shadow AI
   - {doc}`2.2 <module-2/02-foundations-of-responsible-ai>`; {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>`; {doc}`2.2 <module-2/02-foundations-of-responsible-ai>` (Open, fair, and secret); {doc}`2.4 <module-2/04-improving-security-and-safety>` (Concentration risk)
@@ -149,12 +149,12 @@ AAISM has three domains: AI Governance and Program Management at 31 percent, AI 
   - Coverage
 * - 1
   - Set up the AI governance charter, roles, and responsibilities
-  - {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>` (Governance)
-  - Partial
+  - {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>` (Running the AI security program); {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>` (Governance)
+  - Full
 * - 2
   - Write and maintain AI security policies and procedures
-  - {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>` (Governance)
-  - Partial
+  - {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>` (Running the AI security program); {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>` (Governance)
+  - Full
 * - 3
   - Run a program for responsible and ethical AI use
   - {doc}`2.2 <module-2/02-foundations-of-responsible-ai>`; {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>`
@@ -169,8 +169,8 @@ AAISM has three domains: AI Governance and Program Management at 31 percent, AI 
   - Full
 * - 6
   - Watch internal and external factors, such as new laws and business changes, that alter AI risk
-  - {doc}`2.2 <module-2/02-foundations-of-responsible-ai>` (Keeping the assessment current)
-  - Partial
+  - {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>` (Running the AI security program); {doc}`2.2 <module-2/02-foundations-of-responsible-ai>` (Keeping the assessment current)
+  - Full
 * - 7
   - Test AI systems and manage their vulnerabilities
   - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Finding and watching exposures; Vulnerability numbers; SSVC; Penetration testing)
@@ -197,8 +197,8 @@ AAISM has three domains: AI Governance and Program Management at 31 percent, AI 
   - Full
 * - 13
   - Inventory and classify AI data and assets
-  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (An AI bill of materials)
-  - Partial
+  - {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>` (Running the AI security program); {doc}`2.4 <module-2/04-improving-security-and-safety>` (An AI bill of materials)
+  - Full
 * - 14
   - Assess data risks across the AI life cycle
   - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Privacy-preserving machine learning; Where your prompts go)
@@ -213,24 +213,24 @@ AAISM has three domains: AI Governance and Program Management at 31 percent, AI 
   - Full
 * - 17
   - Plan business continuity and disaster recovery for AI
-  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Chaos testing a Bedrock application)
-  - Partial
+  - {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>` (Running the AI security program); {doc}`2.4 <module-2/04-improving-security-and-safety>` (Chaos testing a Bedrock application)
+  - Full
 * - 18
   - Define and report AI security metrics
-  - {doc}`2.1 <module-2/01-evaluating-llms>` (More metrics you will meet)
-  - Partial
+  - {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>` (Running the AI security program); {doc}`2.1 <module-2/01-evaluating-llms>` (More metrics you will meet)
+  - Full
 * - 19
   - Choose and run AI security tools
-  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Guardrails); {doc}`3.4 <module-3/04-agents>` (Identity posture for agents)
-  - Partial
+  - {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>` (Running the AI security program); {doc}`2.4 <module-2/04-improving-security-and-safety>` (Guardrails); {doc}`3.4 <module-3/04-agents>` (Identity posture for agents)
+  - Full
 * - 20
   - Apply risk-based human oversight for trust, safety, quality, explainability, and robustness
   - {doc}`3.4 <module-3/04-agents>` (Shadow mode, confirmation, and sampling); {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>`
   - Full
 * - 21
   - Deliver AI security awareness training and acceptable use rules
-  - {doc}`Primer: AI literacy, Part 3 <primer/ai-literacy>`
-  - Partial
+  - {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>` (Running the AI security program); {doc}`Primer: AI literacy, Part 3 <primer/ai-literacy>`
+  - Full
 * - 22
   - Identify and control AI risks in the software development life cycle
   - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Secure development practices; Prompts as configuration items)

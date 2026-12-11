@@ -458,6 +458,88 @@ risk and achieve objectives, supports ethical and transparent decision-making,
 promotes accountability, builds stakeholder trust, and enables compliance with
 laws, regulations, and industry standards.
 
+### Running the AI security program around a Bedrock account
+
+Governance becomes real when someone runs it as a program. The companion textbook lays out that program in six
+parts: a charter with authority to pause an AI use, a governance board that decides and a center of excellence that
+helps teams build, roles with exactly one accountable owner per system, an inventory tiered by impact, key risk
+indicators with thresholds that a board sets, and loops for horizon scanning, continuity, and training
+([Running an AI security program](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#running-an-ai-security-program-charter-structures-roles-inventory-tiers-and-risk-indicators)).
+The NIST AI RMF treats the inventory as a governance outcome: GOVERN 1.6 calls for mechanisms to inventory AI
+systems, resourced according to the organization's risk priorities
+([NIST AI 100-1](https://doi.org/10.6028/NIST.AI.100-1)).
+
+{ref}`Figure 2.20 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
+service itself. List the custom models, guardrails, agents, and knowledge bases, read each one's tags, and treat a
+resource without an owner tag or a tier tag as a finding, the same way the tags section of Module 2, Chapter 4 uses
+tags to decide what you pay for and protect. The coverage indicators of step 5, such as the share of resources with
+an owner, then come straight from that inventory.
+
+```{figure} ../_static/figures/bk_ai_program.*
+:name: fig-bk-ai-program
+:alt: Six numbered panels. Step 1, a charter states scope over every AI system, authority to approve, pause, and retire, decision rights, and reporting, and OMB M-25-21 makes US agencies stop or pause noncompliant high-impact AI. Step 2, a governance board approves high-risk uses while a center of excellence supplies patterns, tools, and training. Step 3, eight roles from data scientist to AI auditor, with exactly one accountable person per tier 1 system. Step 4, an inventory of models, guardrails, agents, and knowledge bases, tiered by impact. Step 5, eight indicators colored by status, four amber and four red. Step 6, loops that watch laws, standards, model changes, and threats, plan continuity with a tested fallback model, and train by role.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.20: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
+```
+
+The snippet below builds that inventory from list results and tags and reports the gaps. It makes no AWS calls; the
+comments name the operations that return each list.
+
+```python
+# No AWS calls. Shapes follow the list operations; in practice the lists come from
+#   bedrock.list_custom_models(), bedrock.list_guardrails(), bedrock_agent.list_agents(),
+#   bedrock_agent.list_knowledge_bases(), and the tags from bedrock.list_tags_for_resource(resourceARN=...).
+RESOURCES = [
+    ("custom model", "arn:aws:bedrock:us-east-1:111122223333:custom-model/loan-triage-v5"),
+    ("guardrail", "arn:aws:bedrock:us-east-1:111122223333:guardrail/gr-support"),
+    ("agent", "arn:aws:bedrock:us-east-1:111122223333:agent/AGENTREFUND"),
+    ("knowledge base", "arn:aws:bedrock:us-east-1:111122223333:knowledge-base/KBPOLICY"),
+    ("agent", "arn:aws:bedrock:us-east-1:111122223333:agent/AGENTNOTES"),
+]
+TAGS = {  # resource ARN -> tags, the organization's own tag keys
+    RESOURCES[0][1]: {"owner": "credit-risk", "ai-tier": "1", "impact-review": "2026-09-02"},
+    RESOURCES[1][1]: {"owner": "cx", "ai-tier": "2", "impact-review": "2026-06-15"},
+    RESOURCES[2][1]: {"ai-tier": "1"},
+    RESOURCES[3][1]: {"owner": "cx", "ai-tier": "2", "impact-review": "2026-06-15"},
+    RESOURCES[4][1]: {"owner": "it"},
+}
+findings, owned, tiered = [], 0, 0
+for kind, arn in RESOURCES:
+    t = TAGS.get(arn, {})
+    owned += "owner" in t; tiered += "ai-tier" in t
+    name = arn.rsplit("/", 1)[1]
+    if "owner" not in t: findings.append(f"{kind} {name}: no owner tag")
+    if "ai-tier" not in t: findings.append(f"{kind} {name}: no ai-tier tag")
+    if t.get("ai-tier") == "1" and "impact-review" not in t: findings.append(f"{kind} {name}: tier 1 with no impact review")
+n = len(RESOURCES)
+print(f"inventory: {n} Bedrock resources; owner tag {owned}/{n} = {owned / n:.0%}; tier tag {tiered}/{n} = {tiered / n:.0%}")
+for f in findings: print("  finding:", f)
+```
+
+Four of the five resources have an owner tag, and four have a tier tag, so both coverage indicators read 80 percent.
+The refund agent is the urgent finding: it is tier 1, has no owner, and has no impact review, which is the
+combination a board should see first.
+
+#### Check your understanding: the program around a Bedrock account
+
+Try this question before you open the answer. The inventory built from the Bedrock APIs shows a tier 1 agent with
+no owner tag and no impact review. What should the program do?
+
+- **A.** Delete the agent at once
+- **B.** Record it as a finding, assign one accountable owner, schedule the impact review, and track the coverage indicators against the board's thresholds
+- **C.** Nothing, because the agent is running
+- **D.** Raise the account's quotas
+
+```{admonition} Answer
+:class: dropdown
+**B.** The inventory exists to find exactly this gap. Deleting the agent (A) destroys a running service and its
+evidence without a decision, ignoring it (C) leaves a tier 1 system with no one accountable, and quotas (D) are
+unrelated.
+```
+
 ## Controllability
 
 Controllability is having mechanisms to monitor and steer the AI system's
@@ -504,6 +586,9 @@ The points below collect the dimensions and the main lever for each.
 - **Fairness** needs both kinds of test: a group screen such as the four-fifths
   rule, with a significance test beside it, and an individual probe such as a
   name swap, which misses proxies on its own.
+- **Governance** works as a program: a charter that can pause an AI use, a board that decides and a center of
+  excellence that enables, one accountable owner per system, an inventory tiered by impact that you can build from
+  the Bedrock APIs and tags, and key risk indicators with board-set thresholds.
 - **Controllability** pairs steering (prompts, fine-tuning, compound systems) with
   continuous **monitoring**.
 
