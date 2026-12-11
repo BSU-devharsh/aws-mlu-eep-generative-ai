@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760" width="1180" height="760" role="img" aria-labelledby="t d"><title id="t">AI basics behind a Bedrock choice: model type, size, training, compression, prompts, and data</title><desc id="d">Six numbered panels in two rows: discriminative and generative models, large and small language models, epochs with training and validation loss, compression, prompting styles, and data types with balancing.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-rack" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="24" y="10" width="52" height="82" rx="3" fill="url(#g-steel)" stroke="#14181d" stroke-width="1.2"/>
+<rect x="29" y="15" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="18" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="20.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="20.5" r="1.4" fill="#4fc3f7"/><rect x="29" y="30" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="33" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="35.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="35.5" r="1.4" fill="#4fc3f7"/><rect x="29" y="45" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="48" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="50.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="50.5" r="1.4" fill="#4fc3f7"/><rect x="29" y="60" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="63" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="65.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="65.5" r="1.4" fill="#4fc3f7"/><rect x="29" y="75" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="78" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="80.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="80.5" r="1.4" fill="#4fc3f7"/></symbol>
+<symbol id="i-phone" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="32" y="10" width="36" height="80" rx="7" fill="#22272e" stroke="#0d1014" stroke-width="1.2"/>
+<rect x="35.5" y="18" width="29" height="62" rx="2" fill="url(#g-screen)"/>
+<path d="M35.5 18 h29 v18 Q50 30 35.5 40 Z" fill="#fff" opacity=".18"/>
+<rect x="44" y="13" width="12" height="2" rx="1" fill="#555d68"/>
+<circle cx="50" cy="85" r="2.2" fill="#3a414b"/>
+</symbol>
+<symbol id="i-database" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M24 22 v56 a26 9 0 0 0 52 0 v-56" fill="url(#g-db)" stroke="#4f5964" stroke-width="1.2"/>
+<path d="M24 41 a26 9 0 0 0 52 0 M24 60 a26 9 0 0 0 52 0" fill="none" stroke="#5f6a76" stroke-width="1.2"/>
+<ellipse cx="50" cy="22" rx="26" ry="9" fill="#f1f3f5" stroke="#4f5964" stroke-width="1.2"/>
+<ellipse cx="50" cy="22" rx="18" ry="5" fill="#dfe4e9"/>
+</symbol>
+<symbol id="i-document" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M26 8 H62 L76 22 V90 H26 Z" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.2"/>
+<path d="M62 8 V22 H76" fill="#d5dbe2" stroke="#6b7785" stroke-width="1.2"/>
+<g stroke="#9aa6b3" stroke-width="2.4" stroke-linecap="round"><line x1="34" y1="34" x2="68" y2="34"/><line x1="34" y1="44" x2="68" y2="44"/><line x1="34" y1="54" x2="60" y2="54"/><line x1="34" y1="64" x2="66" y2="64"/></g>
+</symbol>
+<symbol id="i-camera" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="10" y="22" width="12" height="12" rx="2" fill="#6b7785"/><path d="M16 34 v18 h14" fill="none" stroke="#6b7785" stroke-width="4"/>
+<path d="M26 26 h50 l14 10 v14 l-14 10 h-50 Z" fill="url(#g-silver)" stroke="#5b6570" stroke-width="1.4"/>
+<circle cx="80" cy="43" r="7" fill="#2b3138"/><circle cx="80" cy="43" r="3" fill="#4fc3f7"/>
+<circle cx="34" cy="34" r="2.4" fill="#e74c3c"/>
+</symbol>
+</defs>
+<rect width="1180" height="760" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">AI basics behind a Bedrock choice: model type, size, training, compression, prompts, and data</text>
+<g class="st s1"><rect x="18.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s1"><text x="66.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Discriminative or generative</text></g>
+<g class="st s1"><circle cx="114.2" cy="200.8" r="3.4" fill="#1f4e9c"/></g>
+<g class="st s1"><circle cx="100.9" cy="197.9" r="3.4" fill="#1f4e9c"/></g>
+<g class="st s1"><circle cx="109.6" cy="184.1" r="3.4" fill="#1f4e9c"/></g>
+<g class="st s1"><circle cx="137.7" cy="188.7" r="3.4" fill="#1f4e9c"/></g>
+<g class="st s1"><circle cx="112.4" cy="195.0" r="3.4" fill="#1f4e9c"/></g>
+<g class="st s1"><circle cx="127.6" cy="186.7" r="3.4" fill="#1f4e9c"/></g>
+<g class="st s1"><circle cx="120.6" cy="176.3" r="3.4" fill="#1f4e9c"/></g>
+<g class="st s1"><circle cx="108.2" cy="182.2" r="3.4" fill="#1f4e9c"/></g>
+<g class="st s1"><circle cx="95.7" cy="170.4" r="3.4" fill="#1f4e9c"/></g>
+<g class="st s1"><circle cx="91.9" cy="184.4" r="3.4" fill="#1f4e9c"/></g>
+<g class="st s1"><circle cx="110.8" cy="183.5" r="3.4" fill="#1f4e9c"/></g>
+<g class="st s1"><circle cx="113.9" cy="172.3" r="3.4" fill="#1f4e9c"/></g>
+<g class="st s1"><circle cx="112.0" cy="189.6" r="3.4" fill="#1f4e9c"/></g>
+<g class="st s1"><circle cx="122.8" cy="177.7" r="3.4" fill="#1f4e9c"/></g>
+<g class="st s1"><circle cx="177.8" cy="124.8" r="3.4" fill="#c0392b"/></g>
+<g class="st s1"><circle cx="176.5" cy="122.8" r="3.4" fill="#c0392b"/></g>
+<g class="st s1"><circle cx="164.5" cy="159.1" r="3.4" fill="#c0392b"/></g>
+<g class="st s1"><circle cx="154.4" cy="155.8" r="3.4" fill="#c0392b"/></g>
+<g class="st s1"><circle cx="187.3" cy="143.6" r="3.4" fill="#c0392b"/></g>
+<g class="st s1"><circle cx="189.0" cy="152.8" r="3.4" fill="#c0392b"/></g>
+<g class="st s1"><circle cx="196.6" cy="144.5" r="3.4" fill="#c0392b"/></g>
+<g class="st s1"><circle cx="175.3" cy="140.3" r="3.4" fill="#c0392b"/></g>
+<g class="st s1"><circle cx="170.2" cy="146.5" r="3.4" fill="#c0392b"/></g>
+<g class="st s1"><circle cx="172.8" cy="158.8" r="3.4" fill="#c0392b"/></g>
+<g class="st s1"><circle cx="158.7" cy="135.0" r="3.4" fill="#c0392b"/></g>
+<g class="st s1"><circle cx="170.6" cy="124.0" r="3.4" fill="#c0392b"/></g>
+<g class="st s1"><circle cx="207.7" cy="120.5" r="3.4" fill="#c0392b"/></g>
+<g class="st s1"><circle cx="179.3" cy="141.2" r="3.4" fill="#c0392b"/></g>
+<g class="st s1"><line x1="88" y1="122" x2="218" y2="212" stroke="#1f2933" stroke-width="2"/></g>
+<g class="st s1"><text x="78.0" y="234.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="bold" text-anchor="start">boundary: P(label | input)</text></g>
+<g class="st s1"><ellipse cx="298" cy="187" rx="34" ry="24" fill="none" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s1"><circle cx="298" cy="187" r="3.4" fill="#1f4e9c"/></g>
+<g class="st s1"><ellipse cx="333" cy="147" rx="34" ry="24" fill="none" stroke="#c0392b" stroke-width="2"/></g>
+<g class="st s1"><circle cx="333" cy="147" r="3.4" fill="#c0392b"/></g>
+<g class="st s1"><circle cx="363" cy="212" r="4" fill="none" stroke="#d9822b" stroke-width="2"/></g>
+<g class="st s1"><text x="256.0" y="234.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="bold" text-anchor="start">density: P(input | label)</text></g>
+<g class="st s1"><text x="36.0" y="274.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">Discriminative models separate classes;</text></g>
+<g class="st s1"><text x="36.0" y="292.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">generative models learn the data itself, so</text></g>
+<g class="st s1"><text x="36.0" y="310.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">they can sample new records and flag an</text></g>
+<g class="st s1"><text x="36.0" y="328.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">input unlike any training data.</text></g>
+<g class="st s2"><rect x="403.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s2"><text x="451.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Large and small language models</text></g>
+<g class="st s2"><use href="#i-rack" x="463.0" y="122.0" width="70" height="70"/></g>
+<g class="st s2"><text x="498.0" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">LLM</text></g>
+<g class="st s2"><text x="498.0" y="230.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">tens to hundreds of</text></g>
+<g class="st s2"><text x="498.0" y="246.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">billions of parameters</text></g>
+<g class="st s2"><use href="#i-phone" x="655.0" y="141.0" width="46" height="46"/></g>
+<g class="st s2"><text x="678.0" y="212.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">SLM</text></g>
+<g class="st s2"><text x="678.0" y="230.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">phi-3-mini: 3.8 billion,</text></g>
+<g class="st s2"><text x="678.0" y="246.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">runs on a phone</text></g>
+<g class="st s2"><text x="421.0" y="288.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">On Bedrock, smaller models in a family cost</text></g>
+<g class="st s2"><text x="421.0" y="306.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">less per token; test each one, because a</text></g>
+<g class="st s2"><text x="421.0" y="324.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">size change is a model change.</text></g>
+<g class="st s3"><rect x="788.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s3"><text x="836.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Epochs and a validation split</text></g>
+<g class="st s3"><line x1="834" y1="282" x2="1134" y2="282" stroke="#52606d" stroke-width="1.5"/></g>
+<g class="st s3"><line x1="834" y1="282" x2="834" y2="122" stroke="#52606d" stroke-width="1.5"/></g>
+<g class="st s3"><polyline points="834.0,213.5 843.5,224.7 850.7,231.5 856.8,236.4 862.2,240.1 867.1,243.2 875.7,248.0 883.4,251.6 899.6,257.7 913.3,261.7 936.2,266.7 955.5,269.6 972.6,271.6 1008.9,274.7 1039.4,276.3 1066.4,277.3 1090.7,278.0 1113.1,278.5 1134.0,278.9" fill="none" stroke="#1f4e9c" stroke-width="2.2"/></g>
+<g class="st s3"><polyline points="834.0,202.7 843.5,208.3 850.7,211.1 856.8,212.7 862.2,213.5 867.1,213.7 875.7,213.5 883.4,212.7 899.6,209.1 913.3,205.1 936.2,197.2 955.5,190.1 972.6,183.9 1008.9,171.1 1039.4,161.1 1066.4,152.8 1090.7,145.7 1113.1,139.7 1134.0,134.4" fill="none" stroke="#c0392b" stroke-width="2.2"/></g>
+<g class="st s3"><line x1="867.1" y1="282" x2="867.1" y2="122" stroke="#2e7d32" stroke-width="1.6" stroke-dasharray="5 4"/></g>
+<g class="st s3"><text x="834.0" y="297.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#52606d" font-weight="normal" text-anchor="middle">1</text></g>
+<g class="st s3"><text x="867.1" y="297.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#52606d" font-weight="normal" text-anchor="middle">6</text></g>
+<g class="st s3"><text x="972.6" y="297.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#52606d" font-weight="normal" text-anchor="middle">50</text></g>
+<g class="st s3"><text x="1134.0" y="297.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#52606d" font-weight="normal" text-anchor="middle">200</text></g>
+<g class="st s3"><text x="1134.0" y="312.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#52606d" font-weight="normal" text-anchor="end">epoch</text></g>
+<g class="st s3"><text x="873.1" y="134.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#2e7d32" font-weight="bold" text-anchor="start">stop at 6</text></g>
+<g class="st s3"><text x="1134.0" y="126.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#c0392b" font-weight="bold" text-anchor="end">validation loss</text></g>
+<g class="st s3"><text x="1134.0" y="270.9" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f4e9c" font-weight="bold" text-anchor="end">training loss</text></g>
+<g class="st s3"><text x="806.0" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">Training loss keeps falling; validation loss</text></g>
+<g class="st s3"><text x="806.0" y="352.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">turns at epoch 6, where training should stop.</text></g>
+<g class="st s4"><rect x="18.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s4"><text x="66.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Compression</text></g>
+<g class="st s4"><rect x="36.0" y="470.0" width="88.0" height="30.0" rx="6" fill="#e3f1e4" fill-opacity="1" stroke="#2e7d32" stroke-width="1.3"/></g>
+<g class="st s4"><text x="80.0" y="490.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="middle">quantize</text></g>
+<g class="st s4"><text x="136.0" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">32-bit to 8-bit codes:</text></g>
+<g class="st s4"><text x="136.0" y="499.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">128 to 36 bytes, 76% kept</text></g>
+<g class="st s4"><rect x="36.0" y="532.0" width="88.0" height="30.0" rx="6" fill="#e3f1e4" fill-opacity="1" stroke="#2e7d32" stroke-width="1.3"/></g>
+<g class="st s4"><text x="80.0" y="552.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="middle">prune</text></g>
+<g class="st s4"><text x="136.0" y="544.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">drop small weights:</text></g>
+<g class="st s4"><text x="136.0" y="561.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">32 to 8 weights, 79%</text></g>
+<g class="st s4"><rect x="36.0" y="594.0" width="88.0" height="30.0" rx="6" fill="#e3f1e4" fill-opacity="1" stroke="#2e7d32" stroke-width="1.3"/></g>
+<g class="st s4"><text x="80.0" y="614.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="middle">distill</text></g>
+<g class="st s4"><text x="136.0" y="606.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">a small student learns</text></g>
+<g class="st s4"><text x="136.0" y="623.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">a large teacher&#x27;s outputs</text></g>
+<g class="st s4"><text x="36.0" y="678.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">Test every compressed copy again: a model</text></g>
+<g class="st s4"><text x="36.0" y="696.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">can change behavior once quantized.</text></g>
+<g class="st s5"><rect x="403.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s5"><text x="451.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Prompting styles</text></g>
+<g class="st s5"><text x="421.0" y="489.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">zero-shot</text></g>
+<g class="st s5"><rect x="513.0" y="474.0" width="32.0" height="22.0" rx="4" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="1"/></g>
+<g class="st s5"><text x="529.0" y="490.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">s</text></g>
+<g class="st s5"><rect x="553.0" y="474.0" width="32.0" height="22.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s5"><text x="569.0" y="490.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">u</text></g>
+<g class="st s5"><text x="421.0" y="529.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">one-shot</text></g>
+<g class="st s5"><rect x="513.0" y="514.0" width="32.0" height="22.0" rx="4" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="1"/></g>
+<g class="st s5"><text x="529.0" y="530.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">s</text></g>
+<g class="st s5"><rect x="553.0" y="514.0" width="32.0" height="22.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s5"><text x="569.0" y="530.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">u</text></g>
+<g class="st s5"><rect x="593.0" y="514.0" width="32.0" height="22.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s5"><text x="609.0" y="530.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">a</text></g>
+<g class="st s5"><rect x="633.0" y="514.0" width="32.0" height="22.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s5"><text x="649.0" y="530.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">u</text></g>
+<g class="st s5"><text x="421.0" y="569.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">few-shot</text></g>
+<g class="st s5"><rect x="513.0" y="554.0" width="32.0" height="22.0" rx="4" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="1"/></g>
+<g class="st s5"><text x="529.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">s</text></g>
+<g class="st s5"><rect x="553.0" y="554.0" width="32.0" height="22.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s5"><text x="569.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">u</text></g>
+<g class="st s5"><rect x="593.0" y="554.0" width="32.0" height="22.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s5"><text x="609.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">a</text></g>
+<g class="st s5"><rect x="633.0" y="554.0" width="32.0" height="22.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s5"><text x="649.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">u</text></g>
+<g class="st s5"><rect x="673.0" y="554.0" width="32.0" height="22.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s5"><text x="689.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">a</text></g>
+<g class="st s5"><rect x="713.0" y="554.0" width="32.0" height="22.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s5"><text x="729.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#ffffff" font-weight="bold" text-anchor="middle">u</text></g>
+<g class="st s5"><text x="421.0" y="612.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="start">s system   u user   a assistant (example answer)</text></g>
+<g class="st s5"><text x="421.0" y="642.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">A role goes in the system message; a</text></g>
+<g class="st s5"><text x="421.0" y="660.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">template puts untrusted text in a delimited</text></g>
+<g class="st s5"><text x="421.0" y="678.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">slot that the system message calls data.</text></g>
+<g class="st s6"><rect x="788.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s6"><text x="836.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Data types and balancing</text></g>
+<g class="st s6"><use href="#i-database" x="834.0" y="474.0" width="44" height="44"/></g>
+<g class="st s6"><text x="856.0" y="536.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">structured</text></g>
+<g class="st s6"><text x="856.0" y="553.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">tables</text></g>
+<g class="st s6"><use href="#i-document" x="952.0" y="474.0" width="44" height="44"/></g>
+<g class="st s6"><text x="974.0" y="536.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">semi-structured</text></g>
+<g class="st s6"><text x="974.0" y="553.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">JSON, logs</text></g>
+<g class="st s6"><use href="#i-camera" x="1070.0" y="474.0" width="44" height="44"/></g>
+<g class="st s6"><text x="1092.0" y="536.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">unstructured</text></g>
+<g class="st s6"><text x="1092.0" y="553.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="middle">text, images</text></g>
+<g class="st s6"><rect x="806.0" y="576.0" width="338.0" height="56.0" rx="8" fill="#fdecea" fill-opacity="1" stroke="#c0392b" stroke-width="1.3"/></g>
+<g class="st s6"><text x="818.0" y="598.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="start">oversample before the split: recall 100%</text></g>
+<g class="st s6"><text x="818.0" y="618.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="start">oversample after the split: recall 38%</text></g>
+<g class="st s6"><text x="806.0" y="666.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">Augment and rebalance only the training split,</text></g>
+<g class="st s6"><text x="806.0" y="684.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">or copies leak into validation.</text></g>
+<g class="st s1"><circle cx="44" cy="78" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="44.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="429" cy="78" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="429.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="814" cy="78" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="814.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="44" cy="430" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="44.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="429" cy="430" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="429.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="814" cy="430" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="814.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+</svg>

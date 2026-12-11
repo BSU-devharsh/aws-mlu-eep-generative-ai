@@ -194,7 +194,7 @@ ToT also requires **more resources** than sampling methods, though the
 flexibility of how you build the tree lets you tune the cost-performance
 trade-off.
 
-{ref}`Figure 1.19 <fig-bk-reasoning-strategies>` runs all three techniques on the age question from the lab, so you can compare how much work each one does and where each one catches a mistake.
+{ref}`Figure 1.20 <fig-bk-reasoning-strategies>` runs all three techniques on the age question from the lab, so you can compare how much work each one does and where each one catches a mistake.
 
 The question is: when I was 16, my sister was half my age; I am 42 now; how old is she? Step 1 is
 chain-of-thought, one line of reasoning: she was 8, so the gap is 8 years, and 42 minus 8 is 34. Step 2 is
@@ -210,7 +210,7 @@ backtracks when a branch fails its check, prunes the rest, and answers 34.
 :align: center
 :class: anim-fig
 
-Figure 1.19: Chain-of-thought, self-consistency, and tree-of-thought on the same question
+Figure 1.20: Chain-of-thought, self-consistency, and tree-of-thought on the same question
 ```
 
 ## A note on safety

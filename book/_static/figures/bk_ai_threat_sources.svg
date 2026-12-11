@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760" width="1180" height="760" role="img" aria-labelledby="t d"><title id="t">Where to look up threats to a Bedrock application: OWASP, ATLAS, the MIT repository, and CVE</title><desc id="d">Six numbered panels in two rows: the OWASP Machine Learning Security Top 10, the OWASP Top 10 for LLM Applications, MITRE ATLAS, the MIT AI Risk Repository, the CVE Program&#x27;s AI working group, and six threats from one review mapped across them.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-bug" viewBox="0 0 100 100">
+<ellipse cx="50" cy="56" rx="20" ry="26" fill="url(#g-red)" stroke="#7f0000" stroke-width="1.6"/>
+<circle cx="50" cy="28" r="11" fill="#3e0000"/><line x1="50" y1="32" x2="50" y2="82" stroke="#7f0000" stroke-width="2"/>
+<g stroke="#3e0000" stroke-width="3" stroke-linecap="round"><path d="M31 46 l-14 -8 M31 58 h-16 M32 70 l-14 8 M69 46 l14 -8 M69 58 h16 M68 70 l14 8 M44 20 l-6 -10 M56 20 l6 -10"/></g>
+<circle cx="43" cy="50" r="4" fill="#3e0000"/><circle cx="57" cy="64" r="4" fill="#3e0000"/>
+</symbol>
+<symbol id="i-robot" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<line x1="50" y1="8" x2="50" y2="18" stroke="#5b6b7d" stroke-width="2.5"/><circle cx="50" cy="7" r="4" fill="#ff9800" stroke="#e65100"/>
+<rect x="24" y="18" width="52" height="40" rx="11" fill="url(#g-robot)" stroke="#4d5d70" stroke-width="1.4"/>
+<rect x="31" y="27" width="38" height="20" rx="7" fill="#183247"/>
+<circle cx="42" cy="37" r="4" fill="#4dd0e1"/><circle cx="58" cy="37" r="4" fill="#4dd0e1"/>
+<rect x="18" y="32" width="6" height="12" rx="2" fill="#7d8ea2"/><rect x="76" y="32" width="6" height="12" rx="2" fill="#7d8ea2"/>
+<path d="M30 92 V70 a8 8 0 0 1 8 -8 h24 a8 8 0 0 1 8 8 V92 Z" fill="url(#g-robot)" stroke="#4d5d70" stroke-width="1.4"/>
+<rect x="40" y="70" width="20" height="10" rx="2" fill="#183247"/><circle cx="45" cy="75" r="1.8" fill="#8fd16a"/><circle cx="55" cy="75" r="1.8" fill="#ff7043"/>
+</symbol>
+</defs>
+<rect width="1180" height="760" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Where to look up threats to a Bedrock application: OWASP, ATLAS, the MIT repository, and CVE</text>
+<g class="st s1"><rect x="18.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s1"><text x="66.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">OWASP ML Security Top 10 (2023)</text></g>
+<g class="st s1"><text x="36.0" y="122.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="bold" text-anchor="start">ML01 Input Manipulation</text></g>
+<g class="st s1"><text x="36.0" y="148.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="bold" text-anchor="start">ML02 Data Poisoning</text></g>
+<g class="st s1"><text x="36.0" y="174.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="None" text-anchor="start">ML03 Model Inversion</text></g>
+<g class="st s1"><text x="36.0" y="200.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="None" text-anchor="start">ML04 Membership Inference</text></g>
+<g class="st s1"><text x="36.0" y="226.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="bold" text-anchor="start">ML05 Model Theft</text></g>
+<g class="st s1"><text x="214.0" y="122.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="bold" text-anchor="start">ML06 ML Supply Chain</text></g>
+<g class="st s1"><text x="214.0" y="148.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="None" text-anchor="start">ML07 Transfer Learning</text></g>
+<g class="st s1"><text x="214.0" y="174.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="None" text-anchor="start">ML08 Model Skewing</text></g>
+<g class="st s1"><text x="214.0" y="200.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="None" text-anchor="start">ML09 Output Integrity</text></g>
+<g class="st s1"><text x="214.0" y="226.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="None" text-anchor="start">ML10 Model Poisoning</text></g>
+<g class="st s1"><text x="36.0" y="274.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">A lab project whose list is still a draft;</text></g>
+<g class="st s1"><text x="36.0" y="292.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">it covers classic ML models, not only</text></g>
+<g class="st s1"><text x="36.0" y="310.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">language models.</text></g>
+<g class="st s2"><rect x="403.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s2"><text x="451.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">OWASP Top 10 for LLM (2026)</text></g>
+<g class="st s2"><text x="421.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="bold" text-anchor="start">LLM01 Prompt Injection</text></g>
+<g class="st s2"><text x="421.0" y="136.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="None" text-anchor="start">LLM02 Sensitive Info</text></g>
+<g class="st s2"><text x="421.0" y="156.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="None" text-anchor="start">LLM03 Excessive Agency</text></g>
+<g class="st s2"><text x="421.0" y="176.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="None" text-anchor="start">LLM04 Supply Chain</text></g>
+<g class="st s2"><text x="421.0" y="196.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="None" text-anchor="start">LLM05 Data and Model Poisoning</text></g>
+<g class="st s2"><text x="421.0" y="216.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="None" text-anchor="start">LLM06 Unbounded Consumption</text></g>
+<g class="st s2"><text x="421.0" y="236.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="None" text-anchor="start">LLM07 Misinformation</text></g>
+<g class="st s2"><text x="421.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="None" text-anchor="start">LLM08 Hidden Context</text></g>
+<g class="st s2"><text x="421.0" y="276.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="None" text-anchor="start">LLM09 Vectors, Embeddings</text></g>
+<g class="st s2"><text x="421.0" y="296.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="None" text-anchor="start">LLM10 Output Handling</text></g>
+<g class="st s2"><text x="421.0" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">Use it for applications built on language</text></g>
+<g class="st s2"><text x="421.0" y="352.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">models and agents.</text></g>
+<g class="st s3"><rect x="788.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s3"><text x="836.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">MITRE ATLAS</text></g>
+<g class="st s3"><rect x="804.0" y="106.0" width="118.0" height="26.0" rx="5" fill="#fdf0e1" fill-opacity="1" stroke="#d9822b" stroke-width="1.2"/></g>
+<g class="st s3"><text x="863.0" y="124.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#d9822b" font-weight="bold" text-anchor="middle">AML.T0015</text></g>
+<g class="st s3"><text x="932.0" y="124.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="start">Evade AI Model</text></g>
+<g class="st s3"><rect x="804.0" y="140.0" width="118.0" height="26.0" rx="5" fill="#fdf0e1" fill-opacity="1" stroke="#d9822b" stroke-width="1.2"/></g>
+<g class="st s3"><text x="863.0" y="158.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#d9822b" font-weight="bold" text-anchor="middle">AML.T0020</text></g>
+<g class="st s3"><text x="932.0" y="158.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="start">Training Data Poisoning</text></g>
+<g class="st s3"><rect x="804.0" y="174.0" width="118.0" height="26.0" rx="5" fill="#fdf0e1" fill-opacity="1" stroke="#d9822b" stroke-width="1.2"/></g>
+<g class="st s3"><text x="863.0" y="192.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#d9822b" font-weight="bold" text-anchor="middle">AML.T0024.002</text></g>
+<g class="st s3"><text x="932.0" y="192.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="start">Extract AI Model</text></g>
+<g class="st s3"><rect x="804.0" y="208.0" width="118.0" height="26.0" rx="5" fill="#fdf0e1" fill-opacity="1" stroke="#d9822b" stroke-width="1.2"/></g>
+<g class="st s3"><text x="863.0" y="226.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#d9822b" font-weight="bold" text-anchor="middle">AML.T0051</text></g>
+<g class="st s3"><text x="932.0" y="226.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="start">LLM Prompt Injection</text></g>
+<g class="st s3"><rect x="804.0" y="242.0" width="118.0" height="26.0" rx="5" fill="#fdf0e1" fill-opacity="1" stroke="#d9822b" stroke-width="1.2"/></g>
+<g class="st s3"><text x="863.0" y="260.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#d9822b" font-weight="bold" text-anchor="middle">AML.T0010</text></g>
+<g class="st s3"><text x="932.0" y="260.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="start">AI Supply Chain Compromise</text></g>
+<g class="st s3"><text x="806.0" y="314.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">Tactics and techniques of real attacks,</text></g>
+<g class="st s3"><text x="806.0" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">in the style of ATT&amp;CK, with case studies.</text></g>
+<g class="st s4"><rect x="18.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s4"><text x="66.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">MIT AI Risk Repository</text></g>
+<g class="st s4"><text x="36.0" y="470.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">1,700+ risks from 74 frameworks</text></g>
+<g class="st s4"><text x="36.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">Causal: entity (human, AI), intent</text></g>
+<g class="st s4"><text x="36.0" y="518.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">(intentional, unintentional), timing</text></g>
+<g class="st s4"><text x="36.0" y="536.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">(pre-deployment, post-deployment)</text></g>
+<g class="st s4"><text x="36.0" y="564.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">7 domains: discrimination and toxicity,</text></g>
+<g class="st s4"><text x="36.0" y="582.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">privacy and security, misinformation,</text></g>
+<g class="st s4"><text x="36.0" y="600.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">malicious actors, human-computer</text></g>
+<g class="st s4"><text x="36.0" y="618.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">interaction, socioeconomic and</text></g>
+<g class="st s4"><text x="36.0" y="636.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">environmental, AI system safety</text></g>
+<g class="st s5"><rect x="403.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s5"><text x="451.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">CVE Program AI Working Group</text></g>
+<g class="st s5"><use href="#i-bug" x="448.0" y="479.0" width="50" height="50"/></g>
+<g class="st s5"><text x="473.0" y="552.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">product flaw</text></g>
+<g class="st s5"><text x="473.0" y="569.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle">CVE record</text></g>
+<g class="st s5"><use href="#i-robot" x="658.0" y="479.0" width="50" height="50"/></g>
+<g class="st s5"><text x="683.0" y="552.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">model behavior</text></g>
+<g class="st s5"><text x="683.0" y="569.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="middle">usually no CVE</text></g>
+<g class="st s5"><text x="421.0" y="616.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">The group defines swim lanes for AI issues</text></g>
+<g class="st s5"><text x="421.0" y="634.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">in CVE; not every AI issue fits a CVE.</text></g>
+<g class="st s6"><rect x="788.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s6"><text x="836.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">One review, six threats</text></g>
+<g class="st s6"><text x="806.0" y="480.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">OWASP lists</text></g>
+<g class="st s6"><rect x="928.0" y="466.0" width="150.0" height="18.0" rx="3" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s6"><text x="1084.0" y="480.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="start">5 of 6</text></g>
+<g class="st s6"><text x="806.0" y="514.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">MITRE ATLAS</text></g>
+<g class="st s6"><rect x="928.0" y="500.0" width="150.0" height="18.0" rx="3" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s6"><text x="1084.0" y="514.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="start">5 of 6</text></g>
+<g class="st s6"><text x="806.0" y="548.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">MIT repository</text></g>
+<g class="st s6"><rect x="928.0" y="534.0" width="180.0" height="18.0" rx="3" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s6"><text x="1114.0" y="548.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="start">6 of 6</text></g>
+<g class="st s6"><text x="806.0" y="582.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">CVE Program</text></g>
+<g class="st s6"><rect x="928.0" y="568.0" width="30.0" height="18.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s6"><text x="964.0" y="582.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="start">1 of 6</text></g>
+<g class="st s6"><text x="806.0" y="642.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">A model&#x27;s behavior goes in your register;</text></g>
+<g class="st s6"><text x="806.0" y="660.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="None" text-anchor="start">Inspector reports CVEs in the code around it.</text></g>
+<g class="st s1"><circle cx="44" cy="78" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="44.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="429" cy="78" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="429.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="814" cy="78" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="814.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="44" cy="430" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="44.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="429" cy="430" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="429.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="814" cy="430" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="814.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+</svg>

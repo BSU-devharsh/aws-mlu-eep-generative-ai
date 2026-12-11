@@ -74,20 +74,20 @@ SecAI+ weights its four domains at 17 percent for basic AI concepts, 40 percent 
   - Coverage
 * - 1.1
   - AI types and techniques: generative, statistical, and deep learning models, transformers, generative adversarial networks, large and small language models; training, validation, and fine-tuning; prompting styles
-  - {doc}`Primer: AI concepts <primer/ai-concepts-assistants-effort>`; {doc}`1.2 <module-1/02-foundation-models-and-llms>` (How a model learns; Quantization; PEFT; The transformer architecture); {doc}`1.3 <module-1/03-prompt-engineering>` (In-context learning); {doc}`1.4 <module-1/04-advanced-prompting-techniques>`
-  - Partial
+  - {doc}`Primer: AI concepts <primer/ai-concepts-assistants-effort>`; {doc}`1.2 <module-1/02-foundation-models-and-llms>` (Six basics behind a Bedrock choice; How a model learns; Quantization; PEFT; The transformer architecture); {doc}`1.3 <module-1/03-prompt-engineering>` (In-context learning); {doc}`1.4 <module-1/04-advanced-prompting-techniques>`
+  - Full
 * - 1.2
   - Data security for AI: cleansing, verification, lineage, integrity, provenance, augmentation, and balancing; structured, semi-structured, and unstructured data; watermarking; retrieval-augmented generation, vector stores, and embeddings
-  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Admitting a dataset; Watermarking); {doc}`2.1 <module-2/01-evaluating-llms>` (Measuring a classifier when one class is rare); {doc}`3.3 <module-3/03-retrieval-augmented-generation>`; {doc}`Primer: tokens and embeddings <primer/tokens-and-embeddings>`
-  - Partial
+  - {doc}`1.2 <module-1/02-foundation-models-and-llms>` (Six basics: data and balancing); {doc}`2.4 <module-2/04-improving-security-and-safety>` (Admitting a dataset; Watermarking); {doc}`2.1 <module-2/01-evaluating-llms>` (Measuring a classifier when one class is rare); {doc}`3.3 <module-3/03-retrieval-augmented-generation>`; {doc}`Primer: tokens and embeddings <primer/tokens-and-embeddings>`
+  - Full
 * - 1.3
   - Security across the AI life cycle, from business case and data collection through evaluation, deployment, validation, monitoring, and feedback; human-centered design and human oversight
   - {doc}`2.2 <module-2/02-foundations-of-responsible-ai>` (Responsibility spans the whole lifecycle); {doc}`2.1 <module-2/01-evaluating-llms>` (Drift); {doc}`3.4 <module-3/04-agents>` (Shadow mode, confirmation, and sampling)
   - Full
 * - 2.1
   - Threat-modeling resources for AI: the OWASP lists for LLM and machine learning, the MIT AI Risk Repository, MITRE's Adversarial Threat Landscape for Artificial-Intelligence Systems (ATLAS), the CVE program's AI work, and general frameworks
-  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (The OWASP Top 10 for LLM Applications; Threat modeling a Bedrock application; Vulnerability numbers)
-  - Partial
+  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Where to look up threats; The OWASP Top 10 for LLM Applications; Threat modeling a Bedrock application; Vulnerability numbers)
+  - Full
 * - 2.2
   - Security controls: model guardrails and their testing, and gateway controls such as prompt filtering, rate and token limits, input size caps, modality limits, and endpoint access
   - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Guardrails; Is the guardrail working?; Denial of service; One gateway for every caller)

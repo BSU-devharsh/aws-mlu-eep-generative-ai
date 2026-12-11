@@ -89,7 +89,7 @@ internal representation, embeddings, that the language model already knows how t
 work with. This is the same embedding idea introduced with Titan Embeddings in
 Chapter 1, now applied across modalities.
 
-{ref}`Figure 1.20 <fig-bk-mllm>` traces each kind of input through its encoder and adapter into the language model.
+{ref}`Figure 1.21 <fig-bk-mllm>` traces each kind of input through its encoder and adapter into the language model.
 
 Step 1 is the inputs, an image, a video, and an audio clip, each with its own encoder. Step 2 is an adapter
 for each, which maps the encoder's output into the language model's embedding space. Step 3 is the text prompt, split
@@ -103,7 +103,7 @@ describes, reads, or reasons about the input.
 :align: center
 :class: anim-fig
 
-Figure 1.20: A multimodal LLM keeps a language model at its core and adds encoders for other inputs
+Figure 1.21: A multimodal LLM keeps a language model at its core and adds encoders for other inputs
 ```
 
 ## Prompting multimodal LLMs

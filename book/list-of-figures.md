@@ -81,6 +81,9 @@ The Module 1 figures show how models are reached, prompted, and built, along wit
 * - {doc}`module-1/02-foundation-models-and-llms`
   - Why plain recurrent networks forget: vanishing and exploding gradients, the LSTM cell state,
     measured gradients, and the remedies.
+* - {doc}`module-1/02-foundation-models-and-llms`
+  - Six basics behind a Bedrock choice: model type, size, epochs and validation, compression, prompting styles,
+    and data with balancing.
 * - {doc}`module-1/03-prompt-engineering`
   - The four parts of a prompt and the inference parameters that shape the
     response.
@@ -235,6 +238,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/04-improving-security-and-safety`
   - Threat modeling a Bedrock application, with one threat and one control per
     component.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Where to look up threats to a Bedrock application: the OWASP LLM and ML lists, MITRE ATLAS, the MIT AI Risk
+    Repository, and the CVE Program.
 * - {doc}`module-2/04-improving-security-and-safety`
   - A vulnerability register sorted by CVSS versus an exposure register ranked by
     reachable risk, for a Bedrock application.
