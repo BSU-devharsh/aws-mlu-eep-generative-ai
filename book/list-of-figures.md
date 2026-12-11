@@ -541,7 +541,7 @@ The Module 3 figures show how applications combine models with chains, memory, r
 
 ## Appendix
 
-The appendix figures cover the classical machine learning workflow and a small serverless backend.
+The appendix figures cover the classical machine learning workflow, a small serverless backend, and the weights of three AI security exams.
 
 ```{list-table}
 :header-rows: 1
@@ -557,6 +557,9 @@ The appendix figures cover the classical machine learning workflow and a small s
 * - {doc}`appendix-serverless-backend`
   - A free serverless backend, a Lambda Function URL in front of a DynamoDB
     table.
+* - {doc}`appendix-ai-security-exams`
+  - Three AI security exams by domain weight, and the module of this book that
+    serves each domain.
 ```
 
 ```{admonition} Note

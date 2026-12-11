@@ -64,6 +64,7 @@ parts:
     chapters:
       - file: appendix-traditional-ml
       - file: appendix-serverless-backend
+      - file: appendix-ai-security-exams
   - caption: Back matter
     chapters:
       - file: list-of-figures

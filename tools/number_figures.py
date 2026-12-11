@@ -2,7 +2,7 @@
 
 Each part numbers its own figures and tables in reading order, across its pages and labs: the
 Introduction uses I (Figure I.1), the Primer uses P (Figure P.3), each module uses its number (Figure 2.14,
-Table 3.2), and the two appendices use A and B. The back matter is not numbered.
+Table 3.2), and the three appendices use A, B, and C. The back matter is not numbered.
 
 What counts as a figure or a table:
   - a {figure} directive with :name: fig-... whose caption starts with Figure N.M:
@@ -65,6 +65,8 @@ def prefix(path):
         return "A"
     if rel.startswith("appendix-serverless-backend"):
         return "B"
+    if rel.startswith("appendix-ai-security-exams"):
+        return "C"
     return None
 
 
