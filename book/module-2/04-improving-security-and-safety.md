@@ -459,7 +459,8 @@ Figure 2.25: Detection under pressure: set the threshold by cost, expect evasion
 - **Train against known attacks.** Adding red-team prompts paired with the refusals you want to a customization
   dataset is adversarial training. It helps against attacks like the ones it saw and needs regression tests, since it
   can cost some quality elsewhere.
-- **Distrust a clean scan of imported weights.** A backdoor scan of a model you bring in with Custom Model Import shows
+- **Distrust a clean scan of imported weights.** A backdoor is built to keep aggregate accuracy intact, so an accuracy
+  check cannot find it, and detection has to hunt for the trigger. A backdoor scan of a model you bring in with Custom Model Import shows
   only that the scanner found no trigger of the kinds it searched. Researchers have shown backdoors that no efficient
   test can detect ([Goldwasser and colleagues](https://arxiv.org/abs/2204.06974)), so check the weights' lineage and
   hash and run behavioral tests too.
@@ -1288,6 +1289,17 @@ Version 2 ships, because it carries only an endpoint, the name of its sign-in me
 person approved as public. Pattern matching misses secrets in other shapes, so run a full secret scanner as well,
 and treat a key that has already shipped as compromised: revoke it rather than hiding it in the next release.
 
+The same order holds for a key pushed to a public repository. Revoke first, because that stops any misuse at once,
+whoever already copied the key. A long-term Bedrock API key is an IAM service-specific credential, so deactivate it
+with UpdateServiceSpecificCredential or remove it with DeleteServiceSpecificCredential; a short-term key cannot be
+revoked on its own, so end the session that created it or attach a policy that denies `bedrock:CallWithBearerToken`
+([Handle compromised Bedrock API keys](https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys-revoke.html)).
+Then read CloudTrail, which records every Bedrock API call with who made it and from which IP address, although not
+the key itself, to see whether the key was abused
+([Monitor Amazon Bedrock API calls using CloudTrail](https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html)).
+Rewriting the repository's history or making it private leaves the key valid in every copy already taken, and
+watching for misuse before revoking only gives an attacker more time.
+
 #### Check your understanding: an app that calls Bedrock
 
 Try this question before you open the answer. A team's mobile app calls Bedrock directly with a long-term Bedrock
@@ -1952,7 +1964,9 @@ A threat model is drawn before you build. Once the application runs, two questio
 
 #### From a vulnerability list to an exposure register
 
-A **vulnerability register** lists known flaws by CVE and sorts them by CVSS severity. Amazon Inspector produces one for the Lambda functions, container images, and instances around a Bedrock application. An **exposure register** ranks what an attacker could reach and use, and it includes exposures that have no CVE. Neither term comes from a standard, but the difference matters, because CVSS measures severity, not risk ([NVD](https://nvd.nist.gov/vuln-metrics/cvss)). A medium flaw in an internet-facing front end that is being exploited, for example one listed in CISA's Known Exploited Vulnerabilities catalog or with a high Exploit Prediction Scoring System probability, outranks a critical flaw in a batch job that nothing outside can reach.
+A **vulnerability register** lists known flaws by CVE and sorts them by CVSS severity. Amazon Inspector produces one for the Lambda functions, container images, and instances around a Bedrock application. An **exposure register** ranks what an attacker could reach and use, and it includes exposures that have no CVE. Neither term comes from a standard, but the difference matters, because CVSS measures severity, not risk ([NVD](https://nvd.nist.gov/vuln-metrics/cvss)). What a finding can reach is
+its blast radius, how far damage could spread from it; the likelihood that it is used, the time to recover, and the
+cost of the fix are separate inputs to the ranking. A medium flaw in an internet-facing front end that is being exploited, for example one listed in CISA's Known Exploited Vulnerabilities catalog or with a high Exploit Prediction Scoring System probability, outranks a critical flaw in a batch job that nothing outside can reach.
 
 {ref}`Figure 2.38 <fig-bk-exposure-register>` ranks the same findings twice. Step 1 is a vulnerability register
 sorted by CVSS, with a 9.8 in a batch job's library that has no route from the internet first and a 6.1 in the
@@ -2541,7 +2555,9 @@ Figure 2.45: Recovering from an AI incident: freeze the pipeline, build one UTC 
   root user, can overwrite or delete a protected version until its retention period ends
   ([Object Lock](https://docs.aws.amazon.com/AmazonS3/latest/dev/object-lock-overview.html)). Record each copy's
   SHA-256 hash, export the guardrail, agent, and prompt configurations, keep the suspect custom model until the case
-  closes, and only then restore.
+  closes, and only then restore. Keep a chain of custody for every copy, who took it, when, its hash, and every
+  access since, because documented custody shows the evidence was not altered, which is what lets it be used in
+  legal, regulatory, and disciplinary proceedings.
 - **Return to known-good.** Point the application back at the earlier custom model whose lineage predates the poison.
   Restore each source document to the newest version that matches your manifest and predates the poison, delete
   documents that are not in the manifest, and sync. A sync is incremental: it re-ingests changed documents and removes
@@ -2605,6 +2621,111 @@ account number. What should they do?
 ```{admonition} Answer
 :class: dropdown
 **B.** Only the sources decide what a sync puts in the vector store, so the sources must be returned to a verified state first. Another sync of the same bucket changes nothing, the latest snapshot was taken after the poison arrived, and temperature does not change what retrieval returns.
+```
+
+### Retiring a Bedrock application: every key and copy, not just the endpoint
+
+Turning off the front end of a Bedrock application stops its traffic, but its credentials still work and its
+resources still exist: a long-term API key, the app's IAM role, an agent and its alias, a knowledge base and the
+vector store under it, a custom model and its provisioned throughput, training data and outputs in S3, and the
+invocation logs. A complete retirement revokes access, removes or archives every copy, verifies the result, and
+only then updates the records. The companion textbook retires a fraud-scoring model both ways and shows a
+provider-held copy keeping the retirement open
+([Monitoring and responding to AI incidents](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#monitoring-and-responding-to-ai-incidents)).
+
+Some deletions on Bedrock do not cascade. Deleting a knowledge base or a data source removes the data that
+Bedrock wrote, according to the data source's deletion policy, whose default is DELETE, but not the vector store
+itself, which you delete in its own service
+([Delete a knowledge base](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-delete.html)). Deleting a
+Provisioned Throughput does not delete the custom model behind it, and a distilled model cannot be deleted until
+its Provisioned Throughput or custom model deployment is gone
+([Delete a Provisioned Throughput](https://docs.aws.amazon.com/bedrock/latest/userguide/prov-thru-delete.html);
+[Delete a custom model](https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization-delete.html)).
+A Provisioned Throughput with a commitment cannot be deleted before its term ends, so plan that date into the
+retirement. The snippet orders the steps by these dependencies and holds the records until every check passes. It
+makes no AWS calls.
+
+```python
+# Retiring a Bedrock application: every resource it left, the call that removes it, and what must come first.
+STEPS = [  # (resource, action, must come after)
+    ("long-term API key of user BedrockAPIKey-x7", "iam DeleteServiceSpecificCredential", None),
+    ("short-term keys from the app's session",     "deny bedrock:CallWithBearerToken, end the session", None),
+    ("app role refund-bot-invoke",                 "iam detach policies, DeleteRole", None),
+    ("agent alias and agent refund-bot",           "bedrock-agent DeleteAgentAlias, DeleteAgent", None),
+    ("knowledge base kb-refunds",                  "disassociate from agents, DeleteKnowledgeBase", "agent alias and agent refund-bot"),
+    ("vector store collection",                    "delete in OpenSearch Serverless (not removed with the knowledge base)", "knowledge base kb-refunds"),
+    ("provisioned throughput pt-refunds",          "bedrock DeleteProvisionedModelThroughput", None),
+    ("custom model refunds-ft-v4",                 "keep lineage and evaluation records, DeleteCustomModel", "provisioned throughput pt-refunds"),
+    ("training and output objects in S3",          "archive under retention or delete every version", None),
+    ("invocation logs in S3 and CloudWatch",       "keep for the retention period, then expire", None),
+]
+order, done = [], set()
+pending = list(STEPS)
+while pending:                                      # a simple dependency sort: run a step once its prerequisite ran
+    for step in pending:
+        if step[2] is None or step[2] in done:
+            order.append(step); done.add(step[0]); pending.remove(step); break
+    else:
+        raise SystemExit("circular dependency")
+print("Retirement order")
+for n, (res, act, after) in enumerate(order, 1):
+    print(f"  {n:2}. {res:<42} {act}")
+
+print("\nVerification before the records change")
+checks = [
+    ("ListServiceSpecificCredentials for bedrock.amazonaws.com shows no key for the user", True),
+    ("a call with the old key is refused",                                                 True),
+    ("ListAgents, ListKnowledgeBases, ListCustomModels no longer show the app's resources", True),
+    ("the vector store collection no longer exists",                                       False),
+    ("CloudTrail shows no Bedrock calls from the app's identities after retirement",        True),
+]
+for text, ok in checks: print(f"  {'PASS' if ok else 'FAIL'}  {text}")
+print("\nRecords:", "retired" if all(ok for _, ok in checks) else "retirement open until every check passes")
+```
+
+```text
+Retirement order
+   1. long-term API key of user BedrockAPIKey-x7 iam DeleteServiceSpecificCredential
+   2. short-term keys from the app's session     deny bedrock:CallWithBearerToken, end the session
+   3. app role refund-bot-invoke                 iam detach policies, DeleteRole
+   4. agent alias and agent refund-bot           bedrock-agent DeleteAgentAlias, DeleteAgent
+   5. knowledge base kb-refunds                  disassociate from agents, DeleteKnowledgeBase
+   6. vector store collection                    delete in OpenSearch Serverless (not removed with the knowledge base)
+   7. provisioned throughput pt-refunds          bedrock DeleteProvisionedModelThroughput
+   8. custom model refunds-ft-v4                 keep lineage and evaluation records, DeleteCustomModel
+   9. training and output objects in S3          archive under retention or delete every version
+  10. invocation logs in S3 and CloudWatch       keep for the retention period, then expire
+
+Verification before the records change
+  PASS  ListServiceSpecificCredentials for bedrock.amazonaws.com shows no key for the user
+  PASS  a call with the old key is refused
+  PASS  ListAgents, ListKnowledgeBases, ListCustomModels no longer show the app's resources
+  FAIL  the vector store collection no longer exists
+  PASS  CloudTrail shows no Bedrock calls from the app's identities after retirement
+
+Records: retirement open until every check passes
+```
+
+The vector store check fails, because the collection was never deleted after the knowledge base, so the inventory
+keeps the application open. That collection still holds the embeddings of every refund document, readable by any
+role that has access to it.
+
+#### Check your understanding: retiring a Bedrock application
+
+Try this question before you open the answer. A team retires a refund assistant by deleting its agent and its
+knowledge base. What is most likely still left?
+
+- **A.** Nothing, because the knowledge base deletion removes everything under it
+- **B.** The vector store and its embeddings, the app's API keys and role, the custom model, and the training data and logs in S3
+- **C.** Only the agent alias
+- **D.** Only CloudTrail records, which are deleted with the agent
+
+```{admonition} Answer
+:class: dropdown
+**B.** Deleting a knowledge base does not delete its vector store, and nothing about the agent revokes the app's keys
+or role, deletes the custom model, or empties S3. Revoke, remove or archive, verify, and then update the records. The
+alias (C) is a small part of what remains, and CloudTrail records (D) are not deleted with the agent; they stay under
+their own retention.
 ```
 
 ### Keeping a Bedrock application's setup in code
@@ -7908,6 +8029,15 @@ uses the model trained on it. The cybersecurity textbook's section on
 [open datasets as a supply chain](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#open-datasets-as-a-supply-chain-an-intake-gate-three-records-and-the-advisory-join)
 runs the full gate on a poisoned toy dataset and shows why the label check alone missed every poison.
 
+Labels can also be attacked after intake. In a customization dataset the completion is the label, so an insider who
+edits completions, for example to call one kind of fraudulent request legitimate, teaches the custom model a wrong
+association while its overall scores barely move. Two controls answer it. Separation of duties means the person who
+edits a training file cannot also approve it or start the customization job. Label audits review every change to a
+training object and compare labels with later ground truth, such as chargebacks for card fraud; keep earlier object
+versions in the training bucket so each change can be compared with what it replaced. The textbook's fraud example
+shows a random 1 percent re-label sample missing 164 flipped labels that the change log and the chargebacks found
+at once ([label flipping](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#poisoning-up-close-clean-labels-hard-samples-and-a-near-constant-count)).
+
 #### Check your understanding: dataset records on Bedrock
 
 Try this question before you open the answer. An advisory says that a public dataset your team used was poisoned.
@@ -8203,6 +8333,17 @@ a deployment, AppConfig rolls the configuration back to the previous version
 Bedrock Guardrails publishes InvocationsIntervened in the AWS/Bedrock/Guardrails namespace, with GuardrailArn and
 GuardrailVersion dimensions, which makes a good rollback signal for a prompt or guardrail change
 ([Guardrails CloudWatch metrics](https://docs.aws.amazon.com/bedrock/latest/userguide/monitoring-guardrails-cw-metrics.html)).
+Outside a deployment, the same signal should act on its own. A CloudWatch alarm can invoke a Lambda function directly
+when it changes to the ALARM state
+([Invoke a Lambda function from an alarm](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-actions-Lambda.html)),
+and that function can take the least disruptive step that stops the harm, such as pointing the application at a
+stricter guardrail version or turning off the feature flag that Module 3, chapter 4 uses as a kill switch, while an
+SNS action pages the on-call engineer, who decides when to restore. Scope the action to the application or tenant
+that shows the spike, so that someone flooding one app with harmful prompts cannot switch off every app, and set the
+threshold and the number of evaluation periods from the normal rate, because a hair trigger trips on noise. The
+textbook measures that trade-off
+([an automatic trigger](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#controls-you-can-use-during-an-incident-feature-flags-run-limits-and-oversight-that-can-act)).
+
 The snippet writes the plan as the request shapes these services take, checks it, and replays a rollout. It makes
 no AWS calls.
 
@@ -9837,6 +9978,13 @@ The points below summarize the attacks and defenses in this chapter.
 - **Prompts as code**: keep prompts in Git with required code-owner review, required checks, and no bypass,
   let the release pipeline be the only role that calls UpdatePrompt and CreatePromptVersion, and keep a logged
   break-glass role that the hash check on load still covers.
+- **Retiring an application**: revoke its API keys and role, delete the agent, the knowledge base, and the vector
+  store under it, the Provisioned Throughput before the custom model, archive or delete the S3 data under retention,
+  verify that nothing answers and nothing is listed, and only then mark it retired.
+- **An exposed key**: revoke it first, then read CloudTrail for its use; rewriting history or hiding the repository
+  leaves it valid.
+- **A spike in harmful outputs**: let a CloudWatch alarm on guardrail interventions invoke a Lambda function that
+  tightens the guardrail or flips the kill switch for the affected scope, and page a person to decide the restore.
 - **AI at the change gate**: let assistants draft and deterministic tools verify, start MCP servers read-only and
   require a person for every write, treat a low-code flow that calls Bedrock as an application with an owner and a
   scoped role, let the AI review summarize for a person in a CodePipeline manual approval, and release through

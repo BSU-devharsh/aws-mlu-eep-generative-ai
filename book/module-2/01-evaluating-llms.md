@@ -509,7 +509,12 @@ round and record where each example came from.
 **Gate every change.** Rerun the same golden set, with the same grader, for a candidate that differs from the pinned
 baseline in one part, and block it if the pass rate falls by more than a tolerance you set in advance. The code below
 shows the gate. The quality of each version is simulated; in practice the golden set and a Bedrock evaluation job
-measure it.
+measure it. The comparison holds only if the test is consistent: keep the golden set, the safety prompts, and
+the security probes versioned and unchanged, with the same system prompt, inference settings, number of samples, and
+grader version for both runs, and run all three kinds of check, safety, security, and performance, on both versions,
+because a candidate can gain on one and lose on another. When the suite itself changes, rerun the pinned baseline on
+the new suite before comparing
+([what keeps a test consistent](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#four-ways-models-go-off-track-concept-drift-label-drift-behavioral-drift-and-model-collapse)).
 
 ```python
 import hashlib
