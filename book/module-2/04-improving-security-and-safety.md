@@ -2506,7 +2506,8 @@ happens, and what is faster?
 ### Recovering a Bedrock application after a pipeline compromise or poisoning
 
 Root cause analysis looks back. Recovery has to get four things right first, and
-{ref}`Figure 2.44 <fig-bk-incident-recovery>` shows each one.
+{ref}`Figure 2.44 <fig-bk-incident-recovery>` shows each one. The list below adds a fifth step that comes before any
+restore: copying the evidence.
 
 ```{figure} ../_static/figures/bk_incident_recovery.*
 :name: fig-bk-incident-recovery
@@ -2533,6 +2534,14 @@ Figure 2.44: Recovering from an AI incident: freeze the pipeline, build one UTC 
   knowledge base in S3, keep noncurrent object versions long enough with the NoncurrentDays setting, and remember that
   NewerNoncurrentVersions keeps only a count of versions, so a document overwritten daily keeps only days of history
   ([NoncurrentVersionExpiration](https://docs.aws.amazon.com/AmazonS3/latest/API/API_NoncurrentVersionExpiration.html)).
+- **Copy the evidence before you restore anything.** Model weights, datasets, and configurations are both evidence
+  and casualties: the restore below overwrites the poisoned documents, the sync removes them from the vector store, and
+  deleting a suspect custom model removes it. Copy every suspect object version, and every document that is not in
+  your manifest, to a separate evidence bucket under S3 Object Lock in compliance mode, where no user, including the
+  root user, can overwrite or delete a protected version until its retention period ends
+  ([Object Lock](https://docs.aws.amazon.com/AmazonS3/latest/dev/object-lock-overview.html)). Record each copy's
+  SHA-256 hash, export the guardrail, agent, and prompt configurations, keep the suspect custom model until the case
+  closes, and only then restore.
 - **Return to known-good.** Point the application back at the earlier custom model whose lineage predates the poison.
   Restore each source document to the newest version that matches your manifest and predates the poison, delete
   documents that are not in the manifest, and sync. A sync is incremental: it re-ingests changed documents and removes

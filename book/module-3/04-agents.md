@@ -30,6 +30,29 @@ An **agent** is an AI system that automatically figures out how to best solve a
 task, powered by an LLM as its reasoning engine and enhanced with **tools**.
 ```
 
+That is what separates an agent from a basic chatbot, which only answers each message: an agent plans and takes
+actions through tools in a loop toward a goal. At each turn of the loop, the model's planning or reasoning step
+decides which tool to call next from the goal and the current state, but the model never runs the tool. It outputs a
+structured request that names the tool and its input, and your application, the orchestration layer, decides whether
+to execute it. That is where authorization and approval checks belong, as the Converse section below shows.
+
+### Check your understanding: who runs the tool
+
+Try this question before you open the answer. A Bedrock agent's model returns a request to call issue_refund with an
+amount of 900 dollars. Which component should check whether this user may issue that refund?
+
+- **A.** The model, before it writes the request
+- **B.** The application or orchestration layer, before it executes the call
+- **C.** The tool's description in the prompt
+- **D.** No one, because the model chose the tool
+
+```{admonition} Answer
+:class: dropdown
+**B.** The model only emits a structured request; your code executes the call, so the authorization and approval
+checks go there. The model (A) can be talked into anything a prompt injection asks, a description (C) is text the
+model reads, and choosing a tool (D) is not permission to run it.
+```
+
 ## Tools
 
 Tools are functions or interfaces an agent can interact with, APIs, document
