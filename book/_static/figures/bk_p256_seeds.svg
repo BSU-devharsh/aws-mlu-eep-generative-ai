@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760" width="1180" height="760" role="img" aria-labelledby="t d"><title id="t">P-256 in 2026 and a Bedrock application: the seed answer, and what to check in your own code</title><desc id="d">Six numbered panels in two rows: where P-256 runs, its parameters, the seed question, the October 2026 answer, what it does and does not show, and what still breaks P-256.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-2e7d32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#2e7d32"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-browser" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="8" y="16" width="84" height="66" rx="5" fill="#ffffff" stroke="#4a5562" stroke-width="1.6"/>
+<path d="M8 21 a5 5 0 0 1 5 -5 h74 a5 5 0 0 1 5 5 v9 h-84 Z" fill="#d7dce2"/>
+<circle cx="16" cy="23" r="2.4" fill="#e74c3c"/><circle cx="24" cy="23" r="2.4" fill="#f5b041"/><circle cx="32" cy="23" r="2.4" fill="#8fd16a"/>
+<rect x="40" y="19.5" width="46" height="7" rx="3.5" fill="#ffffff" stroke="#9aa3ae" stroke-width=".8"/>
+<rect x="16" y="38" width="40" height="7" rx="2" fill="#1f4e9c"/>
+<g stroke="#b8c0ca" stroke-width="3.4" stroke-linecap="round"><line x1="16" y1="54" x2="84" y2="54"/><line x1="16" y1="63" x2="76" y2="63"/><line x1="16" y1="72" x2="64" y2="72"/></g>
+</symbol>
+<symbol id="i-fingerprint" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<g fill="none" stroke="#1f4e9c" stroke-width="3.2" stroke-linecap="round">
+<path d="M30 30 a26 26 0 0 1 40 0"/><path d="M24 46 a26 26 0 0 1 52 0 v10"/><path d="M34 84 c-6 -10 -8 -22 -8 -32 a24 24 0 0 1 0 -2"/>
+<path d="M36 52 a14 14 0 0 1 28 0 c0 14 -4 26 -10 36"/><path d="M50 52 c0 16 -4 28 -12 38"/><path d="M76 66 c-2 10 -6 18 -10 24"/></g>
+</symbol>
+<symbol id="i-certificate" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="12" y="16" width="76" height="56" rx="3" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.2"/>
+<rect x="17" y="21" width="66" height="46" rx="2" fill="none" stroke="#c9a227" stroke-width="1.4"/>
+<g stroke="#9aa6b3" stroke-width="2.2" stroke-linecap="round"><line x1="24" y1="32" x2="62" y2="32"/><line x1="24" y1="41" x2="56" y2="41"/><line x1="24" y1="50" x2="50" y2="50"/></g>
+<path d="M66 60 l-5 26 7 -5 7 5 -5 -26" fill="#c62828"/>
+<circle cx="70" cy="56" r="10" fill="url(#g-gold)" stroke="#a5760e" stroke-width="1.2"/>
+</symbol>
+<symbol id="i-key" viewBox="0 0 100 100">
+<circle cx="32" cy="50" r="18" fill="url(#g-gold)" stroke="#a5760e" stroke-width="2"/>
+<circle cx="28" cy="50" r="6" fill="#fff8e1" stroke="#a5760e" stroke-width="1.5"/>
+<path d="M48 45 H90 V55 H84 V64 H76 V55 H70 V62 H62 V55 H48 Z" fill="url(#g-gold)" stroke="#a5760e" stroke-width="2"/>
+</symbol>
+<symbol id="i-clock" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<circle cx="50" cy="50" r="38" fill="url(#g-paper)" stroke="#2f6fae" stroke-width="5"/>
+<line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(0 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(30 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(60 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(90 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(120 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(150 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(180 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(210 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(240 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(270 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(300 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(330 50 50)"/>
+<line x1="50" y1="50" x2="50" y2="27" stroke="#1f2933" stroke-width="4" stroke-linecap="round"/>
+<line x1="50" y1="50" x2="68" y2="58" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+<circle cx="50" cy="50" r="3.5" fill="#1f2933"/>
+</symbol>
+<symbol id="i-chip" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="24" y="24" width="52" height="52" rx="4" fill="#2f353d" stroke="#14181d" stroke-width="1.4"/>
+<rect x="34" y="34" width="32" height="32" rx="2" fill="#4a5361"/><text x="50" y="55" font-size="12" text-anchor="middle" fill="#cfd8e3" font-family="Helvetica,Arial,sans-serif" font-weight="bold">CPU</text>
+<rect x="30" y="14" width="4" height="10" fill="#c9a227"/><rect x="30" y="76" width="4" height="10" fill="#c9a227"/><rect x="14" y="30" width="10" height="4" fill="#c9a227"/><rect x="76" y="30" width="10" height="4" fill="#c9a227"/><rect x="39" y="14" width="4" height="10" fill="#c9a227"/><rect x="39" y="76" width="4" height="10" fill="#c9a227"/><rect x="14" y="39" width="10" height="4" fill="#c9a227"/><rect x="76" y="39" width="10" height="4" fill="#c9a227"/><rect x="48" y="14" width="4" height="10" fill="#c9a227"/><rect x="48" y="76" width="4" height="10" fill="#c9a227"/><rect x="14" y="48" width="10" height="4" fill="#c9a227"/><rect x="76" y="48" width="10" height="4" fill="#c9a227"/><rect x="57" y="14" width="4" height="10" fill="#c9a227"/><rect x="57" y="76" width="4" height="10" fill="#c9a227"/><rect x="14" y="57" width="10" height="4" fill="#c9a227"/><rect x="76" y="57" width="10" height="4" fill="#c9a227"/><rect x="66" y="14" width="4" height="10" fill="#c9a227"/><rect x="66" y="76" width="4" height="10" fill="#c9a227"/><rect x="14" y="66" width="10" height="4" fill="#c9a227"/><rect x="76" y="66" width="10" height="4" fill="#c9a227"/></symbol>
+<symbol id="i-check" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="url(#g-green)" stroke="#1b5e20" stroke-width="2"/>
+<path d="M32 51 L45 64 L69 38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-warning" viewBox="0 0 100 100">
+<path d="M50 10 L92 86 H8 Z" fill="url(#g-gold)" stroke="#a5760e" stroke-width="3" stroke-linejoin="round"/>
+<rect x="46" y="36" width="8" height="28" rx="3" fill="#3e2a00"/><circle cx="50" cy="73" r="5" fill="#3e2a00"/>
+</symbol>
+</defs>
+<rect width="1180" height="760" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">P-256 in 2026 and a Bedrock application: the seed answer, and what to check in your own code</text>
+<g class="st s1"><rect x="18.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s1"><text x="66.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Where P-256 runs</text></g>
+<g class="st s1"><use href="#i-browser" x="92.0" y="130.0" width="44" height="44"/></g>
+<g class="st s1"><text x="114.0" y="196.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">TLS key exchange</text></g>
+<g class="st s1"><use href="#i-fingerprint" x="274.0" y="130.0" width="44" height="44"/></g>
+<g class="st s1"><text x="296.0" y="196.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">passkeys (ES256)</text></g>
+<g class="st s1"><use href="#i-certificate" x="92.0" y="236.0" width="44" height="44"/></g>
+<g class="st s1"><text x="114.0" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">certificates</text></g>
+<g class="st s1"><use href="#i-key" x="274.0" y="236.0" width="44" height="44"/></g>
+<g class="st s1"><text x="296.0" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">cloud key services</text></g>
+<g class="st s1"><text x="36.0" y="348.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">NIST P-256, also secp256r1 and prime256v1.</text></g>
+<g class="st s2"><rect x="403.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s2"><text x="451.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">The parameters</text></g>
+<g class="st s2"><rect x="421.0" y="118.0" width="40.0" height="36.0" rx="6" fill="#efe7f6" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.4"/></g>
+<g class="st s2"><text x="441.0" y="142.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#6a3d9a" font-weight="bold" text-anchor="middle">p</text></g>
+<g class="st s2"><text x="473.0" y="141.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">2^256 - 2^224 + 2^192 + 2^96 - 1</text></g>
+<g class="st s2"><rect x="421.0" y="174.0" width="40.0" height="36.0" rx="6" fill="#efe7f6" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.4"/></g>
+<g class="st s2"><text x="441.0" y="198.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#6a3d9a" font-weight="bold" text-anchor="middle">a</text></g>
+<g class="st s2"><text x="473.0" y="197.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">-3, for faster point doubling</text></g>
+<g class="st s2"><rect x="421.0" y="230.0" width="40.0" height="36.0" rx="6" fill="#efe7f6" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.4"/></g>
+<g class="st s2"><text x="441.0" y="254.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#6a3d9a" font-weight="bold" text-anchor="middle">b</text></g>
+<g class="st s2"><text x="473.0" y="253.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">fixed by SHA-1 of a 160-bit seed</text></g>
+<g class="st s2"><rect x="421.0" y="286.0" width="40.0" height="36.0" rx="6" fill="#efe7f6" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.4"/></g>
+<g class="st s2"><text x="441.0" y="310.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#6a3d9a" font-weight="bold" text-anchor="middle">n</text></g>
+<g class="st s2"><text x="473.0" y="309.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">the prime order of G; cofactor 1</text></g>
+<g class="st s2"><text x="421.0" y="348.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">The question was always about b&#x27;s seed.</text></g>
+<g class="st s3"><rect x="788.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s3"><text x="836.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">A 25-year question</text></g>
+<g class="st s3"><rect x="806.0" y="116.0" width="338.0" height="44.0" rx="6" fill="#fdf0e1" fill-opacity="1" stroke="#d9822b" stroke-width="1.4"/></g>
+<g class="st s3"><text x="975.0" y="144.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#d9822b" font-weight="bold" text-anchor="middle">C49D3608 86E70493 6A6678E1 139D26B7 819F7E90</text></g>
+<g class="st s3"><text x="806.0" y="192.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">FIPS 186-2 published the seed in 2000</text></g>
+<g class="st s3"><text x="806.0" y="210.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">with no account of where it came from.</text></g>
+<g class="st s3"><text x="806.0" y="228.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">The worry: try many seeds in private and</text></g>
+<g class="st s3"><text x="806.0" y="246.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">publish one that gives a weak curve.</text></g>
+<g class="st s3"><text x="806.0" y="264.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">2015: Koblitz and Menezes survey the riddle.</text></g>
+<g class="st s3"><text x="806.0" y="282.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">2023: Valsorda offers a bounty.</text></g>
+<g class="st s4"><rect x="18.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s4"><text x="66.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">The answer (October 16, 2026)</text></g>
+<g class="st s4"><use href="#i-clock" x="59.0" y="479.0" width="42" height="42"/></g>
+<g class="st s4"><text x="80.0" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">1997-08-16</text></g>
+<g class="st s4"><text x="80.0" y="557.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">01:52:34 UTC</text></g>
+<g class="st s4"><path d="M110.0 500.0 L175.0 500.0" fill="none" stroke="#2e7d32" stroke-width="1.6" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s4"><use href="#i-chip" x="184.0" y="479.0" width="42" height="42"/></g>
+<g class="st s4"><text x="205.0" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">srand48,</text></g>
+<g class="st s4"><text x="205.0" y="557.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">lrand48 &gt;&gt; 23</text></g>
+<g class="st s4"><path d="M235.0 500.0 L300.0 500.0" fill="none" stroke="#2e7d32" stroke-width="1.6" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s4"><use href="#i-key" x="309.0" y="479.0" width="42" height="42"/></g>
+<g class="st s4"><text x="330.0" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">candidate</text></g>
+<g class="st s4"><text x="330.0" y="557.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">1,842</text></g>
+<g class="st s4"><text x="36.0" y="608.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Seeding the C library generator with that</text></g>
+<g class="st s4"><text x="36.0" y="626.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">time and taking 20 bytes per candidate</text></g>
+<g class="st s4"><text x="36.0" y="644.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">gives the published seed exactly. The</text></g>
+<g class="st s4"><text x="36.0" y="662.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">same method explains P-192 to P-521.</text></g>
+<g class="st s5"><rect x="403.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s5"><text x="451.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">What it does and does not show</text></g>
+<g class="st s5"><use href="#i-check" x="426.0" y="459.0" width="26" height="26"/></g>
+<g class="st s5"><text x="461.0" y="470.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Not a break, a new attack, or a weakness</text></g>
+<g class="st s5"><text x="461.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">in the curves.</text></g>
+<g class="st s5"><use href="#i-check" x="426.0" y="525.0" width="26" height="26"/></g>
+<g class="st s5"><text x="461.0" y="536.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">More confidence that no backdoor was</text></g>
+<g class="st s5"><text x="461.0" y="554.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">chosen: a clock-seeded generator.</text></g>
+<g class="st s5"><use href="#i-warning" x="426.0" y="591.0" width="26" height="26"/></g>
+<g class="st s5"><text x="461.0" y="602.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Open: base points unexplained, and a</text></g>
+<g class="st s5"><text x="461.0" y="620.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">viable candidate 876 was passed over.</text></g>
+<g class="st s6"><rect x="788.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s6"><text x="836.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">What to check on AWS</text></g>
+<g class="st s6"><use href="#i-warning" x="811.0" y="459.0" width="26" height="26"/></g>
+<g class="st s6"><text x="846.0" y="470.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">KMS ECC_NIST_P256 keys sign with</text></g>
+<g class="st s6"><text x="846.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">ECDSA_SHA_256; the math is not the risk.</text></g>
+<g class="st s6"><use href="#i-warning" x="811.0" y="525.0" width="26" height="26"/></g>
+<g class="st s6"><text x="846.0" y="536.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Verify with a current library that</text></g>
+<g class="st s6"><text x="846.0" y="554.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">rejects r or s outside 1 to n - 1.</text></g>
+<g class="st s6"><use href="#i-warning" x="811.0" y="591.0" width="26" height="26"/></g>
+<g class="st s6"><text x="846.0" y="602.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Do not use a signature as an ID: (r, s)</text></g>
+<g class="st s6"><text x="846.0" y="620.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">and (r, n - s) both verify.</text></g>
+<g class="st s6"><use href="#i-warning" x="811.0" y="657.0" width="26" height="26"/></g>
+<g class="st s6"><text x="846.0" y="668.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Plan the move to ML-DSA keys in KMS</text></g>
+<g class="st s6"><text x="846.0" y="686.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">before the 2030 deprecation.</text></g>
+<g class="st s1"><circle cx="44" cy="78" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="44.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="429" cy="78" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="429.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="814" cy="78" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="814.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="44" cy="430" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="44.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="429" cy="430" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="429.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="814" cy="430" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="814.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+</svg>

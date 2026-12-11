@@ -6533,6 +6533,109 @@ response?
 **D.** A predictable or repeated ECDSA nonce reveals the private key from public signatures, as the PlayStation 3 key showed in 2010. KMS chooses the nonce inside the service, and RFC 6979 derives it from the key and the message. A is wrong because the nonce must stay secret, and B and C change nothing about the repeated nonce.
 ```
 
+### P-256 in 2026: the seed answer, and the signature checks that matter in a Bedrock application
+
+The section above uses ECC_NIST_P256 keys in KMS. P-256's coefficient b is derived through SHA-1 from a published
+160-bit seed, and for 25 years no one outside the agency that supplied it could say where that seed came from. On
+October 16, 2026, Anthropic's Frontier Red Team reported that an internal research model had traced the seeds of the
+NIST curves P-192 through P-521 to the C library's srand48 and lrand48 generator, seeded with Unix timestamps from
+1997 and 1998; for P-256 the published seed is the 1,842nd 20-byte candidate after seeding with 1997-08-16 01:52:34
+UTC ([Anthropic](https://www.anthropic.com/research/ecdsa-curve-origins)). The authors state that this is not a break,
+a new attack, or a weakness in the curves, and that it makes them more confident the curves were chosen without
+backdoors. Filippo Valsorda, who had offered a bounty for the answer in 2023, confirmed that it was claimed
+([words.filippo.io](https://words.filippo.io/seeds-solved/)). The companion textbook regenerates the seed in C and
+checks b against it
+([P-256 in 2026](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#p-256-in-2026-where-its-seed-came-from-and-what-still-breaks-it)).
+
+{ref}`Figure 2.83 <fig-bk-p256-seeds>` follows the story in six steps and ends with what to check on AWS, because the
+failures that do happen to P-256 come from code that handles signatures.
+
+```{figure} ../_static/figures/bk_p256_seeds.*
+:name: fig-bk-p256-seeds
+:alt: Six numbered panels. Step 1, P-256 runs in TLS key exchange, passkeys, certificates, and cloud key services. Step 2, its prime p, a equal to minus 3, b fixed by SHA-1 of a 160-bit seed, and the prime order n. Step 3, the seed C49D3608 86E70493 6A6678E1 139D26B7 819F7E90 was published in 2000 with no account of its origin, and a bounty was offered in 2023. Step 4, on October 16, 2026 the seed was traced to srand48 seeded with 1997-08-16 01:52:34 UTC and lrand48 shifted right by 23, candidate 1,842. Step 5, not a break or weakness, more confidence that no backdoor was chosen, and open questions about the base points and a passed-over candidate. Step 6, on AWS, KMS ECC_NIST_P256 keys sign with ECDSA_SHA_256, verify with a current library that rejects r or s outside 1 to n minus 1, do not use a signature as an identifier because r, s and r, n minus s both verify, and plan the move to ML-DSA keys in KMS before the 2030 deprecation.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.83: P-256 in 2026 and a Bedrock application: the seed answer, and what to check in your own code
+```
+
+#### Three checks for P-256 signatures around an agent
+
+A Bedrock agent that signs its tool calls or issues tokens with a KMS P-256 key gets back a DER structure: for
+ECDSA_SHA_256 the Signature field is a DER-encoded object defined by ANSI X9.62-2005 and RFC 3279
+([KMS Sign](https://docs.aws.amazon.com/kms/latest/APIReference/API_Sign.html)). Three checks keep the surrounding
+code honest.
+
+- **Range.** Before any math, r and s must each lie between 1 and n - 1. Java 15 through 18 skipped this step and
+  accepted an all-zero signature for any message, CVE-2022-21449
+  ([Neil Madden](https://neilmadden.blog/2022/04/19/psychic-signatures-in-java/)). KMS Verify and a current library
+  do the check; a hand-written verifier must too.
+- **Twins.** If (r, s) verifies, so does (r, n - s). A system that uses a signature as a transaction or replay
+  identifier must normalize to the low-s form or key its records on the signed content instead.
+- **Format.** JSON Web Signature with ES256 expects the 64-byte r || s form, not DER, so a token signed through KMS
+  needs a conversion step.
+
+ECDSA on P-256 is also on NIST's list for deprecation after 2030
+([NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final)), so the same code should be ready to switch to the ML-DSA
+keys that KMS already offers.
+
+The snippet below parses a sample KMS-style DER signature strictly, checks the range and the low-s rule, and converts
+it for ES256. It makes no AWS calls.
+
+```python
+# A KMS Sign response for an ECC_NIST_P256 key with ECDSA_SHA_256 is DER: SEQUENCE { INTEGER r, INTEGER s }.
+# JWS ES256 (RFC 7515) wants the 64-byte r || s form instead. Parse, check, and convert; no AWS call here.
+N = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551      # P-256 group order
+SIGNATURE = bytes.fromhex(
+    "3046022100e48813e656219b4090c282a020f40e07b4e1efd60a3dd17492a1667c5758ee5b"
+    "022100e0cd87a38ffb9654fbf8f576e5c54e4b2d63262c87bec7fd7daa2defc4bab10e")   # sample Signature bytes
+
+def parse_der(sig):
+    assert sig[0] == 0x30 and sig[1] == len(sig) - 2, "not a DER SEQUENCE of the stated length"
+    out, i = [], 2
+    for _ in range(2):
+        assert sig[i] == 0x02, "expected an INTEGER"
+        length = sig[i + 1]
+        value = sig[i + 2:i + 2 + length]
+        assert not (value[0] & 0x80), "negative INTEGER"
+        assert not (length > 1 and value[0] == 0 and not value[1] & 0x80), "non-minimal INTEGER"
+        out.append(int.from_bytes(value, "big"))
+        i += 2 + length
+    assert i == len(sig), "trailing bytes"
+    return out
+
+r, s = parse_der(SIGNATURE)
+print("DER length:", len(SIGNATURE), "bytes")
+print("r and s in [1, n-1]:", 1 <= r < N and 1 <= s < N)     # the check Java 15 to 18 skipped
+print("low-s:", s <= N // 2)
+if s > N // 2:
+    s = N - s                                                  # the twin (r, n - s) verifies the same message
+    print("normalized to low-s for a protocol that requires it")
+raw = r.to_bytes(32, "big") + s.to_bytes(32, "big")
+print("JWS ES256 signature:", len(raw), "bytes, starts", raw[:8].hex())
+```
+
+The sample is 72 bytes, the usual length of a DER P-256 signature when both integers need a leading zero byte. Both
+values are in range. Its s is in the upper half, so the code replaces it with n - s, which verifies the same message;
+do that only when your protocol defines a low-s rule, because ES256 verifiers accept either form. The result is the
+64-byte form a JSON Web Token carries.
+
+#### Check your understanding: P-256 in 2026
+
+Try this question before you open the answer. After reading that the origin of the P-256 seed was found, a teammate
+proposes replacing every ECC_NIST_P256 key in the account. What does the finding imply?
+
+- **A.** The curve is broken, so replace the keys at once
+- **B.** Nothing about the keys: the authors call it neither a break nor a weakness; the real risks are verifier code, nonce handling, and the planned post-quantum transition
+- **C.** Only keys created before 2026 are affected
+- **D.** KMS must regenerate the seed
+
+```{admonition} Answer
+:class: dropdown
+**B.** The finding explains where a published constant came from and, if anything, adds confidence that it was not chosen to plant a weakness. Keys stay as they are (A, C), and KMS does not use a seed per key (D). Spend the effort on range checks, low-s handling where it matters, and the move to ML-DSA.
+```
+
 ### Envelope encryption around a Bedrock application: data keys, encryption context, and the HSMs behind KMS
 
 Bedrock encrypts what it stores, and earlier sections showed how to choose your own KMS key for custom models,
@@ -6543,7 +6646,7 @@ FIPS 140-3 levels, with a local stand-in that refuses a swapped row
 ([Inside Envelope Encryption](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#inside-envelope-encryption-data-keys-encryption-context-the-kms-key-hierarchy-and-hsms)).
 This section applies it to the transcripts of a multi-tenant chat application.
 
-{ref}`Figure 2.83 <fig-bk-envelope-inside>` has four panels. Steps 1 to 4 encrypt a record: the
+{ref}`Figure 2.84 <fig-bk-envelope-inside>` has four panels. Steps 1 to 4 encrypt a record: the
 application calls GenerateDataKey with a key and an encryption context, receives a plaintext data key and a wrapped
 copy from a KMS hardware security module, encrypts the record locally with AES-256-GCM using the context as additional
 authenticated data, and stores the wrapped key, IV, ciphertext, and context while dropping the plaintext key. Steps 5
@@ -6561,7 +6664,7 @@ request quota.
 :align: center
 :class: anim-fig
 
-Figure 2.83: Envelope encryption around Bedrock: data keys, encryption context, and the HSMs behind KMS
+Figure 2.84: Envelope encryption around Bedrock: data keys, encryption context, and the HSMs behind KMS
 ```
 
 #### One data key per transcript, bound to its context
@@ -6686,7 +6789,7 @@ measures ML-KEM, and explains the hybrid key exchange that TLS 1.3 now uses
 A Bedrock application meets the pattern in three places: envelope encryption with KMS data keys, which is its
 symmetric cousin, ML-KEM keys in KMS, and the TLS connections the application opens to AWS.
 
-{ref}`Figure 2.84 <fig-bk-kem-dem>` has four panels. Steps 1 and 2 are the pattern: a sender runs KEM.Encap on
+{ref}`Figure 2.85 <fig-bk-kem-dem>` has four panels. Steps 1 and 2 are the pattern: a sender runs KEM.Encap on
 the recipient's public key to get a key K and an encapsulation enc, a DEM encrypts the data under K, and the receiver
 runs KEM.Decap to recover K and open the ciphertext. Step 3 is the HPKE base mode key schedule, from an X25519 value to
 an AES-128-GCM key and nonce, with every label starting HPKE-v1. Step 4 gives the ML-KEM-768 sizes, 1,184, 1,088, and
@@ -6702,7 +6805,7 @@ hybrid ML-KEM TLS, which CloudTrail records as X25519MLKEM768 in tlsDetails.keyE
 :align: center
 :class: anim-fig
 
-Figure 2.84: KEM/DEM around a Bedrock application: HPKE, ML-KEM keys in KMS, and post-quantum TLS
+Figure 2.85: KEM/DEM around a Bedrock application: HPKE, ML-KEM keys in KMS, and post-quantum TLS
 ```
 
 #### ML-KEM keys in KMS
@@ -6792,7 +6895,7 @@ a demo of the growth rates
 ([When a break is announced](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#when-a-break-is-announced-ai-found-lattice-results-and-the-cirg-review-november-2026)).
 This section asks what the result changes for the keys and connections of a Bedrock application.
 
-{ref}`Figure 2.85 <fig-bk-cirg-lattice>` has six panels. Step 1 is the timeline, from the private sharing of the
+{ref}`Figure 2.86 <fig-bk-cirg-lattice>` has six panels. Step 1 is the timeline, from the private sharing of the
 results on November 16 to the NIST statement on December 3. Step 2 is the main claim, a running time of
 n^poly(k) log n for rank-k module lattices over power-of-two cyclotomic rings of degree n. Step 3 is why the standards
 stand: they fix n at 256 and grow the rank k, while the speedup comes as n grows. Step 4 is how the disclosure ran,
@@ -6805,7 +6908,7 @@ and step 5 lists CIRG's recommendations. Step 6 turns them into AWS steps.
 :align: center
 :class: anim-fig
 
-Figure 2.85: AI-found lattice results and a Bedrock application: the CIRG review, the statements, and the AWS steps
+Figure 2.86: AI-found lattice results and a Bedrock application: the CIRG review, the statements, and the AWS steps
 ```
 
 #### What the review found
@@ -6926,7 +7029,7 @@ runs an application on AWS. The companion textbook tells the history, from expor
 2026 disputes over exceptional access
 ([The Crypto Wars, 1993 to 2026](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html#the-crypto-wars-1993-to-2026-export-limits-their-long-tail-and-access-systems-as-targets)).
 
-{ref}`Figure 2.86 <fig-bk-crypto-wars>` follows it in six steps. Step 1 is the export limits, with 40-bit keys and
+{ref}`Figure 2.87 <fig-bk-crypto-wars>` follows it in six steps. Step 1 is the export limits, with 40-bit keys and
 512-bit RSA and Diffie-Hellman in exported products, and step 2 is key escrow in the Clipper chip. Step 3 is the 2015
 FREAK and Logjam attacks, which forced connections down to those export suites long after the policy behind them had
 been loosened ([CERT/CC VU#243585](https://kb.cert.org/vuls/id/243585), [WeakDH](https://weakdh.org/)). Step 4 is why a
@@ -6943,7 +7046,7 @@ Step 6 is what the lessons mean on AWS.
 :align: center
 :class: anim-fig
 
-Figure 2.86: The Crypto Wars and a Bedrock application: weak options outlive the policy, and access paths are targets
+Figure 2.87: The Crypto Wars and a Bedrock application: weak options outlive the policy, and access paths are targets
 ```
 
 #### Lesson 1: weak options outlive the policy
@@ -7048,7 +7151,7 @@ A Bedrock application adds parts that no package manager installs: a foundation 
 weights you never receive, the documents behind a knowledge base, and the guardrail and prompt versions it pins. An
 AI bill of materials (AIBOM) records those next to the code.
 
-{ref}`Figure 2.87 <fig-bk-bom-inside>` has four panels. Steps 1 to 3 are the parts of a CycloneDX 1.7
+{ref}`Figure 2.88 <fig-bk-bom-inside>` has four panels. Steps 1 to 3 are the parts of a CycloneDX 1.7
 document: metadata, a library component, a machine learning model with a model card, a dataset, the dependency graph,
 and a VEX statement that marks a jinja2 vulnerability as not affected. Step 4 is the SPDX 3.0.1 graph, where an AI
 package is trainedOn a dataset package and both declare a license. Step 5 lists the 17 data fields of the 2026 SBOM
@@ -7064,7 +7167,7 @@ migration task.
 :align: center
 :class: anim-fig
 
-Figure 2.87: An AI bill of materials for a Bedrock application: CycloneDX, SPDX 3, and the 2026 minimum elements
+Figure 2.88: An AI bill of materials for a Bedrock application: CycloneDX, SPDX 3, and the 2026 minimum elements
 ```
 
 #### What the AIBOM can say about a hosted model
@@ -7177,7 +7280,7 @@ that your AIBOM lists. What should the AIBOM show?
 
 A model customization job reads its training data from Amazon S3, and a knowledge base syncs documents from a data
 source, so an open dataset that reaches either one is a supply-chain dependency. It can carry poisoned rows, wrong
-labels, or a license that forbids your use. {ref}`Figure 2.88 <fig-bk-dataset-intake>` shows the gate it should pass
+labels, or a license that forbids your use. {ref}`Figure 2.89 <fig-bk-dataset-intake>` shows the gate it should pass
 and the records that let you find it later.
 
 ```{figure} ../_static/figures/bk_dataset_intake.*
@@ -7187,7 +7290,7 @@ and the records that let you find it later.
 :align: center
 :class: anim-fig
 
-Figure 2.88: An open dataset is a supply chain: gate it, record where it came from, and know where it runs
+Figure 2.89: An open dataset is a supply chain: gate it, record where it came from, and know where it runs
 ```
 
 - **What checks prove.** A hash that matches the publisher's shows that you have the file the publisher released,
@@ -7292,7 +7395,7 @@ configuration can switch in version 8 without review, and a prompt copied into a
 be edited there. So the release pipeline records a hash when a version is approved, the application checks it when
 the prompt loads, and an alert fires when anyone edits a prompt.
 
-{ref}`Figure 2.89 <fig-bk-prompt-baseline>` shows the controls in six steps. Step 1 is the version: a draft becomes
+{ref}`Figure 2.90 <fig-bk-prompt-baseline>` shows the controls in six steps. Step 1 is the version: a draft becomes
 version 7 through CreatePromptVersion, and the application calls Converse with the version ARN. Step 2 is approval:
 the release pipeline hashes the version's default variant, which holds the template, the model ID, the inference
 settings, and the tool configuration, and stores the hash where the prompt's editors cannot write. Step 3 is the
@@ -7308,7 +7411,7 @@ compares how fast each control notices a change.
 :align: center
 :class: anim-fig
 
-Figure 2.89: Pinning Bedrock prompt versions: a recorded hash, a check on load, and an alert on every change
+Figure 2.90: Pinning Bedrock prompt versions: a recorded hash, a check on load, and an alert on every change
 ```
 
 #### What to hash, and where the check runs
@@ -7418,7 +7521,7 @@ Keep each prompt's default variant, the template, model ID, inference settings, 
 a repository, and let a merge to the main branch be the only event that publishes a new version. The companion
 textbook runs six pull requests through these rules in code
 ([Prompts as code](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#prompts-as-code-required-review-before-production)).
-{ref}`Figure 2.90 <fig-bk-prompts-as-code>` shows the path.
+{ref}`Figure 2.91 <fig-bk-prompts-as-code>` shows the path.
 
 ```{figure} ../_static/figures/bk_prompts_as_code.*
 :name: fig-bk-prompts-as-code
@@ -7427,7 +7530,7 @@ textbook runs six pull requests through these rules in code
 :align: center
 :class: anim-fig
 
-Figure 2.90: Prompts as code: one reviewed path to production, and no other way to write
+Figure 2.91: Prompts as code: one reviewed path to production, and no other way to write
 ```
 
 Steps 1 to 4 run in the repository. A CODEOWNERS file assigns the prompt directory to a reviewer team, and GitHub
@@ -7520,7 +7623,7 @@ security best current practice of January 2025
 is where those rules apply first: the authorization code flow with PKCE, redirect URIs registered and matched exactly,
 and no implicit or password grant.
 
-{ref}`Figure 2.91 <fig-bk-oauth-inside>` has four panels. Steps 1 to 5 are the authorization code flow
+{ref}`Figure 2.92 <fig-bk-oauth-inside>` has four panels. Steps 1 to 5 are the authorization code flow
 with PKCE between a client app, an OpenID provider, and an API. Step 6 is an RS256 ID token, with its header, payload,
 and signature, and the six checks a client makes on the signature, algorithm, issuer, audience, expiry, and nonce.
 Step 7 lists six rules of RFC 9700, the OAuth security best current practice. Step 8 puts OAuth around a Bedrock agent
@@ -7535,7 +7638,7 @@ binding, and an on-behalf-of exchange in which sub stays the user, act names the
 :align: center
 :class: anim-fig
 
-Figure 2.91: OAuth 2.0 and OpenID Connect around a Bedrock agent: PKCE, ID tokens, RFC 9700, and AgentCore
+Figure 2.92: OAuth 2.0 and OpenID Connect around a Bedrock agent: PKCE, ID tokens, RFC 9700, and AgentCore
 ```
 
 #### Inbound: who may call the agent
@@ -7654,7 +7757,7 @@ a Traffic Light Protocol (TLP) marking, checks it, and pages through a TAXII col
 This section covers the second form: turning a prose report into STIX indicators with a model, without letting the
 model decide what gets shared.
 
-{ref}`Figure 2.92 <fig-bk-stix-inside>` has four panels. Steps 1 to 4 draw a STIX 2.1 bundle as a graph of an
+{ref}`Figure 2.93 <fig-bk-stix-inside>` has four panels. Steps 1 to 4 draw a STIX 2.1 bundle as a graph of an
 indicator, a malware family, an attack pattern, a sighting, and observables, all created by one identity and marked TLP
 GREEN. Step 5 lists the properties an indicator must carry and the deterministic ids of observables. Steps 6 and 7 are
 a TAXII 2.1 client paging through a collection, which gets 406 for a request that does not ask for the TAXII media type.
@@ -7669,7 +7772,7 @@ them before code adds ids, the TLP marking, and the author and publishes them to
 :align: center
 :class: anim-fig
 
-Figure 2.92: STIX 2.1 and TAXII 2.1 around Bedrock: a bundle, an indicator, paging, and checked extraction
+Figure 2.93: STIX 2.1 and TAXII 2.1 around Bedrock: a bundle, an indicator, paging, and checked extraction
 ```
 
 #### A schema fixes the shape, not the truth
@@ -7761,7 +7864,7 @@ EPSS, KEV, and Likely Exploited Vulnerabilities (LEV) say about exploitation, an
 ([Inside the Numbers](https://book.com.puter.tips/chapters/08_scanning/chapter08.html#inside-the-numbers-cve-records-cvss-3-1-epss-kev-lev-and-bod-26-04)).
 This section applies those numbers to Amazon Inspector findings for a Bedrock application.
 
-{ref}`Figure 2.93 <fig-bk-vuln-scores>` has four panels. Steps 1 to 3 show one CVE record, CVE-2024-56326,
+{ref}`Figure 2.94 <fig-bk-vuln-scores>` has four panels. Steps 1 to 3 show one CVE record, CVE-2024-56326,
 assigned by the GitHub CNA in December 2024, with a CNA container that lists CWE-1336 and a CVSS 4.0 score of 5.4
 Medium, and a CISA ADP container with a CVSS 3.1 score of 7.8 High; step 4 notes that since April 2026 the NVD enriches
 KEV entries and federal software first. Step 5 works the CVSS 3.1 formulas on the Jinja vector: ISS 0.915, Impact 5.87,
@@ -7777,7 +7880,7 @@ with SearchVulnerabilities, and treats a function behind a public API route diff
 :align: center
 :class: anim-fig
 
-Figure 2.93: Vulnerability numbers around Bedrock: CVE records, CVSS, EPSS, KEV, and Inspector findings
+Figure 2.94: Vulnerability numbers around Bedrock: CVE records, CVSS, EPSS, KEV, and Inspector findings
 ```
 
 #### What Inspector reports, and what it cannot know
@@ -7875,7 +7978,7 @@ an Inspector score of 5.3, on a Lambda function behind a public API route. The o
 
 The ranking above sorts findings, but a team still has to decide what to do about each one, and the numbers answer different questions. CVSS rates how bad exploitation would be, EPSS estimates whether attackers will try it in the next 30 days, and KEV records whether anyone already has. A base CVSS score carries no threat data at all: CVSS 4.0 adds an Exploit Maturity metric for that, and when nobody sets it the score assumes the worst case, Attacked ([CVSS v4.0 specification](https://www.first.org/cvss/v4.0/specification-document)). Stakeholder-Specific Vulnerability Categorization (SSVC) turns the evidence into an action instead of a number. CISA's tree ([SSVC](https://cisa.gov/ssvc)) takes Exploitation, Automatable, and Technical Impact, which CISA publishes in the CISA-ADP container of each CVE record it enriches, adds a mission and well-being rating that only your team can supply, and ends in Track, Track*, Attend, or Act. CERT/CC publishes the tree as a table ([SSVC repository](https://github.com/CERTCC/SSVC)).
 
-{ref}`Figure 2.94 <fig-bk-vuln-signals>` has four panels. Step 1 lists eight KEV entries with CVSS, EPSS,
+{ref}`Figure 2.95 <fig-bk-vuln-signals>` has four panels. Step 1 lists eight KEV entries with CVSS, EPSS,
 and CISA SSVC decisions at low, medium, and high mission and well-being, from Apache Log4j2 at 10.0, 1.000, and Attend,
 Act, Act to Broadcom VMware ESX at 2.7, 0.009, and Track, Track, Attend; a CVSS cutoff of 7 flags five of the eight and
 an EPSS cutoff of 0.5 flags three. Step 2 sorts the 1,811 KEV entries of December 3, 2026 by CVSS band, 644 Critical,
@@ -7891,7 +7994,7 @@ Step 3 runs the same entries through CISA's SSVC tree: 1,068 Track and 743 Atten
 :align: center
 :class: anim-fig
 
-Figure 2.94: CVSS, EPSS, KEV, and SSVC together: eight KEV entries, all 1,811, and CISA&#x27;s tree
+Figure 2.95: CVSS, EPSS, KEV, and SSVC together: eight KEV entries, all 1,811, and CISA&#x27;s tree
 ```
 
 The signals disagree even on flaws that are all known to be exploited. On December 3, 2026, the [KEV catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) held 1,811 entries: 226 of them scored below High in CVSS, 432 had an EPSS score below 0.1 that day, and CISA's tree sent the same entries to 1,068 Track and 743 Attend when mission and well-being was rated low, but to 1,661 Act and 150 Attend when it was rated high. The companion textbook joins the whole catalog with its CVE records and EPSS scores and reviews three empirical comparisons of the systems ([Four Signals, Four Questions](https://book.com.puter.tips/chapters/08_scanning/chapter08.html#four-signals-four-questions-combining-cvss-epss-kev-and-ssvc)). The snippet applies CISA's tree to four Inspector findings. It reads CISA's three decision points from the CVE Services API and combines them with the team's rating of each workload, mission prevalence and public well-being impact, through the table in CISA's guide.
@@ -7986,7 +8089,7 @@ Try this question before you open the answer. A Lambda tool has a finding with a
 
 SSVC decides what to do about each finding; a second question is how quickly the team actually does it. Counts answer a different question. The number of Inspector findings grows with coverage, and the number closed grows fastest when the easy ones close first. Speed is the time from detection to fix for each finding, summarized by severity or SSVC decision and compared with a target from your policy, such as the 3, 14, and 60-day federal deadlines of CISA's BOD 26-04 ([CISA](https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk)). The usual summary, mean time to remediate (MTTR), needs three corrections. Report the median beside the mean, because a few slow fixes pull the mean up. Report the share fixed within target, counting only findings whose deadline has passed. And count the findings still open, because a mean or median over closed findings ignores them; survival analysis, such as the Kaplan-Meier estimator, treats each open finding as lasting at least its current age ([Elastic Security Labs](https://www.elastic.co/security-labs/blog/time-to-patch-metrics)). Field data show the stakes: Verizon's 2026 Data Breach Investigations Report found only 26 percent of KEV vulnerabilities fully remediated, with a median of 43 days to a full patch among those that were ([Verizon](https://www.verizon.com/business/resources/reports/dbir/)).
 
-{ref}`Figure 2.95 <fig-bk-remediation-speed>` has four panels. Step 1 separates counts from speed:
+{ref}`Figure 2.96 <fig-bk-remediation-speed>` has four panels. Step 1 separates counts from speed:
 findings found grow with scanner coverage, tools deployed say what was bought, and tickets closed rise when easy items
 close first, while speed is a duration per finding from detection to fix, summarized by priority and compared with a
 target; MTTR can also mean time to repair or to respond. Steps 2 to 4 are three measures of speed per priority: the
@@ -8004,7 +8107,7 @@ found a median of about 100 days with a quarter still open after a year.
 :align: center
 :class: anim-fig
 
-Figure 2.95: How fast findings get fixed: counts, three measures, a misleading MTTR, field data
+Figure 2.96: How fast findings get fixed: counts, three measures, a misleading MTTR, field data
 ```
 
 Amazon Inspector gives each finding a `firstObservedAt` time, a `status` of `ACTIVE`, `SUPPRESSED`, or `CLOSED`, and an `updatedAt` time, which for a closed finding approximates when the fix was confirmed. The snippet reports, for each severity, the closed-only median, a Kaplan-Meier median that counts active findings, the share fixed within the team's target, and the oldest active finding, and it lists suppressed findings separately.
@@ -8110,7 +8213,7 @@ MCP clients follow
 The error-handling section of {doc}`../module-1/03-prompt-engineering` covers the codes Bedrock returns to your own
 code. This section covers the codes your application returns to its callers.
 
-{ref}`Figure 2.96 <fig-bk-http-201-401>` has four panels. Steps 1 to 3, a client sends POST /conversations
+{ref}`Figure 2.97 <fig-bk-http-201-401>` has four panels. Steps 1 to 3, a client sends POST /conversations
 with a bearer token and the API answers 201 Created with a Location header naming the new conversation; the owner comes
 from the token, and only an ownership check stops one user from reading another user's conversation. Step 4, a retry
 after a lost 201 creates a second conversation unless an Idempotency-Key makes the retry return the same 201, and 202
@@ -8129,7 +8232,7 @@ a 500.
 :align: center
 :class: anim-fig
 
-Figure 2.96: 201 Created and 401 Unauthorized around Bedrock: new conversations, challenges, and AWS answers
+Figure 2.97: 201 Created and 401 Unauthorized around Bedrock: new conversations, challenges, and AWS answers
 ```
 
 #### 201 from Bedrock, and 401 from the services in front of it
@@ -8262,7 +8365,7 @@ asked to start a conversation, and why?
 
 A Bedrock application is rarely one process. A chat front end calls a retriever, the retriever calls a knowledge base and a model, and a reports job reads usage data. Strong service authentication with scoped identities protects these internal APIs, so a compromised service cannot freely call others. Trust by IP address and shared passwords are weak, and logging without authentication records abuse rather than preventing it. NIST SP 800-207A describes the same change as a move from policies based on network parameters, such as IP addresses and subnets, to policies based on application and service identities ([NIST SP 800-207A](https://csrc.nist.gov/pubs/sp/800/207/a/final)).
 
-{ref}`Figure 2.97 <fig-bk-s2s-identity>` has four panels. Step 1, a retriever that allows the 10.0.0.0/8
+{ref}`Figure 2.98 <fig-bk-s2s-identity>` has four panels. Step 1, a retriever that allows the 10.0.0.0/8
 network accepts a search call from chat-frontend and the same call from a compromised reports service, because an
 address says where a request came from, not which service sent it. Step 2, chat-frontend, reports, and the retriever
 share one secret, so the log can only say that the caller held it. Step 3, an access log records the search after the
@@ -8278,7 +8381,7 @@ base and InvokeModel on one model.
 :align: center
 :class: anim-fig
 
-Figure 2.97: Service-to-service authentication around a Bedrock application: scoped roles, not network trust
+Figure 2.98: Service-to-service authentication around a Bedrock application: scoped roles, not network trust
 ```
 
 #### What goes wrong with addresses, shared keys, and logs
@@ -8372,7 +8475,7 @@ Try this question before you open the answer. A retriever on VPC Lattice uses th
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
 
-{ref}`Figure 2.98 <fig-bk-ai-scribe>` follows the scribe. Steps 1 to 3 are the data flow, from a recorded
+{ref}`Figure 2.99 <fig-bk-ai-scribe>` follows the scribe. Steps 1 to 3 are the data flow, from a recorded
 consultation, to a scribe built on Bedrock that transcribes the audio and drafts the note, to a physician who reviews
 and signs it. Steps 4 to 7 are four controls. Step 4 assesses before go-live with a GDPR data protection impact
 assessment and a HIPAA risk analysis. Step 5 signs the contracts: the AWS BAA through AWS Artifact and the AWS GDPR Data
@@ -8388,7 +8491,7 @@ hosting.
 :align: center
 :class: anim-fig
 
-Figure 2.98: An AI scribe on Amazon Bedrock across Germany and the United States
+Figure 2.99: An AI scribe on Amazon Bedrock across Germany and the United States
 ```
 
 #### HIPAA on AWS
@@ -8424,7 +8527,7 @@ the agreements that are active for the calling account
 textbook works the same questions for any claims vendor, including a 2016 settlement over a missing agreement
 ([An AI Claims Vendor](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html#an-ai-claims-vendor-payment-without-authorization-but-not-without-a-baa)).
 
-{ref}`Figure 2.99 <fig-bk-claims-vendor>` shows the vendor's controls in six steps. Step 1 is the BAA chain from
+{ref}`Figure 2.100 <fig-bk-claims-vendor>` shows the vendor's controls in six steps. Step 1 is the BAA chain from
 the health plan, through the vendor, to AWS. Step 2 is a gate in code that refuses to send PHI until the plan BAA,
 an active AWS BAA, and a risk analysis that covers the pipeline are all on record. Step 3 is the minimum necessary
 prompt, which sends 7 of 12 claim fields. Step 4 is the Converse call in a HIPAA-eligible service, with encrypted
@@ -8438,7 +8541,7 @@ reports as evidence, not as a substitute for the agreements.
 :align: center
 :class: anim-fig
 
-Figure 2.99: An AI claims vendor on Bedrock: a gate before PHI, a minimum necessary prompt, and the BAA chain
+Figure 2.100: An AI claims vendor on Bedrock: a gate before PHI, a minimum necessary prompt, and the BAA chain
 ```
 
 The snippet runs without AWS credentials. It refuses to send PHI until three records are true, then builds a
@@ -8523,7 +8626,7 @@ PCI DSS forbids storing a card's security code after authorization, even if it i
 
 The scribe needs identifiable data, because the note goes into the patient's chart. Many other health uses of Bedrock do not: summarizing trends across clinics, drafting quality reports, or testing prompts on realistic notes. For those, de-identify the records first, so that the data is no longer PHI under HIPAA. HIPAA's **Safe Harbor method** requires removing 18 kinds of identifiers of the patient and of relatives, employers, and household members, with no actual knowledge that the rest could identify the person; the other route, **Expert Determination**, has a qualified expert certify and document that the risk is very small ([45 CFR 164.514](https://www.law.cornell.edu/cfr/text/45/164.514)).
 
-{ref}`Figure 2.100 <fig-bk-safe-harbor>` de-identifies one record. Step 1 shows a patient record with a name,
+{ref}`Figure 2.101 <fig-bk-safe-harbor>` de-identifies one record. Step 1 shows a patient record with a name,
 a birth date for a 92-year-old, an admission date, a five-digit ZIP code, a medical record number, and a free-text note.
 Step 2 suppresses the name. Step 3 generalizes the birth date to age 90 or older, the admission date to its year, and the
 ZIP code to 000, because its prefix 059 covers 20,000 or fewer people. Step 4 replaces the medical record number with a
@@ -8538,7 +8641,7 @@ zero.
 :align: center
 :class: anim-fig
 
-Figure 2.100: De-identifying a clinical record before it reaches a Bedrock model
+Figure 2.101: De-identifying a clinical record before it reaches a Bedrock model
 ```
 
 Most of the work is mechanical. Names are **suppressed**; dates are **generalized** to the year, ages over 89 to a single 90-or-older category, and ZIP codes to their first three digits, or to 000 for the 17 three-digit prefixes that HHS lists as covering 20,000 or fewer people. A random study code may replace the record number, but HHS does not allow a code derived from the identifier, such as a hash, or partial identifiers such as initials or the last four digits of a Social Security number ([HHS guidance](https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html)).
@@ -8597,7 +8700,7 @@ Try this question before you open the answer. A US startup sells an AI scribe, b
 
 The Safe Harbor steps above generalize ZIP codes and ages, and generalizing groups records that end up with the same values. That is the idea behind k-anonymity: every combination of quasi-identifiers, the attributes such as ZIP code and age that someone can match against a voter list, must appear at least k times {cite}`sweeney2002kanonymity`. k-anonymity only ensures that each group has at least k records, so if a group shares one sensitive value, membership in the group reveals it. This is the homogeneity attack, and l-diversity and t-closeness address it. The checks matter whenever a table goes into a knowledge base, a fine-tuning job, or an evaluation set, because Bedrock will then serve, learn, or score whatever the table gives away.
 
-{ref}`Figure 2.101 <fig-bk-kanon-attacks>` has four panels. Step 1 is a hospital release generalized to a
+{ref}`Figure 2.102 <fig-bk-kanon-attacks>` has four panels. Step 1 is a hospital release generalized to a
 3-digit ZIP prefix and an age decade, with four groups of three records each, so k is 3 everywhere, while l is 1, 2,
 3, and 3 and t is 0.67, 0.67, 0.75, and 0.25, and the first group lists diabetes three times. Steps 2 to 5 are four
 attacks by someone with a voter list: homogeneity, background knowledge, similarity, and composition. Step 6 states what
@@ -8613,12 +8716,12 @@ because guardrails that redact names do not make a table anonymous.
 :align: center
 :class: anim-fig
 
-Figure 2.101: Before a table reaches Bedrock: k-anonymity, four attacks, l-diversity, and t-closeness
+Figure 2.102: Before a table reaches Bedrock: k-anonymity, four attacks, l-diversity, and t-closeness
 ```
 
 #### Four attacks that a k-anonymous table does not stop
 
-In {ref}`Figure 2.101 <fig-bk-kanon-attacks>` every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
+In {ref}`Figure 2.102 <fig-bk-kanon-attacks>` every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
 
 #### What to measure before upload
 
@@ -8665,7 +8768,7 @@ def publish_if_safe(rows, category, k_min=5, l_min=3, t_max=0.3):
     return {"published": True, "ingestionJobId": job["ingestionJob"]["ingestionJobId"]}
 ```
 
-On the twelve records in {ref}`Figure 2.101 <fig-bk-kanon-attacks>`, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
+On the twelve records in {ref}`Figure 2.102 <fig-bk-kanon-attacks>`, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
 
 #### Check your understanding: a 4-anonymous table in a knowledge base
 
@@ -8716,7 +8819,7 @@ reports how much of the budget the queries have used
 800-226, finalized in March 2025, explains how to evaluate such guarantees
 ([NIST](https://csrc.nist.gov/pubs/sp/800/226/final)).
 
-{ref}`Figure 2.102 <fig-bk-hash-dp>` follows one transcript in six steps. Step 1 is a support transcript that names
+{ref}`Figure 2.103 <fig-bk-hash-dp>` follows one transcript in six steps. Step 1 is a support transcript that names
 the same customer twice, written two ways. Step 2 finds each address with a regular expression and normalizes it.
 Step 3 calls KMS `GenerateMac` with an HMAC key, so both mentions become the same token. Step 4 shows what the
 Bedrock model, the logs, and the knowledge base receive: tokens only. Step 5 explains why an unkeyed SHA-256 is
@@ -8730,7 +8833,7 @@ identifiers, not aggregates.
 :align: center
 :class: anim-fig
 
-Figure 2.102: Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential privacy for shared counts
+Figure 2.103: Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential privacy for shared counts
 ```
 
 The snippet runs without AWS credentials. It replaces each address with an HMAC token, using a local demonstration
@@ -9016,6 +9119,9 @@ The points below summarize the attacks and defenses in this chapter.
   both. KMS chooses ECDSA nonces itself; code that signs locally must use RFC 6979 or a sound random source.
   Load a partner's public key with a library that rejects points off the curve, and pass the raw ECDH secret
   through a key derivation function such as HKDF before using it.
+- **P-256 in 2026**: the seed of its coefficient b is now explained, and that is not a weakness. Check r and s
+  against 1 to n - 1, do not use an ECDSA signature as an identifier, convert DER from KMS to r || s for ES256,
+  and plan the move to ML-DSA.
 - **Envelope encryption** for what a Bedrock application stores: one data key per object from GenerateDataKey,
   an encryption context rebuilt from the authenticated request and never read from the row, KeyId on every
   Decrypt, and one KMS key per tenant so that deleting it crypto-shreds that tenant alone.

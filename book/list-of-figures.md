@@ -369,6 +369,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Elliptic curves around a Bedrock application: the group law, ECDH, ECDSA, and the ECC keys that KMS
     offers for signing and key agreement.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - P-256 in 2026 and a Bedrock application: the seed traced to lrand48, what it does and does not show, and the
+    range, twin, and format checks for KMS ECDSA signatures.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Envelope encryption around Bedrock: GenerateDataKey and local AES-GCM, Decrypt with a matching context, the
     key hierarchy inside the KMS HSMs, and envelopes for multi-tenant chat transcripts.
 * - {doc}`module-2/04-improving-security-and-safety`
