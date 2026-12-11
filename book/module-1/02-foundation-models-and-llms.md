@@ -332,6 +332,8 @@ On AWS the pipeline looks like this:
 3. For Bedrock, import the verified full-precision files directly, since Custom Model Import does not take quantized models. For your own hardware, quantize in the same isolated build with a pinned tool version and settings, and write a provenance record that links the input hashes, the tool and settings, and the output hashes.
 4. Evaluate the result against the original, including security behavior, sign it with your organization's identity, and let deployment accept only signed artifacts.
 
+The signature in step 4 is a counter-signature. It records that your organization verified the artifact on entry, against the lab's signature, the file hashes, and your own tests, so every internal gate, from Custom Model Import to deployment, needs to trust only one internal signer instead of every upstream publisher.
+
 The import itself takes the S3 location of the verified files:
 
 ```python
