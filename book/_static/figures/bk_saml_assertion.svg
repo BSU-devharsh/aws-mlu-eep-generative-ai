@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760" width="1180" height="760" role="img" aria-labelledby="t d"><title id="t">SAML around a Bedrock application: the assertion Cognito checks, how wrapping fools a parser, and SCIM</title><desc id="d">Six numbered panels in two rows: a service-provider-initiated sign-in, the parts of an assertion, the checks a service provider must make, signature wrapping, parser differentials, and where each standard fits.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f4e9c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f4e9c"/></marker><marker id="a-2e7d32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#2e7d32"/></marker><marker id="a-c0392b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#c0392b"/></marker><marker id="a-d9822b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#d9822b"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-user" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M18 94 C18 66 32 58 50 58 C68 58 82 66 82 94 Z" fill="url(#g-suit)" stroke="#11161c" stroke-width="1"/>
+<path d="M44 58 L50 70 L56 58 Z" fill="#fff"/><path d="M48.5 60 L51.5 60 L52.5 76 L50 80 L47.5 76 Z" fill="#c62828"/>
+<rect x="45" y="48" width="10" height="11" fill="url(#g-skin)"/>
+<ellipse cx="50" cy="34" rx="15" ry="17" fill="url(#g-skin)" stroke="#c89273" stroke-width=".8"/>
+<path d="M35 28 C34 14 66 12 66 28 C62 22 52 20 44 22 C40 23 37 25 35 28 Z" fill="#3b2a20"/></symbol>
+<symbol id="i-server" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M28 16 L40 8 L72 8 L60 16 Z" fill="url(#g-steel-top)" stroke="#14181d" stroke-width="1"/>
+<path d="M60 16 L72 8 L72 82 L60 91 Z" fill="#1b1f25" stroke="#14181d" stroke-width="1"/>
+<rect x="28" y="16" width="32" height="75" rx="1.5" fill="url(#g-steel)" stroke="#14181d" stroke-width="1"/>
+<g fill="#59626f" stroke="#14181d" stroke-width=".6">
+<rect x="32" y="21" width="24" height="5" rx="1"/><rect x="32" y="28" width="24" height="5" rx="1"/>
+<rect x="32" y="35" width="24" height="5" rx="1"/><rect x="32" y="42" width="24" height="5" rx="1"/></g>
+<g fill="#8fd16a"><circle cx="53" cy="23.5" r="1"/><circle cx="53" cy="30.5" r="1"/><circle cx="53" cy="37.5" r="1"/></g>
+<g stroke="#3d4450" stroke-width="1"><line x1="32" y1="56" x2="56" y2="56"/><line x1="32" y1="60" x2="56" y2="60"/><line x1="32" y1="64" x2="56" y2="64"/></g>
+<circle cx="44" cy="80" r="3" fill="#2196f3" stroke="#0d47a1" stroke-width=".8"/>
+</symbol>
+<symbol id="i-check" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="url(#g-green)" stroke="#1b5e20" stroke-width="2"/>
+<path d="M32 51 L45 64 L69 38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-document" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M26 8 H62 L76 22 V90 H26 Z" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.2"/>
+<path d="M62 8 V22 H76" fill="#d5dbe2" stroke="#6b7785" stroke-width="1.2"/>
+<g stroke="#9aa6b3" stroke-width="2.4" stroke-linecap="round"><line x1="34" y1="34" x2="68" y2="34"/><line x1="34" y1="44" x2="68" y2="44"/><line x1="34" y1="54" x2="60" y2="54"/><line x1="34" y1="64" x2="66" y2="64"/></g>
+</symbol>
+</defs>
+<rect width="1180" height="760" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">SAML around a Bedrock application: the assertion Cognito checks, how wrapping fools a parser, and SCIM</text>
+<g class="st s1"><rect x="18.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s1"><text x="66.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">A sign-in the service provider starts</text></g>
+<g class="st s1"><use href="#i-user" x="48.0" y="122.0" width="44" height="44"/></g>
+<g class="st s1"><text x="70.0" y="184.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="bold" text-anchor="middle">browser</text></g>
+<g class="st s1"><use href="#i-server" x="183.0" y="122.0" width="44" height="44"/></g>
+<g class="st s1"><text x="205.0" y="184.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="bold" text-anchor="middle">Cognito user pool</text></g>
+<g class="st s1"><use href="#i-server" x="318.0" y="122.0" width="44" height="44"/></g>
+<g class="st s1"><text x="340.0" y="184.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="bold" text-anchor="middle">identity provider</text></g>
+<g class="st s1"><path d="M98.0 222.0 L178.0 222.0" fill="none" stroke="#1f4e9c" stroke-width="1.6" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/><text data-al="0" x="138.0" y="209.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">open the app</text></g>
+<g class="st s1"><path d="M232.0 258.0 L312.0 258.0" fill="none" stroke="#1f4e9c" stroke-width="1.6" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/><text data-al="1" x="272.0" y="245.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">AuthnRequest _req1</text></g>
+<g class="st s1"><path d="M312.0 298.0 L232.0 298.0" fill="none" stroke="#2e7d32" stroke-width="1.6" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/><text data-al="2" x="272.0" y="285.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">signed assertion</text></g>
+<g class="st s1"><text x="36.0" y="338.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">The browser posts the assertion to the</text></g>
+<g class="st s1"><text x="36.0" y="356.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">assertion consumer service (ACS) URL.</text></g>
+<g class="st s2"><rect x="403.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s2"><text x="451.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Inside the assertion</text></g>
+<g class="st s2"><rect x="419.0" y="103.0" width="118.0" height="26.0" rx="5" fill="#efe7f6" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.2"/></g>
+<g class="st s2"><text x="478.0" y="121.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6a3d9a" font-weight="bold" text-anchor="middle">Issuer</text></g>
+<g class="st s2"><text x="547.0" y="121.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="start">https://idp.example.edu</text></g>
+<g class="st s2"><rect x="419.0" y="149.0" width="118.0" height="26.0" rx="5" fill="#efe7f6" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.2"/></g>
+<g class="st s2"><text x="478.0" y="167.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6a3d9a" font-weight="bold" text-anchor="middle">Subject</text></g>
+<g class="st s2"><text x="547.0" y="167.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="start">NameID intern@example.edu, bearer:</text></g>
+<g class="st s2"><text x="547.0" y="187.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="start">Recipient, NotOnOrAfter, InResponseTo</text></g>
+<g class="st s2"><rect x="419.0" y="219.0" width="118.0" height="26.0" rx="5" fill="#efe7f6" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.2"/></g>
+<g class="st s2"><text x="478.0" y="237.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6a3d9a" font-weight="bold" text-anchor="middle">Conditions</text></g>
+<g class="st s2"><text x="547.0" y="237.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="start">AudienceRestriction: the SP&#x27;s ID</text></g>
+<g class="st s2"><rect x="419.0" y="265.0" width="118.0" height="26.0" rx="5" fill="#efe7f6" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.2"/></g>
+<g class="st s2"><text x="478.0" y="283.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6a3d9a" font-weight="bold" text-anchor="middle">AuthnStatement</text></g>
+<g class="st s2"><text x="547.0" y="283.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="start">when and how the user signed in</text></g>
+<g class="st s2"><rect x="419.0" y="311.0" width="118.0" height="26.0" rx="5" fill="#efe7f6" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.2"/></g>
+<g class="st s2"><text x="478.0" y="329.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6a3d9a" font-weight="bold" text-anchor="middle">Signature</text></g>
+<g class="st s2"><text x="547.0" y="329.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="start">Reference #_a1, over this element</text></g>
+<g class="st s3"><rect x="788.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s3"><text x="836.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">What the service provider checks</text></g>
+<g class="st s3"><use href="#i-check" x="814.0" y="108.0" width="24" height="24"/></g>
+<g class="st s3"><text x="848.0" y="125.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">signature covers this assertion</text></g>
+<g class="st s3"><use href="#i-check" x="814.0" y="150.0" width="24" height="24"/></g>
+<g class="st s3"><text x="848.0" y="167.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Recipient equals the ACS URL</text></g>
+<g class="st s3"><use href="#i-check" x="814.0" y="192.0" width="24" height="24"/></g>
+<g class="st s3"><text x="848.0" y="209.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">NotOnOrAfter has not passed</text></g>
+<g class="st s3"><use href="#i-check" x="814.0" y="234.0" width="24" height="24"/></g>
+<g class="st s3"><text x="848.0" y="251.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">InResponseTo equals the request ID</text></g>
+<g class="st s3"><use href="#i-check" x="814.0" y="276.0" width="24" height="24"/></g>
+<g class="st s3"><text x="848.0" y="293.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Audience is this SP</text></g>
+<g class="st s3"><use href="#i-check" x="814.0" y="318.0" width="24" height="24"/></g>
+<g class="st s3"><text x="848.0" y="335.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">assertion ID not seen before</text></g>
+<g class="st s4"><rect x="18.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s4"><text x="66.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Signature wrapping</text></g>
+<g class="st s4"><rect x="38.0" y="460.0" width="230.0" height="50.0" rx="6" fill="#fbe9e7" fill-opacity="1" stroke="#c0392b" stroke-width="1.6"/></g>
+<g class="st s4"><text x="153.0" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#c0392b" font-weight="bold" text-anchor="middle">Assertion _evil: admin</text></g>
+<g class="st s4"><text x="153.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">unsigned</text></g>
+<g class="st s4"><rect x="38.0" y="524.0" width="230.0" height="92.0" rx="6" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1.4" stroke-dasharray="6 4"/></g>
+<g class="st s4"><text x="48.0" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#52606d" font-weight="normal" text-anchor="start">Extensions</text></g>
+<g class="st s4"><rect x="54.0" y="552.0" width="198.0" height="50.0" rx="6" fill="#e6f2e7" fill-opacity="1" stroke="#2e7d32" stroke-width="1.6"/></g>
+<g class="st s4"><text x="153.0" y="574.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="middle">Assertion _a1: intern</text></g>
+<g class="st s4"><text x="153.0" y="592.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">signed</text></g>
+<g class="st s4"><path d="M358.0 485.0 L273.5 485.0" fill="none" stroke="#c0392b" stroke-width="1.6" marker-end="url(#a-c0392b)" stroke-linejoin="round"/><text data-al="3" x="315.0" y="472.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">app reads</text></g>
+<g class="st s4"><path d="M358.0 577.0 L273.5 577.0" fill="none" stroke="#2e7d32" stroke-width="1.6" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/><text data-al="4" x="307.0" y="564.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">verifier</text></g>
+<g class="st s4"><text x="36.0" y="656.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">2012: wrapping broke 11 of 14 SAML</text></g>
+<g class="st s4"><text x="36.0" y="674.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">frameworks. Fix: read only the element</text></g>
+<g class="st s4"><text x="36.0" y="692.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">that was verified.</text></g>
+<g class="st s5"><rect x="403.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s5"><text x="451.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Two parsers, two answers</text></g>
+<g class="st s5"><use href="#i-document" x="441.0" y="486.0" width="44" height="44"/></g>
+<g class="st s5"><text x="463.0" y="548.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">one response</text></g>
+<g class="st s5"><path d="M507.0 494.0 L567.5 494.0" fill="none" stroke="#d9822b" stroke-width="1.6" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
+<g class="st s5"><rect x="573.0" y="476.0" width="184.0" height="36.0" rx="6" fill="#fdf0e1" fill-opacity="1" stroke="#d9822b" stroke-width="1.4"/></g>
+<g class="st s5"><text x="665.0" y="499.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">REXML: finds signature A</text></g>
+<g class="st s5"><path d="M507.0 550.0 L567.5 550.0" fill="none" stroke="#d9822b" stroke-width="1.6" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
+<g class="st s5"><rect x="573.0" y="532.0" width="184.0" height="36.0" rx="6" fill="#fdf0e1" fill-opacity="1" stroke="#d9822b" stroke-width="1.4"/></g>
+<g class="st s5"><text x="665.0" y="555.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">Nokogiri: finds signature B</text></g>
+<g class="st s5"><text x="421.0" y="618.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">ruby-saml before 1.12.4 and 1.18.0 let</text></g>
+<g class="st s5"><text x="421.0" y="636.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">an attacker sign in as anyone</text></g>
+<g class="st s5"><text x="421.0" y="654.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">(CVE-2025-25291 and CVE-2025-25292).</text></g>
+<g class="st s5"><text x="421.0" y="672.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Fix: one parser for both checks.</text></g>
+<g class="st s6"><rect x="788.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s6"><text x="836.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">On AWS</text></g>
+<g class="st s6"><text x="808.0" y="470.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="start">Cognito user pool</text></g>
+<g class="st s6"><text x="808.0" y="492.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Acts as the SAML service provider and</text></g>
+<g class="st s6"><text x="808.0" y="510.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">gives your app OpenID Connect tokens.</text></g>
+<g class="st s6"><text x="808.0" y="558.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="start">Replay</text></g>
+<g class="st s6"><text x="808.0" y="580.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Cognito refuses an assertion whose ID</text></g>
+<g class="st s6"><text x="808.0" y="598.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">it has already accepted.</text></g>
+<g class="st s6"><text x="808.0" y="646.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="start">IAM Identity Center</text></g>
+<g class="st s6"><text x="808.0" y="668.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">SAML signs people in to AWS; SCIM</text></g>
+<g class="st s6"><text x="808.0" y="686.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">creates and deactivates their accounts.</text></g>
+<g class="st s1"><circle cx="44" cy="78" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="44.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="429" cy="78" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="429.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="814" cy="78" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="814.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="44" cy="430" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="44.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="429" cy="430" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="429.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="814" cy="430" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="814.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+</svg>

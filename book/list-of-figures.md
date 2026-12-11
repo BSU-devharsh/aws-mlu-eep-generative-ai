@@ -348,6 +348,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - SCIM into IAM Identity Center for Bedrock users: joiner, mover, and leaver calls, the one-year SCIM
     token, drift, and IAM role sessions that outlive a disabled user.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - SAML around a Bedrock application: the sign-in, the assertion Cognito checks, signature wrapping,
+    parser differentials, and where Cognito and IAM Identity Center sit.
+* - {doc}`module-2/04-improving-security-and-safety`
   - AES in a Bedrock application: one round on the FIPS 197 example, the TLS cipher suite that
     CloudTrail records for each call, and AES-GCM in KMS and the AWS Encryption SDK.
 * - {doc}`module-2/04-improving-security-and-safety`
