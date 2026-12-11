@@ -247,6 +247,22 @@ regulators increasingly expect. Consult the official framework
 text; details and companion profiles are periodically updated.
 ```
 
+### The SI RMF 2.0 draft (December 2026)
+
+On December 9, 2026, NIST released the initial public draft of the Super Intelligence Risk Management Framework,
+SI RMF 2.0 (NIST SP 2400-101 ipd), as the first update to the AI RMF, with public comments due February 8, 2027
+([NIST draft](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.2400-101.ipd.pdf)). It says super intelligence where version 1.0 said artificial intelligence, following a
+September 2026 executive order. For a Bedrock team, three points matter:
+
+- The four functions in Table 2.6 stay, and the draft says its functions, categories, and subcategories are meant
+  to stay backward compatible with existing mappings, so the GOVERN 1.6 inventory cited in Module 2, chapter 3 keeps
+  its number.
+- Table 2.5 needs one more row once the draft is final: it lists eight characteristics instead of seven, with fair
+  standing alone and a new one, accurate, with systematic error managed, that treats bias as systematic error.
+- The draft can still change and does not say when version 1.0 will be retired, so this book cites AI RMF 1.0 and
+  notes the differences; the cybersecurity textbook's Section 19.7 summarizes them
+  ([SI RMF 2.0 draft](https://book.com.puter.tips/chapters/19_governance_culture/chapter19.html#the-si-rmf-2-0-draft-december-2026)).
+
 ## Keeping the assessment current: impact, triggers, exceptions, and training
 
 The AI RMF's Govern and Map functions set up a risk assessment. This section covers five habits that keep it honest
@@ -919,5 +935,7 @@ The points below summarize the foundations that the next two chapters build on.
   weights under OSI-approved terms; most open models are open weights only. **Fair use**
   turns on four factors and the facts, and **trade secrets** last only while you take
   reasonable measures to keep them secret.
+- NIST's December 2026 draft **SI RMF 2.0** keeps the four functions and the subcategory numbers, adds an eighth
+  trustworthiness characteristic for accuracy and systematic error, and stays a draft until NIST finalizes it.
 
 Next, we examine each responsible-AI dimension in detail.
