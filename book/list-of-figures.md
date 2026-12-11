@@ -236,6 +236,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Behavior analytics for Bedrock identities, from CloudTrail data events to
     GuardDuty AI Protection findings.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Inside EternalBlue and the same exposure in an AWS account: the size bug, the safe MS17-010 check, SMBv1
+    defaults, and security group rules that reach port 445.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Hijacked AI capacity: an exposed Ray cluster and a stolen key, signals that disagree, what to
     investigate, and the fixes.
 * - {doc}`module-2/04-improving-security-and-safety`
