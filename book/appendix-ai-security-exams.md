@@ -57,7 +57,7 @@ Figure C.1: Three AI security exams by domain weight, and the module of this boo
 
 ## How to read the tables
 
-Each table lists an exam's topics in brief and the sections of this book that teach them. A number such as 2.4 names a chapter, here Module 2, Chapter 4, and links to it; the words in parentheses are short forms of section titles inside that chapter. The Coverage column says Full when the listed sections teach every topic in the row and Partial when it teaches some but not all of them. The companion textbook carries the deeper attack and defense material for the rows marked Partial.
+Each table lists an exam's topics in brief and the sections of this book that teach them. A number such as 2.4 names a chapter, here Module 2, Chapter 4, and links to it; the words in parentheses are short forms of section titles inside that chapter. The Coverage column says Full when the listed sections teach every topic in the row and Partial when it teaches some but not all of them. Since December 2026 every row reads Full; the companion textbook carries the deeper attack and defense material behind each row.
 
 ## CompTIA SecAI+
 
