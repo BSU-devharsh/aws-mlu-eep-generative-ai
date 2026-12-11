@@ -375,6 +375,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - AI-found lattice results and a Bedrock application: the CIRG review, the government and NIST statements, and
     the AWS steps that follow.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - The Crypto Wars and a Bedrock application: export limits, key escrow, FREAK and Logjam, Salt Typhoon, and two
+    lessons for TLS clients and KMS key policies.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An AI bill of materials for a Bedrock application: CycloneDX with an ML-BOM and VEX, SPDX 3, the 2026
     minimum elements, and what GetFoundationModel and Amazon Inspector contribute.
 * - {doc}`module-2/04-improving-security-and-safety`
