@@ -90,8 +90,8 @@ SecAI+ weights its four domains at 17 percent for basic AI concepts, 40 percent 
   - Partial
 * - 2.2
   - Security controls: model guardrails and their testing, and gateway controls such as prompt filtering, rate and token limits, input size caps, modality limits, and endpoint access
-  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Guardrails; Is the guardrail working?; Denial of service)
-  - Partial
+  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Guardrails; Is the guardrail working?; Denial of service; One gateway for every caller)
+  - Full
 * - 2.3
   - Access controls for models, data, agents, and network or API access
   - {doc}`2.4 <module-2/04-improving-security-and-safety>` (How a Bedrock request is authenticated; Service-to-service authentication; OAuth and OpenID Connect); {doc}`3.4 <module-3/04-agents>` (Identity posture for agents)
@@ -102,8 +102,8 @@ SecAI+ weights its four domains at 17 percent for basic AI concepts, 40 percent 
   - Full
 * - 2.5
   - Monitoring and auditing: prompts, queries, and responses; log sanitization and protection; response confidence; rate and cost; audits for hallucination, accuracy, bias, and access
-  - {doc}`2.1 <module-2/01-evaluating-llms>` (Hallucinations, grounding); {doc}`2.4 <module-2/04-improving-security-and-safety>` (Tamper-evident logs); {doc}`3.3 <module-3/03-retrieval-augmented-generation>` (Retrieval telemetry); {doc}`3.4 <module-3/04-agents>` (Detecting runaway loops)
-  - Partial
+  - {doc}`2.1 <module-2/01-evaluating-llms>` (Hallucinations, grounding); {doc}`2.4 <module-2/04-improving-security-and-safety>` (Tamper-evident logs; One gateway for every caller); {doc}`3.3 <module-3/03-retrieval-augmented-generation>` (Retrieval telemetry); {doc}`3.4 <module-3/04-agents>` (Detecting runaway loops)
+  - Full
 * - 2.6
   - Analyze evidence of attacks on AI (backdoors, poisoning, prompt injection, jailbreaks, model theft, denial of service) and choose compensating controls
   - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Adversarial machine learning; Designing a model API that resists extraction; Recovering after a pipeline compromise; Denial of service)
@@ -185,12 +185,12 @@ AAISM has three domains: AI Governance and Program Management at 31 percent, AI 
   - Full
 * - 10
   - Design an AI security architecture
-  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Threat modeling a Bedrock application); {doc}`3.4 <module-3/04-agents>` (AgentCore; Sandboxing tool code)
-  - Partial
+  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Threat modeling a Bedrock application; One gateway for every caller); {doc}`3.4 <module-3/04-agents>` (AgentCore; Sandboxing tool code)
+  - Full
 * - 11
   - Fit AI into the enterprise architecture
-  - {doc}`3.4 <module-3/04-agents>` (Amazon Bedrock AgentCore)
-  - Partial
+  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (One gateway for every caller); {doc}`3.4 <module-3/04-agents>` (Amazon Bedrock AgentCore)
+  - Full
 * - 12
   - Design, implement, and review AI controls
   - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Guardrails); {doc}`3.4 <module-3/04-agents>` (Switching a capability off)
