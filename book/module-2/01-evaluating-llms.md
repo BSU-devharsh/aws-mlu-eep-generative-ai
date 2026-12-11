@@ -810,7 +810,8 @@ while the US is unchanged. What should the team do?
 The NIST AI Risk Management Framework, introduced in {doc}`02-foundations-of-responsible-ai`, splits this work
 between two functions. Measure applies quantitative, qualitative, or mixed methods to analyze, assess, benchmark, and
 monitor AI risk; Manage decides how to respond to what was measured
-([NIST AI 100-1](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf)). For a Bedrock application, Measure is the
+([NIST AI 100-1](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf)), and the December 2026 SI RMF 2.0 draft keeps both
+functions. For a Bedrock application, Measure is the
 CloudWatch metrics, guardrail interventions, golden-set runs, and per-Region indexes of the previous sections, each
 with a tolerance written down at launch, as the framework asks (MAP 1.5). When a metric passes its tolerance, the risk
 assessment reopens. The alarm says that something moved, not why, so it is not an order to start a fine-tuning job,

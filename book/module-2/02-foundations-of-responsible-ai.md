@@ -169,7 +169,8 @@ because it has become a common reference point for responsible-AI governance.
 
 The framework defines AI risk as a function of the **likelihood** of an event and
 the **magnitude (severity) of its impact**, and it organizes "trustworthiness"
-into seven characteristics. They map closely onto this module's dimensions, as {ref}`Table 2.5 <tbl-2-nist-trustworthy>` shows.
+into seven characteristics; the December 2026 draft of its successor, SI RMF 2.0, lists eight, and the last row
+shows the one it adds. They map closely onto this module's dimensions, as {ref}`Table 2.5 <tbl-2-nist-trustworthy>` shows.
 
 ```{list-table} Table 2.5: NIST trustworthiness characteristics and the related dimensions in this book
 :header-rows: 1
@@ -190,8 +191,10 @@ into seven characteristics. They map closely onto this module's dimensions, as {
   - Explainability
 * - Privacy-enhanced
   - Privacy and security
-* - Fair, with harmful bias managed
+* - Fair, with harmful bias managed (the SI RMF 2.0 draft calls it Fair)
   - Fairness
+* - Accurate, with systematic error managed (SI RMF 2.0 draft only; treats bias as systematic error)
+  - Fairness; veracity and robustness
 ```
 
 ### The four core functions
@@ -257,8 +260,8 @@ September 2026 executive order. For a Bedrock team, three points matter:
 - The four functions in Table 2.6 stay, and the draft says its functions, categories, and subcategories are meant
   to stay backward compatible with existing mappings, so the GOVERN 1.6 inventory cited in Module 2, chapter 3 keeps
   its number.
-- Table 2.5 needs one more row once the draft is final: it lists eight characteristics instead of seven, with fair
-  standing alone and a new one, accurate, with systematic error managed, that treats bias as systematic error.
+- Table 2.5 now marks the draft's changes: it lists eight characteristics instead of seven, with fair standing
+  alone and a new one, accurate, with systematic error managed, that treats bias as systematic error.
 - The draft can still change and does not say when version 1.0 will be retired, so this book cites AI RMF 1.0 and
   notes the differences; the cybersecurity textbook's Section 19.7 summarizes them
   ([SI RMF 2.0 draft](https://book.com.puter.tips/chapters/19_governance_culture/chapter19.html#the-si-rmf-2-0-draft-december-2026)).

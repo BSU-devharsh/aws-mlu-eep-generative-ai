@@ -467,7 +467,8 @@ indicators with thresholds that a board sets, and loops for horizon scanning, co
 ([Running an AI security program](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#running-an-ai-security-program-charter-structures-roles-inventory-tiers-and-risk-indicators)).
 The NIST AI RMF treats the inventory as a governance outcome: GOVERN 1.6 calls for mechanisms to inventory AI
 systems, resourced according to the organization's risk priorities
-([NIST AI 100-1](https://doi.org/10.6028/NIST.AI.100-1)).
+([NIST AI 100-1](https://doi.org/10.6028/NIST.AI.100-1)); the December 2026 SI RMF 2.0 draft keeps GOVERN 1.6 under
+the title building the SI inventory, as {doc}`02-foundations-of-responsible-ai` notes.
 
 {ref}`Figure 2.20 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
 service itself. List the custom models, guardrails, agents, and knowledge bases, read each one's tags, and treat a
