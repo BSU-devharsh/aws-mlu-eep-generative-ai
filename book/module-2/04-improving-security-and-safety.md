@@ -8828,6 +8828,10 @@ The exchange starts from a workload access token that binds the agent's workload
 AgentCore Runtime obtains it and passes it to the agent code; an agent hosted elsewhere calls
 GetWorkloadAccessTokenForJWT with the user's token
 ([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/govern-ai-agent-access-with-okta-cross-app-access-and-amazon-bedrock-agentcore-part-1/)).
+For services you run outside AgentCore, the open SPIFFE standard gives each workload an identity the same way: its
+reference implementation, SPIRE, attests the node and then the workload process before it issues a short-lived SPIFFE
+Verifiable Identity Document (SVID), which services present to each other in mutual TLS and which expires after an
+hour by default ([CNCF TAG Security](https://tag-security.cncf.io/community/assessments/projects/spiffe-spire/self-assessment/)).
 
 The code sets up the inbound authorizer for a Cognito user pool, exchanges a user's token for a ledger token, and
 shows the decision the ledger API makes once its JWT library has verified the token.

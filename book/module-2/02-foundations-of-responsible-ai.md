@@ -478,7 +478,7 @@ Under Article 25(2), the initial provider is no longer the provider of that spec
 
 ### Checking a change before it ships
 
-The snippet encodes the three triggers and the cooperation duty and applies them to six changes a team might make to a vendor's system. Whether a change counts as a substantial modification, and whether a use falls under Annex III, are legal judgments that the code takes as inputs.
+The snippet encodes the three triggers and the cooperation duty and applies them to six changes a team might make to a vendor's system. Whether a change counts as a substantial modification, and whether a use falls under Annex III, are legal judgments that the code takes as inputs. A substantial modification also has a consequence of its own: under Article 43(4), a high-risk system that has passed a conformity assessment needs a new one after a substantial modification, unless the change was pre-determined at the initial assessment and documented, as it can be for a system that keeps learning ([AI Act Service Desk](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-43)). Before you swap the model behind a high-risk Bedrock application, or retrain it on new data, check whether the change stays inside the documented envelope; the impact analysis is a regulatory question as well as a technical one.
 
 ```python
 def becomes_provider(high_risk_before, high_risk_after, change, vendor_excluded_high_risk=False):
