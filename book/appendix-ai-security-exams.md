@@ -276,15 +276,78 @@ The ISC2 pilot outline has six domains, and each domain lists six or seven objec
   - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Threat modeling a Bedrock application; Penetration testing; Secure development practices); {doc}`3.4 <module-3/04-agents>` (Testing an agent)
 ```
 
+## Other AI security and governance credentials
+
+The three exams above test AI security most directly, but readers meet many other AI credentials, and they are not all the same kind. A certification requires a proctored exam and often prior experience or another credential. A certificate is earned by finishing a training program and its assessment. A course awards continuing professional education (CPE) credits and no credential. {ref}`Table C.5 <tbl-c-landscape>` lists the ones readers ask about most, as their issuers described them in December 2026. The companion textbook's [Section C.13](https://book.com.puter.tips/chapters/appendix_c/appendix_c.html#c-13-the-wider-ai-security-and-governance-credential-landscape) gives the same table with the audience for each and its sources.
+
+```{list-table} Table C.5: Other AI security and governance credentials
+:header-rows: 1
+:widths: 26 24 25 25
+:name: tbl-c-landscape
+
+* - Credential
+  - Issuer and kind
+  - Entry requirement
+  - Assessment
+* - Advanced in AI Audit (AAIA)
+  - ISACA; certification for IT auditors
+  - An active CISA or a qualifying audit credential such as a CPA
+  - Exam on AI governance and risk, AI operations, and AI auditing tools and techniques ([ISACA](https://www.isaca.org/credentialing/aaia/get-aaia-certified))
+* - Advanced in AI Risk (AAIR)
+  - ISACA; certification for IT risk professionals, launched April 15, 2026
+  - An active CRISC or one of 25 listed credentials
+  - Exam on AI risk governance, program management, and life cycle risk ([ISACA](https://www.isaca.org/about-us/newsroom/press-releases/2026/isaca-launches-advanced-in-ai-risk-aair-certification-to-equip-it-risk-professionals))
+* - Building AI Strategy Certificate
+  - ISC2; certificate, launched July 31, 2025
+  - None
+  - Six on-demand courses, 16 hours, finished within 60 days ([ISC2](https://www.isc2.org/insights/2025/07/isc2-launches-ai-certificate))
+* - Trusted AI Safety Expert (TAISE)
+  - Cloud Security Alliance with Northeastern University; certificate, launched October 22, 2025
+  - None
+  - 10 modules; 60 multiple-choice questions in 120 minutes, 80 percent to pass ([CSA](https://cloudsecurityalliance.org/education/taise))
+* - GIAC AI Platform Security (GAIPS)
+  - GIAC, with SANS SEC545; certification, on general sale from July 28, 2026
+  - None
+  - 54 questions in 2 hours, including hands-on tasks, 65 percent to pass ([SANS](https://www.sans.org/cyber-security-certifications/ai-security-platform-security-gaips))
+* - GIAC AI Security Automation Engineer (GASAE)
+  - GIAC, with SANS SEC598; certification
+  - None
+  - 82 questions in 3 hours, hands-on format, 70 percent to pass ([SANS](https://www.sans.org/cyber-security-certifications/ai-security-automation-engineer-gasae))
+* - GIAC Machine Learning Engineer (GMLE)
+  - GIAC, with SANS SEC595; certification in applied machine learning
+  - None
+  - 82 questions in 3 hours, 65 percent to pass ([SANS](https://www.sans.org/cyber-security-certifications/machine-learning-engineer-gmle))
+* - AIS247, AI Security Essentials for Business Leaders
+  - SANS; course for managers, 2 CPE credits
+  - None
+  - No credential exam ([SANS brochure](https://assets.contentstack.io/v3/assets/bltabe50a4554f8e97f/blt1d1127a721c3ad15/6883d118748ddb61b69ba3ff/SANS_Institute_AIS247_Brochure.pdf))
+* - Artificial Intelligence Governance Professional (AIGP)
+  - IAPP; certification
+  - None
+  - 100 questions (85 scored) in 2 hours 45 minutes ([IAPP](https://westin.iapp.org/certify/aigp))
+* - ISO/IEC 42001 Lead Implementer and Lead Auditor
+  - PECB; certifications
+  - 5 years of experience, 2 in AI, and 300 hours of AI management system project or audit work
+  - Exam on the last day of a 5-day course; 3 hours for the Lead Auditor ([PECB](https://pecb.com/pdf/brochures/4/iso-iec-42001-lead-auditor-4p.pdf))
+* - Certified Artificial Intelligence Practitioner (CAIP)
+  - CertNexus; certification in machine learning, not AI security
+  - None; 1 to 3 years of exposure suggested
+  - Exam AIP-210, 80 scored and 10 trial items in 120 minutes ([CertNexus blueprint](https://www.NewHorizons.com/Portals/2/downloads/CertNexus/Caip-blueprint.pdf))
+```
+
+Three checks help a reader choose. Match the audience first: AAISM for security managers, AAIA for auditors, AAIR for risk professionals, AIGP and the ISO/IEC 42001 credentials for governance, and SecAI+ and GAIPS for the engineers who build and secure applications like the ones in this book. Then check the kind: the ISC2 certificate and TAISE are certificates and AIS247 is a course, so a requirement for a certification does not count them. Last, check what is tested: GMLE and CAIP test machine learning rather than AI security.
+
 ## Check your understanding
 
 1. A team lead holds the CISSP and manages the people who secure a Bedrock application. Which of the three credentials was written for that role, and which domain carries the most weight?
 2. SecAI+ objective 2.2 lists gateway controls such as rate limits and token limits beside model guardrails. Why is a guardrail alone not enough to meet it?
+3. A contract asks for an AI security certification. Does the ISC2 Building AI Strategy Certificate meet it, and does GIAC GAIPS?
 
 ```{admonition} Answers
 :class: dropdown
 1. ISACA AAISM, which requires an active CISM or CISSP and is aimed at security managers. AI Technologies and Controls is its largest domain at 38 percent.
 2. A guardrail judges the content of one model call. The objective also asks for controls in front of every call, such as per-user rate limits, token budgets, input size caps, and modality limits, which bound cost and abuse even when each request passes the content filter.
+3. The ISC2 credential is a certificate, earned by finishing six courses, not a certification with a proctored exam, so it does not meet the requirement as written. GAIPS is a GIAC certification with a proctored exam on securing generative AI applications, so it does.
 ```
 
 ## Key takeaways
@@ -292,3 +355,4 @@ The ISC2 pilot outline has six domains, and each domain lists six or seven objec
 - Three AI security credentials now exist, at three levels: SecAI+ for practitioners, AAISM for managers who already hold a CISM or CISSP, and an ISC2 credential still in its pilot.
 - All three outlines put most of their weight on securing, governing, and operating AI systems, which this book teaches mainly in Module 2.
 - Read the exam outlines themselves; the tables here paraphrase them and point to where each topic is taught.
+- Many other AI credentials exist. Check each one's audience, whether it is a certification, a certificate, or a course, and whether it tests AI security or machine learning.
