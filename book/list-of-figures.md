@@ -505,6 +505,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
   - Inside the vector store: what it does, HNSW, hybrid search, and why embeddings
     need the documents' protection.
 * - {doc}`module-3/03-retrieval-augmented-generation`
+  - Keeping tenants apart in Bedrock Knowledge Bases: pool, bridge, and silo, with the identity they rest on and
+    the tests, logs, and offboarding every pattern needs.
+* - {doc}`module-3/03-retrieval-augmented-generation`
   - One RAG request and the four records it leaves: only the retrieval event shows
     who got which documents, and under what filter.
 * - {doc}`module-3/04-agents`

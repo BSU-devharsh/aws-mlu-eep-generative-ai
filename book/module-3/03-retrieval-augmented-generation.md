@@ -321,6 +321,86 @@ drift (cosine distance of means), shifted week: 0.34
 
 Golden-query recall fell from 1.00 to 0.90 because the one replaced document was a golden query's answer. The planted documents left the average overlap high, 0.87, which is why the per-query count matters: exactly the six targeted queries changed by 40 percent or more. Drift between two normal weeks is essentially zero, while the shifted week moves to 0.34. On Amazon Bedrock, the RAG evaluation jobs described in Module 2 can score retrieval relevance and coverage with an LLM judge; these checks are the cheap, continuous complement you run between those jobs. The cybersecurity textbook's section on [monitoring and responding to AI incidents](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#monitoring-and-responding-to-ai-incidents) covers what to do when one of them fires.
 
+## Keeping tenants apart: pool, bridge, and silo knowledge bases
+
+The search function above confines one shared knowledge base to one tenant with a metadata filter. That is one of three designs AWS's architects describe for a multi-tenant application on Bedrock Knowledge Bases, named after the silo, pool, and bridge isolation patterns of AWS's software-as-a-service guidance ([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/multi-tenant-rag-with-amazon-bedrock-knowledge-bases/)). {ref}`Figure 3.6 <fig-bk-tenant-rag>` compares them, starting from the one fact all three depend on: the server takes the tenant from the verified token, never from the request body (Step 1).
+
+In the **pool** pattern (Step 2), every tenant shares one S3 bucket, one knowledge base, and one index, a `.metadata.json` file beside each document carries its `tenantId`, and the server adds the filter to every Retrieve call. It is the cheapest, tenants share capacity, and no managed API forgets a tenant; offboarding means deleting its objects and syncing. Its isolation is filter-level and logical, not enforced by IAM: if the code that builds the filter fails open, other tenants' documents come back, and documents indexed without the attribute can bypass the filter ([AWS Architecture Blog](https://aws.amazon.com/blogs/architecture/secure-multi-tenant-rag-with-amazon-bedrock-and-verified-permissions/)). That post therefore restricts who can write the metadata files, keeps untagged documents out of ingestion, and recommends a separate knowledge base per tenant, with IAM boundaries, across customers.
+
+In the **bridge** pattern (Step 3), each tenant gets an S3 prefix, its own knowledge base, and its own vector index inside a shared OpenSearch Serverless collection, and a table maps each tenant to its knowledge base. A wrong mapping is the failure to fear, and because the bucket and collection are shared, one KMS key covers every tenant, so there is no per-tenant encryption. In the **silo** pattern (Step 4), each tenant gets its own bucket, knowledge base, collection, and KMS key, so IAM can keep each role to one tenant and a wrong route fails with AccessDenied. The post notes that a silo costs a collection per tenant and cites a limit of 100 knowledge bases per account. For every pattern (Step 5), seed a canary document per tenant and query as the others in CI, log the filter on every retrieval as the next section describes, and check what offboarding leaves behind; a data source whose data deletion policy is RETAIN leaves its vectors in the store when you delete it.
+
+```{figure} ../_static/figures/bk_tenant_rag.*
+:name: fig-bk-tenant-rag
+:alt: Five numbered parts. Step 1, a user of tenant A signs in, and the server takes the tenant from the verified token, never from the request body, and builds the route or filter itself. Step 2, the pool pattern uses one bucket, knowledge base, and index, with a metadata file tagging each document and a server-built tenantId filter; it leaks if the filter is missing, fails open, or untagged documents slip through, and no API forgets a tenant. Step 3, the bridge pattern gives each tenant an S3 prefix, a knowledge base, and a vector index in a shared collection, mapped in a table; it leaks if the mapping is wrong, and one KMS key covers all tenants. Step 4, the silo pattern gives each tenant its own bucket, knowledge base, OpenSearch Serverless collection, and KMS key, with IAM keeping roles to one tenant, so a wrong route fails with AccessDenied; it is the strongest, with a limit of 100 knowledge bases per account. Step 5, for every pattern, canary tests in CI, a retrieval log of the tenant and filter, and offboarding that deletes vectors and caches and checks what RETAIN keeps.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.6: Keeping tenants apart in Bedrock Knowledge Bases: pool, bridge, and silo
+```
+
+The snippet builds the Retrieve request for each pattern from the tenant claim in a verified token: a server-built filter for the pool, a looked-up knowledge base for the bridge, and a tenant role plus knowledge base for the silo. A token without the claim is refused rather than searched without a filter. It calls no API.
+
+```python
+# Build the Retrieve request for each isolation pattern from the tenant in the verified token. No API calls.
+POOL_KB = "KBPOOL0001"
+BRIDGE_KBS = {"acme": "KBACME0001", "globex": "KBGLBX0001"}          # stands in for the tenantKbConfig table
+SILO_ROLES = {"acme": "arn:aws:iam::111122223333:role/rag-acme",      # each role can reach one tenant's resources
+              "globex": "arn:aws:iam::111122223333:role/rag-globex"}
+
+def retrieve_request(pattern, claims, question):
+    tenant = claims.get("custom:tenant")              # from the verified JWT, never from the request body
+    if not tenant:
+        raise PermissionError("token has no tenant claim; refusing instead of searching without a filter")
+    req, role = {"retrievalQuery": {"text": question}}, None
+    if pattern == "pool":
+        req["knowledgeBaseId"] = POOL_KB
+        req["retrievalConfiguration"] = {"vectorSearchConfiguration": {
+            "numberOfResults": 5, "filter": {"equals": {"key": "tenantId", "value": tenant}}}}
+    elif pattern == "bridge":
+        req["knowledgeBaseId"] = BRIDGE_KBS[tenant]   # a KeyError fails closed for an unknown tenant
+    elif pattern == "silo":
+        req["knowledgeBaseId"] = f"KB-{tenant}"
+        role = SILO_ROLES[tenant]                     # call Retrieve with credentials for this role only
+    return role, req
+
+for pattern in ("pool", "bridge", "silo"):
+    role, req = retrieve_request(pattern, {"custom:tenant": "acme"}, "refund policy")
+    print(f"{pattern:6} role={role}\n       {req}")
+try:
+    retrieve_request("pool", {"sub": "user-17"}, "refund policy")
+except PermissionError as err:
+    print("missing claim:", err)
+```
+
+```text
+pool   role=None
+       {'retrievalQuery': {'text': 'refund policy'}, 'knowledgeBaseId': 'KBPOOL0001', 'retrievalConfiguration': {'vectorSearchConfiguration': {'numberOfResults': 5, 'filter': {'equals': {'key': 'tenantId', 'value': 'acme'}}}}}
+bridge role=None
+       {'retrievalQuery': {'text': 'refund policy'}, 'knowledgeBaseId': 'KBACME0001'}
+silo   role=arn:aws:iam::111122223333:role/rag-acme
+       {'retrievalQuery': {'text': 'refund policy'}, 'knowledgeBaseId': 'KB-acme'}
+missing claim: token has no tenant claim; refusing instead of searching without a filter
+```
+
+The three requests differ in where isolation lives: in a filter value for the pool, in which knowledge base is named for the bridge, and in which credentials make the call for the silo. Only the silo turns a mistake into a refusal from AWS rather than from your own code, and every pattern refuses a token that has no tenant claim. The companion textbook runs the leaking and safe versions of each design with canary documents ([Keeping tenants apart](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#keeping-tenants-apart-in-one-rag-system-a-pooled-filter-a-namespace-per-tenant-or-a-silo)).
+
+### Check your understanding: pool, bridge, or silo
+
+Try this question before you open the answer. A software company serves hospitals whose contracts forbid any shared encryption key or shared index with other customers. Which Bedrock knowledge base pattern fits?
+
+- **A.** Pool, with a tenantId filter on every Retrieve call
+- **B.** Bridge, with a knowledge base per tenant in a shared collection
+- **C.** Silo, with a bucket, knowledge base, collection, KMS key, and IAM role per tenant
+- **D.** Pool, with a stronger embedding model
+
+```{admonition} Answer
+:class: dropdown
+**C.** Only the silo gives each tenant its own index and KMS key, and its IAM boundary makes a routing mistake fail
+instead of leaking. The pool shares one index and relies on a filter (A), the bridge shares one collection and one
+key (B), and the embedding model has nothing to do with isolation (D).
+```
+
 ## Retrieval telemetry: who got which documents, under what filter
 
 The checks above watch the index. After a suspected leak, an investigator asks a different question: which documents
@@ -330,7 +410,7 @@ immutable logs of retrieval activities as a mitigation beside permission-aware r
 ([LLM08:2025](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/)). The companion textbook
 works the same case in runnable code
 ([Retrieval telemetry](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#retrieval-telemetry-which-documents-came-back-for-whom-and-under-what-filter)).
-{ref}`Figure 3.6 <fig-bk-retrieval-telemetry>` follows one request and the records it leaves.
+{ref}`Figure 3.7 <fig-bk-retrieval-telemetry>` follows one request and the records it leaves.
 
 ```{figure} ../_static/figures/bk_retrieval_telemetry.*
 :name: fig-bk-retrieval-telemetry
@@ -339,7 +419,7 @@ works the same case in runnable code
 :align: center
 :class: anim-fig
 
-Figure 3.6: One request, four records: only the retrieval event shows who got which documents, and under what filter
+Figure 3.7: One request, four records: only the retrieval event shows who got which documents, and under what filter
 ```
 
 In steps 1 to 5, a route that forgot the metadata filter returns a chunk only the hr group may read, and the model
@@ -502,6 +582,9 @@ The points below summarize how to build and maintain a RAG system.
   approximate nearest neighbor indexes such as HNSW. Turn on **hybrid** search when
   queries carry identifiers, and protect the vectors like the documents, because
   embedding inversion recovers much of the text.
+- Keep tenants apart with a **pool** (one knowledge base and a server-built tenant filter), a **bridge** (a
+  knowledge base per tenant in a shared collection), or a **silo** (everything per tenant behind its own IAM role);
+  take the tenant from the verified token, refuse tokens without it, and test with canary documents.
 - Only a **retrieval event** your application writes shows which documents came back
   for which user and whether the access filter ran. Log the verified user, the
   filter, and each document ID with its labels and source on every Retrieve call.

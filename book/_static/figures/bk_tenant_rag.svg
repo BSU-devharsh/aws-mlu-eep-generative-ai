@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 694" width="1180" height="694" role="img" aria-labelledby="t d"><title id="t">Keeping tenants apart in Bedrock Knowledge Bases: pool, bridge, and silo</title><desc id="d">Five numbered parts. Step 1, a user of tenant A signs in, and the server takes the tenant from the verified token, never from the request body. Step 2, the pool pattern uses one bucket, knowledge base, and index, with a .metadata.json file tagging each document and a server-built tenantId filter; it leaks if the filter is missing, fails open, or untagged documents slip through, and no API forgets a tenant. Step 3, the bridge pattern gives each tenant an S3 prefix, a knowledge base, and a vector index in a shared collection, mapped in a table; it leaks if the mapping is wrong and shares one KMS key. Step 4, the silo pattern gives each tenant its own bucket, knowledge base, OpenSearch Serverless collection, and KMS key, with IAM keeping roles to one tenant, so a wrong route fails with AccessDenied. Step 5, for every pattern: a canary chunk per tenant queried as every other tenant in continuous integration, a log of the filter used on each retrieval, and an offboarding plan that reaches the vectors as well as the source files.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f2933" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f2933"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-user" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M18 94 C18 66 32 58 50 58 C68 58 82 66 82 94 Z" fill="url(#g-suit)" stroke="#11161c" stroke-width="1"/>
+<path d="M44 58 L50 70 L56 58 Z" fill="#fff"/><path d="M48.5 60 L51.5 60 L52.5 76 L50 80 L47.5 76 Z" fill="#c62828"/>
+<rect x="45" y="48" width="10" height="11" fill="url(#g-skin)"/>
+<ellipse cx="50" cy="34" rx="15" ry="17" fill="url(#g-skin)" stroke="#c89273" stroke-width=".8"/>
+<path d="M35 28 C34 14 66 12 66 28 C62 22 52 20 44 22 C40 23 37 25 35 28 Z" fill="#3b2a20"/></symbol>
+<symbol id="i-database" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M24 22 v56 a26 9 0 0 0 52 0 v-56" fill="url(#g-db)" stroke="#4f5964" stroke-width="1.2"/>
+<path d="M24 41 a26 9 0 0 0 52 0 M24 60 a26 9 0 0 0 52 0" fill="none" stroke="#5f6a76" stroke-width="1.2"/>
+<ellipse cx="50" cy="22" rx="26" ry="9" fill="#f1f3f5" stroke="#4f5964" stroke-width="1.2"/>
+<ellipse cx="50" cy="22" rx="18" ry="5" fill="#dfe4e9"/>
+</symbol>
+<symbol id="i-rack" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="24" y="10" width="52" height="82" rx="3" fill="url(#g-steel)" stroke="#14181d" stroke-width="1.2"/>
+<rect x="29" y="15" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="18" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="20.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="20.5" r="1.4" fill="#4fc3f7"/><rect x="29" y="30" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="33" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="35.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="35.5" r="1.4" fill="#4fc3f7"/><rect x="29" y="45" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="48" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="50.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="50.5" r="1.4" fill="#4fc3f7"/><rect x="29" y="60" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="63" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="65.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="65.5" r="1.4" fill="#4fc3f7"/><rect x="29" y="75" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="78" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="80.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="80.5" r="1.4" fill="#4fc3f7"/></symbol>
+<symbol id="i-lock" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M32 44 V30 a18 18 0 0 1 36 0 V44" fill="none" stroke="#7d8796" stroke-width="7"/>
+<rect x="22" y="42" width="56" height="44" rx="6" fill="url(#g-gold)" stroke="#a5760e" stroke-width="1.4"/>
+<circle cx="50" cy="60" r="6" fill="#5d4006"/><rect x="47.5" y="62" width="5" height="12" rx="2" fill="#5d4006"/>
+</symbol>
+<symbol id="i-checklist" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="14" width="56" height="76" rx="4" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.4"/>
+<rect x="38" y="9" width="24" height="10" rx="3" fill="#7d8796"/>
+<path d="M30 32 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="33" x2="70" y2="33" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 48 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="49" x2="70" y2="49" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 64 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="65" x2="70" y2="65" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/>
+<line x1="30" y1="81" x2="70" y2="81" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-logbook" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="12" width="58" height="78" rx="3" fill="#8d6e63" stroke="#4e342e" stroke-width="1.4"/>
+<rect x="28" y="16" width="50" height="70" rx="2" fill="url(#g-paper)"/>
+<line x1="34" y1="26" x2="72" y2="26" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="35" x2="72" y2="35" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="44" x2="72" y2="44" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="53" x2="72" y2="53" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="62" x2="72" y2="62" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="71" x2="72" y2="71" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="80" x2="72" y2="80" stroke="#9aa6b3" stroke-width="2.2"/>
+<g fill="#6b7785" font-family="Courier, monospace" font-size="6"><text x="34" y="24">09:14</text><text x="34" y="33">09:15</text></g>
+</symbol>
+<symbol id="i-trash" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M22 34 h56 l-6 56 h-44 Z" fill="url(#g-green)" stroke="#1d5e22" stroke-width="1.4"/>
+<rect x="16" y="26" width="68" height="10" rx="3" fill="#2e7d32" stroke="#1d5e22" stroke-width="1.2"/>
+<g stroke="#1d5e22" stroke-width="2.4" opacity=".55"><line x1="38" y1="44" x2="40" y2="82"/><line x1="50" y1="44" x2="50" y2="82"/><line x1="62" y1="44" x2="60" y2="82"/></g>
+<path d="M30 26 l4 -14 h22 l6 14" fill="url(#g-paper)" stroke="#9aa6b3" stroke-width="1"/>
+<line x1="38" y1="18" x2="54" y2="18" stroke="#9aa6b3" stroke-width="2"/>
+</symbol>
+</defs>
+<rect width="1180" height="694" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Keeping tenants apart in Bedrock Knowledge Bases: pool, bridge, and silo</text>
+<g class="st s1"><rect x="18.0" y="50.0" width="1144.0" height="70.0" rx="12" fill="#f4f8fd" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s1"><use href="#i-user" x="35.0" y="62.0" width="46" height="46"/></g>
+<g class="st s1"><text x="96.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">A user of tenant A signs in; the server takes the tenant from the verified token,</text></g>
+<g class="st s1"><text x="96.0" y="104.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="normal" text-anchor="start">never from the request body, and builds the route or filter itself</text></g>
+<g class="st s2"><path d="M205.0 125.5 L205.0 144.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s3"><path d="M592.0 125.5 L592.0 144.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s4"><path d="M979.0 125.5 L979.0 144.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s2"><rect x="18.0" y="150.0" width="370.0" height="356.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2.2"/></g>
+<g class="st s2"><rect x="18.0" y="150.0" width="370.0" height="8.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s2"><use href="#i-database" x="32.0" y="174.0" width="40" height="40"/></g>
+<g class="st s2"><text x="80.0" y="200.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#d9822b" font-weight="bold" text-anchor="start">Pool: one knowledge base</text></g>
+<g class="st s2"><rect x="42.0" y="236.0" width="30.0" height="30.0" rx="5" fill="#3b7dd8" fill-opacity="1" stroke="#3b7dd8" stroke-width="1"/></g>
+<g class="st s2"><text x="57.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">A</text></g>
+<g class="st s2"><rect x="82.0" y="236.0" width="30.0" height="30.0" rx="5" fill="#e08a3c" fill-opacity="1" stroke="#e08a3c" stroke-width="1"/></g>
+<g class="st s2"><text x="97.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">B</text></g>
+<g class="st s2"><rect x="122.0" y="236.0" width="30.0" height="30.0" rx="5" fill="#3b7dd8" fill-opacity="1" stroke="#3b7dd8" stroke-width="1"/></g>
+<g class="st s2"><text x="137.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">A</text></g>
+<g class="st s2"><rect x="162.0" y="236.0" width="30.0" height="30.0" rx="5" fill="#e08a3c" fill-opacity="1" stroke="#e08a3c" stroke-width="1"/></g>
+<g class="st s2"><text x="177.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">B</text></g>
+<g class="st s2"><rect x="202.0" y="236.0" width="30.0" height="30.0" rx="5" fill="#e08a3c" fill-opacity="1" stroke="#e08a3c" stroke-width="1"/></g>
+<g class="st s2"><text x="217.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">B</text></g>
+<g class="st s2"><rect x="242.0" y="236.0" width="30.0" height="30.0" rx="5" fill="#3b7dd8" fill-opacity="1" stroke="#3b7dd8" stroke-width="1"/></g>
+<g class="st s2"><text x="257.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">A</text></g>
+<g class="st s2"><rect x="282.0" y="236.0" width="30.0" height="30.0" rx="5" fill="#3b7dd8" fill-opacity="1" stroke="#3b7dd8" stroke-width="1"/></g>
+<g class="st s2"><text x="297.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">A</text></g>
+<g class="st s2"><rect x="322.0" y="236.0" width="30.0" height="30.0" rx="5" fill="#e08a3c" fill-opacity="1" stroke="#e08a3c" stroke-width="1"/></g>
+<g class="st s2"><text x="337.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">B</text></g>
+<g class="st s2"><text x="34.0" y="310.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">One bucket, knowledge base, and</text></g>
+<g class="st s2"><text x="34.0" y="330.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">index; a .metadata.json file</text></g>
+<g class="st s2"><text x="34.0" y="350.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">tags each document; the server</text></g>
+<g class="st s2"><text x="34.0" y="370.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">adds tenantId = A</text></g>
+<g class="st s2"><text x="34.0" y="402.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Risk</text></g>
+<g class="st s2"><text x="34.0" y="424.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">Leaks if the filter is missing,</text></g>
+<g class="st s2"><text x="34.0" y="444.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">fails open, or untagged</text></g>
+<g class="st s2"><text x="34.0" y="464.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">documents slip through</text></g>
+<g class="st s2"><text x="34.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="start">Cheapest; no API forgets a tenant</text></g>
+<g class="st s3"><rect x="405.0" y="150.0" width="370.0" height="356.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2.2"/></g>
+<g class="st s3"><rect x="405.0" y="150.0" width="370.0" height="8.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s3"><use href="#i-rack" x="419.0" y="174.0" width="40" height="40"/></g>
+<g class="st s3"><text x="467.0" y="200.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Bridge: a knowledge base each</text></g>
+<g class="st s3"><rect x="429.0" y="236.0" width="28.0" height="30.0" rx="5" fill="#3b7dd8" fill-opacity="1" stroke="#3b7dd8" stroke-width="1"/></g>
+<g class="st s3"><text x="443.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">A</text></g>
+<g class="st s3"><rect x="465.0" y="236.0" width="28.0" height="30.0" rx="5" fill="#3b7dd8" fill-opacity="1" stroke="#3b7dd8" stroke-width="1"/></g>
+<g class="st s3"><text x="479.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">A</text></g>
+<g class="st s3"><rect x="501.0" y="236.0" width="28.0" height="30.0" rx="5" fill="#3b7dd8" fill-opacity="1" stroke="#3b7dd8" stroke-width="1"/></g>
+<g class="st s3"><text x="515.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">A</text></g>
+<g class="st s3"><rect x="537.0" y="236.0" width="28.0" height="30.0" rx="5" fill="#3b7dd8" fill-opacity="1" stroke="#3b7dd8" stroke-width="1"/></g>
+<g class="st s3"><text x="551.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">A</text></g>
+<g class="st s3"><rect x="601.0" y="236.0" width="28.0" height="30.0" rx="5" fill="#e08a3c" fill-opacity="1" stroke="#e08a3c" stroke-width="1"/></g>
+<g class="st s3"><text x="615.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">B</text></g>
+<g class="st s3"><rect x="637.0" y="236.0" width="28.0" height="30.0" rx="5" fill="#e08a3c" fill-opacity="1" stroke="#e08a3c" stroke-width="1"/></g>
+<g class="st s3"><text x="651.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">B</text></g>
+<g class="st s3"><rect x="673.0" y="236.0" width="28.0" height="30.0" rx="5" fill="#e08a3c" fill-opacity="1" stroke="#e08a3c" stroke-width="1"/></g>
+<g class="st s3"><text x="687.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">B</text></g>
+<g class="st s3"><rect x="709.0" y="236.0" width="28.0" height="30.0" rx="5" fill="#e08a3c" fill-opacity="1" stroke="#e08a3c" stroke-width="1"/></g>
+<g class="st s3"><text x="723.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">B</text></g>
+<g class="st s3"><rect x="423.0" y="228.0" width="156.0" height="46.0" rx="6" fill="none" fill-opacity="1" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="6 4"/></g>
+<g class="st s3"><rect x="595.0" y="228.0" width="156.0" height="46.0" rx="6" fill="none" fill-opacity="1" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="6 4"/></g>
+<g class="st s3"><text x="421.0" y="310.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">An S3 prefix, knowledge base, and</text></g>
+<g class="st s3"><text x="421.0" y="330.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">vector index per tenant in a</text></g>
+<g class="st s3"><text x="421.0" y="350.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">shared collection; a table</text></g>
+<g class="st s3"><text x="421.0" y="370.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">maps tenant to knowledge base</text></g>
+<g class="st s3"><text x="421.0" y="402.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Risk</text></g>
+<g class="st s3"><text x="421.0" y="424.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">Leaks if the mapping is wrong;</text></g>
+<g class="st s3"><text x="421.0" y="444.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">one KMS key for all tenants,</text></g>
+<g class="st s3"><text x="421.0" y="464.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">so no per-tenant encryption</text></g>
+<g class="st s3"><text x="421.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="start">Up to 100 tenants in the AWS post</text></g>
+<g class="st s4"><rect x="792.0" y="150.0" width="370.0" height="356.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2.2"/></g>
+<g class="st s4"><rect x="792.0" y="150.0" width="370.0" height="8.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s4"><use href="#i-lock" x="806.0" y="174.0" width="40" height="40"/></g>
+<g class="st s4"><text x="854.0" y="200.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Silo: everything per tenant</text></g>
+<g class="st s4"><rect x="816.0" y="236.0" width="28.0" height="30.0" rx="5" fill="#3b7dd8" fill-opacity="1" stroke="#3b7dd8" stroke-width="1"/></g>
+<g class="st s4"><text x="830.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">A</text></g>
+<g class="st s4"><rect x="852.0" y="236.0" width="28.0" height="30.0" rx="5" fill="#3b7dd8" fill-opacity="1" stroke="#3b7dd8" stroke-width="1"/></g>
+<g class="st s4"><text x="866.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">A</text></g>
+<g class="st s4"><rect x="888.0" y="236.0" width="28.0" height="30.0" rx="5" fill="#3b7dd8" fill-opacity="1" stroke="#3b7dd8" stroke-width="1"/></g>
+<g class="st s4"><text x="902.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">A</text></g>
+<g class="st s4"><rect x="924.0" y="236.0" width="28.0" height="30.0" rx="5" fill="#3b7dd8" fill-opacity="1" stroke="#3b7dd8" stroke-width="1"/></g>
+<g class="st s4"><text x="938.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">A</text></g>
+<g class="st s4"><rect x="988.0" y="236.0" width="28.0" height="30.0" rx="5" fill="#e08a3c" fill-opacity="1" stroke="#e08a3c" stroke-width="1"/></g>
+<g class="st s4"><text x="1002.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">B</text></g>
+<g class="st s4"><rect x="1024.0" y="236.0" width="28.0" height="30.0" rx="5" fill="#e08a3c" fill-opacity="1" stroke="#e08a3c" stroke-width="1"/></g>
+<g class="st s4"><text x="1038.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">B</text></g>
+<g class="st s4"><rect x="1060.0" y="236.0" width="28.0" height="30.0" rx="5" fill="#e08a3c" fill-opacity="1" stroke="#e08a3c" stroke-width="1"/></g>
+<g class="st s4"><text x="1074.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">B</text></g>
+<g class="st s4"><rect x="1096.0" y="236.0" width="28.0" height="30.0" rx="5" fill="#e08a3c" fill-opacity="1" stroke="#e08a3c" stroke-width="1"/></g>
+<g class="st s4"><text x="1110.0" y="256.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#ffffff" font-weight="bold" text-anchor="middle">B</text></g>
+<g class="st s4"><rect x="810.0" y="228.0" width="156.0" height="46.0" rx="6" fill="none" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s4"><rect x="982.0" y="228.0" width="156.0" height="46.0" rx="6" fill="none" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s4"><text x="808.0" y="310.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">Own bucket, knowledge base,</text></g>
+<g class="st s4"><text x="808.0" y="330.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">OpenSearch Serverless collection,</text></g>
+<g class="st s4"><text x="808.0" y="350.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">and KMS key; IAM keeps</text></g>
+<g class="st s4"><text x="808.0" y="370.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">roles to one tenant</text></g>
+<g class="st s4"><text x="808.0" y="402.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Risk</text></g>
+<g class="st s4"><text x="808.0" y="424.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">A wrong route fails with</text></g>
+<g class="st s4"><text x="808.0" y="444.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">AccessDenied instead of</text></g>
+<g class="st s4"><text x="808.0" y="464.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">returning B&#x27;s chunks</text></g>
+<g class="st s4"><text x="808.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">Strongest; 100 knowledge bases per account</text></g>
+<g class="st s5"><rect x="18.0" y="526.0" width="1144.0" height="150.0" rx="12" fill="#fbfbfd" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s5"><text x="38.0" y="558.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1f2933" font-weight="bold" text-anchor="start">For every pattern</text></g>
+<g class="st s5"><use href="#i-checklist" x="42.0" y="588.0" width="40" height="40"/></g>
+<g class="st s5"><text x="92.0" y="596.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">Canary tests</text></g>
+<g class="st s5"><text x="92.0" y="618.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">a canary chunk per tenant,</text></g>
+<g class="st s5"><text x="92.0" y="637.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">queried as every other</text></g>
+<g class="st s5"><text x="92.0" y="656.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">tenant in CI</text></g>
+<g class="st s5"><use href="#i-logbook" x="422.0" y="588.0" width="40" height="40"/></g>
+<g class="st s5"><text x="472.0" y="596.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">Retrieval log</text></g>
+<g class="st s5"><text x="472.0" y="618.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">the tenant and the filter</text></g>
+<g class="st s5"><text x="472.0" y="637.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">used on each retrieval,</text></g>
+<g class="st s5"><text x="472.0" y="656.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">or the fact there was none</text></g>
+<g class="st s5"><use href="#i-trash" x="802.0" y="588.0" width="40" height="40"/></g>
+<g class="st s5"><text x="852.0" y="596.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">Offboarding</text></g>
+<g class="st s5"><text x="852.0" y="618.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">delete vectors and caches,</text></g>
+<g class="st s5"><text x="852.0" y="637.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">not just the source files;</text></g>
+<g class="st s5"><text x="852.0" y="656.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">check what RETAIN keeps</text></g>
+<g class="st s1"><circle cx="1136" cy="74" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1136.0" y="78.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="366" cy="176" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="366.0" y="180.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="753" cy="176" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="753.0" y="180.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1140" cy="176" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1140.0" y="180.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="1136" cy="552" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1136.0" y="556.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+</svg>
