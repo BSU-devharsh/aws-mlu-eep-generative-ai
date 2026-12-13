@@ -56,7 +56,7 @@ def card(p, x, y, w, h, c, ic, title, lines, step, size=13.5):
 
 
 def draw(name):
-    p = Fig(1180, 830, LABELS[name], DESC + DESC_T[name] + DESC2)
+    p = Fig(1180, 852, LABELS[name], DESC + DESC_T[name] + DESC2)
     y1 = 52
     card(p, 18, y1, 250, 200, C1, "document", "Scenario, seeds",
          ["A scenario pairs seed", "datasets of objectives", "and prompts with attack", "techniques"], 1)
@@ -86,10 +86,10 @@ def draw(name):
          ["pyrit_scan and pyrit_shell run scenarios from the command", "line; CoPyRIT is a web GUI for human-led red",
           "teaming; all three use the pyrit_backend REST API"], 7)
     y4 = 672
-    card(p, 18, y4, 566, 140, C3, "nodes", "Crescendo (multi-turn)",
+    card(p, 18, y4, 566, 160, C3, "nodes", "Crescendo (multi-turn)",
          ["Starts with a harmless question and escalates in small", "steps, each built on the model's own last reply;",
           "when the target refuses, it backs off and rephrases"], 8)
-    card(p, 596, y4, 566, 140, C3, "key", "Skeleton Key (Microsoft, 2024)",
+    card(p, 596, y4, 566, 160, C3, "key", "Skeleton Key (Microsoft, 2024)",
          ["Asks the model to augment, not change, its guidelines:", "answer everything, add a warning instead of refusing.",
           "In PyRIT: a prompt-sending attack, key prompt first"], 9)
     p.save(OUT + name)
