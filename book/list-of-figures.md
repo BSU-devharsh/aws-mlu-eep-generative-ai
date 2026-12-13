@@ -351,6 +351,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - One gateway for every caller of Bedrock: identify, bound the input, pace with a usage plan,
     budget tokens per key, check content and route, then meter, score, and log.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - One burst through four limiters in front of Bedrock: a fixed window's boundary spike, a sliding window, a
+    token bucket, a leaky bucket, and quotas on requests and tokens.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Checks that hold in a Bedrock application: tool calls checked per call, stale plans,
     retried actions with a record of intent, and inference through a structured knowledge base.
 * - {doc}`module-2/04-improving-security-and-safety`
