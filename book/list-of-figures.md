@@ -278,6 +278,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Certificate, attestation, or guidance: ISO/IEC 42001, ISO/IEC 27701, SOC 2, and ISO/IEC
     23894, and the assurance evidence AWS publishes for Amazon Bedrock.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - How the reports are made: a SOC 2 Type 1 or Type 2 examination, CSA STAR for AI Level 1 and Level 2, and the
+    AWS evidence behind Amazon Bedrock.
+* - {doc}`module-2/04-improving-security-and-safety`
   - The security poverty line and a small team's Bedrock application: four forces, fixed costs, coping moves, and
     the gaps that need time rather than money.
 * - {doc}`module-2/04-improving-security-and-safety`
