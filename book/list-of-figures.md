@@ -196,6 +196,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - The AI security program around a Bedrock account: charter, board and center of excellence,
     roles, an inventory tiered by impact, and key risk indicators.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Best-of-N jailbreaking: success that rises with the number of tries, why temperature 0 does not stop it,
+    per-user limits, and a near-duplicate monitor.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Guardrails on the way into and out of a model.
 * - {doc}`module-2/04-improving-security-and-safety`
   - An obfuscated Amazon sign-in lure: what a word filter sees, the cleanup to run before a
