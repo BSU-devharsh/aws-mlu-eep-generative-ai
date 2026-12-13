@@ -1,0 +1,289 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 800" width="1180" height="800" role="img" aria-labelledby="t d"><title id="t">Finding poison in a Bedrock customization or RAG corpus: clusters, not spot checks</title><desc id="d">Six numbered panels. Step 1, poison hides in averages: 50 poisoned samples among 10,050, or 0.5 percent, leave clean accuracy at 0.995 while the trigger works 76 percent of the time. Step 2, a sketch of embedding space: ordinary documents spread across topics, while 100 templated poison documents and 40 copies of a cookie banner form two tight clusters; flagging documents whose 10th nearest neighbor is closer than a quarter of the median distance, 1.48 against 5.93, flags 140 documents, all 100 poison and all 40 banner copies and no ordinary documents, so a reviewer checks 2 clusters instead of 20,140 documents. Step 3, in activation space, activation clustering with 2-means splits the clean class 47 to 53 percent, above its 35 percent cut, and misses all 50 poisoned samples when they are 1 percent of the class, while a spectral signature puts 47 of the 50 in its top 75 scores. Step 4, a random review sample probably misses the poison: with 100 poison documents in 20,140, a sample of 100 contains one only 39 percent of the time and a sample of 500 92 percent; with 20, the chances are 9.5 and 39.5 percent, and finding one is not finding all. Step 5, deleting 20 percent at random removed 1,995 samples but only 13 poisoned ones, and the backdoor still worked 74 percent of the time, while removing the spectral signature&#x27;s 75 removed 47 poisoned samples and cut the backdoor to 4 percent at clean accuracy 0.998. Step 6, limits: adaptive attacks can suppress the separation, clean-label poison can sit inside the class, and benign duplicates look tight too, so a person reviews each flagged cluster, and provenance and hashes still come first.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-bug" viewBox="0 0 100 100">
+<ellipse cx="50" cy="56" rx="20" ry="26" fill="url(#g-red)" stroke="#7f0000" stroke-width="1.6"/>
+<circle cx="50" cy="28" r="11" fill="#3e0000"/><line x1="50" y1="32" x2="50" y2="82" stroke="#7f0000" stroke-width="2"/>
+<g stroke="#3e0000" stroke-width="3" stroke-linecap="round"><path d="M31 46 l-14 -8 M31 58 h-16 M32 70 l-14 8 M69 46 l14 -8 M69 58 h16 M68 70 l14 8 M44 20 l-6 -10 M56 20 l6 -10"/></g>
+<circle cx="43" cy="50" r="4" fill="#3e0000"/><circle cx="57" cy="64" r="4" fill="#3e0000"/>
+</symbol>
+<symbol id="i-search" viewBox="0 0 100 100">
+<circle cx="42" cy="42" r="24" fill="#e3f2fd" stroke="#2f6fae" stroke-width="7"/>
+<line x1="60" y1="60" x2="86" y2="86" stroke="#5b6570" stroke-width="11" stroke-linecap="round"/>
+<path d="M30 34 a14 14 0 0 1 12 -8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-nodes" viewBox="0 0 100 100">
+<g stroke="#5b9bd5" stroke-width="3"><line x1="50" y1="20" x2="20" y2="70"/><line x1="50" y1="20" x2="80" y2="70"/><line x1="20" y1="70" x2="80" y2="70"/><line x1="50" y1="20" x2="50" y2="52"/><line x1="20" y1="70" x2="50" y2="52"/><line x1="80" y1="70" x2="50" y2="52"/></g>
+<circle cx="50" cy="20" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/><circle cx="20" cy="70" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/><circle cx="80" cy="70" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/><circle cx="50" cy="52" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/></symbol>
+<symbol id="i-checklist" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="14" width="56" height="76" rx="4" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.4"/>
+<rect x="38" y="9" width="24" height="10" rx="3" fill="#7d8796"/>
+<path d="M30 32 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="33" x2="70" y2="33" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 48 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="49" x2="70" y2="49" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 64 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="65" x2="70" y2="65" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/>
+<line x1="30" y1="81" x2="70" y2="81" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-gear" viewBox="0 0 100 100">
+<path d="M50 10 l7 2 2 10 8 4 9 -5 5 5 -5 9 4 8 10 2 2 7 -2 7 -10 2 -4 8 5 9 -5 5 -9 -5 -8 4 -2 10 -7 2 -7 -2 -2 -10 -8 -4 -9 5 -5 -5 5 -9 -4 -8 -10 -2 -2 -7 2 -7 10 -2 4 -8 -5 -9 5 -5 9 5 8 -4 2 -10 Z"
+ fill="url(#g-steel-top)" stroke="#3d4450" stroke-width="1.4"/>
+<circle cx="50" cy="50" r="14" fill="#eef1f4" stroke="#3d4450" stroke-width="1.4"/>
+</symbol>
+<symbol id="i-warning" viewBox="0 0 100 100">
+<path d="M50 10 L92 86 H8 Z" fill="url(#g-gold)" stroke="#a5760e" stroke-width="3" stroke-linejoin="round"/>
+<rect x="46" y="36" width="8" height="28" rx="3" fill="#3e2a00"/><circle cx="50" cy="73" r="5" fill="#3e2a00"/>
+</symbol>
+</defs>
+<rect width="1180" height="800" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Finding poison in a Bedrock customization or RAG corpus: clusters, not spot checks</text>
+<g class="st s1"><rect x="18.0" y="52.0" width="370.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="2.2"/></g>
+<g class="st s1"><rect x="18.0" y="52.0" width="370.0" height="8.0" rx="4" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s1"><use href="#i-bug" x="31.0" y="75.0" width="38" height="38"/></g>
+<g class="st s1"><text x="78.0" y="100.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#c0392b" font-weight="bold" text-anchor="start">Poison hides in averages</text></g>
+<g class="st s1"><text x="34.0" y="144.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">50 poisoned samples in 10,050</text></g>
+<g class="st s1"><text x="34.0" y="165.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">(0.5 percent), trigger added,</text></g>
+<g class="st s1"><text x="34.0" y="186.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">labeled as the target class</text></g>
+<g class="st s1"><rect x="34.0" y="218.0" width="338.0" height="34.0" rx="6" fill="#fdecec" fill-opacity="1" stroke="#c0392b" stroke-width="1.2"/></g>
+<g class="st s1"><text x="46.0" y="240.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">clean accuracy 0.995</text></g>
+<g class="st s1"><rect x="34.0" y="262.0" width="338.0" height="34.0" rx="6" fill="#fdecec" fill-opacity="1" stroke="#c0392b" stroke-width="1.2"/></g>
+<g class="st s1"><text x="46.0" y="284.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">trigger works 76% of the time</text></g>
+<g class="st s1"><text x="34.0" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">A routine evaluation passes, so</text></g>
+<g class="st s1"><text x="34.0" y="355.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">detection has to look at the data</text></g>
+<g class="st s2"><rect x="405.0" y="52.0" width="370.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2.2"/></g>
+<g class="st s2"><rect x="405.0" y="52.0" width="370.0" height="8.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s2"><use href="#i-search" x="418.0" y="75.0" width="38" height="38"/></g>
+<g class="st s2"><text x="465.0" y="100.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#d9822b" font-weight="bold" text-anchor="start">A tight, unusual cluster</text></g>
+<g class="st s2"><rect x="421.0" y="128.0" width="338.0" height="150.0" rx="6" fill="#fbfbfd" fill-opacity="1" stroke="#d6dbe1" stroke-width="1"/></g>
+<g class="st s2"><circle cx="482.5153286125969" cy="188.0002925730026" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="466.0979461164687" cy="184.90852736623089" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="476.85352739690506" cy="169.86186819222593" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="511.3956044554361" cy="174.89044485960463" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="480.3132119393241" cy="181.75398183722731" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="499.0296633981417" cy="172.62988069958084" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="490.4078999228858" cy="161.31530771041162" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="475.13135248031153" cy="167.7424995871666" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="459.6834693665416" cy="154.89783047406712" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="454.96939632068757" cy="170.13616573467436" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="478.24119283436625" cy="169.15594751144945" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="482.1060423154409" cy="156.97297398115165" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="479.72855949927435" cy="175.8571820571609" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="493.01667851029634" cy="162.84532825680142" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="474.60206708839104" cy="148.8178681289715" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="472.941606977888" cy="146.6397077403562" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="458.28982366572586" cy="186.21813790826732" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="445.7739366489163" cy="182.58274115932537" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="486.2463464308335" cy="169.25193080565967" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="488.34949500432884" cy="179.32953552849426" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="497.72674099675834" cy="170.2355580367597" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="471.52448254509966" cy="165.74461606612516" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="465.21693436551124" cy="172.4609240301141" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="468.4278632614817" cy="185.82313397320178" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="451.08922201869217" cy="159.87506357851672" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="465.7492106451545" cy="147.88563774733996" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="511.4364578781647" cy="144.09992973600822" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="476.4673783753431" cy="166.69745305110575" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="507.4947185073543" cy="149.17500260913994" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="498.14933357407983" cy="164.22303093426703" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="583.5164051088339" cy="214.94836613108566" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="596.2476034749069" cy="209.34829749374268" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="584.737624012762" cy="227.24098320311845" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="615.4441306252428" cy="194.13665777889562" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="610.4019775696802" cy="234.37683494247977" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="578.2625896057497" cy="226.65915504085814" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="578.5439431921751" cy="242.76074216234625" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="589.3534464741665" cy="220.41333184217277" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="582.3510090919884" cy="220.60148570906634" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="583.174106036098" cy="212.45220265956218" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="618.933426968917" cy="200.06808509634152" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="528.3079596571093" cy="221.52580744773283" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="583.6549631627698" cy="227.4692126059251" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="582.7279094613191" cy="221.2225971755766" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="591.3175290451734" cy="234.62098219802965" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="578.832369340547" cy="218.52617452939705" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="617.0483847899084" cy="229.36031646294964" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="570.2328070241222" cy="250.88731547120915" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="598.4145170620999" cy="215.9320036989823" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="567.2093737086759" cy="226.57982136730752" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="572.6847542129916" cy="210.30953359685225" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="565.2639844326462" cy="216.92589548429655" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="603.7207825378811" cy="217.79780395309925" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="562.8093064788266" cy="231.02603813513022" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="587.0510672962008" cy="233.12662231288658" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="605.2277594959951" cy="220.97509128323395" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="583.6825827767007" cy="222.45415893717274" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="567.8464704031177" cy="231.02770688779998" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="607.9553705478252" cy="225.0857659501237" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="582.2009620682535" cy="219.88128283835792" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="643.5101480568064" cy="163.35289485210362" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="649.5866515881237" cy="162.89686473677585" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="649.0023084598567" cy="154.07267388518923" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="661.6015151501961" cy="173.5893611753333" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="637.559693095537" cy="145.42098002067476" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="655.8754465229499" cy="186.2473659040538" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="644.2629908105031" cy="167.20405164070172" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="646.9057372298433" cy="180.83972609318442" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="641.3449274633205" cy="184.82994386003526" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="651.1511370695188" cy="184.09653333752146" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="656.521418633641" cy="170.22391428095642" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="632.3485576335316" cy="164.75364800971678" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="651.8197337823615" cy="180.91618417700903" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="659.919345824972" cy="164.63919495927522" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="662.5556992374999" cy="184.84789032009286" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="653.6228925302082" cy="167.73167113676573" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="649.6997953743814" cy="182.72771864752283" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="664.613319672597" cy="161.84426892321807" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="661.9984609513912" cy="167.2402213484844" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="643.9807097784378" cy="187.87546370865314" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="669.1381573661282" cy="164.30166735071" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="657.2693397194339" cy="179.01753479820943" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="645.7684659912131" cy="171.55477183197758" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="666.6694906584804" cy="151.5286230738461" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="661.2404638260292" cy="181.86560452399024" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="664.068779668187" cy="156.90130839275102" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="661.0976415418376" cy="162.63825059853122" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="665.1199920632697" cy="180.2554030141987" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="659.4630198243633" cy="163.8155215253482" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="646.542373609025" cy="183.24867120631882" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="706.6193119847561" cy="251.94959633396522" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="729.1831182340397" cy="242.6566565706228" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="685.1013704057577" cy="257.7813595869014" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="731.1794182180099" cy="242.25255957234896" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="720.143274221882" cy="223.1638730104044" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="710.9359058047795" cy="233.5976073470361" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="717.4508896189224" cy="256.6324888902965" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="721.8477620211241" cy="250.46075085554693" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="709.8298428532319" cy="240.78052635949118" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="722.794382842245" cy="242.61286612518919" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="741.2353206661479" cy="235.4910416875834" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="751.2559409746231" cy="234.2314403800807" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="737.9537087119551" cy="236.72205706431683" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="747.3719071931466" cy="247.63725244011135" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="727.3728403958764" cy="254.9348458317752" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="710.8411561263466" cy="233.4969633242804" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="688.5761599381259" cy="260.64046138481837" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="709.8615385468833" cy="238.8955957632454" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="720.5051579581435" cy="269.86520158896343" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="693.3457443276659" cy="248.99206849626577" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="714.6654316207851" cy="252.38245722347972" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="692.2167996027188" cy="241.22630883114638" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="734.4491446750383" cy="264.7089264947958" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="746.5475683108476" cy="235.74160654520816" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="721.8750474665611" cy="244.68136448596096" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="698.9768770524134" cy="228.71643681207888" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="733.1108658195234" cy="248.94699485812168" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="718.7179702490765" cy="260.58927195021505" r="2.6" fill="#9aa5b1" fill-opacity="1" stroke="#9aa5b1" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="734.7961333764944" cy="165.15832003275383" r="2.8" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="737.0219376762452" cy="163.86945376488117" r="2.8" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="738.0786148809946" cy="164.38705176334074" r="2.8" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="737.5870436055893" cy="164.58429279008104" r="2.8" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="741.2647194836499" cy="163.3160865752764" r="2.8" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="739.2269750823752" cy="165.33842343074002" r="2.8" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="736.230719013031" cy="165.75059056473924" r="2.8" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="735.1133429106948" cy="166.55300151238924" r="2.8" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="735.2191867057535" cy="162.9223198482061" r="2.8" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="737.7107187445105" cy="165.83134872608466" r="2.8" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="738.9964910894046" cy="165.9654981295754" r="2.8" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="736.5443265629563" cy="161.89679629462069" r="2.8" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="738.2095807447993" cy="164.66399545153052" r="2.8" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="734.9044121194136" cy="166.14152490242068" r="2.8" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="447.31856796264316" cy="254.4676018857696" r="2.8" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="447.70602522907217" cy="253.87982498795577" r="2.8" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="445.5960249933964" cy="256.6435697968371" r="2.8" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="444.50799092362394" cy="256.0602690193" r="2.8" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="444.8380782171795" cy="257.17945220627655" r="2.8" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="445.836352848673" cy="256.2922368248745" r="2.8" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="444.5959772204875" cy="255.44934088615275" r="2.8" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="0.5"/></g>
+<g class="st s2"><circle cx="448.5155907161307" cy="256.73165898261163" r="2.8" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="0.5"/></g>
+<g class="st s2"><text x="751.0" y="190.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="end">poison</text></g>
+<g class="st s2"><text x="461.0" y="260.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="start">banner copies</text></g>
+<g class="st s2"><text x="421.0" y="304.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Flag documents whose 10th neighbor is</text></g>
+<g class="st s2"><text x="421.0" y="324.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">much closer than usual: 140 flagged,</text></g>
+<g class="st s2"><text x="421.0" y="344.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">100 poison, 40 banner copies, 0 others;</text></g>
+<g class="st s2"><text x="421.0" y="364.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">review 2 clusters, not 20,140 documents</text></g>
+<g class="st s3"><rect x="792.0" y="52.0" width="370.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#6a3d9a" stroke-width="2.2"/></g>
+<g class="st s3"><rect x="792.0" y="52.0" width="370.0" height="8.0" rx="4" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="1"/></g>
+<g class="st s3"><use href="#i-nodes" x="805.0" y="75.0" width="38" height="38"/></g>
+<g class="st s3"><text x="852.0" y="100.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#6a3d9a" font-weight="bold" text-anchor="start">Activation space: two detectors</text></g>
+<g class="st s3"><text x="808.0" y="144.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Class-1 activations; poison is 1 percent</text></g>
+<g class="st s3"><text x="808.0" y="165.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">of the class</text></g>
+<g class="st s3"><text x="808.0" y="202.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#6a3d9a" font-weight="bold" text-anchor="start">Activation clustering, 2-means</text></g>
+<g class="st s3"><text x="808.0" y="226.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">splits clean data 47 to 53 percent, above</text></g>
+<g class="st s3"><text x="808.0" y="245.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">its 35 percent cut: 0 of 50 found</text></g>
+<g class="st s3"><text x="808.0" y="288.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#6a3d9a" font-weight="bold" text-anchor="start">Spectral signature, top 75 scores</text></g>
+<g class="st s3"><text x="808.0" y="312.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">47 of 50 found</text></g>
+<g class="st s3"><text x="808.0" y="358.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Know what each method assumes</text></g>
+<g class="st s4"><rect x="18.0" y="420.0" width="370.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2.2"/></g>
+<g class="st s4"><rect x="18.0" y="420.0" width="370.0" height="8.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s4"><use href="#i-checklist" x="31.0" y="443.0" width="38" height="38"/></g>
+<g class="st s4"><text x="78.0" y="468.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">A spot check probably misses</text></g>
+<g class="st s4"><text x="34.0" y="510.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">Chance a random sample holds any poison</text></g>
+<g class="st s4"><text x="34.0" y="540.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="start">100 poison in 20,140</text></g>
+<g class="st s4"><rect x="34.0" y="554.0" width="150.0" height="16.0" rx="3" fill="#eef1f4" fill-opacity="1" stroke="#eef1f4" stroke-width="0.5"/></g>
+<g class="st s4"><rect x="34.0" y="554.0" width="59.0" height="16.0" rx="3" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="0.5"/></g>
+<g class="st s4"><text x="194.0" y="567.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">sample 100: 39%</text></g>
+<g class="st s4"><rect x="34.0" y="580.0" width="150.0" height="16.0" rx="3" fill="#eef1f4" fill-opacity="1" stroke="#eef1f4" stroke-width="0.5"/></g>
+<g class="st s4"><rect x="34.0" y="580.0" width="138.0" height="16.0" rx="3" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="0.5"/></g>
+<g class="st s4"><text x="194.0" y="593.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">sample 500: 92%</text></g>
+<g class="st s4"><text x="34.0" y="626.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="start">20 poison in 20,140</text></g>
+<g class="st s4"><rect x="34.0" y="640.0" width="150.0" height="16.0" rx="3" fill="#eef1f4" fill-opacity="1" stroke="#eef1f4" stroke-width="0.5"/></g>
+<g class="st s4"><rect x="34.0" y="640.0" width="14.2" height="16.0" rx="3" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="0.5"/></g>
+<g class="st s4"><text x="194.0" y="653.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">sample 100: 9.5%</text></g>
+<g class="st s4"><rect x="34.0" y="666.0" width="150.0" height="16.0" rx="3" fill="#eef1f4" fill-opacity="1" stroke="#eef1f4" stroke-width="0.5"/></g>
+<g class="st s4"><rect x="34.0" y="666.0" width="59.2" height="16.0" rx="3" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="0.5"/></g>
+<g class="st s4"><text x="194.0" y="679.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">sample 500: 39.5%</text></g>
+<g class="st s4"><text x="34.0" y="720.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Finding one is not finding all, and</text></g>
+<g class="st s4"><text x="34.0" y="739.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">clean-label poison looks correct</text></g>
+<g class="st s5"><rect x="405.0" y="420.0" width="370.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2.2"/></g>
+<g class="st s5"><rect x="405.0" y="420.0" width="370.0" height="8.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s5"><use href="#i-gear" x="418.0" y="443.0" width="38" height="38"/></g>
+<g class="st s5"><text x="465.0" y="468.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Random deletion keeps it</text></g>
+<g class="st s5"><text x="421.0" y="510.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">Retrain after removing data</text></g>
+<g class="st s5"><rect x="421.0" y="528.0" width="338.0" height="82.0" rx="6" fill="#fdecec" fill-opacity="1" stroke="#c0392b" stroke-width="1.2"/></g>
+<g class="st s5"><text x="433.0" y="552.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Random 20 percent: 1,995 removed,</text></g>
+<g class="st s5"><text x="433.0" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">13 of them poison; backdoor 74%</text></g>
+<g class="st s5"><text x="433.0" y="596.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="start">clean accuracy 0.996</text></g>
+<g class="st s5"><rect x="421.0" y="624.0" width="338.0" height="82.0" rx="6" fill="#eaf6ec" fill-opacity="1" stroke="#2e7d32" stroke-width="1.2"/></g>
+<g class="st s5"><text x="433.0" y="648.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Spectral top 75: 75 removed,</text></g>
+<g class="st s5"><text x="433.0" y="668.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">47 of them poison; backdoor 4%</text></g>
+<g class="st s5"><text x="433.0" y="692.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="start">clean accuracy 0.998</text></g>
+<g class="st s5"><text x="421.0" y="738.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Remove what the evidence points to</text></g>
+<g class="st s6"><rect x="792.0" y="420.0" width="370.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2.2"/></g>
+<g class="st s6"><rect x="792.0" y="420.0" width="370.0" height="8.0" rx="4" fill="#1f2933" fill-opacity="1" stroke="#1f2933" stroke-width="1"/></g>
+<g class="st s6"><use href="#i-warning" x="805.0" y="443.0" width="38" height="38"/></g>
+<g class="st s6"><text x="852.0" y="468.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#1f2933" font-weight="bold" text-anchor="start">Limits</text></g>
+<g class="st s6"><text x="808.0" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Adaptive attacks can suppress the</text></g>
+<g class="st s6"><text x="808.0" y="532.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">separation (Qi and colleagues, 2023)</text></g>
+<g class="st s6"><text x="808.0" y="552.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start"></text></g>
+<g class="st s6"><text x="808.0" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Clean-label poison can sit inside</text></g>
+<g class="st s6"><text x="808.0" y="592.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">the class it attacks</text></g>
+<g class="st s6"><text x="808.0" y="612.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start"></text></g>
+<g class="st s6"><text x="808.0" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Benign duplicates look tight too:</text></g>
+<g class="st s6"><text x="808.0" y="652.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">a person reviews each cluster</text></g>
+<g class="st s6"><text x="808.0" y="672.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start"></text></g>
+<g class="st s6"><text x="808.0" y="692.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Provenance and hashes come first</text></g>
+<g class="st s1"><circle cx="366" cy="78" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="366.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="753" cy="78" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="753.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="1140" cy="78" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="1140.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="366" cy="446" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="366.0" y="450.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="753" cy="446" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="753.0" y="450.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="1140" cy="446" r="12" fill="#1f2933" stroke="#fff" stroke-width="2"/><text x="1140.0" y="450.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+</svg>
