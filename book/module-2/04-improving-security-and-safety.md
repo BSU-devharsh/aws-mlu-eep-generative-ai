@@ -2191,6 +2191,17 @@ Only the library flaw has a CVE, so it is the only one that Amazon Inspector wil
 own registers, and the biased answers appear in no security list at all, which is why the broad MIT repository
 belongs beside the OWASP lists when you build a risk register.
 
+**When you need controls, not a ranking.** The Top 10 lists rank risks and give each a short list of mitigations. The
+**OWASP AI Exchange**, an open OWASP flagship guide founded in October 2023, does a different job: it describes AI
+threats from development time to runtime and maps each to the controls that address it, and through an official
+liaison with the standards bodies its content has fed into ISO/IEC 27090 and the draft security standard for the EU AI
+Act ([OWASP AI Exchange](https://owaspai.org/go/toc); [OWASP](https://owasp.org/blog/2025/05/06/AI-Exchage-Regulation.html)).
+Use it when a threat model of a Bedrock application needs the controls for a threat. Two other OWASP projects are not
+about AI: SAMM measures and improves an organization's software security program
+([OWASP SAMM](https://owaspsamm.org/about/)), and ASVS 5.0.0, released in May 2025, lists requirements for verifying
+the security controls of web applications and APIs ([OWASP ASVS](https://github.com/OWASP/ASVS)). Both still apply to
+the API, the Lambda functions, and the teams around your Bedrock calls.
+
 #### Check your understanding: where to look up threats
 
 Try this question before you open the answer. A red team shows that a Bedrock agent can be talked into revealing a
@@ -2207,6 +2218,23 @@ should the team track the issue?
 **C.** A model's behavior without a product flaw usually gets no CVE, so a scanner never reports it, and your own
 register and tests are where it is tracked. Closing it (A) ignores a real finding, a CVE request (B) is unlikely to
 fit, and the lists (D) describe categories, not your system.
+```
+
+#### Check your understanding: which OWASP resource
+
+Try this question before you open the answer. Your team has listed the threats to a Bedrock agent and now needs the
+controls for each, across development and runtime. Which OWASP resource fits best?
+
+- **A.** The OWASP ASVS
+- **B.** The OWASP SAMM
+- **C.** The OWASP AI Exchange
+- **D.** The OWASP Top 10 for LLM Applications
+
+```{admonition} Answer
+:class: dropdown
+**C.** The AI Exchange maps AI threats to controls across the life cycle and has fed into AI security standards work.
+The LLM Top 10 (D) ranks risks with a short list of mitigations each, SAMM (B) measures a software security program,
+and ASVS (A) lists verification requirements for web applications, so neither of the last two is about AI threats.
 ```
 
 ### Finding and watching exposures in a running Bedrock application
@@ -10366,6 +10394,8 @@ The points below summarize the attacks and defenses in this chapter.
 - **Threat model** each application with combined methods (STRIDE, MAESTRO,
   ATLAS, OWASP); a hosted model still leaves prompts, data, tools, and outputs
   on your side of shared responsibility.
+- The OWASP **Top 10** lists rank AI risks; the **OWASP AI Exchange** maps AI threats to controls across the life
+  cycle; **SAMM** and **ASVS** cover the software program and the web application around the model.
 - A **SOC 2 report** and ISO/IEC 42001 certification cover the vendor's
   controls and AI management, not model behavior; evaluate the model yourself.
 - **Fire detection and suppression** in AWS data centers are AWS's physical controls; a gas system needs a
