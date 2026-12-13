@@ -140,6 +140,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Red-teaming a Bedrock application over repeated attempts: outcomes judged by content, counts with
     intervals, and settings kept as evidence.
 * - {doc}`module-2/01-evaluating-llms`
+  - Six kinds of test for a model behind a Bedrock application: invariance, directional, and metamorphic
+    pairs beside adversarial robustness, regression, and calibration tests.
+* - {doc}`module-2/01-evaluating-llms`
   - Four ways a model goes off track: concept drift, label drift, behavioral
     drift, and model collapse, each with what changes and the matching fix.
 * - {doc}`module-2/01-evaluating-llms`

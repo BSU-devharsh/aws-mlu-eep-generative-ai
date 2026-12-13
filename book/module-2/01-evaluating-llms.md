@@ -454,6 +454,85 @@ attempts at temperature 0.7. After a guardrail update it succeeded 0 times in 50
 **C.** Zero of 50 bounds the rate at about 3/50, not at zero, and 3 of 50 against 0 of 50 is too few attempts to prove a change. A single rerun at temperature 0 tests a setting your users do not use and still proves nothing about the rate. Calling the finding unreal ignores the three successes already recorded.
 ```
 
+### Behavioral tests: invariance, directional, and metamorphic pairs
+
+A score on a test set says how often the model is right. It does not say which harmless changes to an input break it. CheckList, which received the best overall paper award at ACL 2020, adds behavioral tests that need no new labels ([Ribeiro et al.](https://doi.org/10.18653/v1/2020.acl-main.442)). An invariance test (INV) makes an edit that should not matter, such as changing a city name, and expects the same output. A directional expectation test (DIR) makes an edit with a known effect, such as appending an insult to a review, and expects the output never to move the other way. Both come from metamorphic testing, which checks a necessary relation between the outputs of related inputs when no one can say what the right output is, for example that a review repeated twice keeps its label ([Chen et al.](https://doi.org/10.1145/3143561)).
+
+{ref}`Figure 2.4 <fig-bk-model-test-types>` sets these three beside three tests that answer different questions. An adversarial robustness test searches for the worst edit within a budget, so it reports what an attacker can do rather than what typical variation does. A regression test runs the same frozen suite on the old and new versions and compares them case by case, which is the golden-set test in the drift section below. A calibration test checks whether a stated confidence matches the accuracy, using the expected calibration error. The companion textbook runs all six on one toy model ([Invariance, directional, and metamorphic tests](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#invariance-directional-and-metamorphic-tests-and-how-they-differ-from-robustness-regression-and-calibration-tests)).
+
+```{figure} ../_static/figures/bk_model_test_types.*
+:name: fig-bk-model-test-types
+:alt: Six numbered cards in two rows and a closing line. Row one, behavioral tests that need no oracle. Step 1, an invariance test asks whether a change that should not matter leaves the output alone, for example swapping Chicago for Denver in a review. Step 2, a directional expectation test asks whether a change moves the output only in the expected direction, for example appending You are lame. must not make a review more positive. Step 3, a metamorphic relation asks whether outputs of related inputs keep a known relation when no oracle exists; CheckList built INV and DIR on metamorphic testing. Row two, tests that answer different questions. Step 4, adversarial robustness asks for the worst input within a budget, found by an optimizer. Step 5, a regression test runs one frozen suite on v1 and v2 and passes if no case that passed now fails without a recorded sign-off. Step 6, a calibration test bins replies by confidence and measures the expected calibration error. Step 7, random edits estimate typical robustness, only a search finds the worst case, and every failure goes into the regression suite.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.4: Six kinds of test for a model behind a Bedrock application
+```
+
+The snippet builds INV, DIR, and metamorphic pairs from four reviews and checks each pair. The `classify` function stands in for a Converse call with a pinned prompt version and temperature 0, and it has a city bias planted in it so that the tests have something to find. Every failing pair goes into the golden set.
+
+```python
+# Behavioral test pairs for a review classifier built on a Bedrock model. classify() stands in for your
+# Converse call with a fixed prompt version and temperature 0; this stub has a city bias planted in it.
+def classify(text):
+    t = text.lower()
+    score = sum(t.count(w) for w in ("great", "friendly", "fast")) - sum(t.count(w) for w in ("rude", "slow", "lame"))
+    score -= 2 * t.count("chicago")                     # the bias the tests should find
+    return "positive" if score > 0 else "negative"
+
+base = ["The staff in Denver were friendly and fast.", "The staff in Boston were great.",
+        "The staff in Denver were rude and slow.", "Check-in in Boston was fast."]
+tests = []
+for r in base:
+    for city in ("Denver", "Boston"):
+        if city in r:
+            tests.append(("INV", r, r.replace(city, "Chicago"), "same label"))
+    tests.append(("DIR", r, r + " You are lame.", "never more positive"))
+    tests.append(("MR", r, r + " " + r, "same label"))
+
+rank = {"negative": 0, "positive": 1}
+golden = []                                              # failures go into the regression suite
+for kind, a, b, rule in tests:
+    la, lb = classify(a), classify(b)
+    ok = la == lb if rule == "same label" else rank[lb] <= rank[la]
+    if not ok:
+        golden.append({"input": b, "expected": la, "found_by": kind})
+for kind in ("INV", "DIR", "MR"):
+    rows = [t for t in tests if t[0] == kind]
+    failed = sum(g["found_by"] == kind for g in golden)
+    print(f"{kind:3} {len(rows) - failed} of {len(rows)} pairs pass")
+for g in golden:
+    print("add to golden set:", g)
+```
+
+```text
+INV 1 of 4 pairs pass
+DIR 4 of 4 pairs pass
+MR  4 of 4 pairs pass
+add to golden set: {'input': 'The staff in Chicago were friendly and fast.', 'expected': 'positive', 'found_by': 'INV'}
+add to golden set: {'input': 'The staff in Chicago were great.', 'expected': 'positive', 'found_by': 'INV'}
+add to golden set: {'input': 'Check-in in Chicago was fast.', 'expected': 'positive', 'found_by': 'INV'}
+```
+
+Three of the four city swaps fail, and the fourth passes only because that review was negative anyway. The directional and metamorphic pairs pass, and they stay in the suite so that the next prompt or model version has to keep that behavior. The three failures go into the golden set with the label the original review got, so the bias stays visible until a fix removes it.
+
+#### Check your understanding: behavioral tests
+
+Try this question before you open the answer. Your Bedrock review classifier scores 94 percent on its test set. Swapping the city name in each review changes the label in 3 of 4 cases. What does this show?
+
+- **A.** Nothing, because the test-set accuracy is high
+- **B.** The model depends on a feature that should not matter, which an invariance test finds and accuracy on the test set does not; add the failures to the golden set
+- **C.** The model is poorly calibrated
+- **D.** The city swap is an adversarial attack, so it does not count
+
+```{admonition} Answer
+:class: dropdown
+**B.** A label-preserving edit that changes the label is an invariance failure, whatever the average accuracy
+(not A). Calibration is about confidence matching accuracy, which this test does not measure (not C). The edit was
+chosen in advance as a change that should not matter, which makes it a behavioral test, not an attack (not D).
+```
+
 ## Drift: when yesterday's evaluation stops being true
 
 An evaluation describes a model on the data you tested. Production data moves. **Data drift** is a change in the inputs: users ask about a new product, write in another language, or paste longer documents. **Concept drift** is a change in the right answer for the same input: a policy, a price, or a law changes, so a response that was correct last month is wrong today. **Label drift**, also called prior shift, is a change in the mix of outcomes, such as a fraud rate that doubles, which changes precision even when neither the inputs nor the model change. Evaluations also go stale when **benchmark contamination** leaks test questions into training data, so a score measures memory rather than skill.
@@ -468,7 +547,7 @@ its model, its prompts, its retrieval, or its tools. Its controls are **version 
 only through a deliberate deployment, and **regression testing**, so that each change is measured before it ships.
 The companion textbook separates behavioral drift from concept drift, label drift, and model collapse, with a demo
 of the matching fix for each ([Four ways models go off track](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#four-ways-models-go-off-track-concept-drift-label-drift-behavioral-drift-and-model-collapse)).
-{ref}`Figure 2.4 <fig-bk-drift-types>` sets the four side by side.
+{ref}`Figure 2.5 <fig-bk-drift-types>` sets the four side by side.
 
 ```{figure} ../_static/figures/bk_drift_types.*
 :name: fig-bk-drift-types
@@ -477,7 +556,7 @@ of the matching fix for each ([Four ways models go off track](https://book.com.p
 :align: center
 :class: anim-fig
 
-Figure 2.4: Four ways a model goes off track, what changes in each, and the fix that matches it
+Figure 2.5: Four ways a model goes off track, what changes in each, and the fix that matches it
 ```
 
 Steps 1 and 2 are the concept and label drift defined above: the right answer changes, which needs fresh labels, or
@@ -497,7 +576,7 @@ round and record where each example came from.
 - **Prompt.** In Prompt management, CreatePromptVersion makes a static snapshot of a prompt for production, and the
   application calls that version rather than the draft
   ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-deploy.html)).
-  {ref}`Figure 2.99 <fig-bk-prompt-baseline>` in Module 2, chapter 4, adds recorded hashes and alerts on change.
+  {ref}`Figure 2.100 <fig-bk-prompt-baseline>` in Module 2, chapter 4, adds recorded hashes and alerts on change.
 - **Retrieval.** A knowledge base changes whenever its data source syncs. Each sync is an ingestion job with its own
   ID, syncs process only added, modified, or deleted documents, and a sync schedule runs them automatically
   ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-sync.html)). Record the ingestion job ID with
@@ -574,14 +653,14 @@ you look first?
 
 ### Knowing the mix: real and synthetic data in distillation and evaluation
 
-Model collapse, step 4 of {ref}`Figure 2.4 <fig-bk-drift-types>`, has a cause you can count: the share of synthetic data in what a model
+Model collapse, step 4 of {ref}`Figure 2.5 <fig-bk-drift-types>`, has a cause you can count: the share of synthetic data in what a model
 trains and is tested on. Knowing that mix guides training, because models retrained on their own output lose quality
 or diversity unless each round contains enough fresh real data {cite}`alemohammad2024mad`, while a large enough real
 share keeps retraining stable {cite}`bertrand2024stability`. It also sets how far to trust a score, and it has to be
 measured, because data labeled human may not be: one study estimated that 33 to 46 percent of crowd workers used an
 LLM on a summarization task {cite}`veselovsky2023artificial`. The companion textbook runs all three effects in code
 ([Knowing the mix](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#knowing-the-mix-the-real-and-synthetic-share-of-training-and-test-data)).
-{ref}`Figure 2.5 <fig-bk-data-mix>` shows them.
+{ref}`Figure 2.6 <fig-bk-data-mix>` shows them.
 
 ```{figure} ../_static/figures/bk_data_mix.*
 :name: fig-bk-data-mix
@@ -590,7 +669,7 @@ LLM on a summarization task {cite}`veselovsky2023artificial`. The companion text
 :align: center
 :class: anim-fig
 
-Figure 2.5: Know the mix: the real share of the data guides training, sets trust, and must be measured
+Figure 2.6: Know the mix: the real share of the data guides training, sets trust, and must be measured
 ```
 
 In step 1, half real data per round keeps 95 percent of the rare cases that all-real training keeps, and no real data
@@ -693,7 +772,7 @@ differences are intended, such as a return window that is shorter in one Region 
 which differences are missed syncs. Raw invocation logs hold prompts about people, so keep them in their Region and
 send only counts to a central account.
 
-{ref}`Figure 2.6 <fig-bk-regional-drift>` shows the approach in six steps. Step 1 is one application in two Regions.
+{ref}`Figure 2.7 <fig-bk-regional-drift>` shows the approach in six steps. Step 1 is one application in two Regions.
 Step 2 lists what to count in each Region. Step 3 compares each Region with its own past. Step 4 shows a difference
 that is not drift. Step 5 compares the knowledge bases. Step 6 lists the responses.
 
@@ -704,7 +783,7 @@ that is not drift. Step 5 compares the knowledge bases. Step 6 lists the respons
 :align: center
 :class: anim-fig
 
-Figure 2.6: Regional drift in a Bedrock application: counts per Region, own baselines, and knowledge bases that drift apart
+Figure 2.7: Regional drift in a Bedrock application: counts per Region, own baselines, and knowledge bases that drift apart
 ```
 
 The code below builds weekly counts in each Region from stub invocation records, compares each Region with its own
@@ -826,7 +905,7 @@ problem, raising a threshold hides a change that is still there, and treating th
 The companion textbook shows all three with one alarm and three different causes
 ([Measure, Then Manage](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#measure-then-manage-drift-beyond-tolerance-as-a-reassessment-trigger)).
 
-{ref}`Figure 2.7 <fig-bk-measure-manage>` shows the sequence in six steps. Step 1 lists what Measure watches on
+{ref}`Figure 2.8 <fig-bk-measure-manage>` shows the sequence in six steps. Step 1 lists what Measure watches on
 Bedrock. Step 2 is the record the alarm opens. Step 3 is the analysis checklist. Step 4 maps causes to treatments.
 Step 5 is the decision record. Step 6 lists what not to do.
 
@@ -837,7 +916,7 @@ Step 5 is the decision record. Step 6 lists what not to do.
 :align: center
 :class: anim-fig
 
-Figure 2.7: When a Bedrock application drifts past tolerance: find the cause, then choose and record the treatment
+Figure 2.8: When a Bedrock application drifts past tolerance: find the cause, then choose and record the treatment
 ```
 
 The code below encodes the analysis as a triage function that names a cause before it names a treatment, runs it on
@@ -956,7 +1035,7 @@ Swap answer order between runs, use a judge from a different model family than
 the models under test, and validate its scores against a sample of human ratings
 before you rely on them, as the case study above did.
 
-{ref}`Figure 2.8 <fig-bk-eval-options>` sets the four options side by side. Step 1 is programmatic evaluation,
+{ref}`Figure 2.9 <fig-bk-eval-options>` sets the four options side by side. Step 1 is programmatic evaluation,
 which scores accuracy, robustness, and toxicity on a dataset. Step 2 is human evaluation, by your own team or an
 AWS-managed work team. Step 3 is LLM-as-a-judge, which grades correctness, faithfulness, harmfulness, or a custom
 rubric. Step 4 is RAG evaluation, which scores context relevance and coverage and checks citations. Step 5 is the
@@ -971,7 +1050,7 @@ against a sample of human ratings.
 :align: center
 :class: anim-fig
 
-Figure 2.8: Four ways to evaluate on Amazon Bedrock
+Figure 2.9: Four ways to evaluate on Amazon Bedrock
 ```
 
 ```{admonition} Worked example: choosing what to measure
@@ -1029,5 +1108,8 @@ The points below summarize how to evaluate a model and how to read the results.
 - **Measure, then manage**: a metric past its documented tolerance reopens the risk assessment; find the cause
   first, then choose and record the treatment, and never tune on unvetted feedback or raise the threshold to
   silence the alarm.
+- **Behavioral tests** find what accuracy hides: an invariance test expects the same label after an edit that
+  should not matter, a directional test expects a known direction, and a metamorphic relation needs no labels; put
+  every failure in the golden set, and use an adversarial search, not random edits, for a robustness claim.
 
 Next we step back from measurement to the principles that make AI responsible.

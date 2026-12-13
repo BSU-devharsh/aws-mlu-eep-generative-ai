@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 680" width="1180" height="680" role="img" aria-labelledby="t d"><title id="t">Six kinds of test for a model behind a Bedrock application</title><desc id="d">Six numbered cards in two rows. Row one holds behavioral tests that need no oracle. Step 1, an invariance test asks whether a change that should not matter leaves the output alone, for example swapping Chicago for Denver in a review, with label-preserving edits chosen in advance, and passes if the prediction does not change. Step 2, a directional expectation test asks whether a change moves the output only in the expected direction, for example appending You are lame. to a review must not make it more positive. Step 3, a metamorphic relation asks whether outputs of related inputs keep a known relation when no oracle gives the right answer, for example a date-filtered search returns a subset of the unfiltered one; CheckList built its invariance and directional tests on metamorphic testing. Row two holds tests that answer other questions. Step 4, adversarial robustness asks for the worst input within a budget, found by an optimizer such as a synonym search or PGD, and reports accuracy under attack. Step 5, a regression test runs one frozen suite on the old and new versions and passes if no case that passed now fails without sign-off. Step 6, a calibration test bins predictions by confidence and measures the expected calibration error. Step 7, a closing line: random edits estimate typical robustness, only a search finds the worst case, and every failure found goes into the regression suite.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}.s7{animation-delay:5.40s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-search" viewBox="0 0 100 100">
+<circle cx="42" cy="42" r="24" fill="#e3f2fd" stroke="#2f6fae" stroke-width="7"/>
+<line x1="60" y1="60" x2="86" y2="86" stroke="#5b6570" stroke-width="11" stroke-linecap="round"/>
+<path d="M30 34 a14 14 0 0 1 12 -8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-nodes" viewBox="0 0 100 100">
+<g stroke="#5b9bd5" stroke-width="3"><line x1="50" y1="20" x2="20" y2="70"/><line x1="50" y1="20" x2="80" y2="70"/><line x1="20" y1="70" x2="80" y2="70"/><line x1="50" y1="20" x2="50" y2="52"/><line x1="20" y1="70" x2="50" y2="52"/><line x1="80" y1="70" x2="50" y2="52"/></g>
+<circle cx="50" cy="20" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/><circle cx="20" cy="70" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/><circle cx="80" cy="70" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/><circle cx="50" cy="52" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/></symbol>
+<symbol id="i-gear" viewBox="0 0 100 100">
+<path d="M50 10 l7 2 2 10 8 4 9 -5 5 5 -5 9 4 8 10 2 2 7 -2 7 -10 2 -4 8 5 9 -5 5 -9 -5 -8 4 -2 10 -7 2 -7 -2 -2 -10 -8 -4 -9 5 -5 -5 5 -9 -4 -8 -10 -2 -2 -7 2 -7 10 -2 4 -8 -5 -9 5 -5 9 5 8 -4 2 -10 Z"
+ fill="url(#g-steel-top)" stroke="#3d4450" stroke-width="1.4"/>
+<circle cx="50" cy="50" r="14" fill="#eef1f4" stroke="#3d4450" stroke-width="1.4"/>
+</symbol>
+<symbol id="i-attacker" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M16 94 C16 64 30 54 50 54 C70 54 84 64 84 94 Z" fill="url(#g-hood)" stroke="#000" stroke-width="1"/>
+<path d="M28 52 C26 22 40 10 50 10 C60 10 74 22 72 52 C66 60 34 60 28 52 Z" fill="url(#g-hood)" stroke="#000" stroke-width="1"/>
+<ellipse cx="50" cy="40" rx="15" ry="16" fill="#0a0c0f"/>
+<path d="M40 38 l7 2.5 -7 2 Z M60 38 l-7 2.5 7 2 Z" fill="#ff3b30"/>
+<path d="M30 74 L70 74 L74 92 L26 92 Z" fill="#3a414b" stroke="#000" stroke-width=".8"/>
+<rect x="33" y="77" width="34" height="12" fill="#b71c1c" opacity=".85"/>
+<path d="M46 80 a4 4 0 0 1 8 0 v1 h-8 Z M45 81 h10 v6 h-10 Z" fill="#ffcdd2"/>
+</symbol>
+<symbol id="i-checklist" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="14" width="56" height="76" rx="4" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.4"/>
+<rect x="38" y="9" width="24" height="10" rx="3" fill="#7d8796"/>
+<path d="M30 32 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="33" x2="70" y2="33" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 48 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="49" x2="70" y2="49" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 64 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="65" x2="70" y2="65" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/>
+<line x1="30" y1="81" x2="70" y2="81" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-clock" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<circle cx="50" cy="50" r="38" fill="url(#g-paper)" stroke="#2f6fae" stroke-width="5"/>
+<line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(0 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(30 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(60 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(90 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(120 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(150 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(180 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(210 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(240 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(270 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(300 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(330 50 50)"/>
+<line x1="50" y1="50" x2="50" y2="27" stroke="#1f2933" stroke-width="4" stroke-linecap="round"/>
+<line x1="50" y1="50" x2="68" y2="58" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+<circle cx="50" cy="50" r="3.5" fill="#1f2933"/>
+</symbol>
+</defs>
+<rect width="1180" height="680" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Six kinds of test for a model behind a Bedrock application</text>
+<text x="18.0" y="66.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Behavioral tests that need no oracle</text>
+<text x="18.0" y="368.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#52606d" font-weight="bold" text-anchor="start">Tests that answer different questions</text>
+<g class="st s1"><rect x="18.0" y="80.0" width="370.0" height="252.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2.2"/></g>
+<g class="st s1"><rect x="18.0" y="80.0" width="370.0" height="8.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s1"><use href="#i-search" x="32.0" y="104.0" width="40" height="40"/></g>
+<g class="st s1"><text x="80.0" y="130.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Invariance test (INV)</text></g>
+<g class="st s1"><text x="34.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Asks</text></g>
+<g class="st s1"><text x="114.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">does a change that should not matter</text></g>
+<g class="st s1"><text x="114.0" y="192.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">leave the output alone?</text></g>
+<g class="st s1"><text x="34.0" y="220.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Example</text></g>
+<g class="st s1"><text x="114.0" y="220.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">swap Chicago for Denver in a review;</text></g>
+<g class="st s1"><text x="114.0" y="240.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">the sentiment must stay the same</text></g>
+<g class="st s1"><text x="34.0" y="268.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Inputs</text></g>
+<g class="st s1"><text x="114.0" y="268.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">label-preserving edits: names, typos,</text></g>
+<g class="st s1"><text x="114.0" y="288.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">paraphrases, chosen in advance</text></g>
+<g class="st s1"><text x="34.0" y="316.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Passes if</text></g>
+<g class="st s1"><text x="114.0" y="316.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">the prediction does not change</text></g>
+<g class="st s2"><rect x="405.0" y="80.0" width="370.0" height="252.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2.2"/></g>
+<g class="st s2"><rect x="405.0" y="80.0" width="370.0" height="8.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s2"><use href="#i-nodes" x="419.0" y="104.0" width="40" height="40"/></g>
+<g class="st s2"><text x="467.0" y="130.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Directional expectation (DIR)</text></g>
+<g class="st s2"><text x="421.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Asks</text></g>
+<g class="st s2"><text x="501.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">does a change move the output only</text></g>
+<g class="st s2"><text x="501.0" y="192.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">in the expected direction?</text></g>
+<g class="st s2"><text x="421.0" y="220.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Example</text></g>
+<g class="st s2"><text x="501.0" y="220.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">append You are lame. to a review; the</text></g>
+<g class="st s2"><text x="501.0" y="240.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">sentiment must not become more positive</text></g>
+<g class="st s2"><text x="421.0" y="268.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Inputs</text></g>
+<g class="st s2"><text x="501.0" y="268.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">edits whose effect has a known sign</text></g>
+<g class="st s2"><text x="421.0" y="296.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Passes if</text></g>
+<g class="st s2"><text x="501.0" y="296.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">the score never moves the wrong way</text></g>
+<g class="st s3"><rect x="792.0" y="80.0" width="370.0" height="252.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2.2"/></g>
+<g class="st s3"><rect x="792.0" y="80.0" width="370.0" height="8.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s3"><use href="#i-gear" x="806.0" y="104.0" width="40" height="40"/></g>
+<g class="st s3"><text x="854.0" y="130.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Metamorphic relation</text></g>
+<g class="st s3"><text x="808.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Asks</text></g>
+<g class="st s3"><text x="888.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">do outputs of related inputs keep a</text></g>
+<g class="st s3"><text x="888.0" y="192.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">known relation when no oracle exists?</text></g>
+<g class="st s3"><text x="808.0" y="220.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Example</text></g>
+<g class="st s3"><text x="888.0" y="220.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">a date filter returns a subset of the</text></g>
+<g class="st s3"><text x="888.0" y="240.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">unfiltered search; sin(x) = sin(pi - x)</text></g>
+<g class="st s3"><text x="808.0" y="268.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Note</text></g>
+<g class="st s3"><text x="888.0" y="268.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">CheckList built INV and DIR on</text></g>
+<g class="st s3"><text x="888.0" y="288.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">metamorphic testing</text></g>
+<g class="st s3"><text x="808.0" y="316.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Passes if</text></g>
+<g class="st s3"><text x="888.0" y="316.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">the relation holds on every pair</text></g>
+<g class="st s4"><rect x="18.0" y="382.0" width="370.0" height="252.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="2.2"/></g>
+<g class="st s4"><rect x="18.0" y="382.0" width="370.0" height="8.0" rx="4" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s4"><use href="#i-attacker" x="32.0" y="406.0" width="40" height="40"/></g>
+<g class="st s4"><text x="80.0" y="432.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#c0392b" font-weight="bold" text-anchor="start">Adversarial robustness</text></g>
+<g class="st s4"><text x="34.0" y="474.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Asks</text></g>
+<g class="st s4"><text x="114.0" y="474.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">what is the worst input within a</text></g>
+<g class="st s4"><text x="114.0" y="494.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">budget, chosen by an attacker?</text></g>
+<g class="st s4"><text x="34.0" y="522.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Example</text></g>
+<g class="st s4"><text x="114.0" y="522.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">search synonyms, or an epsilon ball</text></g>
+<g class="st s4"><text x="114.0" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">with PGD, for the edit that flips it</text></g>
+<g class="st s4"><text x="34.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Inputs</text></g>
+<g class="st s4"><text x="114.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">found by an optimizer, not at random</text></g>
+<g class="st s4"><text x="34.0" y="598.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Reports</text></g>
+<g class="st s4"><text x="114.0" y="598.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">accuracy under attack, per budget</text></g>
+<g class="st s5"><rect x="405.0" y="382.0" width="370.0" height="252.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2.2"/></g>
+<g class="st s5"><rect x="405.0" y="382.0" width="370.0" height="8.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s5"><use href="#i-checklist" x="419.0" y="406.0" width="40" height="40"/></g>
+<g class="st s5"><text x="467.0" y="432.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Regression test</text></g>
+<g class="st s5"><text x="421.0" y="474.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Asks</text></g>
+<g class="st s5"><text x="501.0" y="474.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">did the new version break what the</text></g>
+<g class="st s5"><text x="501.0" y="494.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">old version did?</text></g>
+<g class="st s5"><text x="421.0" y="522.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Example</text></g>
+<g class="st s5"><text x="501.0" y="522.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">run one frozen suite on v1 and v2</text></g>
+<g class="st s5"><text x="501.0" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">and compare case by case</text></g>
+<g class="st s5"><text x="421.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Inputs</text></g>
+<g class="st s5"><text x="501.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">a fixed set, plus every past failure</text></g>
+<g class="st s5"><text x="421.0" y="598.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Passes if</text></g>
+<g class="st s5"><text x="501.0" y="598.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">no case that passed now fails</text></g>
+<g class="st s5"><text x="501.0" y="618.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">without a recorded sign-off</text></g>
+<g class="st s6"><rect x="792.0" y="382.0" width="370.0" height="252.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2.2"/></g>
+<g class="st s6"><rect x="792.0" y="382.0" width="370.0" height="8.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s6"><use href="#i-clock" x="806.0" y="406.0" width="40" height="40"/></g>
+<g class="st s6"><text x="854.0" y="432.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#d9822b" font-weight="bold" text-anchor="start">Calibration test</text></g>
+<g class="st s6"><text x="808.0" y="474.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#d9822b" font-weight="bold" text-anchor="start">Asks</text></g>
+<g class="st s6"><text x="888.0" y="474.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">is the model right 90 percent of the</text></g>
+<g class="st s6"><text x="888.0" y="494.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">time when it says 90 percent?</text></g>
+<g class="st s6"><text x="808.0" y="522.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#d9822b" font-weight="bold" text-anchor="start">Example</text></g>
+<g class="st s6"><text x="888.0" y="522.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">bin replies by confidence and compare</text></g>
+<g class="st s6"><text x="888.0" y="542.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">each bin&#x27;s accuracy with its confidence</text></g>
+<g class="st s6"><text x="808.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#d9822b" font-weight="bold" text-anchor="start">Measure</text></g>
+<g class="st s6"><text x="888.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">expected calibration error (ECE),</text></g>
+<g class="st s6"><text x="888.0" y="590.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">a reliability diagram</text></g>
+<g class="st s6"><text x="808.0" y="618.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#d9822b" font-weight="bold" text-anchor="start">Passes if</text></g>
+<g class="st s6"><text x="888.0" y="618.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">ECE stays under the set limit</text></g>
+<g class="st s7"><text x="18.0" y="668.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#c0392b" font-weight="bold" text-anchor="start">Random edits estimate typical robustness; only a search finds the worst case. Put every failure you find into the regression suite.</text></g>
+<g class="st s1"><circle cx="366" cy="106" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="366.0" y="110.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="753" cy="106" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="753.0" y="110.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="1140" cy="106" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1140.0" y="110.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="366" cy="408" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="366.0" y="412.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="753" cy="408" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="753.0" y="412.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="1140" cy="408" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="1140.0" y="412.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+<g class="st s7"><circle cx="1150" cy="662" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1150.0" y="666.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">7</text></g>
+</svg>

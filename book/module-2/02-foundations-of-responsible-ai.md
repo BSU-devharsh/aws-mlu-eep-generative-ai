@@ -224,7 +224,7 @@ design-build-operate lifecycle above and are listed in {ref}`Table 2.6 <tbl-2-rm
     (guardrails, oversight), and monitor over time.
 ```
 
-{ref}`Figure 2.9 <fig-bk-nist-rmf>` shows how the functions relate. Govern runs through all of them, and the other three repeat as a cycle while the system and its risks change.
+{ref}`Figure 2.10 <fig-bk-nist-rmf>` shows how the functions relate. Govern runs through all of them, and the other three repeat as a cycle while the system and its risks change.
 
 Step 1 is Govern, at the center, with policies, roles, accountability, and oversight. Step 2 is Map, which
 sets the context and identifies risks. Step 3 is Measure, which analyzes, assesses, and tracks them. Step 4 is Manage,
@@ -237,7 +237,7 @@ which mitigates, prioritizes, and monitors them, and the cycle of Map, Measure, 
 :align: center
 :class: anim-fig
 
-Figure 2.9: The NIST AI Risk Management Framework, Govern across Map, Measure, and Manage
+Figure 2.10: The NIST AI Risk Management Framework, Govern across Map, Measure, and Manage
 ```
 
 ```{admonition} Why it matters here
@@ -269,7 +269,7 @@ September 2026 executive order. For a Bedrock team, three points matter:
 ## Keeping the assessment current: impact, triggers, exceptions, and training
 
 The AI RMF's Govern and Map functions set up a risk assessment. This section covers five habits that keep it honest
-after launch. {ref}`Figure 2.10 <fig-bk-governance-triggers>` shows them in order.
+after launch. {ref}`Figure 2.11 <fig-bk-governance-triggers>` shows them in order.
 
 ```{figure} ../_static/figures/bk_governance_triggers.*
 :name: fig-bk-governance-triggers
@@ -278,7 +278,7 @@ after launch. {ref}`Figure 2.10 <fig-bk-governance-triggers>` shows them in orde
 :align: center
 :class: anim-fig
 
-Figure 2.10: Governance that stays current: assess impact and risk, know what each framework is, reassess on events, end exceptions
+Figure 2.11: Governance that stays current: assess impact and risk, know what each framework is, reassess on events, end exceptions
 ```
 
 - **Assess impact on people as well as risk to the organization.** A risk register lists breaches, outages, and
@@ -371,7 +371,7 @@ than at the next scheduled review (D).
 
 ## The EU AI Act: Article 50 versus Article 15
 
-Two articles of the EU AI Act {cite}`eu2024aiact` touch almost every generative AI application, and they are easy to confuse. Article 50 is about transparency: telling people that they are dealing with AI and marking what AI generates. Article 15 is about engineering quality: how accurate, robust, and secure a high-risk system must be. Article 50 applies to many systems at any risk level, while Article 15 applies only to high-risk systems but reaches into how they are built and tested. {ref}`Figure 2.11 <fig-bk-art50-vs-art15>` sets the two side by side.
+Two articles of the EU AI Act {cite}`eu2024aiact` touch almost every generative AI application, and they are easy to confuse. Article 50 is about transparency: telling people that they are dealing with AI and marking what AI generates. Article 15 is about engineering quality: how accurate, robust, and secure a high-risk system must be. Article 50 applies to many systems at any risk level, while Article 15 applies only to high-risk systems but reaches into how they are built and tested. {ref}`Figure 2.12 <fig-bk-art50-vs-art15>` sets the two side by side.
 
 The top lane shows the four duties of Article 50, which apply at any risk level from August 2, 2026. Step 1,
 a provider's Bedrock agent tells the person that it is an AI system, under Article 50(1). Step 2, a provider's
@@ -390,7 +390,7 @@ conformity assessment before the system goes on the market, under Articles 16 an
 :align: center
 :class: anim-fig
 
-Figure 2.11: Article 50 versus Article 15: transparency versus accuracy, robustness, and cybersecurity
+Figure 2.12: Article 50 versus Article 15: transparency versus accuracy, robustness, and cybersecurity
 ```
 
 ### Article 50: tell people and mark the output
@@ -450,7 +450,7 @@ The Act's heaviest duties fall on the provider of a high-risk system, and a team
 
 Article 25(1) treats any distributor, importer, deployer, or other third party as the provider of a high-risk AI system, with every provider obligation of Article 16, if it puts its own name or trademark on a high-risk system already on the market, makes a substantial modification to a high-risk system so that it remains high-risk, or changes the intended purpose of a system that was not high-risk, including a general-purpose system, so that it becomes high-risk ([AI Act Service Desk](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-25)). The first two triggers start from a system that is already high-risk. The third is the one that surprises teams: a general support chatbot becomes a high-risk system the moment someone uses it to rank job applicants or to score credit, uses listed in Annex III.
 
-{ref}`Figure 2.12 <fig-bk-ai-act-art25>` has four panels. Step 1 gives the default roles: the provider develops
+{ref}`Figure 2.13 <fig-bk-ai-act-art25>` has four panels. Step 1 gives the default roles: the provider develops
 the system and places it on the market under its own name, with the obligations of Articles 9 to 17 and 43, and the
 deployer uses it under its own authority, with the duties of Articles 26 and 27. Steps 2 to 4 are the three triggers
 of Article 25(1) that make any distributor, importer, deployer, or other third party the provider of a high-risk
@@ -469,7 +469,7 @@ high-risk obligations apply after the 2026 Digital Omnibus.
 :align: center
 :class: anim-fig
 
-Figure 2.12: EU AI Act Article 25: when the team that changes a high-risk system becomes its provider
+Figure 2.13: EU AI Act Article 25: when the team that changes a high-risk system becomes its provider
 ```
 
 ### What the initial provider still owes
@@ -608,7 +608,7 @@ section was written, a tracker at Trinity College Dublin's AI Accountability Lab
 models whose summaries appeared to be missing, and graded most summaries between C and C+ for transparency and
 usefulness; it graded the summary for Amazon Nova 2 Lite C+ on both {cite}`blankvoort2026summaries`.
 
-{ref}`Figure 2.13 <fig-bk-gpai-training-summary>` follows a provider through these duties. Step 1 lists the six kinds of
+{ref}`Figure 2.14 <fig-bk-gpai-training-summary>` follows a provider through these duties. Step 1 lists the six kinds of
 source that Section 2 of the template asks about. Step 2 is the copyright policy: a crawler reads robots.txt, finds a
 group that disallows it, and skips the site. Step 3 is the summary in its three template sections, published with the
 model and updated after further training. Step 4 lists what stays private. Step 5 is the Bedrock view: calling a model
@@ -623,7 +623,7 @@ dates on a timeline.
 :align: center
 :class: anim-fig
 
-Figure 2.13: What the provider of a Bedrock model must publish about its training data
+Figure 2.14: What the provider of a Bedrock model must publish about its training data
 ```
 
 ### What it means for your team
@@ -744,7 +744,7 @@ Article 53 sets what a model provider must publish in the EU. Three US and commu
 the other side: what a model's terms let you verify, whether training on someone's work is lawful, and what keeps
 your own weights, prompts, and data protected. The companion textbook covers all three with case law
 ([Open, fair, and secret](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#open-fair-and-secret-open-source-ai-fair-use-and-trade-secrets)).
-{ref}`Figure 2.14 <fig-bk-ip-openness>` summarizes them.
+{ref}`Figure 2.15 <fig-bk-ip-openness>` summarizes them.
 
 ```{figure} ../_static/figures/bk_ip_openness.*
 :name: fig-bk-ip-openness
@@ -753,7 +753,7 @@ your own weights, prompts, and data protected. The companion textbook covers all
 :align: center
 :class: anim-fig
 
-Figure 2.14: Open, fair, and secret: what open source AI requires, how fair use is weighed, and what keeps a trade secret
+Figure 2.15: Open, fair, and secret: what open source AI requires, how fair use is weighed, and what keeps a trade secret
 ```
 
 **Open source AI is more than open weights.** Version 1.0 of the Open Source Initiative's definition, from October 28,
@@ -832,7 +832,7 @@ Bedrock (D).
 
 ## Social scoring: the Article 5 line for Bedrock apps
 
-Article 50 and Article 15 regulate systems that may be built. Article 5 lists practices that may not be built at all, and social scoring is the one a generative AI team is most likely to drift into by accident. A foundation model can read support chats, reviews, or social media posts and return a rating, so a score built from data that was collected for a different purpose takes only a prompt. This section explains where the EU AI Act draws the line and how to stay on the right side of it. {ref}`Figure 2.15 <fig-bk-social-scoring>` walks through the test.
+Article 50 and Article 15 regulate systems that may be built. Article 5 lists practices that may not be built at all, and social scoring is the one a generative AI team is most likely to drift into by accident. A foundation model can read support chats, reviews, or social media posts and return a rating, so a score built from data that was collected for a different purpose takes only a prompt. This section explains where the EU AI Act draws the line and how to stay on the right side of it. {ref}`Figure 2.16 <fig-bk-social-scoring>` walks through the test.
 
 Step 1 asks whether the system scores people over time on their social behavior or personal traits. Step 2
 asks whether the score leads to worse treatment of the person or the group. Step 3 applies two tests, either of which
@@ -851,7 +851,7 @@ creditworthiness from financial data is high-risk but not prohibited.
 :align: center
 :class: anim-fig
 
-Figure 2.15: Is this AI score prohibited social scoring? A Bedrock view
+Figure 2.16: Is this AI score prohibited social scoring? A Bedrock view
 ```
 
 ### The test in Article 5(1)(c\)
