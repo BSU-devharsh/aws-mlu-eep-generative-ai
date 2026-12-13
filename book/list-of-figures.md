@@ -257,6 +257,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Penetration testing your own Bedrock application from Kali or Parrot: rules of engagement, what to
     test, what the AWS policy forbids, and the evidence to keep.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Inside PyRIT, pointed at a Bedrock application: seeds, attacks, converters, a custom Converse target,
+    scorers, memory, front ends, and the Crescendo and Skeleton Key attacks.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Five whys and a fishbone for a Bedrock incident in which an assistant leaked
     another user's order.
 * - {doc}`module-2/04-improving-security-and-safety`
