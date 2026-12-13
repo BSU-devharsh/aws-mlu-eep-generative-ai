@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 700" width="1180" height="700" role="img" aria-labelledby="t d"><title id="t">Tag, encrypt, archive, or delete the data around a Bedrock application</title><desc id="d">Six numbered parts. Four cards: Step 1, tagging labels a record with its owner, purpose, and delete-by date; every copy still exists and readability is unchanged, but it makes the other actions enforceable. Step 2, encryption lets keys decide who can read, and destroying the key crypto-shreds every copy under it; it stops thieves, not the key holder. Step 3, archiving moves the record to restricted cold storage with fewer readers; it is still personal data and still in scope for requests and legal holds. Step 4, deletion removes the record from live systems, while other copies age out on their own schedules; it is the only action that removes data. Step 5, a timeline after deletion on day 0: live copies are gone that day, a vendor copy lasts to day 30, backups to day 35 and kept beyond use meanwhile, and logs to day 90, so exposure falls in steps rather than to zero at once. Step 6, compelled decryption depends on where you are: in the United Kingdom a RIPA section 49 notice can require a key or plaintext, and refusing is an offence under section 53 with up to two years, or five in national security or child indecency cases; in the United States, state supreme courts split, New Jersey compelling passcodes in State v. Andrews in 2020 and Indiana refusing in Seo v. State in 2020, and the Supreme Court declined review in 2021.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-document" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M26 8 H62 L76 22 V90 H26 Z" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.2"/>
+<path d="M62 8 V22 H76" fill="#d5dbe2" stroke="#6b7785" stroke-width="1.2"/>
+<g stroke="#9aa6b3" stroke-width="2.4" stroke-linecap="round"><line x1="34" y1="34" x2="68" y2="34"/><line x1="34" y1="44" x2="68" y2="44"/><line x1="34" y1="54" x2="60" y2="54"/><line x1="34" y1="64" x2="66" y2="64"/></g>
+</symbol>
+<symbol id="i-lock" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M32 44 V30 a18 18 0 0 1 36 0 V44" fill="none" stroke="#7d8796" stroke-width="7"/>
+<rect x="22" y="42" width="56" height="44" rx="6" fill="url(#g-gold)" stroke="#a5760e" stroke-width="1.4"/>
+<circle cx="50" cy="60" r="6" fill="#5d4006"/><rect x="47.5" y="62" width="5" height="12" rx="2" fill="#5d4006"/>
+</symbol>
+<symbol id="i-rack" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="24" y="10" width="52" height="82" rx="3" fill="url(#g-steel)" stroke="#14181d" stroke-width="1.2"/>
+<rect x="29" y="15" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="18" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="20.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="20.5" r="1.4" fill="#4fc3f7"/><rect x="29" y="30" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="33" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="35.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="35.5" r="1.4" fill="#4fc3f7"/><rect x="29" y="45" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="48" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="50.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="50.5" r="1.4" fill="#4fc3f7"/><rect x="29" y="60" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="63" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="65.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="65.5" r="1.4" fill="#4fc3f7"/><rect x="29" y="75" width="42" height="11" rx="1.5" fill="#3b424d" stroke="#14181d" stroke-width=".7"/><rect x="32" y="78" width="20" height="5" rx="1" fill="#55606e"/><circle cx="64" cy="80.5" r="1.4" fill="#8fd16a"/><circle cx="68" cy="80.5" r="1.4" fill="#4fc3f7"/></symbol>
+<symbol id="i-trash" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M22 34 h56 l-6 56 h-44 Z" fill="url(#g-green)" stroke="#1d5e22" stroke-width="1.4"/>
+<rect x="16" y="26" width="68" height="10" rx="3" fill="#2e7d32" stroke="#1d5e22" stroke-width="1.2"/>
+<g stroke="#1d5e22" stroke-width="2.4" opacity=".55"><line x1="38" y1="44" x2="40" y2="82"/><line x1="50" y1="44" x2="50" y2="82"/><line x1="62" y1="44" x2="60" y2="82"/></g>
+<path d="M30 26 l4 -14 h22 l6 14" fill="url(#g-paper)" stroke="#9aa6b3" stroke-width="1"/>
+<line x1="38" y1="18" x2="54" y2="18" stroke="#9aa6b3" stroke-width="2"/>
+</symbol>
+</defs>
+<rect width="1180" height="700" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Tag, encrypt, archive, or delete the data around a Bedrock application</text>
+<g class="st s1"><rect x="18.0" y="52.0" width="274.0" height="250.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2.2"/></g>
+<g class="st s1"><rect x="18.0" y="52.0" width="274.0" height="8.0" rx="4" fill="#52606d" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
+<g class="st s1"><use href="#i-document" x="31.0" y="75.0" width="38" height="38"/></g>
+<g class="st s1"><text x="78.0" y="100.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#52606d" font-weight="bold" text-anchor="start">Tag</text></g>
+<g class="st s1"><text x="32.0" y="140.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">Labels the record with its owner,</text></g>
+<g class="st s1"><text x="32.0" y="160.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">purpose, and delete-by date</text></g>
+<g class="st s1"><text x="32.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="bold" text-anchor="start">exists</text></g>
+<g class="st s1"><text x="102.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">yes, every copy</text></g>
+<g class="st s1"><text x="32.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="bold" text-anchor="start">readable</text></g>
+<g class="st s1"><text x="102.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">unchanged</text></g>
+<g class="st s1"><text x="32.0" y="284.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="bold" text-anchor="start">Makes the other three enforceable</text></g>
+<g class="st s2"><rect x="308.0" y="52.0" width="274.0" height="250.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2.2"/></g>
+<g class="st s2"><rect x="308.0" y="52.0" width="274.0" height="8.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s2"><use href="#i-lock" x="321.0" y="75.0" width="38" height="38"/></g>
+<g class="st s2"><text x="368.0" y="100.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1f4e9c" font-weight="bold" text-anchor="start">Encrypt</text></g>
+<g class="st s2"><text x="322.0" y="140.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">Keys decide who can read;</text></g>
+<g class="st s2"><text x="322.0" y="160.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">destroying the key is a</text></g>
+<g class="st s2"><text x="322.0" y="180.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">crypto-shred of every copy under it</text></g>
+<g class="st s2"><text x="322.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="start">exists</text></g>
+<g class="st s2"><text x="392.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">yes</text></g>
+<g class="st s2"><text x="322.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="start">readable</text></g>
+<g class="st s2"><text x="392.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">by key holders</text></g>
+<g class="st s2"><text x="322.0" y="284.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f4e9c" font-weight="bold" text-anchor="start">Stops thieves, not the key holder</text></g>
+<g class="st s3"><rect x="598.0" y="52.0" width="274.0" height="250.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2.2"/></g>
+<g class="st s3"><rect x="598.0" y="52.0" width="274.0" height="8.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s3"><use href="#i-rack" x="611.0" y="75.0" width="38" height="38"/></g>
+<g class="st s3"><text x="658.0" y="100.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#d9822b" font-weight="bold" text-anchor="start">Archive</text></g>
+<g class="st s3"><text x="612.0" y="140.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">Moves the record to restricted</text></g>
+<g class="st s3"><text x="612.0" y="160.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">cold storage with fewer readers</text></g>
+<g class="st s3"><text x="612.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="start">exists</text></g>
+<g class="st s3"><text x="682.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">yes, still personal data</text></g>
+<g class="st s3"><text x="612.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="start">readable</text></g>
+<g class="st s3"><text x="682.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">by the archive role</text></g>
+<g class="st s3"><text x="612.0" y="284.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="start">Still in scope for requests and holds</text></g>
+<g class="st s4"><rect x="888.0" y="52.0" width="274.0" height="250.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2.2"/></g>
+<g class="st s4"><rect x="888.0" y="52.0" width="274.0" height="8.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s4"><use href="#i-trash" x="901.0" y="75.0" width="38" height="38"/></g>
+<g class="st s4"><text x="948.0" y="100.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#2e7d32" font-weight="bold" text-anchor="start">Delete</text></g>
+<g class="st s4"><text x="902.0" y="140.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">Removes the record from live</text></g>
+<g class="st s4"><text x="902.0" y="160.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">systems; other copies age out</text></g>
+<g class="st s4"><text x="902.0" y="180.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">on their own schedules</text></g>
+<g class="st s4"><text x="902.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">exists</text></g>
+<g class="st s4"><text x="972.0" y="218.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">in backups, logs, vendors</text></g>
+<g class="st s4"><text x="902.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">readable</text></g>
+<g class="st s4"><text x="972.0" y="238.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">until each ages out</text></g>
+<g class="st s4"><text x="902.0" y="284.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">The only one that removes data</text></g>
+<g class="st s5"><rect x="18.0" y="326.0" width="640.0" height="356.0" rx="12" fill="#fbfbfd" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s5"><text x="38.0" y="358.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#2e7d32" font-weight="bold" text-anchor="start">After deletion: exposure falls in steps</text></g>
+<g class="st s5"><text x="38.0" y="409.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">live database</text></g>
+<g class="st s5"><rect x="170.0" y="403.0" width="450.0" height="2.0" rx="0" fill="#c9d0d8" fill-opacity="1" stroke="#c9d0d8" stroke-width="0.5"/></g>
+<g class="st s5"><rect x="170.0" y="394.0" width="97.9" height="20.0" rx="0" fill="#fbfbfd" fill-opacity="1" stroke="#fbfbfd" stroke-width="0.5"/></g>
+<g class="st s5"><text x="176.0" y="409.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="start">gone on day 0</text></g>
+<g class="st s5"><text x="38.0" y="453.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">vector index</text></g>
+<g class="st s5"><rect x="170.0" y="447.0" width="450.0" height="2.0" rx="0" fill="#c9d0d8" fill-opacity="1" stroke="#c9d0d8" stroke-width="0.5"/></g>
+<g class="st s5"><rect x="170.0" y="438.0" width="97.9" height="20.0" rx="0" fill="#fbfbfd" fill-opacity="1" stroke="#fbfbfd" stroke-width="0.5"/></g>
+<g class="st s5"><text x="176.0" y="453.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="start">gone on day 0</text></g>
+<g class="st s5"><text x="38.0" y="497.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">vendor copy</text></g>
+<g class="st s5"><rect x="170.0" y="491.0" width="450.0" height="2.0" rx="0" fill="#c9d0d8" fill-opacity="1" stroke="#c9d0d8" stroke-width="0.5"/></g>
+<g class="st s5"><rect x="170.0" y="483.0" width="135.0" height="18.0" rx="4" fill="#f4c7a0" fill-opacity="1" stroke="#d9822b" stroke-width="1.2"/></g>
+<g class="st s5"><rect x="307.0" y="482.0" width="45.2" height="20.0" rx="0" fill="#fbfbfd" fill-opacity="1" stroke="#fbfbfd" stroke-width="0.5"/></g>
+<g class="st s5"><text x="311.0" y="497.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">day 30</text></g>
+<g class="st s5"><text x="38.0" y="541.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">nightly backup</text></g>
+<g class="st s5"><rect x="170.0" y="535.0" width="450.0" height="2.0" rx="0" fill="#c9d0d8" fill-opacity="1" stroke="#c9d0d8" stroke-width="0.5"/></g>
+<g class="st s5"><rect x="170.0" y="527.0" width="157.5" height="18.0" rx="4" fill="#d9e6f5" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.2"/></g>
+<g class="st s5"><rect x="329.5" y="526.0" width="45.2" height="20.0" rx="0" fill="#fbfbfd" fill-opacity="1" stroke="#fbfbfd" stroke-width="0.5"/></g>
+<g class="st s5"><text x="333.5" y="541.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">day 35</text></g>
+<g class="st s5"><text x="38.0" y="585.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">app log</text></g>
+<g class="st s5"><rect x="170.0" y="579.0" width="450.0" height="2.0" rx="0" fill="#c9d0d8" fill-opacity="1" stroke="#c9d0d8" stroke-width="0.5"/></g>
+<g class="st s5"><rect x="170.0" y="571.0" width="405.0" height="18.0" rx="4" fill="#f4c7a0" fill-opacity="1" stroke="#d9822b" stroke-width="1.2"/></g>
+<g class="st s5"><rect x="577.0" y="570.0" width="45.2" height="20.0" rx="0" fill="#fbfbfd" fill-opacity="1" stroke="#fbfbfd" stroke-width="0.5"/></g>
+<g class="st s5"><text x="581.0" y="585.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">day 90</text></g>
+<g class="st s5"><text x="38.0" y="644.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">Backups stay beyond use until overwritten (ICO);</text></g>
+<g class="st s5"><text x="38.0" y="664.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">ask vendors to delete, and log each copy&#x27;s end date</text></g>
+<g class="st s6"><rect x="676.0" y="326.0" width="486.0" height="356.0" rx="12" fill="#fbfbfd" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s6"><text x="696.0" y="358.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Compelled decryption depends on where you are</text></g>
+<g class="st s6"><text x="696.0" y="396.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="start">United Kingdom</text></g>
+<g class="st s6"><text x="696.0" y="418.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">RIPA s.49 notice can demand a key</text></g>
+<g class="st s6"><text x="696.0" y="438.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">or the plaintext; refusing is an</text></g>
+<g class="st s6"><text x="696.0" y="458.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">offence (s.53): up to 2 years, or 5</text></g>
+<g class="st s6"><text x="696.0" y="478.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">for national security or child indecency</text></g>
+<g class="st s6"><text x="696.0" y="510.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="bold" text-anchor="start">United States</text></g>
+<g class="st s6"><text x="696.0" y="532.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">state courts split: New Jersey</text></g>
+<g class="st s6"><text x="696.0" y="552.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">compelled passcodes (Andrews, 2020),</text></g>
+<g class="st s6"><text x="696.0" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">Indiana refused (Seo, 2020); the</text></g>
+<g class="st s6"><text x="696.0" y="592.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">Supreme Court declined review (2021)</text></g>
+<g class="st s6"><text x="696.0" y="652.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Encryption keeps data from thieves, not from</text></g>
+<g class="st s6"><text x="696.0" y="672.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">an order to whoever holds the key</text></g>
+<g class="st s1"><circle cx="270" cy="78" r="12" fill="#52606d" stroke="#fff" stroke-width="2"/><text x="270.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="560" cy="78" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="560.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="850" cy="78" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="850.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1140" cy="78" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1140.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="632" cy="352" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="632.0" y="356.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="1136" cy="352" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1136.0" y="356.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+</svg>
