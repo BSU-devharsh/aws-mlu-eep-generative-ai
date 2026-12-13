@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 800" width="1180" height="800" role="img" aria-labelledby="t d"><title id="t">Recording the accelerator stack beside Bedrock: the GPU nodes you run yourself</title><desc id="d">Six numbered panels. Step 1, a GPU node record holds six layers: the GPU model and memory type, firmware such as the BMC, the driver, the CUDA toolkit and libraries, the container toolkit and GPU operator, and security settings such as ECC, MIG, confidential computing, and whether the GPU is shared. Step 2, isolation: CVE-2024-0132 in NVIDIA Container Toolkit before 1.16.2 and CVE-2025-23266, NVIDIAScape, in versions up to 1.17.7 and GPU Operator up to 25.3.0 let a crafted container reach the host and its neighbors. Step 3, integrity: GPUHammer flipped bits in the GDDR6 memory of an RTX A6000 with ECC off and cut a model&#x27;s accuracy from about 80 percent to under 1 percent, and NVIDIA advised enabling System-Level ECC; GPUThor produced 387 uncorrectable double-bit errors and 2 miscorrected triple-bit errors with ECC on, on four Ampere GDDR6 GPUs. Step 4, matching six node records to the advisories: one H100 node is fine, one A6000 node needs four actions, a shared A6000 with ECC on still faces GPUThor, an L40S node needs the NVIDIAScape fix, an A10 node is fine, and one node cannot be assessed. Step 5, unknown fields are findings: the sixth node lacks five fields, and a hypothetical driver bulletin finds one affected node and one unknown in a single query. Step 6, for Bedrock and Custom Model Import, AWS runs the accelerators, while for GPU nodes you run on EC2, EKS, or SageMaker you record the full stack.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-chip" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="24" y="24" width="52" height="52" rx="4" fill="#2f353d" stroke="#14181d" stroke-width="1.4"/>
+<rect x="34" y="34" width="32" height="32" rx="2" fill="#4a5361"/><text x="50" y="55" font-size="12" text-anchor="middle" fill="#cfd8e3" font-family="Helvetica,Arial,sans-serif" font-weight="bold">CPU</text>
+<rect x="30" y="14" width="4" height="10" fill="#c9a227"/><rect x="30" y="76" width="4" height="10" fill="#c9a227"/><rect x="14" y="30" width="10" height="4" fill="#c9a227"/><rect x="76" y="30" width="10" height="4" fill="#c9a227"/><rect x="39" y="14" width="4" height="10" fill="#c9a227"/><rect x="39" y="76" width="4" height="10" fill="#c9a227"/><rect x="14" y="39" width="10" height="4" fill="#c9a227"/><rect x="76" y="39" width="10" height="4" fill="#c9a227"/><rect x="48" y="14" width="4" height="10" fill="#c9a227"/><rect x="48" y="76" width="4" height="10" fill="#c9a227"/><rect x="14" y="48" width="10" height="4" fill="#c9a227"/><rect x="76" y="48" width="10" height="4" fill="#c9a227"/><rect x="57" y="14" width="4" height="10" fill="#c9a227"/><rect x="57" y="76" width="4" height="10" fill="#c9a227"/><rect x="14" y="57" width="10" height="4" fill="#c9a227"/><rect x="76" y="57" width="10" height="4" fill="#c9a227"/><rect x="66" y="14" width="4" height="10" fill="#c9a227"/><rect x="66" y="76" width="4" height="10" fill="#c9a227"/><rect x="14" y="66" width="10" height="4" fill="#c9a227"/><rect x="76" y="66" width="10" height="4" fill="#c9a227"/></symbol>
+<symbol id="i-server" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M28 16 L40 8 L72 8 L60 16 Z" fill="url(#g-steel-top)" stroke="#14181d" stroke-width="1"/>
+<path d="M60 16 L72 8 L72 82 L60 91 Z" fill="#1b1f25" stroke="#14181d" stroke-width="1"/>
+<rect x="28" y="16" width="32" height="75" rx="1.5" fill="url(#g-steel)" stroke="#14181d" stroke-width="1"/>
+<g fill="#59626f" stroke="#14181d" stroke-width=".6">
+<rect x="32" y="21" width="24" height="5" rx="1"/><rect x="32" y="28" width="24" height="5" rx="1"/>
+<rect x="32" y="35" width="24" height="5" rx="1"/><rect x="32" y="42" width="24" height="5" rx="1"/></g>
+<g fill="#8fd16a"><circle cx="53" cy="23.5" r="1"/><circle cx="53" cy="30.5" r="1"/><circle cx="53" cy="37.5" r="1"/></g>
+<g stroke="#3d4450" stroke-width="1"><line x1="32" y1="56" x2="56" y2="56"/><line x1="32" y1="60" x2="56" y2="60"/><line x1="32" y1="64" x2="56" y2="64"/></g>
+<circle cx="44" cy="80" r="3" fill="#2196f3" stroke="#0d47a1" stroke-width=".8"/>
+</symbol>
+<symbol id="i-memory" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="8" y="34" width="84" height="30" rx="2" fill="#2e7d32" stroke="#1b5e20" stroke-width="1.4"/>
+<rect x="13" y="38" width="14" height="18" rx="1" fill="#1f2933"/><rect x="33" y="38" width="14" height="18" rx="1" fill="#1f2933"/><rect x="53" y="38" width="14" height="18" rx="1" fill="#1f2933"/><rect x="73" y="38" width="14" height="18" rx="1" fill="#1f2933"/><rect x="12" y="64" width="3" height="7" fill="#c9a227"/><rect x="17" y="64" width="3" height="7" fill="#c9a227"/><rect x="22" y="64" width="3" height="7" fill="#c9a227"/><rect x="27" y="64" width="3" height="7" fill="#c9a227"/><rect x="32" y="64" width="3" height="7" fill="#c9a227"/><rect x="37" y="64" width="3" height="7" fill="#c9a227"/><rect x="42" y="64" width="3" height="7" fill="#c9a227"/><rect x="47" y="64" width="3" height="7" fill="#c9a227"/><rect x="52" y="64" width="3" height="7" fill="#c9a227"/><rect x="57" y="64" width="3" height="7" fill="#c9a227"/><rect x="62" y="64" width="3" height="7" fill="#c9a227"/><rect x="67" y="64" width="3" height="7" fill="#c9a227"/><rect x="72" y="64" width="3" height="7" fill="#c9a227"/><rect x="77" y="64" width="3" height="7" fill="#c9a227"/><rect x="82" y="64" width="3" height="7" fill="#c9a227"/><rect x="87" y="64" width="3" height="7" fill="#c9a227"/></symbol>
+<symbol id="i-checklist" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="14" width="56" height="76" rx="4" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.4"/>
+<rect x="38" y="9" width="24" height="10" rx="3" fill="#7d8796"/>
+<path d="M30 32 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="33" x2="70" y2="33" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 48 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="49" x2="70" y2="49" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 64 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="65" x2="70" y2="65" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/>
+<line x1="30" y1="81" x2="70" y2="81" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-search" viewBox="0 0 100 100">
+<circle cx="42" cy="42" r="24" fill="#e3f2fd" stroke="#2f6fae" stroke-width="7"/>
+<line x1="60" y1="60" x2="86" y2="86" stroke="#5b6570" stroke-width="11" stroke-linecap="round"/>
+<path d="M30 34 a14 14 0 0 1 12 -8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-logbook" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="12" width="58" height="78" rx="3" fill="#8d6e63" stroke="#4e342e" stroke-width="1.4"/>
+<rect x="28" y="16" width="50" height="70" rx="2" fill="url(#g-paper)"/>
+<line x1="34" y1="26" x2="72" y2="26" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="35" x2="72" y2="35" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="44" x2="72" y2="44" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="53" x2="72" y2="53" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="62" x2="72" y2="62" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="71" x2="72" y2="71" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="80" x2="72" y2="80" stroke="#9aa6b3" stroke-width="2.2"/>
+<g fill="#6b7785" font-family="Courier, monospace" font-size="6"><text x="34" y="24">09:14</text><text x="34" y="33">09:15</text></g>
+</symbol>
+</defs>
+<rect width="1180" height="800" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Recording the accelerator stack beside Bedrock: the GPU nodes you run yourself</text>
+<g class="st s1"><rect x="18.0" y="52.0" width="370.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2.2"/></g>
+<g class="st s1"><rect x="18.0" y="52.0" width="370.0" height="8.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s1"><use href="#i-chip" x="31.0" y="75.0" width="38" height="38"/></g>
+<g class="st s1"><text x="78.0" y="100.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">What a node record holds</text></g>
+<g class="st s1"><rect x="34.0" y="128.0" width="338.0" height="38.0" rx="6" fill="#dbe9f7" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.2"/></g>
+<g class="st s1"><text x="46.0" y="152.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">Security settings: ECC, MIG, CC mode, tenancy</text></g>
+<g class="st s1"><rect x="34.0" y="172.0" width="338.0" height="38.0" rx="6" fill="#e4eefa" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.2"/></g>
+<g class="st s1"><text x="46.0" y="196.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">Container toolkit, GPU operator</text></g>
+<g class="st s1"><rect x="34.0" y="216.0" width="338.0" height="38.0" rx="6" fill="#eaf2fb" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.2"/></g>
+<g class="st s1"><text x="46.0" y="240.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">CUDA toolkit and libraries</text></g>
+<g class="st s1"><rect x="34.0" y="260.0" width="338.0" height="38.0" rx="6" fill="#eff5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.2"/></g>
+<g class="st s1"><text x="46.0" y="284.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">Driver version and branch</text></g>
+<g class="st s1"><rect x="34.0" y="304.0" width="338.0" height="38.0" rx="6" fill="#f3f7fd" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.2"/></g>
+<g class="st s1"><text x="46.0" y="328.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">Firmware: VBIOS, BMC</text></g>
+<g class="st s1"><rect x="34.0" y="348.0" width="338.0" height="38.0" rx="6" fill="#f7fafe" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.2"/></g>
+<g class="st s1"><text x="46.0" y="372.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">GPU model and memory type</text></g>
+<g class="st s2"><rect x="405.0" y="52.0" width="370.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="2.2"/></g>
+<g class="st s2"><rect x="405.0" y="52.0" width="370.0" height="8.0" rx="4" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s2"><use href="#i-server" x="418.0" y="75.0" width="38" height="38"/></g>
+<g class="st s2"><text x="465.0" y="100.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#c0392b" font-weight="bold" text-anchor="start">Isolation: toolkit escapes</text></g>
+<g class="st s2"><text x="421.0" y="144.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">CVE-2024-0132 (September 2024)</text></g>
+<g class="st s2"><text x="421.0" y="164.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Container Toolkit before 1.16.2</text></g>
+<g class="st s2"><text x="421.0" y="184.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start"></text></g>
+<g class="st s2"><text x="421.0" y="204.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">CVE-2025-23266, NVIDIAScape (July 2025)</text></g>
+<g class="st s2"><text x="421.0" y="224.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Container Toolkit up to 1.17.7,</text></g>
+<g class="st s2"><text x="421.0" y="244.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">GPU Operator up to 25.3.0</text></g>
+<g class="st s2"><text x="421.0" y="264.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start"></text></g>
+<g class="st s2"><text x="421.0" y="284.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">A crafted container image reaches the</text></g>
+<g class="st s2"><text x="421.0" y="304.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">host, and every tenant on the node</text></g>
+<g class="st s3"><rect x="792.0" y="52.0" width="370.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2.2"/></g>
+<g class="st s3"><rect x="792.0" y="52.0" width="370.0" height="8.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s3"><use href="#i-memory" x="805.0" y="75.0" width="38" height="38"/></g>
+<g class="st s3"><text x="852.0" y="100.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#d9822b" font-weight="bold" text-anchor="start">Integrity: GPU memory flips</text></g>
+<g class="st s3"><text x="808.0" y="144.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">GPUHammer (USENIX Security 2025)</text></g>
+<g class="st s3"><text x="808.0" y="164.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">RTX A6000, GDDR6, ECC off: one flip</text></g>
+<g class="st s3"><text x="808.0" y="184.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">cut accuracy from 80% to under 1%;</text></g>
+<g class="st s3"><text x="808.0" y="204.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">NVIDIA: enable System-Level ECC</text></g>
+<g class="st s3"><text x="808.0" y="224.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start"></text></g>
+<g class="st s3"><text x="808.0" y="244.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">GPUThor (ACM CCS 2026), ECC on</text></g>
+<g class="st s3"><text x="808.0" y="264.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">4 Ampere GDDR6 GPUs: 387 errors ECC</text></g>
+<g class="st s3"><text x="808.0" y="284.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">cannot correct, 2 it corrects wrongly</text></g>
+<g class="st s3"><text x="808.0" y="304.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start"></text></g>
+<g class="st s3"><text x="808.0" y="324.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">ECC is needed but not enough there:</text></g>
+<g class="st s3"><text x="808.0" y="344.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">do not share those GPUs across tenants</text></g>
+<g class="st s4"><rect x="18.0" y="420.0" width="370.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2.2"/></g>
+<g class="st s4"><rect x="18.0" y="420.0" width="370.0" height="8.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s4"><use href="#i-checklist" x="31.0" y="443.0" width="38" height="38"/></g>
+<g class="st s4"><text x="78.0" y="468.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Match records to advisories</text></g>
+<g class="st s4"><text x="34.0" y="516.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">gpu-01</text></g>
+<g class="st s4"><text x="100.0" y="516.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">H100, dedicated</text></g>
+<g class="st s4"><text x="370.0" y="516.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="end">ok</text></g>
+<g class="st s4"><text x="34.0" y="546.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">gpu-02</text></g>
+<g class="st s4"><text x="100.0" y="546.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">A6000, 1.16.1, ECC off</text></g>
+<g class="st s4"><text x="370.0" y="546.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="end">4 actions</text></g>
+<g class="st s4"><text x="34.0" y="576.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">gpu-03</text></g>
+<g class="st s4"><text x="100.0" y="576.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">A6000, ECC on, shared</text></g>
+<g class="st s4"><text x="370.0" y="576.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="end">GPUThor</text></g>
+<g class="st s4"><text x="34.0" y="606.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">gpu-04</text></g>
+<g class="st s4"><text x="100.0" y="606.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">L40S, 1.17.7</text></g>
+<g class="st s4"><text x="370.0" y="606.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="end">NVIDIAScape</text></g>
+<g class="st s4"><text x="34.0" y="636.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">gpu-05</text></g>
+<g class="st s4"><text x="100.0" y="636.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">A10, 1.17.8, shared</text></g>
+<g class="st s4"><text x="370.0" y="636.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="end">ok</text></g>
+<g class="st s4"><text x="34.0" y="666.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">gpu-06</text></g>
+<g class="st s4"><text x="100.0" y="666.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">fields missing</text></g>
+<g class="st s4"><text x="370.0" y="666.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="bold" text-anchor="end">unknown</text></g>
+<g class="st s4"><text x="34.0" y="710.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">3 of 6 nodes need action</text></g>
+<g class="st s5"><rect x="405.0" y="420.0" width="370.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#6a3d9a" stroke-width="2.2"/></g>
+<g class="st s5"><rect x="405.0" y="420.0" width="370.0" height="8.0" rx="4" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="1"/></g>
+<g class="st s5"><use href="#i-search" x="418.0" y="443.0" width="38" height="38"/></g>
+<g class="st s5"><text x="465.0" y="468.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#6a3d9a" font-weight="bold" text-anchor="start">Unknown is a finding</text></g>
+<g class="st s5"><text x="421.0" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">gpu-06 has no GPU model, driver,</text></g>
+<g class="st s5"><text x="421.0" y="532.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">toolkit, ECC setting, or BMC firmware</text></g>
+<g class="st s5"><text x="421.0" y="552.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">on record, so no advisory can be</text></g>
+<g class="st s5"><text x="421.0" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">checked against it</text></g>
+<g class="st s5"><text x="421.0" y="592.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start"></text></g>
+<g class="st s5"><text x="421.0" y="612.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">A new driver bulletin (hypothetical):</text></g>
+<g class="st s5"><text x="421.0" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">one query finds gpu-02 affected</text></g>
+<g class="st s5"><text x="421.0" y="652.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">and gpu-06 unknown</text></g>
+<g class="st s6"><rect x="792.0" y="420.0" width="370.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2.2"/></g>
+<g class="st s6"><rect x="792.0" y="420.0" width="370.0" height="8.0" rx="4" fill="#1f2933" fill-opacity="1" stroke="#1f2933" stroke-width="1"/></g>
+<g class="st s6"><use href="#i-logbook" x="805.0" y="443.0" width="38" height="38"/></g>
+<g class="st s6"><text x="852.0" y="468.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#1f2933" font-weight="bold" text-anchor="start">Keep the records current</text></g>
+<g class="st s6"><text x="808.0" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Bedrock and Custom Model Import:</text></g>
+<g class="st s6"><text x="808.0" y="532.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">AWS runs the GPUs; record model,</text></g>
+<g class="st s6"><text x="808.0" y="552.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">version, and Region. EC2, EKS, or</text></g>
+<g class="st s6"><text x="808.0" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">SageMaker GPU nodes: record the</text></g>
+<g class="st s6"><text x="808.0" y="592.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">full stack yourself</text></g>
+<g class="st s6"><text x="808.0" y="612.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start"></text></g>
+<g class="st s6"><text x="808.0" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Fixes often ship as new images,</text></g>
+<g class="st s6"><text x="808.0" y="652.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">so replace nodes, not only packages</text></g>
+<g class="st s1"><circle cx="366" cy="78" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="366.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="753" cy="78" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="753.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="1140" cy="78" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="1140.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="366" cy="446" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="366.0" y="450.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="753" cy="446" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="753.0" y="450.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="1140" cy="446" r="12" fill="#1f2933" stroke="#fff" stroke-width="2"/><text x="1140.0" y="450.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+</svg>

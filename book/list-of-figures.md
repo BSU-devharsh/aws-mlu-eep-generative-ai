@@ -333,6 +333,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - CPU TEEs and GPU confidential computing: where the trusted boundary ends, attestation before a key
     is released, a control for each data state, and the costs and limits.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Recording the accelerator stack for the GPU nodes you run beside Bedrock: toolkit escapes, GPU memory attacks,
+    and unknown fields as findings.
+* - {doc}`module-2/04-improving-security-and-safety`
   - How a Bedrock request is signed with SigV4, and what short-term and long-term API
     keys change.
 * - {doc}`module-2/04-improving-security-and-safety`
