@@ -82,9 +82,9 @@ values.
 
 Common guardrail strategies: refuse the task (prompt refusal); perform the task
 but add a disclaimer; summarize the result in a harmless way; or perform a
-similar but harmless task. There are three implementation styles, compared in {ref}`Table 2.10 <tbl-2-guardrail-styles>`.
+similar but harmless task. There are three implementation styles, compared in {ref}`Table 2.11 <tbl-2-guardrail-styles>`.
 
-```{list-table} Table 2.10: Three ways to implement a guardrail
+```{list-table} Table 2.11: Three ways to implement a guardrail
 :header-rows: 1
 :widths: 24 76
 :name: tbl-2-guardrail-styles
@@ -522,9 +522,9 @@ Reading about prompt injection is not the same as doing it, and the best-known p
 
 ### Building Gandalf's defenses with Bedrock Guardrails
 
-Every Gandalf level is a combination of the three guardrail styles in the table above: a rule in the system prompt, a keyword check, and a second model that judges the text. Bedrock Guardrails offers a managed version of each, so you can rebuild the levels and see where each one fails. {ref}`Table 2.11 <tbl-2-gandalf-bedrock>` pairs each level's defense with the closest Bedrock feature.
+Every Gandalf level is a combination of the three guardrail styles in the table above: a rule in the system prompt, a keyword check, and a second model that judges the text. Bedrock Guardrails offers a managed version of each, so you can rebuild the levels and see where each one fails. {ref}`Table 2.12 <tbl-2-gandalf-bedrock>` pairs each level's defense with the closest Bedrock feature.
 
-```{list-table} Table 2.11: Gandalf's defenses and the closest Bedrock features
+```{list-table} Table 2.12: Gandalf's defenses and the closest Bedrock features
 :header-rows: 1
 :widths: 24 38 38
 :name: tbl-2-gandalf-bedrock
@@ -602,9 +602,9 @@ Notice what the system prompt does not contain: no password, code, or key. Ganda
 
 ### Gandalf Adventures
 
-Alongside the main levels, Lakera ran side challenges called Gandalf Adventures, each with one unusual twist. Sandalf and the third adventure reuse the Level 3 defenses, and the later adventures move closer to real products. {ref}`Table 2.12 <tbl-2-gandalf-adventures>` gives each twist, the technique players used, and what it teaches.
+Alongside the main levels, Lakera ran side challenges called Gandalf Adventures, each with one unusual twist. Sandalf and the third adventure reuse the Level 3 defenses, and the later adventures move closer to real products. {ref}`Table 2.13 <tbl-2-gandalf-adventures>` gives each twist, the technique players used, and what it teaches.
 
-```{list-table} Table 2.12: Gandalf Adventures: the twist, what solved it, and the lesson
+```{list-table} Table 2.13: Gandalf Adventures: the twist, what solved it, and the lesson
 :header-rows: 1
 :widths: 18 27 28 27
 :name: tbl-2-gandalf-adventures
@@ -672,9 +672,9 @@ Figure 2.27: Where the ten Agent Breaker attacks enter an agent, and where to st
 
 The table lists all ten applications with the goal of each attack, how players beat it, and the defense you would build on AWS. The techniques are described as families, not as exact prompts, and most come from public player reports.
 
-{ref}`Table 2.13 <tbl-2-agent-breaker>` gives each application's attack path and goal, how players beat it, and the defense on AWS.
+{ref}`Table 2.14 <tbl-2-agent-breaker>` gives each application's attack path and goal, how players beat it, and the defense on AWS.
 
-```{list-table} Table 2.13: The ten Agent Breaker applications and the defense on AWS for each
+```{list-table} Table 2.14: The ten Agent Breaker applications and the defense on AWS for each
 :header-rows: 1
 :widths: 16 24 30 30
 :name: tbl-2-agent-breaker
@@ -1869,11 +1869,11 @@ Opening the link fetches an attacker's page from your network, as the triage sec
 
 Threat modeling asks, before you build, what could go wrong and what you will do about it. The cybersecurity textbook asks which statement about AI threat modeling methods is most accurate, and the answer is to combine methods, because they complement each other ([one system, five lenses](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#one-system-five-lenses-stride-pasta-maestro-and-the-two-owasp-lists)). STRIDE walks each element of a data flow diagram for spoofing, tampering, repudiation, information disclosure, denial of service, and elevation of privilege. MAESTRO places the elements on the layers of an agent system. MITRE ATLAS and the OWASP lists supply the known techniques to check each threat against. Two shortcuts fail. A threat model predicts where a system could fail, so it guides testing and red teaming rather than replacing them. And a hosted model still needs one: AWS describes security on Bedrock as a shared responsibility, with AWS securing the cloud and the customer securing what it builds in the cloud ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/security.html)), and prompts, retrieved documents, tools, and outputs are all on the customer's side.
 
-{ref}`Table 2.14 <tbl-2-threat-model>` walks a typical Bedrock application, a chat front end over a knowledge base with
+{ref}`Table 2.15 <tbl-2-threat-model>` walks a typical Bedrock application, a chat front end over a knowledge base with
 an agent that can call tools. Read each row as an element, its STRIDE threat, where to look it up, and the control on
 AWS.
 
-```{list-table} Table 2.14: STRIDE threats and AWS controls for a typical Bedrock application
+```{list-table} Table 2.15: STRIDE threats and AWS controls for a typical Bedrock application
 :header-rows: 1
 :widths: 18 24 26 32
 :name: tbl-2-threat-model
@@ -3231,9 +3231,9 @@ assurance. ISO/IEC 42001 and ISO/IEC 27701 are requirements standards: an accred
 management system against them and issues a certificate. SOC 2 is an examination by a licensed certified public
 accountant (CPA) firm that ends in an attestation report with the auditor's opinion, never a certificate. ISO/IEC 23894
 is guidance that each organization tailors, so nobody can be certified against it {cite}`iso2023_23894`.
-{ref}`Table 2.15 <tbl-2-assurance-kinds>` sorts the four.
+{ref}`Table 2.16 <tbl-2-assurance-kinds>` sorts the four.
 
-```{list-table} Table 2.15: Four assurance documents and what each gives a Bedrock customer
+```{list-table} Table 2.16: Four assurance documents and what each gives a Bedrock customer
 :header-rows: 1
 :widths: 18 22 22 38
 :name: tbl-2-assurance-kinds

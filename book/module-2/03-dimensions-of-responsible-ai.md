@@ -226,7 +226,45 @@ These are often confused but differ:
 - **Explainability** is the ability to understand and evaluate the system's
   outputs, helping users understand how a decision was reached and build trust.
 
-**Explaining one decision.** For models with clear input features, such as a credit or fraud model, **local attribution** methods estimate how much each feature pushed one prediction up or down. **LIME** fits a simple, readable model around the single input being explained {cite}`ribeiro2016why`. **SHAP** gives each feature a Shapley value from cooperative game theory, so the contributions add up to the difference between the prediction and the average prediction {cite}`lundberg2017unified`. Local explanations support notices to individuals, such as the reasons a loan was denied; **global** explanations average attributions over many predictions to show what the model relies on overall. A **counterfactual explanation** takes a different approach: it states the smallest change to the input that would have changed the outcome, such as an income 4,000 US dollars higher, which is often what the affected person most wants to know. Strictly, **interpretability** means understanding how a model works inside, and explainability means understanding why it gave a particular output; post-hoc tools such as SHAP give explainability without making the model itself interpretable. On AWS, Amazon SageMaker Clarify computed SHAP attributions and bias metrics, but AWS closed it to new customers on July 30, 2026 and now points new users to the open-source SHAP library, the published bias-metric formulas, and Amazon Bedrock Evaluations for foundation models ([AWS documentation](https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-availability-change.html)).
+**Two levels, and two vocabularies.** Transparency works at the level of the organization and the whole system.
+ISO/IEC 22989 defines it twice: for an organization, communicating its appropriate activities and decisions to
+relevant stakeholders in a comprehensive, accessible, and understandable manner, and for a system, making appropriate
+information about the system available to them {cite}`iso2022iec22989`. Explainability works at the level of one
+output or one behavior. The EU AI Act {cite}`eu2024aiact` asks for both. Article 13 requires a high-risk system's
+operation to be sufficiently transparent to enable deployers to interpret its output and use it appropriately
+([Article 13](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-13)), and Article 86 gives a person
+affected by a decision taken on the basis of the output of a high-risk system listed in Annex III the right to
+clear and meaningful explanations of the AI system's role and the main elements of the decision
+([Article 86](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-86)). NIST's AI RMF 1.0 adds a third term:
+transparency answers what happened in the system, explainability how a decision was made, and interpretability why
+it was made and what it means to the user ([NIST AI 100-1](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf),
+Section 3.5). Neither property gives you the other. A published model card does not explain why one answer came
+out as it did, and a citation for one answer says nothing about how the system was built or who owns it.
+{ref}`Table 2.10 <tbl-3-transparency-explainability>` shows each in a Bedrock application.
+
+```{list-table} Table 2.10: Transparency, explainability, and interpretability in a Bedrock application
+:header-rows: 1
+:widths: 18 27 55
+:name: tbl-3-transparency-explainability
+
+* - Property
+  - Question it answers (NIST)
+  - What it looks like in a Bedrock application
+* - **Transparency**
+  - What happened in the system
+  - The provider's system card or AWS AI Service Card, the notice that users are talking to AI, the data sources and
+    known limits you document, model invocation logs, and a named owner. Prepared before use and kept current.
+* - **Explainability**
+  - How a decision was made
+  - For one output: the Knowledge Bases citations behind an answer, the guardrail trace that names the policy that
+    blocked a request, or Shapley values over prompt fields (next section).
+* - **Interpretability**
+  - Why a decision was made, and what it means to the user
+  - The triage label shown with the threshold behind it and the action the analyst should take, so the output is
+    read correctly. Overdone, it invites trust in a plausible but wrong reading.
+```
+
+**Explaining one decision.** For models with clear input features, such as a credit or fraud model, **local attribution** methods estimate how much each feature pushed one prediction up or down. **LIME** fits a simple, readable model around the single input being explained {cite}`ribeiro2016why`. **SHAP** gives each feature a Shapley value from cooperative game theory, so the contributions add up to the difference between the prediction and the average prediction {cite}`lundberg2017unified`. Local explanations support notices to individuals, such as the reasons a loan was denied; **global** explanations average attributions over many predictions to show what the model relies on overall. A **counterfactual explanation** takes a different approach: it states the smallest change to the input that would have changed the outcome, such as an income 4,000 US dollars higher, which is often what the affected person most wants to know. In most machine learning writing, **interpretability** means understanding how a model works inside, and explainability means understanding why it gave a particular output; NIST's AI RMF, as noted above, uses the two words the other way round, so check which usage a document follows. Post-hoc tools such as SHAP give explainability without making the model itself interpretable. On AWS, Amazon SageMaker Clarify computed SHAP attributions and bias metrics, but AWS closed it to new customers on July 30, 2026 and now points new users to the open-source SHAP library, the published bias-metric formulas, and Amazon Bedrock Evaluations for foundation models ([AWS documentation](https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-availability-change.html)).
 
 **Explaining an LLM.** Feature attribution over thousands of tokens says little about why a long answer came out as it did. In practice, explanations for LLM applications come from **grounding**, showing the sources an answer used, as in the worked example below, and from the model's own written reasoning. That reasoning helps, but it is not a faithful record of how the model decided: when researchers slipped hints into questions, Claude 3.7 Sonnet mentioned a hint it had used only 25 percent of the time and DeepSeek R1 39 percent {cite}`chen2025reasoning`. Treat a model's stated reasoning as a claim to check, not as proof.
 
@@ -236,6 +274,22 @@ In a retrieval-augmented generation (RAG) workflow, the model can return
 **citations and source attributions**, the exact passages it used to compose an
 answer. Amazon Bedrock Knowledge Bases surface these citations, turning an opaque
 answer into an auditable one. You will build RAG yourself in Module 3.
+```
+
+### Check your understanding: transparency or explanation
+
+Try this question before you open the answer. Your team publishes a system card for its Bedrock claims assistant,
+shows an AI notice to every user, documents the knowledge base sources, and names an owner. A customer whose claim
+was flagged asks why. What do you have, and what do you still need?
+
+```{admonition} Answer
+:class: dropdown
+You have transparency at the level of the system and the organization. You still need an explanation of that one
+output, such as the citations and guardrail trace behind the flag and the main elements of the decision, given in a
+form the customer can use. If the assistant is a high-risk system under Annex III and the flag led to a decision with
+legal or similarly significant effects, Article 86 of the EU AI Act gives the customer a right to that explanation.
+Keep the explanation to what the customer needs: a full trace of prompts and filters given to an outsider helps
+someone tune a fraudulent claim to pass.
 ```
 
 ### Global and local explanations for an LLM triage call
@@ -576,6 +630,9 @@ The points below collect the dimensions and the main lever for each.
   has credibility, factuality, coherence, completeness, and temporal facets.
 - **Transparency** informs engagement; **explainability** justifies outputs (for
   example, RAG citations).
+- **Transparency** works at the organization and system level and is prepared before use; an **explanation**
+  covers one output. NIST calls the how question explainability and the why question interpretability, the reverse of
+  much machine learning writing, so check which usage a document follows.
 - **Global** explanations such as permutation importance show what a model relies
   on overall; **local** ones such as SHAP values and counterfactuals explain one
   output, and averaged SHAP values give a global view too. For an LLM, treat prompt
