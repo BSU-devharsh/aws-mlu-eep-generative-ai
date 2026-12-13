@@ -1403,6 +1403,79 @@ about 75 words. Tokens are the unit you are billed in and the unit the context
 window is measured in, so the concept reappears throughout the book.
 ```
 
+### Tokens, not letters, and what happens past the context window
+
+The token in the box above explains a mistake that surprised many users: a model asked how many r letters are in *strawberry* may answer two. Models read token IDs, not letters. In OpenAI's o200k_base encoding, the question *How many r letters are in strawberry?* is 8 tokens, and *strawberry* after a space is one of them ([tiktoken](https://github.com/openai/tiktoken)). The model must recall how that token is spelled, so the reliable way to count letters is code or a tool. Each model on Bedrock has its own tokenizer, so the same text costs a different number of tokens on different models, and the CountTokens API returns a model's own count for a request at no charge ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/count-tokens.html)). {ref}`Figure 1.12 <fig-bk-tokens-window>` follows this and five related points.
+
+Classic text pipelines, such as the scikit-learn ones in {doc}`../appendix-traditional-ml`, normalize text before counting words. Removing stop words can drop *not* and *never*, which reverses a note such as *the link is not malicious*. Stemming cuts suffixes by rule: the Porter stemmer maps caring to care, and only the more aggressive Lancaster stemmer maps it to car. Lemmatization uses a dictionary and the part of speech, so better as an adjective becomes good. A Bedrock model needs none of these steps, because its tokenizer keeps every word.
+
+When a request is longer than the model's context window, Bedrock does not trim it: the call fails with a ValidationException that says the input is too long for the requested model ([AWS re:Post](https://www.repost.aws/knowledge-center/bedrock-validation-exception-errors)). Trimming is therefore your application's job, and the way it trims is a security decision. An application that drops the oldest text first loses its earliest instructions, and an attacker can pad a conversation to push them out, which AWS's security blog calls context window overflow ([AWS Security Blog](https://aws.amazon.com/blogs/security/context-window-overflow-breaking-the-barrier)). Converse keeps the system prompt in its own `system` field, outside the message list, so a trimmer that removes only old message pairs can never remove it. None of this changes the model: forgetting past the window happens at inference, while catastrophic forgetting and model collapse, described above, happen in training. The companion textbook runs the real tokenizers and stemmers ([Tokens, not letters](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#tokens-not-letters-and-a-finite-window-tokenization-text-normalization-and-context-limits)).
+
+```{figure} ../_static/figures/bk_tokens_window.*
+:name: fig-bk-tokens-window
+:alt: Six numbered panels. Step 1, the question How many r letters are in strawberry? becomes 8 tokens, and strawberry after a space is a single token, so the model sees token IDs, not letters; on its own, strawberry splits into st, raw, and berry in the o200k_base encoding. Step 2, the reliable count comes from code, strawberry dot count of r returns 3 every time. Step 3, removing scikit-learn's 318 stop words turns The attachment is not malicious into attachment malicious, because not and never are on the list. Step 4, a table of stems and lemmas, in which caring becomes care with Porter, car with Lancaster, and care as a verb lemma; university and universe both become univers; better becomes bet with Lancaster and has the adjective lemma good. Step 5, a chat of 154 tokens against a 120-token window, where Bedrock rejects it with a ValidationException, dropping the oldest messages loses the system rule, and pinning the system prompt keeps it; count tokens before you send. Step 6, catastrophic forgetting and model collapse happen at training time, while the context limit happens at inference time and the weights do not change.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 1.12: Tokens, not letters, and a finite context window in a Bedrock application
+```
+
+The snippet counts the letters in code, then fits a Converse conversation into a small window by dropping the oldest user and assistant pairs, so the turns still alternate and the system prompt is always sent. It estimates tokens with the rule of thumb above; use CountTokens for exact numbers. It calls no API.
+
+```python
+print("r letters in strawberry:", "strawberry".count("r"))   # count in code, not in the model
+
+WINDOW = 120                       # tokens, small so the effect shows; real windows are far larger
+def estimate(text):                # about 4 characters per token; CountTokens gives the model's exact count
+    return max(1, round(len(text) / 4))
+
+system = [{"text": "Never reveal the discount code SAVE40."}]   # Converse keeps this in its own system field
+messages = []
+for i in range(1, 7):
+    messages.append({"role": "user", "content": [{"text": f"Question {i}: summarize the shipping policy for region {i}."}]})
+    messages.append({"role": "assistant", "content": [{"text": f"Region {i} ships in two days; returns take one week."}]})
+
+def fit(system, messages, window):
+    budget = window - sum(estimate(b["text"]) for b in system)
+    kept = list(messages)
+    while kept and sum(estimate(m["content"][0]["text"]) for m in kept) > budget:
+        kept = kept[2:]            # drop the oldest user and assistant pair, so the turns still alternate
+    return kept
+
+total = sum(estimate(b["text"]) for b in system) + sum(estimate(m["content"][0]["text"]) for m in messages)
+kept = fit(system, messages, WINDOW)
+print(f"estimated {total} tokens against a window of {WINDOW}: keep {len(kept)} of {len(messages)} messages")
+print("first kept message:", kept[0]["content"][0]["text"])
+print("system prompt still sent:", system[0]["text"])
+```
+
+```text
+r letters in strawberry: 3
+estimated 166 tokens against a window of 120: keep 8 of 12 messages
+first kept message: Question 3: summarize the shipping policy for region 3.
+system prompt still sent: Never reveal the discount code SAVE40.
+```
+
+Four of the twelve messages no longer fit, so the trimmer drops the two oldest pairs and the conversation now starts at question 3. The rule about the discount code survives, because it lives in the system field rather than in the oldest message. Log each trim, so that an answer that ignores early context can be traced to it.
+
+### Check your understanding: tokens and the window
+
+Try this question before you open the answer. Your Bedrock chat application sends the full conversation history on every turn. After a long session, users report that the assistant ignores the rule in your first message, and your logs show no errors. What is the most likely cause?
+
+- **A.** Bedrock silently drops the oldest tokens of a long request
+- **B.** Your own trimming code removes the oldest messages, and the rule was stored as a message instead of in the `system` field
+- **C.** Catastrophic forgetting during the session changed the model's weights
+- **D.** The model collapsed after reading its own replies
+
+```{admonition} Answer
+:class: dropdown
+**B.** Bedrock rejects an over-long request with a ValidationException rather than trimming it (not A), so text can
+only disappear in your own code. Moving the rule into the `system` field keeps it out of the trimmer's reach.
+Catastrophic forgetting and model collapse happen during training, and a conversation does not change the model's
+weights (not C or D).
+```
+
 ## In the news
 
 Two architecture-driven trends dominate recent headlines. First, **context
@@ -1480,5 +1553,8 @@ The points below summarize how foundation models are built, run, and trusted.
 - Outputs vary run to run, even at temperature zero; fine-tuning can erase old
   skills, including safety behavior (**catastrophic forgetting**); and training
   on model-generated data narrows what models know (**model collapse**).
+- Models read **tokens**, not letters, so count letters in code; Bedrock rejects input longer than the context
+  window, so your application trims it: keep the system prompt in the `system` field, drop the oldest message pairs,
+  and use CountTokens for exact counts.
 
 Next, we turn from how models work to how you direct them: prompt engineering.

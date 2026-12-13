@@ -84,6 +84,9 @@ The Module 1 figures show how models are reached, prompted, and built, along wit
 * - {doc}`module-1/02-foundation-models-and-llms`
   - Six basics behind a Bedrock choice: model type, size, epochs and validation, compression, prompting styles,
     and data with balancing.
+* - {doc}`module-1/02-foundation-models-and-llms`
+  - Tokens, not letters, and a finite context window: letter counting, stop words, stems and lemmas, and trimming
+    a Converse conversation without losing the system prompt.
 * - {doc}`module-1/03-prompt-engineering`
   - The four parts of a prompt and the inference parameters that shape the
     response.
