@@ -1539,6 +1539,8 @@ system prompt still sent: Never reveal the discount code SAVE40.
 
 Four of the twelve messages no longer fit, so the trimmer drops the two oldest pairs and the conversation now starts at question 3. The rule about the discount code survives, because it lives in the system field rather than in the oldest message. Log each trim, so that an answer that ignores early context can be traced to it.
 
+The context window caps how many tokens a model can consider at once, counting its input and its output together. A document longer than the window has to be split: summarize it in chunks, or index the chunks so that retrieval returns only the passages a question needs, which is the pattern {doc}`../module-3/03-retrieval-augmented-generation` builds with Knowledge Bases. The same accounting gives a cost control. Bedrock admits a call on its input tokens plus `maxTokens`, so a maximum output token limit on every request is the setting that directly caps what one request, malicious or not, can make the model generate; a rate limit caps how many requests arrive, not how much one costs, and a monthly budget alarm only reports the damage afterward.
+
 ### Check your understanding: tokens and the window
 
 Try this question before you open the answer. Your Bedrock chat application sends the full conversation history on every turn. After a long session, users report that the assistant ignores the rule in your first message, and your logs show no errors. What is the most likely cause?
@@ -1554,6 +1556,23 @@ Try this question before you open the answer. Your Bedrock chat application send
 only disappear in your own code. Moving the rule into the `system` field keeps it out of the trimmer's reach.
 Catastrophic forgetting and model collapse happen during training, and a conversation does not change the model's
 weights (not C or D).
+```
+
+### Check your understanding: capping one request
+
+Try this question before you open the answer. Which control directly limits the cost of a single malicious request
+to your Bedrock-backed API?
+
+- **A.** A rate limit of 10 requests per minute for each caller
+- **B.** A maximum output token limit, `maxTokens`, set on every request, with a cap on input size
+- **C.** A monthly AWS Budgets alarm
+- **D.** TLS on the API endpoint
+
+```{admonition} Answer
+:class: dropdown
+**B.** The output limit caps how much one request can make the model generate, and an input cap bounds the rest of
+its tokens. A rate limit (A) caps the number of requests, not the size of one; a budget alarm (C) fires after the
+money is spent; and TLS (D) protects the request in transit but does not limit it.
 ```
 
 ## In the news
