@@ -9866,7 +9866,8 @@ model to score 51 Maryland government documents against the six NIST CSF 2.0 fun
 documents were genuine security policies, keyword matching reached an F1 score of 0.353 and the language model 0.737,
 cutting false positives by 76 percent; the authors caution that the method measures documented policy, not what
 agencies do (Trivedi, Despeignes, and Huggins, CCSC Eastern 2026, *Journal of Computing Sciences in Colleges* 42(3)).
-A model is good at reading messy documents; it is not evidence that the controls those documents describe exist.
+Its follow-on, ProofLayer, screened the ten security policies in that corpus against a control catalog and is the
+evaluation case study in {doc}`01-evaluating-llms` {cite}`trivedi2026prooflayer`. A model is good at reading messy documents; it is not evidence that the controls those documents describe exist.
 
 The second lesson is about agents that touch money. The two signals officials named are both changes an assistant
 could be asked to make: a new claim, and a new bank account or email on an existing claim. TransUnion's October 2026

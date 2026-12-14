@@ -88,131 +88,136 @@ The journal articles below are listed with their DOIs where available.
 
 The papers below appeared in conference and symposium proceedings.
 
-18. S. Despeignes, T. Huggins, D. Trivedi. "Local Government Supply Chain
+18. D. Trivedi, S. Despeignes, T. Huggins. "Benchmarking State and Local
+    Cybersecurity Readiness Through Automated Policy Analytics: Evidence from
+    Maryland Local Governments." *Journal of Computing Sciences in Colleges* 42(3),
+    CCSC Eastern Conference, Bowie State University, 2026.
+19. S. Despeignes, T. Huggins, D. Trivedi. "Local Government Supply Chain
     Cybersecurity: Addressing the Implementation Gap in Resource-Limited
-    Municipalities." *Journal of Computing Sciences in Colleges* 41(3), 36-37, 2026.
-19. D. Trivedi, N. Kaaniche, A. Boudguiga, N. Triandopoulos. "chiku: Efficient
+    Municipalities." Poster. *Journal of Computing Sciences in Colleges* 41(3),
+    36-37, CCSC Eastern Conference, 2025.
+20. D. Trivedi, N. Kaaniche, A. Boudguiga, N. Triandopoulos. "chiku: Efficient
     Probabilistic Polynomial Approximations Library." *Proceedings of the 21st
     International Conference on Security and Cryptography (SECRYPT)*, 634-641, 2024.
     DOI: [10.5220/0012716000003767](https://doi.org/10.5220/0012716000003767).
-20. D. Trivedi, A. Boudguiga, N. Triandopoulos. "SigML: Supervised Log Anomaly with
+21. D. Trivedi, A. Boudguiga, N. Triandopoulos. "SigML: Supervised Log Anomaly with
     Fully Homomorphic Encryption." *International Symposium on Cyber Security,
     Cryptology, and Machine Learning (CSCML)*, LNCS, 372-388, 2023. DOI:
     [10.1007/978-3-031-34671-2_26](https://doi.org/10.1007/978-3-031-34671-2_26).
-21. D. Trivedi, N. Triandopoulos. "VaultBox: Enhancing the Security and
+22. D. Trivedi, N. Triandopoulos. "VaultBox: Enhancing the Security and
     Effectiveness of Security Analytics." *SciSec: International Conference on
     Science of Cyber Security*, LNCS 14299, 401-422, 2023. DOI:
     [10.1007/978-3-031-45933-7_24](https://doi.org/10.1007/978-3-031-45933-7_24).
-22. D. Trivedi. "Brief Announcement: Efficient Probabilistic Approximations for Sign
+23. D. Trivedi. "Brief Announcement: Efficient Probabilistic Approximations for Sign
     and Compare." *International Symposium on Stabilizing, Safety, and Security of
     Distributed Systems (SSS)*, LNCS, 289-296, 2023. DOI:
     [10.1007/978-3-031-44274-2_21](https://doi.org/10.1007/978-3-031-44274-2_21).
-23. D. Trivedi, V. Gopalakrishnan, D. Dholariya. "MediSearch: Advanced Medical Web
+24. D. Trivedi, V. Gopalakrishnan, D. Dholariya. "MediSearch: Advanced Medical Web
     Search Engine." *2023 IEEE 13th Annual Computing and Communication Workshop and
     Conference (CCWC)*, 534-540, 2023. DOI:
     [10.1109/CCWC57344.2023.10099048](https://doi.org/10.1109/CCWC57344.2023.10099048).
-24. D. Trivedi, V. Gopalakrishnan. "MediCrawl - A Web Search Engine for Diseases."
+25. D. Trivedi, V. Gopalakrishnan. "MediCrawl - A Web Search Engine for Diseases."
     *2021 IEEE 11th Annual Computing and Communication Workshop and Conference
     (CCWC)*, 148-157, 2021. DOI:
     [10.1109/CCWC51732.2021.9376088](https://doi.org/10.1109/CCWC51732.2021.9376088).
-25. D. Trivedi. "Near Field Communication." *Conference paper, NIRMA University -
+26. D. Trivedi. "Near Field Communication." *Conference paper, NIRMA University -
     Institute of Technology*, 2015.
 
 ## Theses
 
 The theses below range from the author's doctoral thesis to earlier degree projects.
 
-26. D. Trivedi. *Towards Efficient Security Analytics.* Ph.D. thesis, 2024.
-27. D. Trivedi. *Performance Evaluation and Security of Image Reconstruction
+27. D. Trivedi. *Towards Efficient Security Analytics.* Ph.D. thesis, 2024.
+28. D. Trivedi. *Performance Evaluation and Security of Image Reconstruction
     Application in Magnetic Resonance Imaging Machines.* Nirma Institute of
     Technology, 2016.
-28. D. Trivedi, S. Patel. *Mall Management System.* Gandhinagar Institute of
+29. D. Trivedi, S. Patel. *Mall Management System.* Gandhinagar Institute of
     Technology, 2013.
 
 ## Software
 
 The software below is listed with its repository or DOI.
 
-29. D. Trivedi. *chiku: Polynomial Function Approximation Library in Python.* GitHub
+30. D. Trivedi. *chiku: Polynomial Function Approximation Library in Python.* GitHub
     (github.com/devharsh/chiku), 2023.
-30. D. Trivedi. *Job Application Bot.* Software, 2026. DOI:
+31. D. Trivedi. *Job Application Bot.* Software, 2026. DOI:
     [10.5281/zenodo.20765293](https://doi.org/10.5281/zenodo.20765293).
-31. D. Trivedi. *tex2pdf: TeX Viewer Online.* Software, 2026. DOI:
+32. D. Trivedi. *tex2pdf: TeX Viewer Online.* Software, 2026. DOI:
     [10.5281/zenodo.20709588](https://doi.org/10.5281/zenodo.20709588).
-32. D. Trivedi. *Technical-eBooks.* Software, 2026. DOI:
+33. D. Trivedi. *Technical-eBooks.* Software, 2026. DOI:
     [10.5281/zenodo.20673042](https://doi.org/10.5281/zenodo.20673042).
-33. D. Trivedi. *SEO-Analysis.* Software, 2026. DOI:
+34. D. Trivedi. *SEO-Analysis.* Software, 2026. DOI:
     [10.5281/zenodo.20673022](https://doi.org/10.5281/zenodo.20673022).
-34. D. Trivedi. *Links-Extractor.* Software, 2026. DOI:
+35. D. Trivedi. *Links-Extractor.* Software, 2026. DOI:
     [10.5281/zenodo.20672987](https://doi.org/10.5281/zenodo.20672987).
-35. D. Trivedi. *Perf_Plotter.* Software, 2026. DOI:
+36. D. Trivedi. *Perf_Plotter.* Software, 2026. DOI:
     [10.5281/zenodo.20672968](https://doi.org/10.5281/zenodo.20672968).
-36. D. Trivedi. *LSTM-Demo.* Software, 2026. DOI:
+37. D. Trivedi. *LSTM-Demo.* Software, 2026. DOI:
     [10.5281/zenodo.20672929](https://doi.org/10.5281/zenodo.20672929).
-37. D. Trivedi. *MP3-Stereo-Analyzer.* Software, 2026. DOI:
+38. D. Trivedi. *MP3-Stereo-Analyzer.* Software, 2026. DOI:
     [10.5281/zenodo.20672918](https://doi.org/10.5281/zenodo.20672918).
 
 ## Technical reports, preprints, and educational materials
 
 The reports, preprints, and teaching materials below are listed with their DOIs or links where available.
 
-38. D. Trivedi, N. Kaaniche, N. Triandopoulos, M. Laurent, J. Walters. "Fairis:
+39. D. Trivedi, N. Kaaniche, N. Triandopoulos, M. Laurent, J. Walters. "Fairis:
     Fairness-Aware Aggregation with Provable Influence Containment against Fairness
     Poisoning Attacks in Collaborative Machine Learning." arXiv preprint, 2026. DOI:
     [10.48550/arXiv.2608.06469](https://doi.org/10.48550/arXiv.2608.06469).
-39. D. Trivedi. "Verifiable Constraints, Not Self-Attestation: Bounding AI in
+40. D. Trivedi. "Verifiable Constraints, Not Self-Attestation: Bounding AI in
     Security Systems." Presentation, 2026. DOI:
     [10.13140/RG.2.2.20659.18726](https://doi.org/10.13140/RG.2.2.20659.18726).
-40. D. Trivedi. "Vibe Coding with Java: A Pedagogical Framework for AI-Assisted
+41. D. Trivedi. "Vibe Coding with Java: A Pedagogical Framework for AI-Assisted
     Software Development in Undergraduate Computer Science Education." 2026. DOI:
     [10.13140/RG.2.2.11033.17767](https://doi.org/10.13140/RG.2.2.11033.17767).
-41. N. Hayes, J. Komi, D. Trivedi. "Agentic Artificial Intelligence for Offensive
+42. N. Hayes, J. Komi, D. Trivedi. "Agentic Artificial Intelligence for Offensive
     Capture-the-Flag Challenges: Design, Ethical Boundaries, and Security
     Evaluation." 2026. DOI:
     [10.5281/zenodo.20195275](https://doi.org/10.5281/zenodo.20195275).
-42. J. Lewis, R. Johnson, D. Trivedi. "Modern Phishing Simulation and Human Risk
+43. J. Lewis, R. Johnson, D. Trivedi. "Modern Phishing Simulation and Human Risk
     Analysis: A Behavioral Cybersecurity Framework." 2026. DOI:
     [10.5281/zenodo.20189747](https://doi.org/10.5281/zenodo.20189747).
-43. T. Montgomery, B. Teru, D. Lomax Jr., D. Trivedi. "Modern Phishing Simulation
+44. T. Montgomery, B. Teru, D. Lomax Jr., D. Trivedi. "Modern Phishing Simulation
     and Human Risk Analysis Through Document-Based Tracking." 2026. DOI:
     [10.13140/RG.2.2.36144.93448](https://doi.org/10.13140/RG.2.2.36144.93448).
-44. C. Miller, A. Price, D. Trivedi. "Network Traffic Analyzer." 2026. DOI:
+45. C. Miller, A. Price, D. Trivedi. "Network Traffic Analyzer." 2026. DOI:
     [10.13140/RG.2.2.12538.86724](https://doi.org/10.13140/RG.2.2.12538.86724).
-45. D. Adebayo, A. Jackson Jr., D. Trivedi. "Network Protocol Analyzer and Packet
+46. D. Adebayo, A. Jackson Jr., D. Trivedi. "Network Protocol Analyzer and Packet
     Sniffer." 2026. DOI:
     [10.13140/RG.2.2.23981.45284](https://doi.org/10.13140/RG.2.2.23981.45284).
-46. S. Despeignes, D. Lomax, J. Theodore, D. Trivedi. "Design and Implementation of
+47. S. Despeignes, D. Lomax, J. Theodore, D. Trivedi. "Design and Implementation of
     a Python-Based Network Protocol Analyzer and Packet Sniffer in a Controlled Kali
     Linux Environment." 2026. DOI:
     [10.13140/RG.2.2.30574.37449](https://doi.org/10.13140/RG.2.2.30574.37449).
-47. D. Trivedi. "Which Cipher Is More Secure? A Comparative Analysis of Garbage
+48. D. Trivedi. "Which Cipher Is More Secure? A Comparative Analysis of Garbage
     Output and Null Rejection Behavior on Incorrect Decryption." 2026. DOI:
     [10.13140/RG.2.2.14912.90884](https://doi.org/10.13140/RG.2.2.14912.90884).
-48. D. Trivedi. "Intrusion Detection & Prevention Systems (IDPS) and the Landscape
+49. D. Trivedi. "Intrusion Detection & Prevention Systems (IDPS) and the Landscape
     of Security Monitoring Platforms." 2026. DOI:
     [10.13140/RG.2.2.19488.14083](https://doi.org/10.13140/RG.2.2.19488.14083).
-49. D. Trivedi. "CTF Guide with PLC Security." 2026. DOI:
+50. D. Trivedi. "CTF Guide with PLC Security." 2026. DOI:
     [10.13140/RG.2.2.26274.39364](https://doi.org/10.13140/RG.2.2.26274.39364).
-50. D. Trivedi. "Memory Management in Object-Oriented Programming." 2026. DOI:
+51. D. Trivedi. "Memory Management in Object-Oriented Programming." 2026. DOI:
     [10.13140/RG.2.2.30658.75200](https://doi.org/10.13140/RG.2.2.30658.75200).
-51. D. Trivedi. "Advanced Database Security." 2026. DOI:
+52. D. Trivedi. "Advanced Database Security." 2026. DOI:
     [10.13140/RG.2.2.29618.36803](https://doi.org/10.13140/RG.2.2.29618.36803).
-52. D. Trivedi. "Ciphers & Cryptanalysis." 2022. DOI:
+53. D. Trivedi. "Ciphers & Cryptanalysis." 2022. DOI:
     [10.13140/RG.2.2.21996.03204](https://doi.org/10.13140/RG.2.2.21996.03204).
-53. D. Trivedi. "Cybersecurity 101 - A Practical Approach to Attacking the CIA
+54. D. Trivedi. "Cybersecurity 101 - A Practical Approach to Attacking the CIA
     Triad." 2021. DOI:
     [10.13140/RG.2.2.32737.84327](https://doi.org/10.13140/RG.2.2.32737.84327).
-54. D. Trivedi. "Mobile Forensics Tools." 2015. DOI:
+55. D. Trivedi. "Mobile Forensics Tools." 2015. DOI:
     [10.13140/RG.2.2.14945.63842](https://doi.org/10.13140/RG.2.2.14945.63842).
-55. D. Trivedi. "Robust Data Security for Cloud while using Third Party Auditor."
+56. D. Trivedi. "Robust Data Security for Cloud while using Third Party Auditor."
     2015. DOI:
     [10.13140/RG.2.2.36191.84644](https://doi.org/10.13140/RG.2.2.36191.84644).
-56. D. Trivedi, K. Trivedi. "A Comprehensive Study of Genetic Algorithms." 2015.
+57. D. Trivedi, K. Trivedi. "A Comprehensive Study of Genetic Algorithms." 2015.
     DOI: [10.13140/RG.2.2.13267.91683](https://doi.org/10.13140/RG.2.2.13267.91683).
-57. D. Trivedi. "Short Message Service." 2012. DOI:
+58. D. Trivedi. "Short Message Service." 2012. DOI:
     [10.13140/2.1.4886.3684](https://doi.org/10.13140/2.1.4886.3684).
-58. D. Trivedi. "C Program for Rail Fence Algorithm." 2012.
-59. D. Trivedi. "DNA Computing." 2011. DOI:
+59. D. Trivedi. "C Program for Rail Fence Algorithm." 2012.
+60. D. Trivedi. "DNA Computing." 2011. DOI:
     [10.13140/2.1.2789.2162](https://doi.org/10.13140/2.1.2789.2162).
 
 ```{admonition} How to cite this textbook
