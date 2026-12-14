@@ -6966,6 +6966,39 @@ a session at 8:45. What else should the team do?
 **B.** Disabling the user closes the portal and application sessions, but an IAM role session runs for its configured duration, here until 16:45, so a Deny SCP keyed on identitystore:userId blocks it. A is wrong because SCIM does not end role sessions, C changes the provisioning credential and does nothing to her session, and D is wrong because once SCIM is on, users are managed from the identity provider, and deleting a user would not end the role session either.
 ```
 
+#### Partners and contractors: federate rather than invite by email
+
+The same reasoning decides how a partner's or contractor's staff reach your Bedrock applications. If the partner's
+staff come in through your identity provider as federated guests, the partner's identity provider stays authoritative
+for its own people: when the partner disables an employee, the next sign-in fails everywhere that trusts your
+provider, and the same sign-on policy, such as phishing-resistant MFA, applies to partner users and employees alike.
+With SCIM behind it, the disable also reaches IAM Identity Center without anyone filing a ticket. The manual
+alternatives fail in predictable ways. An email asking you to remove a departed contractor depends on two people
+remembering, an annual access review can leave a leaver's access open for most of a year, and a password reset changes
+one credential while the account, its group memberships, its open sessions, and any access keys or API keys survive.
+Federation still has the two limits above: a role session issued before the disable runs until it expires, and
+anything created outside the identity provider, such as an IAM user's access key or a Bedrock API key, needs its own
+leaver step. The companion textbook compares the options for a supplier's engineer
+([The lifecycle, and where it leaks](https://book.com.puter.tips/chapters/11_network_defense/chapter11.html#the-lifecycle-and-where-it-leaks)).
+
+#### Check your understanding: offboarding a contractor
+
+Try this question before you open the answer. A contractor firm's engineer uses your Bedrock-backed support console and
+then leaves the firm. Which arrangement ends her access most reliably?
+
+- **A.** The firm emails your help desk, which removes her user
+- **B.** Your annual access review finds and removes her
+- **C.** She signs in through federation with the firm's identity provider, SCIM keeps IAM Identity Center in step, and permission set sessions are short
+- **D.** Your administrator resets her password
+
+```{admonition} Answer
+:class: dropdown
+**C.** The firm's own leaver process disables her at the source, which blocks new sign-ins at once, SCIM carries the
+change to Identity Center, and a short session limits what an already open session can still do. A depends on two
+people remembering, B can leave her access open for months, and D leaves the account, its groups, and its sessions in
+place.
+```
+
 #### An approval needs a trusted path
 
 A login spoofing program draws a fake login screen; a prompt injection can make a model write a fake approval
