@@ -409,6 +409,77 @@ Try this question before you open the answer. A team wants to import an open mod
 **C.** Converting once in an isolated environment confines any payload to a disposable sandbox, and the output format cannot carry code. A runs untrusted code on a machine with credentials and network access. B changes the name, not the format, and the import would fail. D overstates scanners, which have been bypassed several times.
 ```
 
+#### Safe format and pinned digest: two controls, two failures
+
+Safetensors answers one question: can loading this file run code? It cannot. It does not answer a second question: are
+these the bytes you reviewed? A swapped safetensors file loads just as safely and carries whatever weights an attacker
+chose. A pinned digest answers the second question. On the Hugging Face Hub, pass a full commit hash as the `revision`
+argument; the library accepts a branch, a tag, or a commit hash, and a commit hash must be the full-length one, not a
+seven-character prefix ([Hugging Face](https://huggingface.co/docs/huggingface_hub/en/guides/download)). Branches and
+tags such as `main` or `v1.0` can move, so they are not pins. Then record the SHA-256 of every converted file at
+approval and check the files again just before the import job. The two controls fail differently: a pinned pickle
+still runs its code when loaded, and a safe file with no pin can be the wrong file. Neither one tests behavior, so a
+backdoor trained into the weights passes both, which is why the import is followed by the evaluation in Module 2.
+
+```python
+# No AWS calls. Approve by digest, then check the files again just before the import job.
+import hashlib
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+# At approval: the commit you reviewed and the SHA-256 of each converted file.
+approved = {"revision": "877b84a8f93f2d619faa2a6e514a32beef88ab0a",          # full 40-character commit hash
+            "files": {"model-00001-of-00002.safetensors": sha256(b"shard one, reviewed"),
+                      "model-00002-of-00002.safetensors": sha256(b"shard two, reviewed"),
+                      "config.json": sha256(b'{"architectures": ["LlamaForCausalLM"]}')}}
+
+# Before CreateModelImportJob: the files staged in S3, read back. Shard two was swapped for other weights;
+# it is still a valid safetensors file, so the format alone would not notice.
+staged = {"model-00001-of-00002.safetensors": b"shard one, reviewed",
+          "model-00002-of-00002.safetensors": b"shard two, retrained with a trigger phrase",
+          "config.json": b'{"architectures": ["LlamaForCausalLM"]}'}
+
+for rev in ("main", "v1.0", "877b84a", approved["revision"]):
+    print(f"revision {rev:<42} pinned: {len(rev) == 40 and all(ch in '0123456789abcdef' for ch in rev)}")
+for name, data in staged.items():
+    ok = sha256(data) == approved["files"][name]
+    print(f"{name:<36} {'matches approval' if ok else 'DIGEST MISMATCH: stop the import'}")
+```
+
+The code printed the following:
+
+```text
+revision main                                       pinned: False
+revision v1.0                                       pinned: False
+revision 877b84a                                    pinned: False
+revision 877b84a8f93f2d619faa2a6e514a32beef88ab0a   pinned: True
+model-00001-of-00002.safetensors     matches approval
+model-00002-of-00002.safetensors     DIGEST MISMATCH: stop the import
+config.json                          matches approval
+```
+
+Only the full 40-character commit hash counts as a pin; a branch, a tag, and a short hash can all resolve to different
+files tomorrow. The swapped shard is still valid safetensors, so only the digest check stops it.
+
+#### Check your understanding: format or digest
+
+Try this question before you open the answer. A team imports a model into Bedrock from safetensors files downloaded by
+the tag `v1.0`, without recording any file hashes. Which risk remains?
+
+- **A.** None, because safetensors cannot run code
+- **B.** The tag can be moved to other files, so the team cannot show that the imported weights are the ones it reviewed
+- **C.** Custom Model Import will reject the files because they came from a tag
+- **D.** The files will run code when Bedrock loads them
+
+```{admonition} Answer
+:class: dropdown
+**B.** The format removes code execution on load (D is wrong), but it says nothing about which weights arrived. A tag
+can be repointed, so without a full commit hash and recorded SHA-256 values the team cannot prove the files match what
+it approved, which is why A overstates the format. Nothing in Custom Model Import depends on how the files were
+downloaded (C).
+```
+
 ### Recording how a model was built: in-toto and SLSA provenance
 
 Step 3 above writes a provenance record, and step 4 signs the result. They answer different questions. A signature on the final files proves who signed them and that they have not changed since. A provenance record says how the files were built: from which inputs, with which tool and settings, and by which system. The standard format for that record is an **in-toto attestation** carrying **SLSA provenance** {cite}`torresarias2019intoto,slsa2025spec`. The cybersecurity textbook covers the format, the SLSA Build levels, and the attacks that provenance does and does not stop ([build provenance with in-toto and SLSA](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#build-provenance-with-in-toto-and-slsa)).
@@ -1648,6 +1719,8 @@ The points below summarize how foundation models are built, run, and trusted.
 - **Pickle** model files can run code when loaded, and scanners have been evaded;
   Custom Model Import takes only **safetensors**, so convert once in an isolated
   build and import only the converted files.
+- A **safe format** stops code from running on load, and a **pinned digest** (a full commit hash plus recorded SHA-256
+  values) proves the bytes are the ones approved; use both, and evaluate behavior, which neither checks.
 - A signature says who vouches for a model's files; **SLSA provenance** in an
   **in-toto** attestation says how they were built. Sign it outside the build
   job and check it before the model runs anywhere.
