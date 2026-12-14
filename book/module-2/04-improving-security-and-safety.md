@@ -9048,6 +9048,8 @@ threshold and the number of evaluation periods from the normal rate, because a h
 textbook measures that trade-off
 ([an automatic trigger](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#controls-you-can-use-during-an-incident-feature-flags-run-limits-and-oversight-that-can-act)).
 
+Each stage of such a pipeline has one job, and only one stage judges. **Validation gates promotion on test results**: Google's MLOps guide defines model validation as confirming that a model is adequate for deployment, its predictive performance better than a certain baseline, after evaluation has produced the metrics ([MLOps pipelines](https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning)). In SageMaker Pipelines, a condition step plays that role, for example stopping the run when mean squared error is above a limit ([Pipelines overview](https://docs.aws.amazon.com/sagemaker/latest/dg/pipelines-overview.html)), and a registered model version can wait at PendingManualApproval until someone approves it, which can then trigger deployment ([Model Registry approval](https://docs.aws.amazon.com/sagemaker/latest/dg/model-registry-approve.html)). For a Bedrock application the test results are the golden set, the safety tests, and any evaluation job, compared with the release requirements. **Packaging** builds, versions, and signs the artifact, such as a container image for an action group, a model package, a prompt version, or a template, but it does not judge it: a pipeline that packages and then deploys with no validation step ships whatever it built.
+
 The snippet writes the plan as the request shapes these services take, checks it, and replays a rollout. It makes
 no AWS calls.
 
@@ -9121,6 +9123,20 @@ it rates them low risk, and deploys them through AppConfig with a bake time of z
 reviewer misses. A bigger reviewer (A) is still a model approving its own risk rating, removing the review (C) loses
 a useful summary without fixing the approval, and an all-at-once deployment (D) removes the canary that the alarm
 needs.
+```
+
+#### Check your understanding: which stage judges
+
+Try this question before you open the answer. A team's pipeline for a Bedrock agent builds the action group's
+container image, signs it, pushes it to the registry, and deploys it to production. The golden-set run happens in a
+separate weekly job. Which stage should stop a change that fails the golden set, and what is missing?
+
+```{admonition} Answer
+:class: dropdown
+A validation stage between packaging and deployment, which runs the golden set and safety tests on the new build and
+promotes it only if the results meet the release requirements. Packaging and signing prove what was built and that it
+was not altered; they say nothing about whether it behaves well enough to ship. A weekly job finds a bad release after
+it is live.
 ```
 
 ### OAuth and OpenID Connect around a Bedrock agent: inbound JWTs, session binding, and on-behalf-of tokens
