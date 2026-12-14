@@ -471,6 +471,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - An emergency patch for the server in front of Bedrock: NemesIIS, the December 10 out-of-band IIS update,
     and the instance role a stolen session could use.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - AI-assisted attacks on benefits portals: Maryland's BEACON outage mapped to CSF 2.0, and what a Bedrock claims
+    assistant must not do alone.
+* - {doc}`module-2/04-improving-security-and-safety`
   - HTTP 201 and 401 around Bedrock: a new conversation and its Location, retries, the 401 challenge, and what
     API Gateway, AgentCore, and Bedrock answer.
 * - {doc}`module-2/04-improving-security-and-safety`

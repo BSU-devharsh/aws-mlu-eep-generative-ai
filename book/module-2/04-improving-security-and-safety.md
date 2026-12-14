@@ -9845,6 +9845,149 @@ when it rebuilds the servers, check GuardDuty and CloudTrail for the role's cred
 the role to the models the chatbot uses.
 ```
 
+### Benefits portals under AI-assisted attack: what a Bedrock claims assistant must not do alone
+
+In the same week as NemesIIS, attacks that officials believe were assisted by AI hit state unemployment systems. An
+official briefed by the U.S. Department of Labor told the Associated Press that at least 17 states were affected from
+December 4, 2026, with spikes in claims filed in the names of deceased people and an unusual number of changes to
+claimants' email and bank details
+([AP via OPB](https://www.opb.org/article/2026/12/11/maryland-becomes-first-state-to-declare-emergency-over-cyberattacks-targeting-government-agencies/)).
+Maryland took its BEACON portal offline on December 8, and on December 11 Governor Wes Moore declared a State of
+Emergency, made the Department of Information Technology the lead technical agency, and called the National Guard
+into State service
+([Governor's office](https://governor.maryland.gov/news/press-releases/governor-moore-declares-state-emergency-protect-marylanders-against-recent-ai-driven-cyber-inc);
+[Executive Order 01.01.2026.23](https://governor.maryland.gov/media/1165)). Officials have not said how AI was used.
+The companion textbook covers the incident, the steps a victim should take, and its link to the author's CCSC
+research on Maryland's cybersecurity policies
+([When a State Portal Goes Dark](https://book.com.puter.tips/chapters/19_governance_culture/chapter19.html#when-a-state-portal-goes-dark-marylands-beacon-outage-december-2026)).
+
+Two lessons reach a Bedrock application. The first is about the author's study itself, which used a large language
+model to score 51 Maryland government documents against the six NIST CSF 2.0 functions. On a corpus where only 7
+documents were genuine security policies, keyword matching reached an F1 score of 0.353 and the language model 0.737,
+cutting false positives by 76 percent; the authors caution that the method measures documented policy, not what
+agencies do (Trivedi, Despeignes, and Huggins, CCSC Eastern 2026, *Journal of Computing Sciences in Colleges* 42(3)).
+A model is good at reading messy documents; it is not evidence that the controls those documents describe exist.
+
+The second lesson is about agents that touch money. The two signals officials named are both changes an assistant
+could be asked to make: a new claim, and a new bank account or email on an existing claim. TransUnion's October 2026
+fraud report found that 81 percent of suspected digital fraud worldwide in the first half of 2026 happened during
+interactions with existing customers
+([TransUnion](https://newsroom.transunion.com/81-of-suspected-digital-fraud-attacks-target-existing-customer-relationships-transunion-finds/)),
+which is why an existing claim is the place to guard. {ref}`Figure 2.115 <fig-bk-md-beacon>` maps the incident to the
+CSF 2.0 functions in Steps 1 to 5, summarizes the author's research in Step 6, and lists what a Bedrock claims
+assistant needs in Step 7.
+
+```{figure} ../_static/figures/bk_md_beacon.*
+:name: fig-bk-md-beacon
+:alt: Seven numbered panels. Steps 1 to 5 form a timeline joined by arrows, December 4, attacks assisted by AI hit state unemployment systems in at least 17 states according to an official; Detect, claims in the names of deceased people and unusual changes to email and bank details; Respond, on the evening of December 8 Labor and DoIT take BEACON offline; Govern, Executive Order 01.01.2026.23 on December 11 makes DoIT the lead and calls up the National Guard; Recover, about 90 percent of claimants paid for week one and no restoration date as of December 12. Step 6, the author's CCSC Eastern 2025 poster and 2026 paper on Maryland's cybersecurity policies, which measure documented policy rather than practice. Step 7, a Bedrock claims assistant needs no tool that changes a bank account or email without verification outside the chat, velocity and shared-account checks in code, a deceased-record check before a new claim, and answers about fraud grounded in FTC and state guidance.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.115: AI-assisted attacks on benefits portals: what a Bedrock claims assistant must not do alone
+```
+
+Bedrock Agents can ask the user to confirm before it runs an action group function
+([user confirmation](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-userconfirmation.html)), but whoever
+holds the session answers that question, including an attacker who has taken it over. Verification has to come from
+outside the conversation, such as a code sent to the phone already on file, and the server side of the application records
+the result as a session attribute, which it passes in the InvokeAgent request or the action group's Lambda function
+sets; the model does not write session attributes, and a browser must never be the one to set them
+([session context](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-session-state.html)). The checks on
+the claim itself belong in the handler, where a prompt cannot argue with them. For questions from victims, ground the
+assistant's answers in official guidance: report to the state agency first, because only it can stop a claim or
+correct a Form 1099-G, and remember that a credit freeze blocks new credit but not an unemployment claim, while
+credit monitoring alerts only after the fact
+([FTC](https://consumer.ftc.gov/consumer-alerts/2026/02/got-letter-about-unemployment-benefits-you-didnt-file-thats-identity-theft);
+[FTC credit freezes and fraud alerts](https://consumer.ftc.gov/articles/credit-freezes-and-fraud-alerts)).
+
+The snippet is an action group handler for a claims assistant. It refuses a bank change until the application has
+verified the claimant outside the chat, holds a change to an account that already receives other claimants' payments,
+and holds new claims for a deceased person or from a source filing too fast.
+
+```python
+# An action-group handler for a Bedrock claims assistant: the checks run in code, and a change to where money or
+# mail goes needs verification outside the chat. No AWS calls; the event shape follows Amazon Bedrock Agents'
+# function-details format, and all records are made up.
+from collections import Counter
+
+DECEASED = {"ssn-0007"}                              # in practice, a death-record match
+ACCOUNTS = {"acct-X": {"ssn-0103", "ssn-0104", "ssn-0105"}}  # claimants already paid into each account
+recent_claims = Counter()                            # new claims per source in the current minute
+
+def respond(event, body, state=None):
+    result = {"responseBody": {"TEXT": {"body": body}}}
+    if state:
+        result["responseState"] = state
+    return {"messageVersion": "1.0",
+            "response": {"actionGroup": event["actionGroup"], "function": event["function"],
+                         "functionResponse": result},
+            "sessionAttributes": event.get("sessionAttributes") or {}}
+
+def lambda_handler(event, context=None):
+    p = {x["name"]: x["value"] for x in event.get("parameters", [])}
+    s = event.get("sessionAttributes") or {}          # set by the application or this handler, not the model
+    fn = event["function"]
+    if fn in ("update_bank_account", "update_email"):
+        if s.get("verified_out_of_band") != "true":
+            return respond(event, "This change needs a code sent to the phone already on file.", "REPROMPT")
+        if fn == "update_bank_account" and len(ACCOUNTS.get(p["account"], set()) - {s["claimant"]}) >= 3:
+            return respond(event, "Held for a person: this account already receives other claimants' payments.")
+        return respond(event, f"{fn} done for {s['claimant']}.")
+    if fn == "file_claim":
+        recent_claims[s.get("source", "?")] += 1
+        if p["ssn"] in DECEASED:
+            return respond(event, "Held for a person: identity check failed.")
+        if recent_claims[s.get("source", "?")] > 2:
+            return respond(event, "Held for a person: too many claims from this source.")
+        return respond(event, "Claim received.")
+    return respond(event, "Unknown request.", "REPROMPT")
+
+def call(fn, params, **session):
+    event = {"actionGroup": "claims", "function": fn, "sessionAttributes": session,
+             "parameters": [{"name": k, "type": "string", "value": v} for k, v in params.items()]}
+    body = lambda_handler(event)["response"]["functionResponse"]
+    print(f"{fn:<20} {str(params):<26} -> {body['responseBody']['TEXT']['body']}"
+          + (f" [{body['responseState']}]" if "responseState" in body else ""))
+
+call("update_bank_account", {"account": "acct-A"}, claimant="ssn-0200")
+call("update_bank_account", {"account": "acct-A"}, claimant="ssn-0200", verified_out_of_band="true")
+call("update_bank_account", {"account": "acct-X"}, claimant="ssn-0300", verified_out_of_band="true")
+call("file_claim", {"ssn": "ssn-0007"}, source="vps-9")
+call("file_claim", {"ssn": "ssn-0501"}, source="vps-9")
+call("file_claim", {"ssn": "ssn-0502"}, source="vps-9")
+call("file_claim", {"ssn": "ssn-0600"}, source="home-1")
+```
+
+```text
+update_bank_account  {'account': 'acct-A'}      -> This change needs a code sent to the phone already on file. [REPROMPT]
+update_bank_account  {'account': 'acct-A'}      -> update_bank_account done for ssn-0200.
+update_bank_account  {'account': 'acct-X'}      -> Held for a person: this account already receives other claimants' payments.
+file_claim           {'ssn': 'ssn-0007'}        -> Held for a person: identity check failed.
+file_claim           {'ssn': 'ssn-0501'}        -> Claim received.
+file_claim           {'ssn': 'ssn-0502'}        -> Held for a person: too many claims from this source.
+file_claim           {'ssn': 'ssn-0600'}        -> Claim received.
+```
+
+The first bank change is sent back to the model with REPROMPT, so the assistant tells the claimant to wait for the
+code instead of claiming success. After the application verifies the claimant outside the chat, the same change goes
+through. A verified change to `acct-X` is still held, because three other claimants are already paid there. The claim
+for a deceased person is held, and the third claim from `vps-9` within the minute is held for being too fast, while a
+claim from another source goes through. None of these decisions depends on what the model says.
+
+#### Check your understanding: confirmation is not verification
+
+Try this question before you open the answer. A team adds Bedrock Agents' user confirmation to its `update_bank_account`
+function and says the assistant is now safe against claim hijacking. Is it?
+
+```{admonition} Answer
+:class: dropdown
+No. User confirmation asks whoever holds the session, and in claim hijacking that is the attacker, who will confirm.
+The change needs verification outside the conversation, such as a code sent to the phone or address already on file,
+recorded by the server side of the application as a session attribute that the handler checks. The handler should also
+hold changes to accounts that already receive other claimants' payments and send them to a person.
+```
+
 ### HTTP 201 and 401 around a Bedrock application: new conversations, challenges, and what AWS answers
 
 A chat application built on Bedrock is an HTTP API like any other, so the two status codes that carry the most
@@ -9856,7 +9999,7 @@ MCP clients follow
 The error-handling section of {doc}`../module-1/03-prompt-engineering` covers the codes Bedrock returns to your own
 code. This section covers the codes your application returns to its callers.
 
-{ref}`Figure 2.115 <fig-bk-http-201-401>` has four panels. Steps 1 to 3, a client sends POST /conversations
+{ref}`Figure 2.116 <fig-bk-http-201-401>` has four panels. Steps 1 to 3, a client sends POST /conversations
 with a bearer token and the API answers 201 Created with a Location header naming the new conversation; the owner comes
 from the token, and only an ownership check stops one user from reading another user's conversation. Step 4, a retry
 after a lost 201 creates a second conversation unless an Idempotency-Key makes the retry return the same 201, and 202
@@ -9875,7 +10018,7 @@ a 500.
 :align: center
 :class: anim-fig
 
-Figure 2.115: 201 Created and 401 Unauthorized around Bedrock: new conversations, challenges, and AWS answers
+Figure 2.116: 201 Created and 401 Unauthorized around Bedrock: new conversations, challenges, and AWS answers
 ```
 
 #### 201 from Bedrock, and 401 from the services in front of it
@@ -10008,7 +10151,7 @@ asked to start a conversation, and why?
 
 A Bedrock application is rarely one process. A chat front end calls a retriever, the retriever calls a knowledge base and a model, and a reports job reads usage data. Strong service authentication with scoped identities protects these internal APIs, so a compromised service cannot freely call others. Trust by IP address and shared passwords are weak, and logging without authentication records abuse rather than preventing it. NIST SP 800-207A describes the same change as a move from policies based on network parameters, such as IP addresses and subnets, to policies based on application and service identities ([NIST SP 800-207A](https://csrc.nist.gov/pubs/sp/800/207/a/final)).
 
-{ref}`Figure 2.116 <fig-bk-s2s-identity>` has four panels. Step 1, a retriever that allows the 10.0.0.0/8
+{ref}`Figure 2.117 <fig-bk-s2s-identity>` has four panels. Step 1, a retriever that allows the 10.0.0.0/8
 network accepts a search call from chat-frontend and the same call from a compromised reports service, because an
 address says where a request came from, not which service sent it. Step 2, chat-frontend, reports, and the retriever
 share one secret, so the log can only say that the caller held it. Step 3, an access log records the search after the
@@ -10024,7 +10167,7 @@ base and InvokeModel on one model.
 :align: center
 :class: anim-fig
 
-Figure 2.116: Service-to-service authentication around a Bedrock application: scoped roles, not network trust
+Figure 2.117: Service-to-service authentication around a Bedrock application: scoped roles, not network trust
 ```
 
 #### What goes wrong with addresses, shared keys, and logs
@@ -10118,7 +10261,7 @@ Try this question before you open the answer. A retriever on VPC Lattice uses th
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
 
-{ref}`Figure 2.117 <fig-bk-ai-scribe>` follows the scribe. Steps 1 to 3 are the data flow, from a recorded
+{ref}`Figure 2.118 <fig-bk-ai-scribe>` follows the scribe. Steps 1 to 3 are the data flow, from a recorded
 consultation, to a scribe built on Bedrock that transcribes the audio and drafts the note, to a physician who reviews
 and signs it. Steps 4 to 7 are four controls. Step 4 assesses before go-live with a GDPR data protection impact
 assessment and a HIPAA risk analysis. Step 5 signs the contracts: the AWS BAA through AWS Artifact and the AWS GDPR Data
@@ -10134,7 +10277,7 @@ hosting.
 :align: center
 :class: anim-fig
 
-Figure 2.117: An AI scribe on Amazon Bedrock across Germany and the United States
+Figure 2.118: An AI scribe on Amazon Bedrock across Germany and the United States
 ```
 
 #### HIPAA on AWS
@@ -10170,7 +10313,7 @@ the agreements that are active for the calling account
 textbook works the same questions for any claims vendor, including a 2016 settlement over a missing agreement
 ([An AI Claims Vendor](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html#an-ai-claims-vendor-payment-without-authorization-but-not-without-a-baa)).
 
-{ref}`Figure 2.118 <fig-bk-claims-vendor>` shows the vendor's controls in six steps. Step 1 is the BAA chain from
+{ref}`Figure 2.119 <fig-bk-claims-vendor>` shows the vendor's controls in six steps. Step 1 is the BAA chain from
 the health plan, through the vendor, to AWS. Step 2 is a gate in code that refuses to send PHI until the plan BAA,
 an active AWS BAA, and a risk analysis that covers the pipeline are all on record. Step 3 is the minimum necessary
 prompt, which sends 7 of 12 claim fields. Step 4 is the Converse call in a HIPAA-eligible service, with encrypted
@@ -10184,7 +10327,7 @@ reports as evidence, not as a substitute for the agreements.
 :align: center
 :class: anim-fig
 
-Figure 2.118: An AI claims vendor on Bedrock: a gate before PHI, a minimum necessary prompt, and the BAA chain
+Figure 2.119: An AI claims vendor on Bedrock: a gate before PHI, a minimum necessary prompt, and the BAA chain
 ```
 
 The snippet runs without AWS credentials. It refuses to send PHI until three records are true, then builds a
@@ -10269,7 +10412,7 @@ PCI DSS forbids storing a card's security code after authorization, even if it i
 
 The scribe needs identifiable data, because the note goes into the patient's chart. Many other health uses of Bedrock do not: summarizing trends across clinics, drafting quality reports, or testing prompts on realistic notes. For those, de-identify the records first, so that the data is no longer PHI under HIPAA. HIPAA's **Safe Harbor method** requires removing 18 kinds of identifiers of the patient and of relatives, employers, and household members, with no actual knowledge that the rest could identify the person; the other route, **Expert Determination**, has a qualified expert certify and document that the risk is very small ([45 CFR 164.514](https://www.law.cornell.edu/cfr/text/45/164.514)).
 
-{ref}`Figure 2.119 <fig-bk-safe-harbor>` de-identifies one record. Step 1 shows a patient record with a name,
+{ref}`Figure 2.120 <fig-bk-safe-harbor>` de-identifies one record. Step 1 shows a patient record with a name,
 a birth date for a 92-year-old, an admission date, a five-digit ZIP code, a medical record number, and a free-text note.
 Step 2 suppresses the name. Step 3 generalizes the birth date to age 90 or older, the admission date to its year, and the
 ZIP code to 000, because its prefix 059 covers 20,000 or fewer people. Step 4 replaces the medical record number with a
@@ -10284,7 +10427,7 @@ zero.
 :align: center
 :class: anim-fig
 
-Figure 2.119: De-identifying a clinical record before it reaches a Bedrock model
+Figure 2.120: De-identifying a clinical record before it reaches a Bedrock model
 ```
 
 Most of the work is mechanical. Names are **suppressed**; dates are **generalized** to the year, ages over 89 to a single 90-or-older category, and ZIP codes to their first three digits, or to 000 for the 17 three-digit prefixes that HHS lists as covering 20,000 or fewer people. A random study code may replace the record number, but HHS does not allow a code derived from the identifier, such as a hash, or partial identifiers such as initials or the last four digits of a Social Security number ([HHS guidance](https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html)).
@@ -10343,7 +10486,7 @@ Try this question before you open the answer. A US startup sells an AI scribe, b
 
 The Safe Harbor steps above generalize ZIP codes and ages, and generalizing groups records that end up with the same values. That is the idea behind k-anonymity: every combination of quasi-identifiers, the attributes such as ZIP code and age that someone can match against a voter list, must appear at least k times {cite}`sweeney2002kanonymity`. k-anonymity only ensures that each group has at least k records, so if a group shares one sensitive value, membership in the group reveals it. This is the homogeneity attack, and l-diversity and t-closeness address it. The checks matter whenever a table goes into a knowledge base, a fine-tuning job, or an evaluation set, because Bedrock will then serve, learn, or score whatever the table gives away.
 
-{ref}`Figure 2.120 <fig-bk-kanon-attacks>` has four panels. Step 1 is a hospital release generalized to a
+{ref}`Figure 2.121 <fig-bk-kanon-attacks>` has four panels. Step 1 is a hospital release generalized to a
 3-digit ZIP prefix and an age decade, with four groups of three records each, so k is 3 everywhere, while l is 1, 2,
 3, and 3 and t is 0.67, 0.67, 0.75, and 0.25, and the first group lists diabetes three times. Steps 2 to 5 are four
 attacks by someone with a voter list: homogeneity, background knowledge, similarity, and composition. Step 6 states what
@@ -10359,12 +10502,12 @@ because guardrails that redact names do not make a table anonymous.
 :align: center
 :class: anim-fig
 
-Figure 2.120: Before a table reaches Bedrock: k-anonymity, four attacks, l-diversity, and t-closeness
+Figure 2.121: Before a table reaches Bedrock: k-anonymity, four attacks, l-diversity, and t-closeness
 ```
 
 #### Four attacks that a k-anonymous table does not stop
 
-In {ref}`Figure 2.120 <fig-bk-kanon-attacks>` every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
+In {ref}`Figure 2.121 <fig-bk-kanon-attacks>` every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
 
 #### What to measure before upload
 
@@ -10411,7 +10554,7 @@ def publish_if_safe(rows, category, k_min=5, l_min=3, t_max=0.3):
     return {"published": True, "ingestionJobId": job["ingestionJob"]["ingestionJobId"]}
 ```
 
-On the twelve records in {ref}`Figure 2.120 <fig-bk-kanon-attacks>`, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
+On the twelve records in {ref}`Figure 2.121 <fig-bk-kanon-attacks>`, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
 
 #### Check your understanding: a 4-anonymous table in a knowledge base
 
@@ -10462,7 +10605,7 @@ reports how much of the budget the queries have used
 800-226, finalized in March 2025, explains how to evaluate such guarantees
 ([NIST](https://csrc.nist.gov/pubs/sp/800/226/final)).
 
-{ref}`Figure 2.121 <fig-bk-hash-dp>` follows one transcript in six steps. Step 1 is a support transcript that names
+{ref}`Figure 2.122 <fig-bk-hash-dp>` follows one transcript in six steps. Step 1 is a support transcript that names
 the same customer twice, written two ways. Step 2 finds each address with a regular expression and normalizes it.
 Step 3 calls KMS `GenerateMac` with an HMAC key, so both mentions become the same token. Step 4 shows what the
 Bedrock model, the logs, and the knowledge base receive: tokens only. Step 5 explains why an unkeyed SHA-256 is
@@ -10476,7 +10619,7 @@ identifiers, not aggregates.
 :align: center
 :class: anim-fig
 
-Figure 2.121: Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential privacy for shared counts
+Figure 2.122: Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential privacy for shared counts
 ```
 
 The snippet runs without AWS credentials. It replaces each address with an HMAC token, using a local demonstration
@@ -10916,6 +11059,8 @@ The points below summarize the attacks and defenses in this chapter.
 - An **emergency patch** for the server in front of Bedrock is two jobs: install every update the advisory
   names and restart, then assume that a server exposed while unpatched leaked what it could read, including the
   instance role's session, and rotate it.
+- An agent that can change where money or mail goes needs **verification outside the chat** and checks in its
+  handler; user confirmation asks whoever holds the session, which after a takeover is the attacker.
 
 This completes Module 2. With evaluation, responsible-AI foundations and
 dimensions, and concrete safety techniques in hand, Module 3 turns to building
