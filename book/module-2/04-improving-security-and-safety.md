@@ -10026,7 +10026,7 @@ assistant needs in Step 7.
 
 ```{figure} ../_static/figures/bk_md_beacon.*
 :name: fig-bk-md-beacon
-:alt: Seven numbered panels. Steps 1 to 5 form a timeline joined by arrows, December 4, attacks assisted by AI hit state unemployment systems in at least 17 states according to an official; Detect, claims in the names of deceased people and unusual changes to email and bank details; Respond, on the evening of December 8 Labor and DoIT take BEACON offline; Govern, Executive Order 01.01.2026.23 on December 11 makes DoIT the lead and calls up the National Guard; Recover, about 90 percent of claimants paid for week one and no restoration date as of December 12. Step 6, the author's CCSC Eastern 2025 poster and 2026 paper on Maryland's cybersecurity policies, which measure documented policy rather than practice. Step 7, a Bedrock claims assistant needs no tool that changes a bank account or email without verification outside the chat, velocity and shared-account checks in code, a deceased-record check before a new claim, and answers about fraud grounded in FTC and state guidance.
+:alt: Seven numbered panels. Steps 1 to 5 form a timeline joined by arrows, December 4, attacks assisted by AI hit state unemployment systems in at least 17 states according to an official; Detect, claims in the names of deceased people and unusual changes to email and bank details; Respond, on the evening of December 8 Labor and DoIT take BEACON offline; Govern, Executive Order 01.01.2026.23 on December 11 makes DoIT the lead and calls up the National Guard; Recover, about 90 percent of claimants paid for week one and no restoration date as of December 14. Step 6, the author's CCSC Eastern 2025 poster and 2026 paper on Maryland's cybersecurity policies, which measure documented policy rather than practice. Step 7, a Bedrock claims assistant needs no tool that changes a bank account or email without verification outside the chat, velocity and shared-account checks in code, a deceased-record check before a new claim, and answers about fraud grounded in FTC and state guidance.
 :width: 95%
 :align: center
 :class: anim-fig
@@ -10133,6 +10133,86 @@ No. User confirmation asks whoever holds the session, and in claim hijacking tha
 The change needs verification outside the conversation, such as a code sent to the phone or address already on file,
 recorded by the server side of the application as a session attribute that the handler checks. The handler should also
 hold changes to accounts that already receive other claimants' payments and send them to a person.
+```
+
+#### Update, December 14: contain by function, not only by switching off
+
+By December 14 BEACON was still offline, and the wider picture had filled in. The cable network CNN had confirmed
+outages in nine states, Kansas, Maryland, Missouri, New Jersey, Pennsylvania, South Dakota, Texas, Utah, and
+Wisconsin, plus South Carolina's unemployment tax system; the Department of Labor's Office of Inspector General leads
+the criminal investigation; and New Jersey and South Carolina described specific data exposed, 112 people's personal
+information in New Jersey and partial records for about 2,400 workers in South Carolina
+([CNN via Yahoo News](https://www.yahoo.com/news/us/articles/ai-attacks-hit-least-17-033300986.html);
+[The Hill](https://thehill.com/homenews/state-watch/6276641-maryland-declares-state-of-emergency-over-cyberattacks-on-government-websites/);
+[WUSA9 via Yahoo News](https://www.yahoo.com/news/us/articles/maryland-unemployment-website-remains-offline-114859637.html)).
+The states contained the attacks in different ways. Texas took its public-facing systems offline to protect the
+benefits trust fund, kept paying claims, and reported that no funds were lost; Missouri restricted access, then
+restored it; Maryland took the whole portal offline and cannot accept new claims until it returns
+([Maryland Department of Labor FAQ](https://labor.maryland.gov/unemployment-insurance/beacon-cybersecurity-faqs.shtml)).
+The companion textbook compares the three choices
+([The Wider Picture by December 14](https://book.com.puter.tips/chapters/19_governance_culture/chapter19.html#the-wider-picture-by-december-14-nine-portals-down-three-containment-choices)).
+
+A Bedrock claims assistant can be built so that its owners have a finer choice than all or nothing. The changes the
+attackers needed, a new claim or a new bank account or email, sit in functions the handler can pause on their own,
+while status questions keep working. A flag the handler reads before any change does this at once, and it should live
+where only the incident team can set it. For a longer pause, an action group's `actionGroupState` can be set to
+`DISABLED`, which tells the agent the action group is not available to invoke
+([UpdateAgentActionGroup](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_UpdateAgentActionGroup.html)).
+Decide in advance which functions pause first and who may set the flag, because that decision is what Texas made
+when it kept payments flowing while its public systems were offline.
+
+```python
+# No AWS calls. Contain by function, not by switching everything off: while PAYOUT_CHANGES_PAUSED is set, the
+# handler refuses any change to where money or mail goes, and status questions keep working. The flag would live
+# in a parameter store or feature-flag service that only the incident team can change; here it is a dict.
+FLAGS = {"PAYOUT_CHANGES_PAUSED": True}
+CLAIMS = {"claim-17": {"status": "approved", "next_payment": "2026-12-17", "bank": "acct-A"}}
+CHANGES = {"update_bank_account", "update_email", "file_new_claim"}
+
+def handle(function, params):
+    if function in CHANGES and FLAGS["PAYOUT_CHANGES_PAUSED"]:
+        return "PAUSED: changes to claims and payout details are paused during an incident; call the number on the agency's website"
+    if function == "get_claim_status":
+        c = CLAIMS[params["claim_id"]]
+        return f"status {c['status']}, next payment {c['next_payment']}"
+    return "done"
+
+for fn, p in [("get_claim_status", {"claim_id": "claim-17"}),
+              ("update_bank_account", {"claim_id": "claim-17", "bank": "acct-X"}),
+              ("file_new_claim", {"ssn": "ssn-0200"})]:
+    print(f"{fn:<20} -> {handle(fn, p)}")
+print("bank on file still:", CLAIMS["claim-17"]["bank"])
+```
+
+The code printed the following:
+
+```text
+get_claim_status     -> status approved, next payment 2026-12-17
+update_bank_account  -> PAUSED: changes to claims and payout details are paused during an incident; call the number on the agency's website
+file_new_claim       -> PAUSED: changes to claims and payout details are paused during an incident; call the number on the agency's website
+bank on file still: acct-A
+```
+
+The status question still answers, both changes are refused with a pointer to the agency's own published number, and
+the bank account on file is untouched.
+
+#### Check your understanding: containing a claims assistant
+
+Try this question before you open the answer. Fraudsters are changing bank details on existing claims through a
+Bedrock claims assistant. Claimants still need to check when their next payment arrives. What is the best first
+containment step?
+
+- **A.** Delete the agent so that no one can use it
+- **B.** Pause the functions that change claims and payout details, and keep status questions running
+- **C.** Add a line to the system prompt telling the model to refuse bank changes
+- **D.** Leave everything running and review the changes at the end of the month
+
+```{admonition} Answer
+:class: dropdown
+**B.** The attack runs through the change functions, so pausing them in the handler, where a prompt cannot argue
+with the check, stops it while claimants keep the service they need. Deleting the agent (A) also stops the attack but
+takes away every service, which is the all-or-nothing choice. A system prompt line (C) is not a control, because an
+attacker can talk around it. Waiting (D) lets the money move.
 ```
 
 ### HTTP 201 and 401 around a Bedrock application: new conversations, challenges, and what AWS answers

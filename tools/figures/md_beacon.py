@@ -86,7 +86,7 @@ def draw(name):
         (4, BLUE, "document", "Govern", ["*December 11: Executive", "Order 01.01.2026.23,", "DoIT leads, National",
                                          "Guard called; vendors", "cannot scale up"]),
         (5, GREEN, "checklist", "Recover", ["About 90% of claimants", "paid for week one;", "appeal deadlines",
-                                            "extended; no restoration", "date as of December 12"]),
+                                            "extended; no restoration", "date as of December 14"]),
     ]
     for (st, col, ic, title, rows), x in zip(chain, X5):
         panel(p, x, y1, w5, h1, st, col, ic, title)
