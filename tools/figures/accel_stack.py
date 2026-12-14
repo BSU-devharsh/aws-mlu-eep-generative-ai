@@ -15,7 +15,7 @@ LABELS = {
 SIX = {"ch17_accel_stack": ["Collect from each node: nvidia-smi -q,", "the package manager, the BMC",
                             "Store in the HBOM or AIBOM; alert", "on drift; recollect after every", "image change"],
        "bk_accel_stack": ["Bedrock and Custom Model Import:", "AWS runs the GPUs; record model,",
-                          "version, and Region. EC2, EKS, or", "SageMaker GPU nodes: record the", "full stack yourself"]}
+                          "version, and Region. EC2 and EKS", "GPU nodes and workstations:", "record the full stack yourself"]}
 DESC = ("Six numbered panels. Step 1, a GPU node record holds six layers: the GPU model and memory type, firmware "
         "such as the BMC, the driver, the CUDA toolkit and libraries, the container toolkit and GPU operator, and "
         "security settings such as ECC, MIG, confidential computing, and whether the GPU is shared. Step 2, isolation: "
@@ -29,7 +29,7 @@ DESC = ("Six numbered panels. Step 1, a GPU node record holds six layers: the GP
         "is fine, and one node cannot be assessed. Step 5, unknown fields are findings: the sixth node lacks five "
         "fields, and a hypothetical driver bulletin finds one affected node and one unknown in a single query. Step 6, ")
 DESC_T = {"ch17_accel_stack": "collect records from each node, store them in the hardware or AI bill of materials, and alert on drift.",
-          "bk_accel_stack": "for Bedrock and Custom Model Import, AWS runs the accelerators, while for GPU nodes you run on EC2, EKS, or SageMaker you record the full stack."}
+          "bk_accel_stack": "for Bedrock and Custom Model Import, AWS runs the accelerators, while for GPU nodes you run on EC2 or EKS, and for workstations, you record the full stack."}
 
 
 def panel(p, x, y, w, h, st, c, ic, title):
