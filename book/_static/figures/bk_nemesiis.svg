@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 588" width="1180" height="588" role="img" aria-labelledby="t d"><title id="t">An emergency patch for the server in front of Bedrock: NemesIIS and the out-of-band IIS update</title><desc id="d">Seven numbered panels. Steps 1 to 4 form a chain joined by arrows. Step 1, one HTTP request with a crafted path, no login and no user interaction. Step 2, layers of IIS and ASP.NET normalize the path differently, and a cookieless token lets it reach a stock page under WinSxS. Step 3, the Visual Basic generator of ASP.NET runtime compilation writes the path into an #ExternalSource directive without escaping it. Step 4, a Unicode quotation mark and the line separator U+2028 end the string and the line, and the injected code runs as the application pool account. Step 5, two flaws and two updates: NemesIIS, CVE-2026-142748, in ASP.NET on .NET Framework, CWE-94, CVSS 9.8, fixed by the December 8, 2026 .NET Framework update and added to CISA&#x27;s KEV catalog on December 9 with a December 12 due date; and CVE-2026-105519, an IIS path equivalence flaw that needs Forms authentication or URL authorization, CVSS 8.1, fixed by the December 10 out-of-band update and added to KEV on December 10 with a December 13 due date; install both, then restart. Step 6, seven days: reported December 2 by Searchlight and OpenAI, fixed with a public proof of concept on December 8, mass exploitation and KEV on December 9, the out-of-band update on December 10, and 3,395 servers hit by December 12, by Huntress&#x27;s count. Step 7, patching does not evict: hunt as on any IIS server, then rotate what the worker process could reach: revoke the instance role&#x27;s active sessions, move static AWS keys out of web.config to the instance role, scope bedrock:InvokeModel to the model ARNs the application uses, and watch GuardDuty for instance credential exfiltration findings.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}.s7{animation-delay:5.40s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f2933" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f2933"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-attacker" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M16 94 C16 64 30 54 50 54 C70 54 84 64 84 94 Z" fill="url(#g-hood)" stroke="#000" stroke-width="1"/>
+<path d="M28 52 C26 22 40 10 50 10 C60 10 74 22 72 52 C66 60 34 60 28 52 Z" fill="url(#g-hood)" stroke="#000" stroke-width="1"/>
+<ellipse cx="50" cy="40" rx="15" ry="16" fill="#0a0c0f"/>
+<path d="M40 38 l7 2.5 -7 2 Z M60 38 l-7 2.5 7 2 Z" fill="#ff3b30"/>
+<path d="M30 74 L70 74 L74 92 L26 92 Z" fill="#3a414b" stroke="#000" stroke-width=".8"/>
+<rect x="33" y="77" width="34" height="12" fill="#b71c1c" opacity=".85"/>
+<path d="M46 80 a4 4 0 0 1 8 0 v1 h-8 Z M45 81 h10 v6 h-10 Z" fill="#ffcdd2"/>
+</symbol>
+<symbol id="i-server" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M28 16 L40 8 L72 8 L60 16 Z" fill="url(#g-steel-top)" stroke="#14181d" stroke-width="1"/>
+<path d="M60 16 L72 8 L72 82 L60 91 Z" fill="#1b1f25" stroke="#14181d" stroke-width="1"/>
+<rect x="28" y="16" width="32" height="75" rx="1.5" fill="url(#g-steel)" stroke="#14181d" stroke-width="1"/>
+<g fill="#59626f" stroke="#14181d" stroke-width=".6">
+<rect x="32" y="21" width="24" height="5" rx="1"/><rect x="32" y="28" width="24" height="5" rx="1"/>
+<rect x="32" y="35" width="24" height="5" rx="1"/><rect x="32" y="42" width="24" height="5" rx="1"/></g>
+<g fill="#8fd16a"><circle cx="53" cy="23.5" r="1"/><circle cx="53" cy="30.5" r="1"/><circle cx="53" cy="37.5" r="1"/></g>
+<g stroke="#3d4450" stroke-width="1"><line x1="32" y1="56" x2="56" y2="56"/><line x1="32" y1="60" x2="56" y2="60"/><line x1="32" y1="64" x2="56" y2="64"/></g>
+<circle cx="44" cy="80" r="3" fill="#2196f3" stroke="#0d47a1" stroke-width=".8"/>
+</symbol>
+<symbol id="i-code" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="10" y="16" width="80" height="66" rx="4" fill="#1e2530" stroke="#0d1014" stroke-width="1.4"/>
+<rect x="10" y="16" width="80" height="11" rx="4" fill="#3b424d"/><circle cx="18" cy="21.5" r="2.2" fill="#ff5f56"/><circle cx="25" cy="21.5" r="2.2" fill="#ffbd2e"/><circle cx="32" cy="21.5" r="2.2" fill="#27c93f"/>
+<path d="M30 42 L20 52 L30 62 M70 42 L80 52 L70 62" fill="none" stroke="#4fc3f7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="56" y1="38" x2="44" y2="66" stroke="#8fd16a" stroke-width="4" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-devil" viewBox="0 0 100 100">
+<path d="M24 30 L18 8 L38 22 Z M76 30 L82 8 L62 22 Z" fill="#b71c1c"/>
+<circle cx="50" cy="52" r="32" fill="url(#g-red)" stroke="#7f0000" stroke-width="1.6"/>
+<path d="M34 44 l10 4 M66 44 l-10 4" stroke="#3e0000" stroke-width="4" stroke-linecap="round"/>
+<circle cx="40" cy="52" r="4" fill="#fff"/><circle cx="60" cy="52" r="4" fill="#fff"/>
+<circle cx="41" cy="53" r="2" fill="#000"/><circle cx="59" cy="53" r="2" fill="#000"/>
+<path d="M36 66 Q50 78 64 66" fill="none" stroke="#3e0000" stroke-width="3.5" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-checklist" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="14" width="56" height="76" rx="4" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.4"/>
+<rect x="38" y="9" width="24" height="10" rx="3" fill="#7d8796"/>
+<path d="M30 32 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="33" x2="70" y2="33" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 48 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="49" x2="70" y2="49" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 64 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="65" x2="70" y2="65" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/>
+<line x1="30" y1="81" x2="70" y2="81" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-clock" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<circle cx="50" cy="50" r="38" fill="url(#g-paper)" stroke="#2f6fae" stroke-width="5"/>
+<line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(0 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(30 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(60 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(90 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(120 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(150 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(180 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(210 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(240 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(270 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(300 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(330 50 50)"/>
+<line x1="50" y1="50" x2="50" y2="27" stroke="#1f2933" stroke-width="4" stroke-linecap="round"/>
+<line x1="50" y1="50" x2="68" y2="58" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+<circle cx="50" cy="50" r="3.5" fill="#1f2933"/>
+</symbol>
+<symbol id="i-key" viewBox="0 0 100 100">
+<circle cx="32" cy="50" r="18" fill="url(#g-gold)" stroke="#a5760e" stroke-width="2"/>
+<circle cx="28" cy="50" r="6" fill="#fff8e1" stroke="#a5760e" stroke-width="1.5"/>
+<path d="M48 45 H90 V55 H84 V64 H76 V55 H70 V62 H62 V55 H48 Z" fill="url(#g-gold)" stroke="#a5760e" stroke-width="2"/>
+</symbol>
+</defs>
+<rect width="1180" height="588" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">An emergency patch for the server in front of Bedrock: NemesIIS and the out-of-band IIS update</text>
+<g class="st s1"><rect x="8.0" y="40.0" width="258.0" height="178.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="2.2"/></g>
+<g class="st s1"><rect x="8.0" y="40.0" width="258.0" height="8.0" rx="4" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s1"><use href="#i-attacker" x="21.0" y="63.0" width="38" height="38"/></g>
+<g class="st s1"><text x="68.0" y="88.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#c0392b" font-weight="bold" text-anchor="start">One request</text></g>
+<g class="st s1"><text x="24.0" y="132.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">A crafted path in one HTTP</text></g>
+<g class="st s1"><text x="24.0" y="152.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">request; no login and no</text></g>
+<g class="st s1"><text x="24.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">user interaction</text></g>
+<g class="st s2"><rect x="310.0" y="40.0" width="258.0" height="178.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2.2"/></g>
+<g class="st s2"><rect x="310.0" y="40.0" width="258.0" height="8.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s2"><use href="#i-server" x="323.0" y="63.0" width="38" height="38"/></g>
+<g class="st s2"><text x="370.0" y="88.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#d9822b" font-weight="bold" text-anchor="start">Paths disagree</text></g>
+<g class="st s2"><text x="326.0" y="132.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">IIS and ASP.NET normalize</text></g>
+<g class="st s2"><text x="326.0" y="152.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">the path differently; a cookieless</text></g>
+<g class="st s2"><text x="326.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">token reaches a stock page</text></g>
+<g class="st s2"><text x="326.0" y="192.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">in WinSxS</text></g>
+<g class="st s3"><rect x="612.0" y="40.0" width="258.0" height="178.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#6a3d9a" stroke-width="2.2"/></g>
+<g class="st s3"><rect x="612.0" y="40.0" width="258.0" height="8.0" rx="4" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="1"/></g>
+<g class="st s3"><use href="#i-code" x="625.0" y="63.0" width="38" height="38"/></g>
+<g class="st s3"><text x="672.0" y="88.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#6a3d9a" font-weight="bold" text-anchor="start">Path into source</text></g>
+<g class="st s3"><text x="628.0" y="132.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Runtime compilation writes</text></g>
+<g class="st s3"><text x="628.0" y="152.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">the path into a Visual Basic</text></g>
+<g class="st s3"><text x="628.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">#ExternalSource line,</text></g>
+<g class="st s3"><text x="628.0" y="192.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">unescaped</text></g>
+<g class="st s4"><rect x="914.0" y="40.0" width="258.0" height="178.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="2.2"/></g>
+<g class="st s4"><rect x="914.0" y="40.0" width="258.0" height="8.0" rx="4" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s4"><use href="#i-devil" x="927.0" y="63.0" width="38" height="38"/></g>
+<g class="st s4"><text x="974.0" y="88.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#c0392b" font-weight="bold" text-anchor="start">Code runs</text></g>
+<g class="st s4"><text x="930.0" y="132.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">A Unicode quote and U+2028</text></g>
+<g class="st s4"><text x="930.0" y="152.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">end the string and the line;</text></g>
+<g class="st s4"><text x="930.0" y="172.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">the code runs as the</text></g>
+<g class="st s4"><text x="930.0" y="192.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">application pool account</text></g>
+<g class="st s2"><path d="M271.5 129.0 L304.0 129.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s3"><path d="M573.5 129.0 L606.0 129.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s4"><path d="M875.5 129.0 L908.0 129.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s5"><rect x="18.0" y="246.0" width="370.0" height="326.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2.2"/></g>
+<g class="st s5"><rect x="18.0" y="246.0" width="370.0" height="8.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s5"><use href="#i-checklist" x="31.0" y="269.0" width="38" height="38"/></g>
+<g class="st s5"><text x="78.0" y="294.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">Two flaws, two updates</text></g>
+<g class="st s5"><text x="34.0" y="338.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">NemesIIS, CVE-2026-142748</text></g>
+<g class="st s5"><text x="34.0" y="358.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">ASP.NET on .NET Framework, CWE-94, 9.8</text></g>
+<g class="st s5"><text x="34.0" y="378.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Fix: December 8 .NET Framework update</text></g>
+<g class="st s5"><text x="34.0" y="398.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">CISA KEV December 9, due December 12</text></g>
+<g class="st s5"><text x="34.0" y="418.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start"></text></g>
+<g class="st s5"><text x="34.0" y="438.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">CVE-2026-105519, IIS path equivalence</text></g>
+<g class="st s5"><text x="34.0" y="458.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Forms auth or URL authorization, 8.1</text></g>
+<g class="st s5"><text x="34.0" y="478.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Fix: December 10 out-of-band update</text></g>
+<g class="st s5"><text x="34.0" y="498.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">CISA KEV December 10, due December 13</text></g>
+<g class="st s5"><text x="34.0" y="518.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start"></text></g>
+<g class="st s5"><text x="34.0" y="538.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Install both, then restart the server</text></g>
+<g class="st s6"><rect x="405.0" y="246.0" width="370.0" height="326.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2.2"/></g>
+<g class="st s6"><rect x="405.0" y="246.0" width="370.0" height="8.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s6"><use href="#i-clock" x="418.0" y="269.0" width="38" height="38"/></g>
+<g class="st s6"><text x="465.0" y="294.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#d9822b" font-weight="bold" text-anchor="start">Seven days</text></g>
+<g class="st s6"><text x="421.0" y="338.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">December 2</text></g>
+<g class="st s6"><text x="421.0" y="358.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Searchlight and OpenAI report it</text></g>
+<g class="st s6"><text x="421.0" y="378.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">December 8</text></g>
+<g class="st s6"><text x="421.0" y="398.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Fix ships; a proof of concept is public</text></g>
+<g class="st s6"><text x="421.0" y="418.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">December 9</text></g>
+<g class="st s6"><text x="421.0" y="438.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Mass exploitation; CISA adds it to KEV</text></g>
+<g class="st s6"><text x="421.0" y="458.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">December 10</text></g>
+<g class="st s6"><text x="421.0" y="478.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Out-of-band update for CVE-2026-105519</text></g>
+<g class="st s6"><text x="421.0" y="498.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">December 12</text></g>
+<g class="st s6"><text x="421.0" y="518.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Huntress: 3,395 servers hit so far</text></g>
+<g class="st s7"><rect x="792.0" y="246.0" width="370.0" height="326.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2.2"/></g>
+<g class="st s7"><rect x="792.0" y="246.0" width="370.0" height="8.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s7"><use href="#i-key" x="805.0" y="269.0" width="38" height="38"/></g>
+<g class="st s7"><text x="852.0" y="294.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#2e7d32" font-weight="bold" text-anchor="start">Patching does not evict</text></g>
+<g class="st s7"><text x="808.0" y="338.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Hunt as on any IIS server, then rotate</text></g>
+<g class="st s7"><text x="808.0" y="358.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">what the worker process could reach:</text></g>
+<g class="st s7"><text x="808.0" y="378.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Revoke the instance role&#x27;s sessions</text></g>
+<g class="st s7"><text x="808.0" y="398.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">(AWSRevokeOlderSessions)</text></g>
+<g class="st s7"><text x="808.0" y="418.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Move static AWS keys out of</text></g>
+<g class="st s7"><text x="808.0" y="438.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">web.config to the instance role</text></g>
+<g class="st s7"><text x="808.0" y="458.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Scope bedrock:InvokeModel to the</text></g>
+<g class="st s7"><text x="808.0" y="478.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">model ARNs the app uses</text></g>
+<g class="st s7"><text x="808.0" y="498.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Watch GuardDuty for instance</text></g>
+<g class="st s7"><text x="808.0" y="518.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">credential exfiltration findings</text></g>
+<g class="st s1"><circle cx="244" cy="66" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="244.0" y="70.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="546" cy="66" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="546.0" y="70.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="848" cy="66" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="848.0" y="70.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="1150" cy="66" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1150.0" y="70.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="366" cy="272" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="366.0" y="276.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="753" cy="272" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="753.0" y="276.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+<g class="st s7"><circle cx="1140" cy="272" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1140.0" y="276.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">7</text></g>
+</svg>

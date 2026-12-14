@@ -468,6 +468,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - How fast findings get fixed: counts versus speed, three measures per priority, a closed-only
     MTTR that misleads, and field data.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - An emergency patch for the server in front of Bedrock: NemesIIS, the December 10 out-of-band IIS update,
+    and the instance role a stolen session could use.
+* - {doc}`module-2/04-improving-security-and-safety`
   - HTTP 201 and 401 around Bedrock: a new conversation and its Location, retries, the 401 challenge, and what
     API Gateway, AgentCore, and Bedrock answer.
 * - {doc}`module-2/04-improving-security-and-safety`

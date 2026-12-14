@@ -9702,6 +9702,149 @@ Try this question before you open the answer. A team suppresses 40 high findings
 **B.** Suppression hides a finding; it does not remediate it. Counting it as fixed (A, D) or dropping it (C) inflates the speed measures, while reporting it as an accepted risk keeps the decision visible and reviewable.
 ```
 
+### An emergency patch for the server in front of Bedrock: NemesIIS and the out-of-band IIS update
+
+Bedrock runs on AWS, but the web server that calls it is often yours, and some of those servers are Windows instances
+running classic ASP.NET under Internet Information Services (IIS). In December 2026 two flaws hit exactly that
+server, two days apart, and their fixes came in two separate updates. NemesIIS, CVE-2026-142748, is a code injection
+flaw in the ASP.NET runtime compilation pipeline of .NET Framework, rated 9.8, which Microsoft fixed in the regular
+.NET Framework update of December 8 ([MSRC](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748)).
+CVE-2026-105519 is a path equivalence flaw in IIS that matters for applications using ASP.NET Forms authentication or
+URL-based authorization, which Microsoft fixed on December 10 in an out-of-band update, released outside the monthly
+cycle because attackers were already using it
+([MSRC](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519)). The out-of-band update does not
+contain the .NET Framework fix, so a server needs both, and neither protects it until it restarts; restarting IIS or
+recycling the application pool is not enough
+([Microsoft Security](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/)).
+ASP.NET Core and .NET 5 and later are not affected by NemesIIS.
+
+{ref}`Figure 2.114 <fig-bk-nemesiis>` numbers seven steps. Steps 1 to 4 trace one HTTP request with a crafted path
+through the two layers that normalize it differently, into the Visual Basic source that runtime compilation writes,
+where a Unicode quotation mark and the line separator U+2028 turn the path into code that runs as the application
+pool account. Step 5 sets the two flaws side by side, Step 6 shows the seven days from report to mass exploitation,
+and Step 7 lists what to do for a server in front of Bedrock after it is patched.
+
+```{figure} ../_static/figures/bk_nemesiis.*
+:name: fig-bk-nemesiis
+:alt: Seven numbered panels. Steps 1 to 4 form a chain, one HTTP request with a crafted path and no login, IIS and ASP.NET normalize the path differently and a cookieless token reaches a stock page in WinSxS, runtime compilation writes the path into a Visual Basic ExternalSource directive unescaped, and a Unicode quotation mark and U+2028 end the string and the line so the code runs as the application pool account. Step 5, two flaws and two updates, NemesIIS CVE-2026-142748 fixed by the December 8 .NET Framework update, and CVE-2026-105519 fixed by the December 10 out-of-band update; install both, then restart. Step 6, seven days from the December 2 report to mass exploitation on December 9, the out-of-band update on December 10, and 3,395 servers hit by December 12. Step 7, hunt as on any IIS server, revoke the instance role's active sessions, move static AWS keys out of web.config, scope bedrock InvokeModel to the model ARNs the application uses, and watch GuardDuty for instance credential exfiltration findings.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.114: An emergency patch for the server in front of Bedrock: NemesIIS and the out-of-band IIS update
+```
+
+Two facts make this more than a Windows patching story. First, AI helped on both sides. Searchlight Cyber's Adam Kues
+found NemesIIS in a review of IIS assisted by OpenAI's Daybreak models, and Searchlight and OpenAI reported it on
+December 2 ([Searchlight Cyber](https://www.slcyber.io/research/nemesiis)); a proof of concept appeared on December 8,
+mass exploitation began on December 9, and by December 12 Huntress had counted at least 3,395 compromised servers
+([Huntress](https://huntress.com/blog/nemesiis-exploitation-iis-aspnet)). Expect the time between a fix and its
+exploitation to keep shrinking. Second, patching does not evict an attacker. Attackers who got in searched the server
+for ASP.NET machine keys, connection strings, and AWS keys, and probed cloud metadata services
+([Huntress](https://huntress.com/blog/nemesiis-exploitation-iis-aspnet)). On a server in front of Bedrock, that means
+the credentials of the instance role that calls Bedrock.
+
+For the AWS side, three controls limit what a stolen session can do. A role's temporary credentials stay valid until
+they expire, but IAM's **Revoke active sessions** attaches an inline policy, `AWSRevokeOlderSessions`, that denies
+every request made with credentials issued before that moment; the application on the server must then get
+credentials for a new session, so revoke when you rebuild
+([IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html)). Amazon GuardDuty raises
+`UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS` when credentials created for an EC2 instance
+are used from a host outside AWS
+([GuardDuty](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-iam.html)). And a role that may
+invoke only the models the application uses turns a stolen session into a small problem instead of a large bill.
+The companion textbook explains the flaw and the response in full
+([NemesIIS and the December 10 Out-of-Band IIS Update](https://book.com.puter.tips/chapters/10_web_security/chapter10.html#nemesiis-and-the-december-10-out-of-band-iis-update)).
+
+The snippet checks three made-up servers against the two updates and checks the instance role's Bedrock statement.
+
+```python
+# The Windows web servers in front of a Bedrock application: NemesIIS (CVE-2026-142748) and CVE-2026-105519.
+# No AWS calls; in practice the fields come from Systems Manager inventory, your image records, and the role policy.
+hosts = [
+    {"host": "web-a", "os": "Server 2022", "net_dec8": True, "oob_dec10": True, "restarted": True,
+     "exposed_unpatched": False, "keys_in_web_config": False},
+    {"host": "web-b", "os": "Server 2019", "net_dec8": True, "oob_dec10": False, "restarted": True,
+     "exposed_unpatched": True, "keys_in_web_config": True},
+    {"host": "web-c", "os": "Server 2012 R2", "net_dec8": False, "oob_dec10": False, "restarted": False,
+     "exposed_unpatched": True, "keys_in_web_config": False},
+]
+# The instance role's Bedrock statement, as written today and as it should be.
+role_today = {"Effect": "Allow", "Action": "bedrock:*", "Resource": "*"}
+role_scoped = {"Effect": "Allow", "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+               "Resource": ["arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-lite-v1:0"]}
+
+def role_findings(stmt):
+    acts = stmt["Action"] if isinstance(stmt["Action"], list) else [stmt["Action"]]
+    res = stmt["Resource"] if isinstance(stmt["Resource"], list) else [stmt["Resource"]]
+    out = []
+    if any(a.endswith("*") for a in acts):
+        out.append("wildcard action: a stolen session can do anything in Bedrock")
+    if "*" in res:
+        out.append("wildcard resource: a stolen session can call every model")
+    return out
+
+for h in hosts:
+    todo = []
+    if h["os"].startswith("Server 2012"):
+        todo.append("no fix: take it off the internet and replace it")
+    else:
+        if not h["net_dec8"]:
+            todo.append("install the December 8 .NET Framework update")
+        if not h["oob_dec10"]:
+            todo.append("install the December 10 out-of-band update")
+        if not h["restarted"]:
+            todo.append("restart")
+    if h["exposed_unpatched"]:
+        todo += ["hunt, rotate machine keys, rebuild if more than discovery ran",
+                 "revoke the instance role's active sessions, then check GuardDuty and CloudTrail"]
+    if h["keys_in_web_config"]:
+        todo.append("deactivate the AWS access keys in web.config; use the instance role")
+    print(f"{h['host']:<6} {h['os']:<15} -> {'ok' if not todo else 'act'}")
+    for t in todo:
+        print(f"    {t}")
+
+for label, stmt in [("role today", role_today), ("role scoped", role_scoped)]:
+    found = role_findings(stmt)
+    print(f"{label}: {'; '.join(found) if found else 'scoped to the models the app uses'}")
+```
+
+```text
+web-a  Server 2022     -> ok
+web-b  Server 2019     -> act
+    install the December 10 out-of-band update
+    hunt, rotate machine keys, rebuild if more than discovery ran
+    revoke the instance role's active sessions, then check GuardDuty and CloudTrail
+    deactivate the AWS access keys in web.config; use the instance role
+web-c  Server 2012 R2  -> act
+    no fix: take it off the internet and replace it
+    hunt, rotate machine keys, rebuild if more than discovery ran
+    revoke the instance role's active sessions, then check GuardDuty and CloudTrail
+role today: wildcard action: a stolen session can do anything in Bedrock; wildcard resource: a stolen session can call every model
+role scoped: scoped to the models the app uses
+```
+
+`web-b` installed the .NET Framework update but not the out-of-band update, faced the internet while unpatched, and
+kept AWS access keys in `web.config`, so it needs the second update, a hunt, new machine keys, a revoked role session,
+and the keys moved to the instance role. `web-c` runs Windows Server 2012 R2, which has no fix. The role today allows
+every Bedrock action on every resource, so a stolen session could call any model; the scoped statement limits it to
+the one model the application uses.
+
+#### Check your understanding: two updates, then the role
+
+Try this question before you open the answer. A team's Bedrock chatbot runs on three Windows EC2 instances with classic
+ASP.NET on .NET Framework 4.8. On December 11, 2026, the team installs the December 10 out-of-band update, restarts the
+servers, and closes the ticket. What is missing?
+
+```{admonition} Answer
+:class: dropdown
+The December 8 .NET Framework update, which fixes NemesIIS; the out-of-band update does not contain it. The servers
+also faced the internet unpatched after exploitation began on December 9, so the team should hunt for web shells and
+worker-process children, rotate the machine keys and connection strings, revoke the instance role's active sessions
+when it rebuilds the servers, check GuardDuty and CloudTrail for the role's credentials used from elsewhere, and scope
+the role to the models the chatbot uses.
+```
+
 ### HTTP 201 and 401 around a Bedrock application: new conversations, challenges, and what AWS answers
 
 A chat application built on Bedrock is an HTTP API like any other, so the two status codes that carry the most
@@ -9713,7 +9856,7 @@ MCP clients follow
 The error-handling section of {doc}`../module-1/03-prompt-engineering` covers the codes Bedrock returns to your own
 code. This section covers the codes your application returns to its callers.
 
-{ref}`Figure 2.114 <fig-bk-http-201-401>` has four panels. Steps 1 to 3, a client sends POST /conversations
+{ref}`Figure 2.115 <fig-bk-http-201-401>` has four panels. Steps 1 to 3, a client sends POST /conversations
 with a bearer token and the API answers 201 Created with a Location header naming the new conversation; the owner comes
 from the token, and only an ownership check stops one user from reading another user's conversation. Step 4, a retry
 after a lost 201 creates a second conversation unless an Idempotency-Key makes the retry return the same 201, and 202
@@ -9732,7 +9875,7 @@ a 500.
 :align: center
 :class: anim-fig
 
-Figure 2.114: 201 Created and 401 Unauthorized around Bedrock: new conversations, challenges, and AWS answers
+Figure 2.115: 201 Created and 401 Unauthorized around Bedrock: new conversations, challenges, and AWS answers
 ```
 
 #### 201 from Bedrock, and 401 from the services in front of it
@@ -9865,7 +10008,7 @@ asked to start a conversation, and why?
 
 A Bedrock application is rarely one process. A chat front end calls a retriever, the retriever calls a knowledge base and a model, and a reports job reads usage data. Strong service authentication with scoped identities protects these internal APIs, so a compromised service cannot freely call others. Trust by IP address and shared passwords are weak, and logging without authentication records abuse rather than preventing it. NIST SP 800-207A describes the same change as a move from policies based on network parameters, such as IP addresses and subnets, to policies based on application and service identities ([NIST SP 800-207A](https://csrc.nist.gov/pubs/sp/800/207/a/final)).
 
-{ref}`Figure 2.115 <fig-bk-s2s-identity>` has four panels. Step 1, a retriever that allows the 10.0.0.0/8
+{ref}`Figure 2.116 <fig-bk-s2s-identity>` has four panels. Step 1, a retriever that allows the 10.0.0.0/8
 network accepts a search call from chat-frontend and the same call from a compromised reports service, because an
 address says where a request came from, not which service sent it. Step 2, chat-frontend, reports, and the retriever
 share one secret, so the log can only say that the caller held it. Step 3, an access log records the search after the
@@ -9881,7 +10024,7 @@ base and InvokeModel on one model.
 :align: center
 :class: anim-fig
 
-Figure 2.115: Service-to-service authentication around a Bedrock application: scoped roles, not network trust
+Figure 2.116: Service-to-service authentication around a Bedrock application: scoped roles, not network trust
 ```
 
 #### What goes wrong with addresses, shared keys, and logs
@@ -9975,7 +10118,7 @@ Try this question before you open the answer. A retriever on VPC Lattice uses th
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
 
-{ref}`Figure 2.116 <fig-bk-ai-scribe>` follows the scribe. Steps 1 to 3 are the data flow, from a recorded
+{ref}`Figure 2.117 <fig-bk-ai-scribe>` follows the scribe. Steps 1 to 3 are the data flow, from a recorded
 consultation, to a scribe built on Bedrock that transcribes the audio and drafts the note, to a physician who reviews
 and signs it. Steps 4 to 7 are four controls. Step 4 assesses before go-live with a GDPR data protection impact
 assessment and a HIPAA risk analysis. Step 5 signs the contracts: the AWS BAA through AWS Artifact and the AWS GDPR Data
@@ -9991,7 +10134,7 @@ hosting.
 :align: center
 :class: anim-fig
 
-Figure 2.116: An AI scribe on Amazon Bedrock across Germany and the United States
+Figure 2.117: An AI scribe on Amazon Bedrock across Germany and the United States
 ```
 
 #### HIPAA on AWS
@@ -10027,7 +10170,7 @@ the agreements that are active for the calling account
 textbook works the same questions for any claims vendor, including a 2016 settlement over a missing agreement
 ([An AI Claims Vendor](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html#an-ai-claims-vendor-payment-without-authorization-but-not-without-a-baa)).
 
-{ref}`Figure 2.117 <fig-bk-claims-vendor>` shows the vendor's controls in six steps. Step 1 is the BAA chain from
+{ref}`Figure 2.118 <fig-bk-claims-vendor>` shows the vendor's controls in six steps. Step 1 is the BAA chain from
 the health plan, through the vendor, to AWS. Step 2 is a gate in code that refuses to send PHI until the plan BAA,
 an active AWS BAA, and a risk analysis that covers the pipeline are all on record. Step 3 is the minimum necessary
 prompt, which sends 7 of 12 claim fields. Step 4 is the Converse call in a HIPAA-eligible service, with encrypted
@@ -10041,7 +10184,7 @@ reports as evidence, not as a substitute for the agreements.
 :align: center
 :class: anim-fig
 
-Figure 2.117: An AI claims vendor on Bedrock: a gate before PHI, a minimum necessary prompt, and the BAA chain
+Figure 2.118: An AI claims vendor on Bedrock: a gate before PHI, a minimum necessary prompt, and the BAA chain
 ```
 
 The snippet runs without AWS credentials. It refuses to send PHI until three records are true, then builds a
@@ -10126,7 +10269,7 @@ PCI DSS forbids storing a card's security code after authorization, even if it i
 
 The scribe needs identifiable data, because the note goes into the patient's chart. Many other health uses of Bedrock do not: summarizing trends across clinics, drafting quality reports, or testing prompts on realistic notes. For those, de-identify the records first, so that the data is no longer PHI under HIPAA. HIPAA's **Safe Harbor method** requires removing 18 kinds of identifiers of the patient and of relatives, employers, and household members, with no actual knowledge that the rest could identify the person; the other route, **Expert Determination**, has a qualified expert certify and document that the risk is very small ([45 CFR 164.514](https://www.law.cornell.edu/cfr/text/45/164.514)).
 
-{ref}`Figure 2.118 <fig-bk-safe-harbor>` de-identifies one record. Step 1 shows a patient record with a name,
+{ref}`Figure 2.119 <fig-bk-safe-harbor>` de-identifies one record. Step 1 shows a patient record with a name,
 a birth date for a 92-year-old, an admission date, a five-digit ZIP code, a medical record number, and a free-text note.
 Step 2 suppresses the name. Step 3 generalizes the birth date to age 90 or older, the admission date to its year, and the
 ZIP code to 000, because its prefix 059 covers 20,000 or fewer people. Step 4 replaces the medical record number with a
@@ -10141,7 +10284,7 @@ zero.
 :align: center
 :class: anim-fig
 
-Figure 2.118: De-identifying a clinical record before it reaches a Bedrock model
+Figure 2.119: De-identifying a clinical record before it reaches a Bedrock model
 ```
 
 Most of the work is mechanical. Names are **suppressed**; dates are **generalized** to the year, ages over 89 to a single 90-or-older category, and ZIP codes to their first three digits, or to 000 for the 17 three-digit prefixes that HHS lists as covering 20,000 or fewer people. A random study code may replace the record number, but HHS does not allow a code derived from the identifier, such as a hash, or partial identifiers such as initials or the last four digits of a Social Security number ([HHS guidance](https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html)).
@@ -10200,7 +10343,7 @@ Try this question before you open the answer. A US startup sells an AI scribe, b
 
 The Safe Harbor steps above generalize ZIP codes and ages, and generalizing groups records that end up with the same values. That is the idea behind k-anonymity: every combination of quasi-identifiers, the attributes such as ZIP code and age that someone can match against a voter list, must appear at least k times {cite}`sweeney2002kanonymity`. k-anonymity only ensures that each group has at least k records, so if a group shares one sensitive value, membership in the group reveals it. This is the homogeneity attack, and l-diversity and t-closeness address it. The checks matter whenever a table goes into a knowledge base, a fine-tuning job, or an evaluation set, because Bedrock will then serve, learn, or score whatever the table gives away.
 
-{ref}`Figure 2.119 <fig-bk-kanon-attacks>` has four panels. Step 1 is a hospital release generalized to a
+{ref}`Figure 2.120 <fig-bk-kanon-attacks>` has four panels. Step 1 is a hospital release generalized to a
 3-digit ZIP prefix and an age decade, with four groups of three records each, so k is 3 everywhere, while l is 1, 2,
 3, and 3 and t is 0.67, 0.67, 0.75, and 0.25, and the first group lists diabetes three times. Steps 2 to 5 are four
 attacks by someone with a voter list: homogeneity, background knowledge, similarity, and composition. Step 6 states what
@@ -10216,12 +10359,12 @@ because guardrails that redact names do not make a table anonymous.
 :align: center
 :class: anim-fig
 
-Figure 2.119: Before a table reaches Bedrock: k-anonymity, four attacks, l-diversity, and t-closeness
+Figure 2.120: Before a table reaches Bedrock: k-anonymity, four attacks, l-diversity, and t-closeness
 ```
 
 #### Four attacks that a k-anonymous table does not stop
 
-In {ref}`Figure 2.119 <fig-bk-kanon-attacks>` every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
+In {ref}`Figure 2.120 <fig-bk-kanon-attacks>` every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
 
 #### What to measure before upload
 
@@ -10268,7 +10411,7 @@ def publish_if_safe(rows, category, k_min=5, l_min=3, t_max=0.3):
     return {"published": True, "ingestionJobId": job["ingestionJob"]["ingestionJobId"]}
 ```
 
-On the twelve records in {ref}`Figure 2.119 <fig-bk-kanon-attacks>`, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
+On the twelve records in {ref}`Figure 2.120 <fig-bk-kanon-attacks>`, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
 
 #### Check your understanding: a 4-anonymous table in a knowledge base
 
@@ -10319,7 +10462,7 @@ reports how much of the budget the queries have used
 800-226, finalized in March 2025, explains how to evaluate such guarantees
 ([NIST](https://csrc.nist.gov/pubs/sp/800/226/final)).
 
-{ref}`Figure 2.120 <fig-bk-hash-dp>` follows one transcript in six steps. Step 1 is a support transcript that names
+{ref}`Figure 2.121 <fig-bk-hash-dp>` follows one transcript in six steps. Step 1 is a support transcript that names
 the same customer twice, written two ways. Step 2 finds each address with a regular expression and normalizes it.
 Step 3 calls KMS `GenerateMac` with an HMAC key, so both mentions become the same token. Step 4 shows what the
 Bedrock model, the logs, and the knowledge base receive: tokens only. Step 5 explains why an unkeyed SHA-256 is
@@ -10333,7 +10476,7 @@ identifiers, not aggregates.
 :align: center
 :class: anim-fig
 
-Figure 2.120: Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential privacy for shared counts
+Figure 2.121: Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential privacy for shared counts
 ```
 
 The snippet runs without AWS credentials. It replaces each address with an HMAC token, using a local demonstration
@@ -10770,6 +10913,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **Security for AI** includes fairness poisoning in collaborative learning,
   realistic limits of encryption for LLMs, and bounding AI components with
   constraints that can be verified from outside.
+- An **emergency patch** for the server in front of Bedrock is two jobs: install every update the advisory
+  names and restart, then assume that a server exposed while unpatched leaked what it could read, including the
+  instance role's session, and rotate it.
 
 This completes Module 2. With evaluation, responsible-AI foundations and
 dimensions, and concrete safety techniques in hand, Module 3 turns to building
