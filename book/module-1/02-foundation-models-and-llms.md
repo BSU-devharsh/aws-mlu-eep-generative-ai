@@ -1359,6 +1359,86 @@ a smaller model is a different model that needs the same tests. More epochs (C) 
 overfitting worse, not better.
 ```
 
+### Reading a customization job's loss curves
+
+Rising validation loss while training loss keeps falling is the signature of overfitting: the model is fitting the
+noise of its training rows, and each further epoch makes it worse on data it has not seen. The fixes are the ones
+named earlier in this chapter, stopping at the epoch with the lowest validation loss, regularization, and more data,
+and they only work if the validation rows stay out of training, because measured on its own training data an
+overfit model looks like the best one. Prechelt's comparison of stopping rules found real validation curves noisy
+enough that a rule should wait a few epochs before stopping, which is what a patience setting does
+([Prechelt 2012](https://doi.org/10.1007/978-3-642-35289-8_5)).
+
+A Bedrock customization job writes the two curves for you. Its output holds `step_wise_training_metrics.csv`, with
+`step_number`, `epoch_number`, `training_loss`, and `perplexity`, and, for jobs that include validation metrics,
+`validation_metrics.csv`, with `validation_loss` in place of `training_loss`
+([Analyze the results](https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization-analyze.html)).
+The snippet averages both files by epoch, finds the best epoch, and shows what training loss alone would have chosen.
+The companion textbook runs the same comparison with an L2 penalty and ten times more data
+([Reading the Two Curves](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#reading-the-two-curves-overfitting-its-remedies-and-why-training-error-hides-it)).
+
+```python
+# Reading a customization job's loss curves. The rows use the documented columns of step_wise_training_metrics.csv
+# (step_number, epoch_number, training_loss, perplexity) and validation_metrics.csv (validation_loss in place of
+# training_loss); the values are made up. No AWS calls.
+import csv, io, math
+from collections import defaultdict
+
+train_csv = "step_number,epoch_number,training_loss,perplexity\n" + "\n".join(
+    f"{s},{s // 4 + 1},{1.9 * math.exp(-0.09 * s) + 0.05:.4f},0" for s in range(40))
+val_csv = "step_number,epoch_number,validation_loss,perplexity\n" + "\n".join(
+    f"{e * 4 - 1},{e},{v},0" for e, v in enumerate([1.62, 1.18, 0.95, 0.88, 0.86, 0.89, 0.94, 1.01, 1.08, 1.16], 1))
+
+def per_epoch(text, column):
+    sums, counts = defaultdict(float), defaultdict(int)
+    for row in csv.DictReader(io.StringIO(text)):
+        e = int(row["epoch_number"]); sums[e] += float(row[column]); counts[e] += 1
+    return {e: sums[e] / counts[e] for e in sorted(sums)}
+
+tr, va = per_epoch(train_csv, "training_loss"), per_epoch(val_csv, "validation_loss")
+for e in tr:
+    print(f"epoch {e:2}: training loss {tr[e]:.3f}   validation loss {va[e]:.3f}")
+best = min(va, key=va.get)
+rising = [e for e in va if e > best]
+print(f"lowest validation loss at epoch {best}; it rises for the {len(rising)} epochs after while training loss keeps falling")
+print(f"judged by training loss alone, epoch {min(tr, key=tr.get)} would look best")
+print(f"next job: epochCount {best} with early stopping on; if the gap stays large, add training data")
+```
+
+```text
+epoch  1: training loss 1.718   validation loss 1.620
+epoch  2: training loss 1.214   validation loss 1.180
+epoch  3: training loss 0.862   validation loss 0.950
+epoch  4: training loss 0.617   validation loss 0.880
+epoch  5: training loss 0.445   validation loss 0.860
+epoch  6: training loss 0.326   validation loss 0.890
+epoch  7: training loss 0.242   validation loss 0.940
+epoch  8: training loss 0.184   validation loss 1.010
+epoch  9: training loss 0.144   validation loss 1.080
+epoch 10: training loss 0.115   validation loss 1.160
+lowest validation loss at epoch 5; it rises for the 5 epochs after while training loss keeps falling
+judged by training loss alone, epoch 10 would look best
+next job: epochCount 5 with early stopping on; if the gap stays large, add training data
+```
+
+Validation loss bottoms out at epoch 5 and climbs for the next five epochs while training loss keeps falling, so the
+last five epochs bought a worse model at a higher price, since every epoch adds to the cost of the job. Training loss
+alone would have picked epoch 10.
+
+#### Check your understanding: which epoch
+
+Try this question before you open the answer. A fine-tuning job's training loss falls every epoch for 10 epochs, and
+its validation loss is lowest at epoch 4 and higher at every epoch after. The team ships the epoch 10 model because its
+training loss is lowest. What is wrong, and what should the next job do?
+
+```{admonition} Answer
+:class: dropdown
+The model overfit after epoch 4, and training loss cannot show that, because it is measured on the rows the model
+memorized. The next job should set epochCount to 4 or turn on early stopping with a patience of a few rounds, keep the
+validation rows out of training, and add training data if the gap between the two losses stays large. The final score
+should come from a test set that neither training nor the stopping decision used.
+```
+
 ## Challenges and limitations of LLMs
 
 Powerful as they are, LLMs have real limits. Designing responsibly, the focus of
@@ -1533,6 +1613,8 @@ The points below summarize how foundation models are built, run, and trusted.
 - Models learn by gradient descent on a **loss**; the **learning rate** sets the
   step size, **softmax** with a temperature turns logits into probabilities, and
   **overfitting** is why data is split into training, validation, and test sets.
+- Rising validation loss with falling training loss means **overfitting**: stop at the best validation epoch, then
+  regularize or add data; a customization job's `validation_metrics.csv` shows the curve that training loss hides.
 - Memory, not arithmetic, usually limits model size: 16-bit weights take 2 bytes
   per parameter, and a mixture-of-experts model computes with its **active
   parameters** but must store them all.
