@@ -1121,6 +1121,8 @@ Your private copy is more accurate on your traffic than the public model, but it
 
 Defend an open-weight deployment with controls the attacker's copy does not have. Put Guardrails or ApplyGuardrail checks on inputs and outputs, and do not rely on the model's refusals alone. Assume that inputs were tuned offline on the same weights, and watch invocation logs for unusual ones. Red-team with the open weights yourself, since white-box evaluation is open to you too. And for a classifier you fine-tune from public weights, test it against PGD on the public base before you import it.
 
+When a vendor or a paper claims that a defense makes such a model robust, read its attack table before trusting it. An iterative attack such as PGD can take the single step of the fast gradient sign method (FGSM) as its first move and keep improving, so it should do at least as well; Carlini and colleagues put that check on their evaluation checklist ([On Evaluating Adversarial Robustness](https://arxiv.org/abs/1902.06705)). If the defended model does better against the iterative attack than against the single-step one, the defense is probably breaking the gradients the attacks follow rather than resisting them, one of the warning signs of obfuscated gradients, and adaptive attacks broke 6 of the 7 defenses that relied on them in full and the seventh in part ([Athalye, Carlini, and Wagner](https://arxiv.org/abs/1802.00420)). Passing the check is not proof either: a stochastic defense showed none of the warning signs and still fell to an attack that averages gradients over its randomness ([Popović and colleagues](https://arxiv.org/pdf/2206.01705)). Ask for an adaptive attack written for the defense, and run one yourself on the open weights.
+
 #### Check your understanding: open weights
 
 Try this question before you open the answer. Why do open weights make evasion attacks on a model easier?
@@ -1147,6 +1149,19 @@ Try this question before you open the answer. You fine-tune a public Llama model
 ```{admonition} Answer
 :class: dropdown
 **B.** A fine-tuned model keeps most of its base weights, so evasions crafted on the public base transfer; in the demo they reach 83 percent against 84 for a white-box attack on the private copy. Bedrock does hide your weights (A), but the public base is enough. Other accounts cannot download your imported model (C), and logs hold requests and responses, not gradients (D).
+```
+
+#### Check your understanding: an attack table that looks too good
+
+Try this question before you open the answer. A vendor's filter for your open-weight classifier reports 40 percent
+accuracy under one-step FGSM but 70 percent under 20-step PGD at the same budget. What should you conclude?
+
+```{admonition} Answer
+:class: dropdown
+That the evaluation is suspect, not that the filter is strong. PGD can start with the FGSM step, so it should do at
+least as well; doing worse suggests the filter breaks the gradients the attack follows, which is gradient masking.
+Ask for an adaptive attack written for the filter, for example one that approximates the filter's gradient or
+averages over its randomness, and run PGD on the open weights yourself.
 ```
 
 #### Poisoned customization data: clean labels and a near-constant count
