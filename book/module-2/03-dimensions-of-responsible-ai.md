@@ -663,6 +663,40 @@ evidence without a decision, ignoring it (C) leaves a tier 1 system with no one 
 unrelated.
 ```
 
+#### Who may accept the residual risk
+
+The owner tag names one person for a reason. When a Bedrock application launches with risks that its guardrails,
+evaluations, and access controls reduce but do not remove, someone must accept what is left, and that person must
+have authority matching the size of the risk. ISO/IEC 27001:2022 clause 6.1.3(f) requires the risk owners' approval of
+the treatment plan and their acceptance of the residual risks
+([ISO/IEC 27001:2022](https://www.iso.org/standard/82875.html)), and NIST IR 8286r1 places risk appetite with the
+enterprise's most senior-level leadership ([NIST IR 8286r1](https://doi.org/10.6028/NIST.IR.8286r1)). A typical
+policy works as a ladder: the business owner of the use accepts a low residual risk within appetite, a senior
+executive accepts a high one, and a risk above the board-approved appetite goes to the executive committee or the
+board, with an expiry date and a review. The machine learning lead, the security architect, and the CISO assess the
+risk, recommend treatments, and report on it; they advise, but they do not own the business risk of, for example, a
+refund agent that can move money. Record the acceptance with the inventory entry: the residual risk, the accepting
+person and their level, and the date it expires. The companion textbook works the same ladder for a general security
+program ([Security Roles, Responsibilities, and Accountability](https://book.com.puter.tips/chapters/05_risk/chapter05.html#security-roles-responsibilities-and-accountability)).
+
+#### Check your understanding: who accepts residual risk
+
+Try this question before you open the answer. After guardrails and a human approval step, a Bedrock refund agent
+still carries a residual fraud risk above the board-approved appetite. The machine learning lead and the CISO both
+say the risk is acceptable. Who should accept it?
+
+- **A.** The CISO, because fraud through an agent is a security risk
+- **B.** The machine learning lead, who knows the model best
+- **C.** A senior business executive or the board, as the acceptance policy requires, with the CISO and the machine learning lead advising
+- **D.** The AWS account administrator, who can disable the agent
+
+```{admonition} Answer
+:class: dropdown
+**C.** A residual risk above appetite needs acceptance at the level that set the appetite, by the business owner
+of the risk. The CISO (A) and the machine learning lead (B) assess and advise, and an acceptance they sign is not
+valid for a risk of this size. The administrator (D) can switch the agent off, which is a control, not an acceptance.
+```
+
 ## Controllability
 
 Controllability is having mechanisms to monitor and steer the AI system's
@@ -719,6 +753,8 @@ The points below collect the dimensions and the main lever for each.
 - **Governance** works as a program: a charter that can pause an AI use, a board that decides and a center of
   excellence that enables, one accountable owner per system, an inventory tiered by impact that you can build from
   the Bedrock APIs and tags, and key risk indicators with board-set thresholds.
+- **Residual risk** is accepted by the business owner of the risk, at a level matching its size; a risk above the
+  board-approved appetite goes to senior executives or the board, while technical leads and the CISO advise.
 - **Controllability** pairs steering (prompts, fine-tuning, compound systems) with
   continuous **monitoring**.
 
