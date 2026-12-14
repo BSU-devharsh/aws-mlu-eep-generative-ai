@@ -4957,6 +4957,70 @@ key_arn = kms.create_key(Description="Project X: training data and custom model"
 kms.schedule_key_deletion(KeyId=key_arn, PendingWindowInDays=30)
 ```
 
+#### Where crypto-shredding sits among clear, purge, and destroy
+
+NIST SP 800-88 Revision 2 names three sanitization methods {cite}`nist2025sp80088r2`. **Clear** defeats simple
+recovery through the normal interface, **purge** makes recovery infeasible even with laboratory techniques and leaves
+the media reusable, and **destroy** does the same and leaves the media unusable. Deleting a file or formatting a disk
+is none of these, because the data blocks stay until something overwrites them, and on a solid-state drive even a host
+overwrite is only clear, because wear leveling writes the new data to fresh pages and leaves old copies behind; a
+purge uses the drive's own block erase or cryptographic erase. On AWS the physical half belongs to AWS: when a storage
+device reaches the end of its useful life, AWS decommissions the media using techniques detailed in NIST SP 800-88
+{cite}`aws2026datalayer`. Your half is logical. Deleting a custom model, a knowledge base, or an S3 object removes it
+from your account but is not by itself a sanitization you can certify, and crypto-shredding with your own key is the
+purge you control. The companion textbook models all of these on a toy solid-state drive
+([Clear, Purge, and Destroy](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#clear-purge-and-destroy-matching-the-method-to-the-media)).
+
+#### Revoking the key for an exit plan
+
+The same key that lets you shred data lets you leave. Once the key is unusable, Bedrock and every other service can no
+longer decrypt what you stored under it, so ending a project or a provider relationship becomes a key action you can
+log rather than a promise you must trust. The steps run from reversible to irreversible. Removing Bedrock's permission
+from the key policy or its grants stops that one service. Disabling the key makes it unusable almost at once, and you
+can enable it again {cite}`aws2026kmsdisable`. Scheduling deletion starts the 7 to 30 day wait described above, after
+which nothing brings the key back {cite}`aws2026kmsdelete`. Run the reversible step first, watch for failures in the
+applications you meant to keep, then move to deletion.
+
+Revocation reaches only what the key covers. AWS notes that when a KMS key becomes unusable, the effect on data keys,
+and on the data they encrypt, is delayed until the KMS key is used again, so a service that already holds a decrypted
+data key can keep working for a while {cite}`aws2026kmsunusable`. Anything outside the key is untouched: resources
+created with an AWS owned key, model invocation logs in a bucket or log group under another key, exports and
+downloads, embeddings copied to another vector store, and backups under other keys. Before you revoke for an exit,
+export what you need, list every copy and the key that protects it, and record which copies the revocation does not
+reach.
+
+```python
+# No AWS calls. List every copy of the project's data and the key that protects it, then see what revoking one key reaches.
+PROJECT_KEY = "arn:aws:kms:us-east-1:111122223333:key/project-x"     # example ARNs
+LOGS_KEY = "arn:aws:kms:us-east-1:111122223333:key/shared-logs"
+copies = [
+    ("custom model", PROJECT_KEY),
+    ("knowledge base vector index", PROJECT_KEY),
+    ("training data bucket (SSE-KMS)", PROJECT_KEY),
+    ("model invocation log group", LOGS_KEY),
+    ("older custom model created with an AWS owned key", "AWS owned"),
+    ("CSV export on a developer laptop", None),
+]
+for name, key in copies:
+    reached = key == PROJECT_KEY
+    print(f"{'unreadable' if reached else 'STILL READABLE':<15} {name:<50} key: {key or 'none (plaintext)'}")
+# Reversible test first: kms.disable_key(KeyId=PROJECT_KEY); kms.enable_key undoes it.
+# Permanent, after the copies above are handled: kms.schedule_key_deletion(KeyId=PROJECT_KEY, PendingWindowInDays=30)
+```
+
+The code printed the following:
+
+```text
+unreadable      custom model                                       key: arn:aws:kms:us-east-1:111122223333:key/project-x
+unreadable      knowledge base vector index                        key: arn:aws:kms:us-east-1:111122223333:key/project-x
+unreadable      training data bucket (SSE-KMS)                     key: arn:aws:kms:us-east-1:111122223333:key/project-x
+STILL READABLE  model invocation log group                         key: arn:aws:kms:us-east-1:111122223333:key/shared-logs
+STILL READABLE  older custom model created with an AWS owned key   key: AWS owned
+STILL READABLE  CSV export on a developer laptop                   key: none (plaintext)
+```
+
+Three of the six copies sit outside the project key. Disabling or deleting that key does nothing to them, so each needs its own action: delete the logs that the retention policy allows you to delete, re-create or delete the older model, and remove the export.
+
 #### Check your understanding: cryptographic erase
 
 Try this question before you open the answer. When is cryptographic erase a
@@ -4979,6 +5043,24 @@ drive or service that supports encryption does not qualify on that basis alone:
 data written before encryption was turned on stays readable. On Bedrock the same
 rule means choosing your own key when you create a resource, and deleting every
 copy before you schedule the key's deletion.
+```
+
+#### Check your understanding: revoking the key
+
+Try this question before you open the answer. A team ends a Bedrock project and disables the customer managed key that
+protected its custom model, knowledge base, and training bucket. Which data can still be read?
+
+- **A.** The custom model, because disabling a key never affects Bedrock
+- **B.** The training data in the bucket encrypted with SSE-KMS under that key
+- **C.** Invocation logs in a log group under a different key, and a CSV export a developer downloaded
+- **D.** Nothing anywhere, because disabling the key erases all project data
+
+```{admonition} Answer
+:class: dropdown
+**C.** Disabling the key stops every decryption under that key, so the model and the bucket (A and B) become
+unreadable, though a service already holding a decrypted data key may keep working until it needs the key again.
+Revocation reaches only data under that key, so copies under other keys and plaintext exports survive, which is why
+D is wrong. Disabling is also reversible; only deletion after the waiting period is permanent.
 ```
 
 ### Tag, encrypt, archive, or delete: how long deleted data lingers in a Bedrock application
@@ -11043,6 +11125,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **Crypto-shredding** deletes data by destroying its key. On Bedrock it works only
   for resources you encrypted with your own customer managed key from creation,
   after every copy is gone; AWS KMS deletes a key after a 7 to 30 day wait.
+- **Clear, purge, destroy**: deleting or formatting is none of them, a host overwrite of an SSD is only clear, and
+  crypto-shredding is the purge you control on AWS, while AWS sanitizes the physical media. **Revoking** your key
+  supports an exit, from a reversible disable to a final deletion, but it reaches only data under that key.
 - **Deletion lingers** in copies the request never touched: a noncurrent S3 version, knowledge base vectors until a
   sync, invocation logs that CloudWatch Logs keeps indefinitely by default, and backups. Give every copy an end date,
   tag records so lifecycle rules can act on them, and remember that encryption stops thieves, not an order to the key
