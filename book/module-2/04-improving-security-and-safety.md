@@ -4960,8 +4960,8 @@ kms.schedule_key_deletion(KeyId=key_arn, PendingWindowInDays=30)
 #### Where crypto-shredding sits among clear, purge, and destroy
 
 NIST SP 800-88 Revision 2 names three sanitization methods {cite}`nist2025sp80088r2`. **Clear** defeats simple
-recovery through the normal interface, **purge** makes recovery infeasible even with laboratory techniques and leaves
-the media reusable, and **destroy** does the same and leaves the media unusable. Deleting a file or formatting a disk
+recovery through the normal interface, **purge** makes recovery infeasible even with laboratory techniques without, by
+definition, ending the media's use, and **destroy** does the same and leaves the media unable to store data. Deleting a file or formatting a disk
 is none of these, because the data blocks stay until something overwrites them, and on a solid-state drive even a host
 overwrite is only clear, because wear leveling writes the new data to fresh pages and leaves old copies behind; a
 purge uses the drive's own block erase or cryptographic erase. On AWS the physical half belongs to AWS: when a storage
