@@ -504,6 +504,60 @@ the cost without a cache, and 10,000 (D) double-counts. Because 32 calls also gi
 better choice here; LIME saves calls only when the fields are many.
 ```
 
+### Interpretable by design: measure the gap before choosing a black box
+
+Explanations of a black box are one route to understanding; a model people can read directly is another. Teams often assume that a readable model, such as a logistic regression, a short decision tree, or a generalized additive model, costs accuracy. For tabular data with meaningful features the cost is often small or zero: Rudin calls a necessary trade-off between accuracy and interpretability a myth for such data ([Rudin, 2019](https://doi.org/10.1038/s42256-019-0048-x)), and Microsoft's Explainable Boosting Machine, a readable generalized additive model, was designed to match random forests and boosted trees ([InterpretML](https://arxiv.org/abs/1909.09223)). This matters for the classic models around a Bedrock application, such as a fraud score or a ticket router, more than for the language model itself, where raw text has no readable features. {ref}`Figure 2.21 <fig-bk-interp-gap>` shows a case with no gap, a case where one readable feature closes a gap, and the two security points.
+
+```{figure} ../_static/figures/bk_interp_gap.*
+:name: fig-bk-interp-gap
+:alt: Four numbered panels. Step 1, on the breast cancer data set with 569 rows and 30 features, mean AUC over five folds is 0.995 for logistic regression, 0.905 for a depth-3 decision tree, and 0.993 for gradient boosting. Step 2, on synthetic payments where fraud clusters just under a 1,000 review threshold, logistic regression reaches 0.600, gradient boosting 0.763, and logistic regression with one readable rule reaches 0.810. Step 3, both models can be encrypted at rest, signed, and served behind the same API, and the linear model's score is one inner product, cheap under homomorphic encryption. Step 4, an API that returns scores lets an attacker solve for the linear model's 31 numbers with 31 queries, so return labels or rounded scores, rate-limit, and keep the weights on the server.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.21: Interpretable by design beside Bedrock: a small gap on tabular data, and no deployment limit
+```
+
+Interpretability places no limit on how a model is protected or deployed. A readable model is a file like any other: encrypt it with a KMS key, sign it, version it, and serve it from the same private endpoint as a black box. The one limit that does apply is ease of copying: an interface that returns confidence scores lets an attacker solve for a logistic regression's weights with one query per parameter plus one ([Tramèr and colleagues, 2016](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/tramer)). The snippet runs the comparison on data bundled with scikit-learn, with no downloads and no AWS calls.
+
+```python
+# Measure the gap before choosing a black box: a readable model against gradient boosting on bundled tabular data.
+# No AWS calls; the same test applies to a fraud or routing model you host beside Bedrock.
+from sklearn.datasets import load_breast_cancer
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_breast_cancer(return_X_y=True)
+for name, model in (("logistic regression", make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))),
+                    ("gradient boosting", HistGradientBoostingClassifier(random_state=0))):
+    auc = cross_val_score(model, X, y, cv=5, scoring="roc_auc").mean()
+    print(f"{name:<20} mean AUC over 5 folds {auc:.3f}")
+print(f"the linear model has {X.shape[1] + 1} parameters: keep them on the server and return labels, not scores")
+```
+
+```text
+logistic regression  mean AUC over 5 folds 0.995
+gradient boosting    mean AUC over 5 folds 0.993
+the linear model has 31 parameters: keep them on the server and return labels, not scores
+```
+
+The readable model matches the ensemble here, so the team gains a model that reviewers can check line by line at no cost in accuracy. The companion textbook adds the case where a hidden pattern opens a gap and one readable feature closes it ([Interpretable by Design](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#interpretable-by-design-when-the-accuracy-gap-is-small-and-what-it-does-not-limit)).
+
+#### Check your understanding: readable or black box
+
+Try this question before you open the answer. A team wants a gradient-boosted fraud score beside its Bedrock claims assistant because interpretable models are always less accurate and cannot be encrypted. What do you tell them?
+
+```{admonition} Answer
+:class: dropdown
+Neither claim holds as stated. Measure both models on the same data: for tabular data with meaningful features the
+gap is often small or zero, and a readable feature can sometimes close it. Any model file can be encrypted, signed,
+and served from a private endpoint. What a readable model does change is how fast it can be copied through an API that
+returns scores, so return labels or rounded scores and rate-limit queries.
+```
+
 ## Governance
 
 Governance is the systems, processes, and structures by which an organization
@@ -524,7 +578,7 @@ systems, resourced according to the organization's risk priorities
 ([NIST AI 100-1](https://doi.org/10.6028/NIST.AI.100-1)); the December 2026 SI RMF 2.0 draft keeps GOVERN 1.6 under
 the title building the SI inventory, as {doc}`02-foundations-of-responsible-ai` notes.
 
-{ref}`Figure 2.21 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
+{ref}`Figure 2.22 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
 service itself. List the custom models, guardrails, agents, and knowledge bases, read each one's tags, and treat a
 resource without an owner tag or a tier tag as a finding, the same way the tags section of Module 2, Chapter 4 uses
 tags to decide what you pay for and protect. The coverage indicators of step 5, such as the share of resources with
@@ -537,7 +591,7 @@ an owner, then come straight from that inventory.
 :align: center
 :class: anim-fig
 
-Figure 2.21: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
+Figure 2.22: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
 ```
 
 The snippet below builds that inventory from list results and tags and reports the gaps. It makes no AWS calls; the
@@ -641,6 +695,8 @@ The points below collect the dimensions and the main lever for each.
   with the random seed, and **partial dependence** shows a feature's average effect,
   with **ICE** curves to show who differs. With a few prompt fields and a cache, exact
   SHAP costs no more Converse calls than LIME.
+- **Interpretable by design** often costs little on tabular data: measure the gap before choosing a black box.
+  A readable model can be encrypted and deployed like any other, but a score-returning API makes it easy to copy.
 - **Fairness** needs both kinds of test: a group screen such as the four-fifths
   rule, with a significance test beside it, and an individual probe such as a
   name swap, which misses proxies on its own.
