@@ -102,7 +102,7 @@ Fairness considers how a system affects different subpopulations of users. In
 the responsible-AI sense, it is the mitigation of unintended **bias**, where bias
 means a disparity in performance across groups.
 
-**Where bias comes from.** Bias can enter at every stage of building a model {cite}`suresh2021framework`. **Historical bias** is in the world itself, so even perfectly collected data reproduces it: a hiring model trained on past promotion decisions learns past discrimination. **Representation bias** comes from sampling: a group that is rare in the training data gets worse predictions. **Measurement bias** comes from proxies: a label or feature that measures the real target differently for different groups, such as arrests used as a stand-in for crime. Each source needs a different fix, which is why collecting more data does not cure historical bias.
+**Where bias comes from.** Bias can enter at every stage of building a model {cite}`suresh2021framework`. **Historical bias** is in the world itself, so even perfectly collected data reproduces it: a hiring model trained on past promotion decisions learns past discrimination. **Representation bias** comes from sampling: a group that is rare in the training data gets worse predictions. **Measurement bias** comes from proxies: a label or feature that measures the real target differently for different groups, such as arrests used as a stand-in for crime. **Aggregation bias** comes from the model, not the sample: one model is used for groups whose inputs relate to the outcome differently, so it assumes a feature means the same thing for everyone. Suresh and Guttag's example is clinical, since diabetes complications differ across ethnicities. With a Bedrock application the same trap appears when one prompt, one set of few-shot examples, or one fine-tuned model serves user groups whose words mean different things, such as a support assistant tuned on retail tickets answering wholesale customers, where large orders are normal. Each source needs a different fix: more data helps representation bias but cures neither historical nor aggregation bias, and aggregation bias needs the group to reach the model, through a group-aware prompt, separate examples, or a separate model, followed by evaluation for each group against its own baseline. The companion textbook shows a pooled login-risk model that stays near a never-flag baseline at two sites even when one site's data more than doubles, while a site-aware model reaches about 0.9 at both ([Aggregation Bias Versus Representation Bias](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#aggregation-bias-versus-representation-bias-one-model-for-two-populations)).
 
 **Measuring it.** Three group-fairness criteria are common. **Demographic parity** asks that groups receive positive predictions at the same rate. **Equal opportunity** asks for equal true-positive rates, and **equalized odds** asks for equal true-positive and false-positive rates, both conditional on the true label {cite}`hardt2016equality`. These criteria can conflict: when two groups have different base rates, a well-calibrated model cannot equalize all error rates at once {cite}`chouldechova2017fair`, so choosing a criterion is a policy decision, not only a technical one. A fourth criterion, **predictive parity**, asks that a positive prediction be equally reliable for every group, meaning equal precision; it is the one that conflicts most directly with equal error rates. The law adds a distinction of its own. **Disparate treatment**, or direct discrimination, treats someone worse because of a **protected characteristic** such as race, sex, age, or disability; **disparate impact**, or indirect discrimination, is a neutral-looking rule that falls harder on a protected group. Deleting the protected column prevents only the first, because **proxy variables** such as a ZIP code or a first name can carry the same information. The {doc}`../appendix-traditional-ml` works a numerical example, including the four-fifths rule for disparate impact.
 
@@ -214,6 +214,20 @@ Try this question before you open the answer. A team swaps only the applicant's 
 ```{admonition} Answer
 :class: dropdown
 **B.** A name swap tests counterfactual token fairness, which is narrower than counterfactual fairness: it changes the identity term but not the things the protected attribute causes, such as where a person lives or studied. A model that relies on those proxies passes the swap and can still fail a group test, so A is wrong. The swap measures neither selection rates (C\) nor error rates (D).
+```
+
+#### Check your understanding: aggregation or representation bias
+
+Try this question before you open the answer. A Bedrock assistant that flags risky orders was evaluated on thousands of orders from both a retail and a wholesale business line. It does well for retail and poorly for wholesale, and doubling the wholesale examples changes nothing. What is the most likely cause, and what is the fix?
+
+- **A.** Representation bias; add more wholesale examples
+- **B.** Aggregation bias; give the model the business line, through the prompt, separate examples, or a separate model, and evaluate each line
+- **C.** Measurement bias; relabel the orders
+- **D.** Historical bias; remove the business-line field
+
+```{admonition} Answer
+:class: dropdown
+**B.** Both lines are well sampled, and more wholesale data did not help, so scarcity (A) is not the cause. The model treats a large order the same way for both lines, while a large order means something different for wholesale. That is aggregation bias, and the fix is to let the business line reach the model, then check each line against its own baseline. Nothing points to a bad proxy label (C\), and removing the business-line field (D) would make the problem worse.
 ```
 
 ## Transparency and explainability
@@ -700,6 +714,8 @@ The points below collect the dimensions and the main lever for each.
 - **Fairness** needs both kinds of test: a group screen such as the four-fifths
   rule, with a significance test beside it, and an individual probe such as a
   name swap, which misses proxies on its own.
+- **Aggregation bias** is one model serving groups whose inputs mean different things; more data fixes
+  **representation bias** but not this, so let the group reach the model and evaluate each group against its own baseline.
 - **Governance** works as a program: a charter that can pause an AI use, a board that decides and a center of
   excellence that enables, one accountable owner per system, an inventory tiered by impact that you can build from
   the Bedrock APIs and tags, and key risk indicators with board-set thresholds.
