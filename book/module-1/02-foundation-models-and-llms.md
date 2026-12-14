@@ -321,6 +321,33 @@ Two lessons show in the numbers. With one scale per row, the outliers set the sc
 
 On Amazon Bedrock you rarely quantize anything yourself, because AWS serves the hosted models. Quantization matters when you bring your own model. Custom Model Import accepts weights in safetensors format at FP32, FP16, or BF16 precision, converts FP32 models to BF16 internally, and does not support importing quantized models ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization-import-model.html)). A quantized copy is for hardware you run yourself, such as an edge device or a self-hosted server.
 
+The rule behind the table is bytes per parameter equals bits divided by eight, so a 7-billion-parameter model needs 7
+billion times 2 bytes, about 14 GB, at 16 bits; 28 GB at 32 bits; and 3.5 GB at 4 bits. Three details move the real
+figure. The name rounds the count: Mistral AI describes Mistral 7B as a 7.3-billion-parameter model, about 14.6 GB at
+16 bits ([Mistral AI](https://mistral.ai/news/announcing-mistral-7b/)). The 14 GB is decimal, 13.0 GiB in the binary
+units that many tools report. And all of it is weights only: serving adds the KV cache, and fine-tuning adds
+gradients and optimizer state, as the PEFT section later in this chapter computes. For Custom Model Import, the 16-bit
+figure is the one that counts, because the service takes FP16 or BF16 weights rather than a quantized copy. The
+companion textbook sizes three 7B models in five formats and adds the KV cache for one user and for eight
+([Sizing a Model's Weights](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#sizing-a-models-weights-bytes-per-parameter)).
+
+### Check your understanding: sizing a model's weights
+
+Try this question before you open the answer. A team will bring a 7-billion-parameter model to Custom Model Import in
+BF16. About how much storage do its weights need?
+
+- **A.** 3.5 GB
+- **B.** 7 GB
+- **C.** 14 GB
+- **D.** 28 GB
+
+```{admonition} Answer
+:class: dropdown
+**C.** BF16 is a 16-bit format, 2 bytes per parameter, so 7 billion parameters take about 14 GB. A is the 4-bit
+figure, which Custom Model Import does not accept, B is 8-bit, and D is 32-bit. Check the actual parameter count and
+the published file sizes too, since a model named 7B can hold several hundred million more parameters.
+```
+
 ### Trusting a quantized model
 
 Quantized copies of popular open models are easy to find on model hubs, usually made by someone other than the lab that released the original. The cybersecurity textbook asks what a security team should do with one: the lab signed the original, but its signature does not cover the quantized files. The best answer is to quantize the verified original in your own pipeline and sign the result, because a clean malware scan cannot reveal behavior hidden in the weights and popularity is not evidence ([trusting derived models](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#trusting-derived-models-quantized-converted-and-fine-tuned-copies)). Research supports the caution: Egashira and colleagues built models that look benign in full precision but behave maliciously once quantized, including in GGUF formats {cite}`egashira2024exploiting,egashira2025mind`.
@@ -1706,7 +1733,7 @@ The points below summarize how foundation models are built, run, and trusted.
 - Rising validation loss with falling training loss means **overfitting**: stop at the best validation epoch, then
   regularize or add data; a customization job's `validation_metrics.csv` shows the curve that training loss hides.
 - Memory, not arithmetic, usually limits model size: 16-bit weights take 2 bytes
-  per parameter, and a mixture-of-experts model computes with its **active
+  per parameter, so a 7B model needs about 14 GB (28 GB at 32 bits, 3.5 GB at 4 bits) before the KV cache, and a mixture-of-experts model computes with its **active
   parameters** but must store them all.
 - **Quantization** stores weights at 8 or 4 bits with a scale per group of
   weights; PTQ compresses a trained model, QAT trains for low precision, and
