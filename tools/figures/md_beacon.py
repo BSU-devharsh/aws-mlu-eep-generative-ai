@@ -42,7 +42,7 @@ DESC = ("Seven numbered panels. Steps 1 to 5 form a timeline joined by arrows. S
         "Step 5, recover, about 90 percent of claimants are paid for the first week, appeal deadlines are extended, and "
         "no restoration date is set. Step 6, what the author's CCSC research measured: the 2025 poster found a supply "
         "chain implementation gap in resource-limited municipalities, and the 2026 paper, with 51 Maryland documents, "
-        "found consistent state-level governance coverage, gaps in detection and recovery, and no public cybersecurity "
+        "found consistent state-level governance coverage, gaps in response and recovery, and no public cybersecurity "
         "policy for any of the 23 counties or Baltimore City, measuring documented policy rather than practice. "
         "Step 7, ")
 DESC_T = {
@@ -103,7 +103,7 @@ def draw(name):
                                    "municipalities; vendors are part of the attack surface",
                                    "*CCSC Eastern 2026 paper (Trivedi, Despeignes, Huggins):",
                                    "51 Maryland documents scored against CSF 2.0; state",
-                                   "governance coverage consistent, gaps in detection and",
+                                   "governance coverage consistent, gaps in response and",
                                    "recovery; no public cybersecurity policy for any of the",
                                    "23 counties or Baltimore City",
                                    "It measures documented policy, not operational practice"], 6)
