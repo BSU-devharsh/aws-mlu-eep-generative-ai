@@ -3946,6 +3946,84 @@ Try this question before you open the answer. You sell a support assistant built
 **B.** The bank contracts with you, so you are its third party, and AWS, your supplier, is its fourth party. That is why the bank will ask where its data is processed, how long it is retained, and which sub-processors AWS uses.
 ```
 
+#### Federal buyers: OMB M-25-22 puts the no-training promise in the contract
+
+The first fact above is a statement in AWS documentation, and the closing note shows that such statements change. A
+US federal agency cannot rely on a web page. OMB memorandum M-25-22, *Driving Efficient Acquisition of Artificial
+Intelligence in Government*, issued April 3, 2025, requires agencies to ensure that contracts permanently prohibit the
+use of non-public inputted agency data and outputted results to further train publicly or commercially available AI
+algorithms, consistent with applicable law, absent explicit agency consent (Section 3(e)(iv)). The same section asks
+for terms that delineate ownership and intellectual property rights and that let a vendor collect and retain agency
+information only when reasonably necessary. Three words carry the weight: the ban covers outputs as well as inputs,
+it is permanent rather than limited to the period of performance, and its only exception is explicit agency consent.
+The memo applies to contracts awarded under solicitations issued 180 days or more after it was issued and to options
+exercised on existing contracts; it does not apply to AI acquired as a component of a National Security System, to
+elements of the Intelligence Community, or to common commercial products with AI embedded. Because a Bedrock
+application often reaches an agency through a partner or reseller, the term has to flow down through every contract
+between the agency and the party that holds its data. In 2026 the General Services Administration added its own clause
+for large language model purchases on GSA contracts, GSAR 552.239-7001, *Basic Safeguarding of Data within Large
+Language Model Artificial Intelligence Systems*, issued September 28, 2026 and effective October 19, 2026
+([Crowell and Moring](https://www.legal500.com/intelligence/united-states/government-public-sector/gsa-issues-final-rule-on-large-language-model-procurements)).
+The companion textbook covers the memo with vendor due diligence
+([Third parties and shared responsibility](https://book.com.puter.tips/chapters/17_emerging/chapter17.html)).
+
+```python
+# No AWS calls. Check a draft federal AI contract against the data terms of OMB M-25-22 before award.
+# Each required element is a phrase the contract text must contain; the draft below is an example.
+REQUIRED = {
+    "training ban covers inputs":        ["inputted agency data", "agency inputs"],
+    "training ban covers outputs":       ["outputted results", "outputs"],
+    "ban is permanent":                  ["permanently", "survives termination"],
+    "consent must be explicit":          ["explicit agency consent", "explicit written consent"],
+    "collection only when necessary":    ["reasonably necessary"],
+    "ownership and IP rights delineated": ["ownership and intellectual property rights"],
+}
+draft = """The Contractor shall not use agency inputs to train any publicly or commercially available model
+during the period of performance without explicit written consent of the Contracting Officer. Agency data
+shall be collected and retained only when reasonably necessary to perform this contract."""
+
+text = " ".join(draft.lower().split())
+missing = [need for need, phrases in REQUIRED.items() if not any(p in text for p in phrases)]
+for need in REQUIRED:
+    print(f"{'MISSING' if need in missing else 'ok':<8} {need}")
+print("\nreturn the draft:" if missing else "\nready for legal review", ", ".join(missing))
+```
+
+The code printed the following:
+
+```text
+ok       training ban covers inputs
+MISSING  training ban covers outputs
+MISSING  ban is permanent
+ok       consent must be explicit
+ok       collection only when necessary
+MISSING  ownership and IP rights delineated
+
+return the draft: training ban covers outputs, ban is permanent, ownership and IP rights delineated
+```
+
+The draft bans training on inputs only, only during the period of performance, and says nothing about ownership. Each
+gap matches a word in the memo: outputs, permanently, and ownership. A phrase check like this is a first pass that
+tells you where to look; contracting officers and counsel make the final call.
+
+#### Check your understanding: a no-training term
+
+Try this question before you open the answer. A reseller offers an agency a Bedrock-based assistant and points to AWS
+documentation that says Bedrock does not use prompts and completions to train AWS models. Under OMB M-25-22, what
+should the agency's contract still say?
+
+- **A.** Nothing more, because the documentation already covers training
+- **B.** That the vendor may not train on prompts during the contract
+- **C.** That non-public agency inputs and outputs may never be used to further train publicly or commercially available AI without explicit agency consent, flowed down to every party that holds the data
+- **D.** That the vendor must delete all data on the day of award
+
+```{admonition} Answer
+:class: dropdown
+**C.** Documentation (A) can change and does not bind the reseller. A ban limited to prompts and to the contract
+period (B) misses outputs and the word permanently. Deleting data at award (D) is not what the memo asks and would stop
+the service from working.
+```
+
 ### Model cards and system cards
 
 The vendor checklist above ends by telling you to read the provider's model card
