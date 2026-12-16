@@ -347,6 +347,22 @@ $3 billion to resolve criminal and civil investigations of its sales practices
 ([Department of Justice](https://www.justice.gov/archives/opa/pr/wells-fargo-agrees-pay-3-billion-resolve-criminal-and-civil-investigations-sales-practices)).
 The count went up; the thing it was meant to show did not.
 
+The governance findings matter as much as the fraud. The board's own 2017 investigation traced the root cause to a
+distorted sales culture and performance management system, and to a decentralized structure that gave the retail
+bank's leaders too much autonomy while holding back corporate control functions
+([Sales Practices Investigation Report](https://www.sec.gov/Archives/edgar/data/0000072971/000119312517118654/d375947ddefa14a.htm)).
+The board clawed back about $28 million from the former chief executive and caused the former head of the retail bank
+to forfeit stock options valued at about $47 million
+([Form 8-K](https://www.sec.gov/Archives/edgar/data/0000072971/000119312517119979/d376276d8k.htm)). In 2018 the Federal
+Reserve capped the bank's growth and told each director that the board had not met supervisory expectations, because
+serious compliance breakdowns were not escalated to it
+([Federal Reserve](https://www.federalreserve.gov/newsevents/pressreleases/enforcement20180202a.htm)), and in 2020 the
+Office of the Comptroller of the Currency barred the former chief executive from banking and charged five other former
+executives, including the retail bank's risk officer, the general counsel, and the chief auditor
+([OCC](https://occ.gov/news-issuances/news-releases/2020/nr-occ-2020-6.html)). For a Bedrock program, the same chain
+applies: whoever sets the target, whoever checks it, and whoever oversees both need the counter-metrics, and the
+escalation path for a number that improved too well should be written down before anyone is paid on it.
+
 For a team running a Bedrock assistant, the risky targets are numbers the team itself can move. Reward a team for
 fewer guardrail interventions, and the cheapest path is a weaker guardrail or users who give up on the approved
 assistant and paste the same data into a personal AI account, which is shadow AI that no Bedrock log records. In
@@ -408,6 +424,23 @@ using personal AI accounts more often. What should the program owner do?
 **B.** The counter-metrics show that the improvement came from a weaker guardrail and from users moving to personal
 tools, so the risk did not fall. Paying for the number (A) or raising its target (C) rewards the gaming, and dropping
 the red-team suite (D) removes the measure that revealed it.
+```
+
+### Check your understanding: who should have caught it
+
+Try this question before you open the answer. Which governance gap did both the 2017 Wells Fargo board report and the
+2018 Federal Reserve action identify, and which applies to a Bedrock program that pays teams on a safety metric?
+
+- **A.** Too many people reviewed the sales numbers
+- **B.** Control functions held back by a decentralized structure, and compliance breakdowns that never reached the board, so a gamed number went unchallenged
+- **C.** The bank used the wrong database for account records
+- **D.** Employees were not given sales targets at all
+
+```{admonition} Answer
+:class: dropdown
+**B.** The board report blamed a decentralized structure that constrained corporate control functions, and the Fed said
+serious compliance breakdowns were not escalated to the board. For a Bedrock program, risk, audit, and the board need
+the counter-metrics and a written escalation path. The other options contradict the record.
 ```
 
 ### Reporting attack success over repeated attempts
