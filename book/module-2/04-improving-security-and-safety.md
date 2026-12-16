@@ -11077,6 +11077,88 @@ anonymous. What is the strongest objection, and the fix?
 **A.** An unkeyed hash of a guessable value can be reversed by guessing, which is why regulators do not treat it as anonymous. A keyed hash or a token kept in a protected vault resists guessing, but the organization holding the secret can still re-identify, so the data stays personal data. MD5 (B) is also unkeyed and broken for collisions, four characters (C) collide across customers and are still guessable, and leaving the emails (D) gives up the protection entirely.
 ```
 
+### Encrypted and registered is not anonymous: quasi-identifiers before a Bedrock release
+
+The k-anonymity section above starts from Sweeney's finding that ZIP code, birth date, and sex single out most
+people, and richer tables are worse: Rocher, Hendrickx, and de Montjoye estimated that 99.98 percent of Americans
+would be correctly re-identified in any dataset with 15 demographic attributes
+([Nature Communications, 2019](https://doi.org/10.1038/s41467-019-10933-3)). Before a table goes into a knowledge
+base, a fine-tuning job, or an evaluation set that partners can query, it needs a transformation that changes what it
+reveals, such as generalization and suppression or differential privacy, and a written re-identification risk
+assessment of the result. NIST SP 800-188 adds measurable de-identification standards, re-identification studies, and a
+Disclosure Review Board ([NIST](https://doi.org/10.6028/NIST.SP.800-188)). Two controls that teams often offer instead
+do not anonymize. Registration terms that forbid re-identification limit who gets the data and give you a remedy, but
+every record is as identifiable as before. Encryption, whether KMS keys on the S3 bucket or keyed tokens in the
+fields, protects confidentiality, not identifiability: whoever can decrypt, or can match on the tokens, sees the same
+unique combinations. The European Data Protection Board's draft Guidelines 02/2026 on anonymisation, adopted for
+consultation on July 7, 2026, say that technical, organizational, and contractual access restrictions help but are not
+sufficient by themselves, and that encryption is reversible and so is not anonymization; they test data against three
+criteria, no record isolation, no linkage, and no inference
+([EDPB](https://www.edpb.europa.eu/system/files/2026-09/edpb_guidelines_202602_anonymisation_v1_en_0.pdf)). The
+Court of Justice added in September 2025 that pseudonymised data is not always personal data for a recipient that
+cannot re-identify, while it stays personal data for the organization holding the key
+([CJEU](https://curia.europa.eu/jcms/jcms/p1_5127926/sv)).
+
+```python
+# No AWS calls. Before a table goes into a Bedrock knowledge base or fine-tuning job, measure what its
+# quasi-identifiers reveal, and see what encryption and generalization each change. Synthetic population.
+import hashlib, hmac, random
+from collections import Counter
+from datetime import date, timedelta
+
+random.seed(17)
+zips = [f"{z:05d}" for z in range(11101, 11131)]
+start = date(1940, 1, 1)
+people = [(random.choice(zips), random.choice("FM"), start + timedelta(days=random.randrange(65 * 365)))
+          for _ in range(20_000)]
+
+def report(label, rows):
+    counts = Counter(rows)
+    unique = sum(1 for r in rows if counts[r] == 1) / len(rows)
+    print(f"{label:<40} unique {unique:6.1%}   smallest group k = {min(counts.values())}")
+
+report("ZIP + sex + birth date", people)
+key = b"kms-hmac-key-stand-in"   # in production, an HMAC key in AWS KMS (GenerateMac)
+enc = lambda v: hmac.new(key, str(v).encode(), hashlib.sha256).hexdigest()[:12]
+report("same fields as keyed tokens (HMAC)", [(enc(z), enc(s), enc(d)) for z, s, d in people])
+gen = [(z, s, d.year) for z, s, d in people]
+counts = Counter(gen)
+report("ZIP + sex + birth year", gen)
+report("birth year, groups below 3 suppressed", [r for r in gen if counts[r] >= 3])
+```
+
+The code printed the following:
+
+```text
+ZIP + sex + birth date                   unique  98.5%   smallest group k = 1
+same fields as keyed tokens (HMAC)       unique  98.5%   smallest group k = 1
+ZIP + sex + birth year                   unique   0.6%   smallest group k = 1
+birth year, groups below 3 suppressed    unique   0.0%   smallest group k = 3
+```
+
+Keyed tokens left uniqueness at 98.5 percent, because equal values still map to equal tokens. Generalizing the birth
+date to a year dropped it to 0.6 percent, and suppressing small groups raised the smallest group to three. A
+registration page would not move any of these numbers. The companion textbook runs the same population with the legal
+background ([Registration, encryption, and what anonymization requires](https://book.com.puter.tips/chapters/17_emerging/chapter17.html)).
+
+#### Check your understanding: a registered, encrypted research release
+
+Try this question before you open the answer. A team plans to load a patient table into a Bedrock knowledge base
+shared with partner researchers. Names are removed; ZIP code, sex, and birth date stay. Partners must accept terms
+forbidding re-identification, and the bucket uses a KMS key. The team calls the table anonymous. What is missing?
+
+- **A.** Nothing, because the terms and the KMS key together anonymize the table
+- **B.** A larger KMS key size
+- **C.** A transformation of the quasi-identifiers, such as generalization and suppression or differential privacy, and a documented re-identification risk assessment; the terms and encryption remain useful safeguards
+- **D.** A second set of terms for the knowledge base
+
+```{admonition} Answer
+:class: dropdown
+**C.** ZIP code, sex, and birth date single out most people, and neither contract terms (A, D) nor encryption (A, B)
+changes what an authorized reader can see. Change the data, assess the result, and keep the terms and encryption as
+extra layers.
+```
+
 ### Bounding AI inside security systems
 
 When AI becomes part of a security system, its own account of what it did is
@@ -11227,6 +11309,8 @@ The points below summarize the attacks and defenses in this chapter.
 - **Measure remediation speed per severity**: the median, the share fixed within target, and a
   Kaplan-Meier median that counts active findings. A closed-only MTTR rewards leaving hard
   findings open, and suppressed findings are accepted risks, never fixes.
+- **Quasi-identifiers** such as ZIP code, sex, and birth date single out most people; registration terms and
+  encryption help but do not anonymize, so transform the data and document a re-identification risk assessment.
 - **De-identify** health data the model does not need in identifiable form: Safe Harbor
   suppresses names, generalizes dates, ages, and ZIP codes, and still needs NER plus
   human review for free text.

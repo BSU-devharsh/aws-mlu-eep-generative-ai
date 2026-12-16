@@ -697,6 +697,84 @@ of the risk. The CISO (A) and the machine learning lead (B) assess and advise, a
 valid for a risk of this size. The administrator (D) can switch the agent off, which is a control, not an acceptance.
 ```
 
+### Ethics washing: principles with no owner, metric, or effect
+
+Publishing AI principles is easy; **ethics washing** is publishing them without owners, metrics, or any effect on
+decisions. Ben Wagner warned in 2018 that ethics was becoming an escape from regulation
+([Wagner, 2018](https://doi.org/10.25969/mediarep/13281)), and Luciano Floridi named related failures in 2019, among
+them ethics shopping, mixing and matching principles to justify what an organization already does, and ethics
+bluewashing, unsubstantiated claims or superficial measures meant to look more ethical than one is
+([Floridi, 2019](https://doi.org/10.1007/s13347-019-00354-x)). Brent Mittelstadt counted at least 84 initiatives that
+had published high-level AI principles and argued that AI development, unlike medicine, lacks proven methods to turn
+principles into practice and robust accountability
+([Mittelstadt, 2019](https://arxiv.org/abs/1906.06668)). Do not confuse ethics washing with **AI washing**, overstating
+what AI a product uses: in March 2024 the U.S. Securities and Exchange Commission settled charges against two
+investment advisers for false and misleading statements about their use of AI, with $400,000 in total penalties
+([SEC](https://www.sec.gov/newsroom/press-releases/2024-36)). For a Bedrock program, each principle should map to a
+named owner, a metric with a threshold (a guardrail setting, an evaluation score, a fairness ratio), a release gate it
+can block, and a record of decisions it has changed. The governance program above supplies the owners and the gates;
+the check below finds the principles that never reached them.
+
+```python
+# No AWS calls.
+# Ethics washing check: does each published AI principle have an owner, a metric, and an effect on decisions?
+principles = [
+    # principle, owner, metric and threshold, release gate it can block, decisions it changed in 12 months
+    ("Fairness",        "Head of Lending Risk", "impact ratio at least 0.8 for every group",   "model release review", 2),
+    ("Transparency",    "Product Counsel",      "AI notice on 100 percent of AI answers",      "launch checklist",     1),
+    ("Privacy",         "Data Protection Lead", "re-identification assessment per release",    None,                   0),
+    ("Human oversight", "Operations VP",        None,                                          "agent action approval", 0),
+    ("Sustainability",  None,                   None,                                          None,                   0),
+]
+
+paper = 0
+for name, owner, metric, gate, changed in principles:
+    gaps = [label for label, value in (("owner", owner), ("metric", metric), ("gate", gate)) if not value]
+    if gaps:
+        paper += 1
+        verdict = "statement only, missing " + ", ".join(gaps)
+    elif changed == 0:
+        verdict = "control in place, no recorded effect yet: check the gate records"
+    else:
+        verdict = f"working control, changed {changed} decision(s)"
+    print(f"{name:<16} {verdict}")
+print(f"\n{paper} of {len(principles)} principles are statements without the means to change a decision")
+```
+
+The code printed the following:
+
+```text
+Fairness         working control, changed 2 decision(s)
+Transparency     working control, changed 1 decision(s)
+Privacy          statement only, missing gate
+Human oversight  statement only, missing metric
+Sustainability   statement only, missing owner, metric, gate
+
+3 of 5 principles are statements without the means to change a decision
+```
+
+Fairness and transparency are working controls. Privacy has an owner and a metric but no gate that can stop a
+release, human oversight has a gate with nothing to measure, and sustainability is a sentence on a web page. A
+principle with all three parts and no recorded effect is not proof of washing, but its gate records should show that it
+was applied.
+
+#### Check your understanding: principles or washing
+
+Try this question before you open the answer. A company publishes five responsible AI principles for its Bedrock
+assistants. Which evidence best shows that they are not ethics washing?
+
+- **A.** A press release, a logo, and a public web page listing the principles
+- **B.** For each principle, a named owner, a metric with a threshold, a release gate it can block, and records of launches it changed
+- **C.** An external advisory council with no mandate or budget
+- **D.** A longer list of principles that covers more topics
+
+```{admonition} Answer
+:class: dropdown
+**B.** Ownership, measurement, and a decision point that has actually changed outcomes are what separate a control from
+a statement. Publicity (A), a council without authority (C), and more principles (D) are the patterns that critics of
+ethics washing describe.
+```
+
 ## Controllability
 
 Controllability is having mechanisms to monitor and steer the AI system's
@@ -753,6 +831,9 @@ The points below collect the dimensions and the main lever for each.
 - **Governance** works as a program: a charter that can pause an AI use, a board that decides and a center of
   excellence that enables, one accountable owner per system, an inventory tiered by impact that you can build from
   the Bedrock APIs and tags, and key risk indicators with board-set thresholds.
+- **Ethics washing** is principles with no owner, metric, or effect on decisions; map each principle to an owner,
+  a threshold, and a release gate, and keep the records of decisions it changed. It differs from **AI washing**,
+  overstating what AI a product uses.
 - **Residual risk** is accepted by the business owner of the risk, at a level matching its size; a risk above the
   board-approved appetite goes to senior executives or the board, while technical leads and the CISO advise.
 - **Controllability** pairs steering (prompts, fine-tuning, compound systems) with
