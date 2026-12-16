@@ -327,6 +327,78 @@ the most reliable fix?
 **A.** A word filter matches exact words and phrases, so the text has to be normalized first; then one entry covers every obfuscated spelling that folds to it. Content filter strength (B) does not change how words are matched, adding spellings (C) loses to the next variant because the attacker can mix characters in countless ways, and a larger model (D) does not repair a word list.
 ```
 
+#### A second copy ten days later: features that survive the changes
+
+On December 16, 2026, the same address received a second copy of the lure. Its sender, `account-update3588@ahtbmy[.]com`,
+used a new domain; the sign-in now came from Safari on a Mac in San Francisco; the subject ended in a random-looking
+suffix; and the button was a plain `share.google` link. It used the same six invisible code points as the first copy.
+Its headers held two more clues: the To field showed an amazon.com address, so the reader was reached only through
+Bcc, and the Reply-To pointed back to the sender's own domain. A Bedrock assistant that triages mail should therefore
+not lean on sender blocklists or exact subjects, which change from copy to copy. It should feed the model or the
+classifier features that survive those changes: the count of hidden characters and styled letters in the raw text,
+whether a brand name appears only after cleanup, and header facts that do not depend on the text at all. The
+companion textbook compares the two copies in full
+([The December 16 Copy](https://book.com.puter.tips/chapters/04_social_engineering/chapter04.html#the-december-16-copy-same-kit-new-sender-and-an-address-only-in-bcc)).
+
+```python
+# No AWS calls. Features for a Bedrock email-triage assistant that survive a change of sender, subject, and city:
+# the hidden-character inventory of the raw text, and header facts that do not depend on the text at all.
+import unicodedata
+
+LOOKALIKE = {"ο": "o", "Α": "A", "Ρ": "P", "Μ": "M", "Υ": "Y"}
+def is_hidden(c):
+    return unicodedata.category(c) == "Cf" or 0xFE00 <= ord(c) <= 0xFE0F or ord(c) == 0x034F
+def clean(t):
+    t = unicodedata.normalize("NFKC", "".join(c for c in t if not is_hidden(c)))
+    return "".join(LOOKALIKE.get(c, c) for c in t).lower()
+
+def text_features(raw):
+    return {"hidden_chars": sum(map(is_hidden, raw)),
+            "styled_letters": sum(unicodedata.name(c, "").startswith(("MATHEMATICAL", "GREEK")) for c in raw),
+            "amazon_in_raw": "amazon" in raw.lower(), "amazon_after_cleanup": "amazon" in clean(raw)}
+
+def header_features(h, mailbox):
+    return {"sender_is_amazon": h["From"].endswith("@amazon.com"), "reader_in_To": mailbox in h["To"],
+            "reply_to_is_amazon": h.get("Reply-To", "").endswith("@amazon.com")}
+
+# Short excerpts of two copies of one lure, ten days apart
+dec6, dec16 = "y𝗈⁡𝗎r Αm⁫𝖺zo︉n 𝖺c⁡cο⁡un⁡t", "y𝗈︉𝗎r Am︄𝖺zο︉n 𝖺cc︄oun︎t"
+print("Dec 6 text: ", text_features(dec6))
+print("Dec 16 text:", text_features(dec16))
+print("Dec 16 headers:", header_features({"From": "account-update3588@ahtbmy.com", "To": "account-update@amazon.com",
+                                          "Reply-To": "noreply@ahtbmy.com"}, "your.name@example.com"))
+```
+
+The code printed the following:
+
+```text
+Dec 6 text:  {'hidden_chars': 6, 'styled_letters': 6, 'amazon_in_raw': False, 'amazon_after_cleanup': True}
+Dec 16 text: {'hidden_chars': 5, 'styled_letters': 5, 'amazon_in_raw': False, 'amazon_after_cleanup': True}
+Dec 16 headers: {'sender_is_amazon': False, 'reader_in_To': False, 'reply_to_is_amazon': False}
+```
+
+Both copies hide the word amazon from a raw-text search and reveal it after cleanup, and both carry hidden characters
+in a few words of ordinary text. The second copy's headers show the brand's name without the brand's mail: the sender
+is not amazon.com, the To field is not the reader, and replies go elsewhere.
+
+#### Check your understanding: what survives a new copy
+
+Try this question before you open the answer. A triage assistant blocked the first copy of a phishing lure by its
+sender domain and subject. Ten days later a second copy arrives from a new domain with a new subject. Which features
+most likely flag it?
+
+- **A.** The first copy's sender domain and subject line
+- **B.** The count of hidden characters and styled letters in the raw text, a brand name that appears only after cleanup, and a To field that does not name the reader
+- **C.** The device and city that the message names
+- **D.** The length of the message
+
+```{admonition} Answer
+:class: dropdown
+**B.** The sender and the subject (A) changed between copies, and the device and city (C) are chosen by the sender for
+each copy. The character inventory and the header facts come from how the lure is built and sent, so they stay the
+same when the surface details change. Length (D) says little about intent.
+```
+
 ### Is the guardrail working? Measure it on your own traffic, and defend past it
 
 A Bedrock guardrail is a layer that a jailbreak must defeat in addition to the model's own refusal training, and the
