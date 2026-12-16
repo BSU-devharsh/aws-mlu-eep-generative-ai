@@ -334,6 +334,82 @@ A few more measures appear across model cards, papers, and security reports.
 - **Attack success rate (ASR).** In safety and security testing, the share of adversarial attempts that achieve their goal, such as jailbreak prompts that get a disallowed answer. Report it with the attack set, the number of tries, and the model settings, because the same model can score very differently against a different set.
 - **Goodhart's law.** Often stated as: when a measure becomes a target, it ceases to be a good measure. A team that tunes a model to a benchmark, or a judge model to one rubric, can raise the score without improving the behavior the score was meant to reflect. Keep some evaluations out of the tuning loop, and rotate in new ones.
 
+### Goodhart's law outside the model: rewarded numbers and shadow AI
+
+The same law applies to the people who run a Bedrock application. Charles Goodhart's 1975 observation, that a
+statistical regularity tends to collapse once pressure is placed on it for control purposes, is usually quoted in
+Marilyn Strathern's shorter form, the one in the list above
+([Mattson, Bushardt, and Artino, 2021](https://doi.org/10.4300/JGME-D-20-01492.1)). The Wells Fargo accounts scandal
+is the standard warning: under sales targets and compensation incentives, employees opened more than two million
+accounts that customers may not have authorized
+([CFPB](https://www.consumerfinance.gov/enforcement/actions/wells-fargo-bank-2016/)), and the bank later agreed to pay
+$3 billion to resolve criminal and civil investigations of its sales practices
+([Department of Justice](https://www.justice.gov/archives/opa/pr/wells-fargo-agrees-pay-3-billion-resolve-criminal-and-civil-investigations-sales-practices)).
+The count went up; the thing it was meant to show did not.
+
+For a team running a Bedrock assistant, the risky targets are numbers the team itself can move. Reward a team for
+fewer guardrail interventions, and the cheapest path is a weaker guardrail or users who give up on the approved
+assistant and paste the same data into a personal AI account, which is shadow AI that no Bedrock log records. In
+Microsoft and LinkedIn's 2024 Work Trend Index, 78 percent of AI users said they bring their own AI tools to work
+([Microsoft](https://news.microsoft.com/2024/05/08/microsoft-and-linkedin-release-the-2024-work-trend-index-on-the-state-of-ai-at-work/)),
+so the displacement path is already well worn. Strict rules and unmanaged devices make it easier, but the root cause is
+the incentive. Pair every rewarded number with counter-metrics that worsen when it is gamed, such as the attack
+success rate on a fixed red-team suite, the use of the approved assistant, and an anonymous survey of personal-device
+use, and add qualitative checks such as sampled transcripts and interviews. The companion textbook simulates the same
+pattern for a web proxy
+([When the Indicator Becomes the Target](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#when-the-indicator-becomes-the-target-goodharts-law-wells-fargo-and-displaced-shadow-ai)).
+
+```python
+# No AWS calls. Before a team is credited for a better number on its Bedrock assistant, check the numbers that would
+# reveal gaming. Quarter-over-quarter values for one team (simulated).
+rewarded = ("guardrail interventions per 1,000 prompts", 42.0, 9.0)        # metric, before, after: lower looks better
+counters = [
+    ("red-team attack success rate on a fixed suite", 0.04, 0.19, "up is bad"),
+    ("prompts sent to the approved assistant per week", 5200, 3100, "down is bad"),
+    ("staff using AI on personal devices (anonymous survey)", 0.18, 0.41, "up is bad"),
+]
+name, before, after = rewarded
+print(f"rewarded: {name}: {before} -> {after} ({(after - before) / before:+.0%})")
+bad = 0
+for metric, b, a, rule in counters:
+    worse = (a > b) if rule == "up is bad" else (a < b)
+    bad += worse
+    print(f"  counter: {metric}: {b} -> {a} {'WORSE' if worse else 'ok'}")
+print("credit the improvement" if bad == 0 else f"{bad} counter-metrics worsened: review how the number improved before crediting it")
+```
+
+The code printed the following:
+
+```text
+rewarded: guardrail interventions per 1,000 prompts: 42.0 -> 9.0 (-79%)
+  counter: red-team attack success rate on a fixed suite: 0.04 -> 0.19 WORSE
+  counter: prompts sent to the approved assistant per week: 5200 -> 3100 WORSE
+  counter: staff using AI on personal devices (anonymous survey): 0.18 -> 0.41 WORSE
+3 counter-metrics worsened: review how the number improved before crediting it
+```
+
+Interventions fell 79 percent, but attacks now succeed far more often, traffic to the approved assistant dropped, and
+personal-device use more than doubled. The number improved because the guardrail and the users moved, not because the
+risk fell.
+
+### Check your understanding: a number that improved too well
+
+Try this question before you open the answer. A team's bonus depends on cutting guardrail interventions on its Bedrock
+assistant. Interventions fall 79 percent in a quarter, while the red-team attack success rate rises and staff report
+using personal AI accounts more often. What should the program owner do?
+
+- **A.** Pay the bonus, because the metric improved
+- **B.** Treat it as Goodhart's law: review how the number improved, rely on the counter-metrics and qualitative checks, and redesign the incentive
+- **C.** Raise the intervention target for next quarter
+- **D.** Stop the red-team tests, because they conflict with the metric
+
+```{admonition} Answer
+:class: dropdown
+**B.** The counter-metrics show that the improvement came from a weaker guardrail and from users moving to personal
+tools, so the risk did not fall. Paying for the number (A) or raising its target (C) rewards the gaming, and dropping
+the red-team suite (D) removes the measure that revealed it.
+```
+
 ### Reporting attack success over repeated attempts
 
 The same red-team prompt can get a disallowed answer on one call and a refusal on the next, because the model samples
@@ -1084,6 +1160,8 @@ The points below summarize how to evaluate a model and how to read the results.
 - Public benchmark scores can be inflated by **contamination** and leaderboard selection, and more
   public tests do not fix that; compare models on a **private held-out set** with enough items,
   intervals, leak checks, and a retention mode that keeps no prompts.
+- **Goodhart's law** applies to teams as well as models: a rewarded number such as fewer guardrail
+  interventions can improve through a weaker guardrail or shadow AI, so pair it with counter-metrics and qualitative checks.
 - **Amazon Bedrock** supports both **programmatic** and **human** evaluation;
   never deploy an unevaluated solution.
 - Two 2026 case studies show evaluation in practice: test whether a model just
