@@ -1705,10 +1705,131 @@ Try this question before you open the answer. IAM Access Analyzer reports two fi
 **D.** The agent's role sits on a path to the training data, so the change goes through review even though it has a single finding, which rules out C. The stale role is dormant, unowned, and reaches nothing sensitive, which makes it low-risk hygiene that can be disabled reversibly at once. A skips the guardrails that keep an automated fix from breaking a job that runs rarely, and B confuses posture management with threat detection, which works on attacks already under way.
 ```
 
+### One registry across clouds: Bedrock agents in Microsoft Agent 365
+
+Many organizations that build agents on Bedrock also run Microsoft 365, and since May 1, 2026 Microsoft sells an
+agent control plane for that side. Microsoft 365 E7, which Microsoft calls the Frontier Suite, combines Microsoft 365
+E5, Microsoft 365 Copilot, the Microsoft Entra Suite, and Agent 365 for $99 per user per month, and Agent 365 also
+sells alone for $15 per user
+([Microsoft](https://blogs.microsoft.com/blog/2026/03/09/introducing-the-first-frontier-suite-built-on-intelligence-trust/)).
+In the United States, with Teams and an annual commitment, E5 costs $60 and E7 $99
+([Microsoft 365 plans](https://www.microsoft.com/en-us/microsoft-365/enterprise/microsoft-365-plans-and-pricing)); E5
+was $57 until July 1, 2026
+([Microsoft licensing](https://www.microsoft.com/licensing/news/2026-M365-Packaging-Pricing-Updates)). Agent 365's
+registry lists agents from Microsoft, partners, and the organization's own teams with their owners, usage, and risks,
+and shows risk signals from Defender, Entra, and Purview in one place
+([Microsoft Learn](https://learn.microsoft.com/en-us/microsoft-agent-365/overview)).
+
+Agent 365 can also list your Bedrock agents. Its connected platforms include Amazon Bedrock, both Agents Classic and
+AgentCore, beside Google Vertex AI and others. The connection is read-only by design: Agent 365 never invokes agents in
+the source platform, and removing a synced agent needs a separate delete permission you can withhold. Every supported
+platform needs a key-based credential; workload identity federation and role assumption are not supported
+([Microsoft Learn](https://learn.microsoft.com/microsoft-agent-365/admin/connected-platforms)). For Bedrock, Microsoft's
+guide asks the AWS platform administrator for an IAM user's access key ID and secret access key, with
+`bedrock:ListAgents`, `bedrock:GetAgent`, and `ec2:DescribeRegions` for Agents Classic, the AgentCore list and get
+actions for harnesses and runtimes, and, for activity, read access to the trace bucket (Agents Classic) or CloudWatch
+Logs queries once Transaction Search is turned on (AgentCore). It names `bedrock:DeleteAgent`,
+`bedrock-agentcore:DeleteHarness`, and `bedrock-agentcore:DeleteAgentRuntime` as the optional delete permissions
+([Microsoft Learn](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms-amazon-bedrock)).
+{ref}`Figure 3.25 <fig-bk-agent365>` puts the license stack beside the AWS side of the connection.
+
+```{figure} ../_static/figures/bk_agent365.*
+:name: fig-bk-agent365
+:alt: Seven numbered cards. Step 1, Microsoft 365 E5, 60 dollars per user per month in the United States with Teams since July 1, 2026, brings the Office apps, Windows Enterprise, Entra ID P2, Defender XDR, Intune, and Purview, with Security Copilot for eligible customers. Step 2, Microsoft 365 Copilot is a 30 dollar add-on. Step 3, the Microsoft Entra Suite, 12 dollars at list, adds Private Access, Internet Access, ID Governance, ID Protection, and Verified ID. Step 4, Agent 365, 15 dollars per user, adds an agent registry, Entra Agent ID for each agent, tool and access control, Purview records of agent activity, and risk signals from Defender, Entra, and Purview. Step 5, the AWS platform administrator creates an IAM user with an access key, because Agent 365 does not support role assumption or workload identity federation for connected platforms. Step 6, the key gets read-only permissions, namely bedrock ListAgents and GetAgent, the AgentCore list and get actions, ec2 DescribeRegions, and for activity, the trace bucket for Agents Classic or CloudWatch Logs queries once Transaction Search is on for AgentCore; withhold bedrock DeleteAgent and the AgentCore delete actions. Step 7, the Agent 365 AI administrator enters the key and the Regions and syncs the agents into the registry, which reads agents and never invokes them; alert on the key's calls in CloudTrail and list it in the identity posture inventory as a third-party token.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.25: Syncing Bedrock agents into Microsoft Agent 365 with a read-only key
+```
+
+That access key is exactly the kind of identity the posture checklist above is for: a long-lived credential held by a
+third party. Give it an owner tag, list each action by name instead of a wildcard, leave out every delete action unless
+you have decided that Microsoft 365 administrators may remove Bedrock agents, rotate it, and alert on its calls in
+CloudTrail. The snippet reviews a proposed policy for that key.
+
+```python
+# No AWS calls. Review the IAM policy proposed for the access key that Microsoft Agent 365 registry sync uses,
+# against the read-only permissions in Microsoft's "Connect Amazon Bedrock to Microsoft Agent 365" guide.
+REQUIRED = {
+    "Agents Classic sync": {"bedrock:ListAgents", "bedrock:GetAgent", "ec2:DescribeRegions"},
+    "AgentCore sync": {"bedrock-agentcore:ListHarnesses", "bedrock-agentcore:GetHarness",
+                       "bedrock-agentcore:ListAgentRuntimes", "bedrock-agentcore:GetAgentRuntime"},
+    "AgentCore activity": {"logs:StartQuery", "logs:GetQueryResults"},
+}
+DELETE = {"bedrock:DeleteAgent", "bedrock-agentcore:DeleteHarness", "bedrock-agentcore:DeleteAgentRuntime"}
+
+proposed = {"Version": "2012-10-17", "Statement": [
+    {"Effect": "Allow", "Action": ["bedrock:List*", "bedrock:Get*", "bedrock:DeleteAgent", "ec2:DescribeRegions"],
+     "Resource": "*"},
+    {"Effect": "Allow", "Action": ["bedrock-agentcore:*"], "Resource": "*"},
+    {"Effect": "Allow", "Action": ["logs:StartQuery", "logs:GetQueryResults"], "Resource": "*"},
+]}
+
+def granted(action, statements):
+    service, name = action.split(":")
+    for st in statements:
+        for a in st["Action"]:
+            s, n = a.split(":")
+            if s == service and (n == name or n == "*" or (n.endswith("*") and name.startswith(n[:-1]))):
+                return a
+    return None
+
+allows = [s for s in proposed["Statement"] if s["Effect"] == "Allow"]
+for need, actions in REQUIRED.items():
+    missing = sorted(a for a in actions if not granted(a, allows))
+    print(f"{need:<20} {'ok' if not missing else 'MISSING ' + ', '.join(missing)}")
+for a in sorted(DELETE):
+    via = granted(a, allows)
+    if via:
+        print(f"DELETE   {a:<38} granted by {via}")
+for st in allows:
+    for a in st["Action"]:
+        if a.endswith("*"):
+            print(f"WILDCARD {a:<38} list the actions by name instead")
+```
+
+The code printed the following:
+
+```text
+Agents Classic sync  ok
+AgentCore sync       ok
+AgentCore activity   ok
+DELETE   bedrock-agentcore:DeleteAgentRuntime   granted by bedrock-agentcore:*
+DELETE   bedrock-agentcore:DeleteHarness        granted by bedrock-agentcore:*
+DELETE   bedrock:DeleteAgent                    granted by bedrock:DeleteAgent
+WILDCARD bedrock:List*                          list the actions by name instead
+WILDCARD bedrock:Get*                           list the actions by name instead
+WILDCARD bedrock-agentcore:*                    list the actions by name instead
+```
+
+The proposed policy syncs everything it needs and grants all three delete actions, one directly and two through the
+`bedrock-agentcore:*` wildcard. Rewrite it with the named read actions only. On the licensing side, E7 is cheaper than
+E5 with add-ons only for users who need Copilot and at least one other add-on: E5 with Copilot alone is $90, and E5
+with all three add-ons is $117 at list prices. The companion textbook prices a whole organization by role
+([Buying Agent Governance](https://book.com.puter.tips/chapters/17_emerging/chapter17.html)).
+
+#### Check your understanding: a key for the agent registry
+
+Try this question before you open the answer. Your Microsoft 365 team wants Bedrock agents to appear in Agent 365 and
+asks for an IAM role it can assume, with `bedrock:*` on all resources. What should the AWS platform administrator do?
+
+- **A.** Create the role, because Agent 365 assumes IAM roles through workload identity federation
+- **B.** Create an IAM user with an access key scoped to the named list and get actions, withhold the delete actions, give the key an owner, rotate it, and alert on its use
+- **C.** Share the root account's access key, because the sync needs to see every Region
+- **D.** Grant `bedrock:*`, because the connection is read-only by design and cannot misuse extra permissions
+
+```{admonition} Answer
+:class: dropdown
+**B.** Microsoft's connected platforms need a key-based credential and do not support role assumption, which rules out
+A. Read-only by design describes what Agent 365 does, not what an over-scoped key allows if it leaks, which rules out D.
+A root key (C) is never shared.
+```
+
 ### Keeping secrets out of an agent's reach on AWS
 
 The posture checklist above says to keep tokens in the AgentCore token vault and out of prompts, code, and memory.
-{ref}`Figure 3.25 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
+{ref}`Figure 3.26 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
 checklist about tokens can miss: credentials that outlive the person, and copies under other keys.
 
 ```{figure} ../_static/figures/bk_secrets_reach.*
@@ -1718,7 +1839,7 @@ checklist about tokens can miss: credentials that outlive the person, and copies
 :align: center
 :class: anim-fig
 
-Figure 3.25: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
+Figure 3.26: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
 ```
 
 - **Broker the credential.** When the tool layer attaches the token on the outbound call, the model sees only a tool
@@ -1807,6 +1928,9 @@ Build an agent on Amazon Bedrock in {doc}`labs/Lab-4/lab4_agents`.
 
 The points below summarize what agents add and how to keep them safe and reliable.
 
+- **Bedrock agents in Microsoft Agent 365** sync through an IAM user's access key, because role assumption is not
+  supported; scope it to named read actions, withhold the delete actions, give it an owner, and rotate it. E7 pays
+  only for users who need Copilot plus another add-on.
 - An **agent** uses an LLM as a reasoning engine plus **tools** to act, going
   beyond single prompts and fixed chains.
 - **ReAct** interleaves **reasoning** (planning) and **acting** (tool use), with

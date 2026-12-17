@@ -581,6 +581,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
   - The identity security posture management loop for a Bedrock account, and
     where ISPM fits beside IGA, ITDR, and AI-SPM.
 * - {doc}`module-3/04-agents`
+  - Syncing Bedrock agents into Microsoft Agent 365: the E5 and E7 license stack, the read-only
+    access key, its permissions, and the delete actions to withhold.
+* - {doc}`module-3/04-agents`
   - Keeping secrets out of an agent's reach: brokered credentials, runtime injection, revoking every
     credential type, and erasing every copy.
 * - {doc}`module-3/05-multimodal-applications`
