@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 800" width="1180" height="800" role="img" aria-labelledby="t d"><title id="t">KEM/DEM around a Bedrock application: HPKE, ML-KEM keys in KMS, and post-quantum TLS</title><desc id="d">Four panels. Top left, a KEM produces a fresh key and its encapsulation, and a DEM encrypts the data under that key. Top right, the HPKE key schedule from a Diffie-Hellman value to an AES-GCM key and nonce. Bottom left, ML-KEM-768 sizes and implicit rejection. Bottom right, the hybrid X25519 plus ML-KEM-768 combination in TLS, or how KEM/DEM appears around a Bedrock application.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 784" width="1180" height="784" role="img" aria-labelledby="t d"><title id="t">KEM/DEM around a Bedrock application: HPKE, ML-KEM keys in KMS, and post-quantum TLS</title><desc id="d">Four panels. Top left, a KEM produces a fresh key and its encapsulation, and a DEM encrypts the data under that key. Top right, the HPKE key schedule from a Diffie-Hellman value to an AES-GCM key and nonce. Bottom left, ML-KEM-768 sizes and implicit rejection. Bottom right, the hybrid X25519 plus ML-KEM-768 combination in TLS, or how KEM/DEM appears around a Bedrock application.</desc>
 <style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
 <defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f2933" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f2933"/></marker><marker id="a-1f4e9c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f4e9c"/></marker>
 
@@ -51,7 +51,7 @@
 <circle cx="50" cy="60" r="6" fill="#5d4006"/><rect x="47.5" y="62" width="5" height="12" rx="2" fill="#5d4006"/>
 </symbol>
 </defs>
-<rect width="1180" height="800" fill="#ffffff"/>
+<rect width="1180" height="784" fill="#ffffff"/>
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">KEM/DEM around a Bedrock application: HPKE, ML-KEM keys in KMS, and post-quantum TLS</text>
 <rect x="18.0" y="52.0" width="572.0" height="360.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
 <text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Two parts: a KEM for the key, a DEM for the data</text>
@@ -82,7 +82,7 @@
 <g class="st s3"><text x="630.0" y="364.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Every label starts with HPKE-v1 and the suite ID, so</text></g>
 <g class="st s3"><text x="630.0" y="382.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">keys for different uses never collide.</text></g>
 <g class="st s3"><text x="630.0" y="400.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="start">The hand-built HPKE and the library open each other&#x27;s output.</text></g>
-<rect x="18.0" y="428.0" width="572.0" height="354.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<rect x="18.0" y="428.0" width="572.0" height="338" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
 <text x="36.0" y="456.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">ML-KEM-768 (FIPS 203)</text>
 <g class="st s4"><polygon points="60.0,654.0 370.0,654.0" fill="none" stroke="#52606d" stroke-width="1.5" fill-opacity="1"/></g>
 <g class="st s4"><rect x="82.0" y="517.4" width="56.0" height="136.6" rx="3" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
@@ -100,7 +100,7 @@
 <g class="st s4"><text x="400.0" y="566.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">resist a quantum</text></g>
 <g class="st s4"><text x="400.0" y="584.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">computer.</text></g>
 <g class="st s4"><rect x="40.0" y="690.0" width="528" height="44" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.6" filter="url(#f-drop)"/><text x="304.0" y="708.6" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">tampered ciphertext -&gt; no error, an unrelated 32-byte secret</text><text x="304.0" y="724.1" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">(implicit rejection), so the DEM step then fails</text></g>
-<rect x="608.0" y="428.0" width="554.0" height="354.0" rx="12" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<rect x="608.0" y="428.0" width="554.0" height="338" rx="12" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
 <text x="626.0" y="456.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">KEM/DEM with an ML-KEM key in AWS KMS</text>
 <g class="st s5"><use href="#i-key" x="632.0" y="484.0" width="40" height="40"/></g>
 <g class="st s5"><text x="684.0" y="492.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">An ML_KEM_768 key (ENCAPSULATE_DECAPSULATE):</text></g>

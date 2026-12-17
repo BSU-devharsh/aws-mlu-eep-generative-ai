@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 772" width="1180" height="772" role="img" aria-labelledby="t d"><title id="t">SQL injection through a Bedrock agent: taint through the model, bound parameters, and model-written SQL</title><desc id="d">Four panels. Top left, taint from a source through propagation to a sink. Top right, sqlmap probing a running application with six techniques. Bottom left, targets or rules for testing. Bottom right, why filters fail and bound parameters work.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 732" width="1180" height="732" role="img" aria-labelledby="t d"><title id="t">SQL injection through a Bedrock agent: taint through the model, bound parameters, and model-written SQL</title><desc id="d">Four panels. Top left, taint from a source through propagation to a sink. Top right, sqlmap probing a running application with six techniques. Bottom left, targets or rules for testing. Bottom right, why filters fail and bound parameters work.</desc>
 <style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
 <defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f4e9c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f4e9c"/></marker><marker id="a-c0392b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#c0392b"/></marker><marker id="a-d9822b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#d9822b"/></marker>
 
@@ -40,9 +40,9 @@
 <ellipse cx="50" cy="22" rx="18" ry="5" fill="#dfe4e9"/>
 </symbol>
 </defs>
-<rect width="1180" height="772" fill="#ffffff"/>
+<rect width="1180" height="732" fill="#ffffff"/>
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">SQL injection through a Bedrock agent: taint through the model, bound parameters, and model-written SQL</text>
-<rect x="18.0" y="52.0" width="572.0" height="352.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<rect x="18.0" y="52.0" width="572.0" height="336" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
 <text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Taint flows through the model</text>
 <g class="st s1"><rect x="36.0" y="116.0" width="166.0" height="74.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
 <g class="st s1"><text x="119.0" y="144.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#d9822b" font-weight="bold" text-anchor="middle">Source</text></g>
@@ -60,7 +60,7 @@
 <g class="st s2"><text x="36.0" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">The model copies text into tool parameters, so it is a step on</text></g>
 <g class="st s2"><text x="36.0" y="352.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">the path, not a sanitizer. Bandit B608 in CI flags an f-string</text></g>
 <g class="st s2"><text x="36.0" y="370.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">query in the tool&#x27;s Lambda code before it ships.</text></g>
-<rect x="608.0" y="52.0" width="554.0" height="352.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<rect x="608.0" y="52.0" width="554.0" height="336" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
 <text x="626.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Probe the tool in a test stage</text>
 <g class="st s3"><use href="#i-user-laptop" x="654.0" y="124.0" width="52" height="52"/><text x="680.0" y="191.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Tester</text></g>
 <g class="st s3"><use href="#i-database" x="1064.0" y="124.0" width="52" height="52"/><text x="1090.0" y="191.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">Tool API, test</text></g>
@@ -80,46 +80,46 @@
 <g class="st s4"><text x="626.0" y="316.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">sqlmap tests the tool&#x27;s HTTP endpoint directly, not the chat.</text></g>
 <g class="st s4"><text x="626.0" y="334.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#c0392b" font-weight="bold" text-anchor="start">--risk 3 adds OR-based tests that can update every row: test</text></g>
 <g class="st s4"><text x="626.0" y="352.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#c0392b" font-weight="bold" text-anchor="start">stages only, and only systems you may test.</text></g>
-<rect x="18.0" y="420.0" width="572.0" height="334.0" rx="12" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
-<text x="36.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Model-written SQL: allow reads of views only</text>
-<g class="st s5"><rect x="36.0" y="474.0" width="170.0" height="112.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
-<g class="st s5"><text x="121.0" y="506.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="middle">SELECT</text></g>
-<g class="st s5"><text x="121.0" y="534.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">order_summary view</text></g>
-<g class="st s5"><text x="121.0" y="556.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">allowed</text></g>
-<g class="st s5"><rect x="218.0" y="474.0" width="170.0" height="112.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
-<g class="st s5"><text x="303.0" y="506.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="middle">DELETE</text></g>
-<g class="st s5"><text x="303.0" y="534.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">orders table</text></g>
-<g class="st s5"><text x="303.0" y="556.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">denied</text></g>
-<g class="st s5"><rect x="400.0" y="474.0" width="170.0" height="112.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
-<g class="st s5"><text x="485.0" y="506.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="middle">SELECT</text></g>
-<g class="st s5"><text x="485.0" y="534.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">payroll table</text></g>
-<g class="st s5"><text x="485.0" y="556.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">denied</text></g>
-<g class="st s5"><text x="36.0" y="664.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">GenerateQuery returns the SQL without running it, so check it</text></g>
-<g class="st s5"><text x="36.0" y="682.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">first, and give the database user read access to views only.</text></g>
-<rect x="608.0" y="420.0" width="554.0" height="334.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
-<text x="626.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Bind the parameter in the tool</text>
-<g class="st s6"><rect x="622.0" y="470.0" width="526.0" height="40.0" rx="4" fill="#f7f9fb" fill-opacity="1" stroke="#e1e5ea" stroke-width="1"/></g>
-<g class="st s6"><text x="634.0" y="495.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">f-string query</text></g>
-<g class="st s6"><text x="834.0" y="495.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">Ana&#x27; OR &#x27;1&#x27;=&#x27;1</text></g>
-<g class="st s6"><text x="1138.0" y="495.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#c0392b" font-weight="bold" text-anchor="end">all 3 orders</text></g>
-<g class="st s6"><rect x="622.0" y="520.0" width="526.0" height="40.0" rx="4" fill="#ffffff" fill-opacity="1" stroke="#e1e5ea" stroke-width="1"/></g>
-<g class="st s6"><text x="634.0" y="545.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">bound parameter</text></g>
-<g class="st s6"><text x="834.0" y="545.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">Ana&#x27; OR &#x27;1&#x27;=&#x27;1</text></g>
-<g class="st s6"><text x="1138.0" y="545.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="end">0 orders</text></g>
-<g class="st s6"><rect x="622.0" y="570.0" width="526.0" height="40.0" rx="4" fill="#f7f9fb" fill-opacity="1" stroke="#e1e5ea" stroke-width="1"/></g>
-<g class="st s6"><text x="634.0" y="595.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">bound parameter</text></g>
-<g class="st s6"><text x="834.0" y="595.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">Ana</text></g>
-<g class="st s6"><text x="1138.0" y="595.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="end">Ana&#x27;s 2 orders</text></g>
-<g class="st s6"><rect x="622.0" y="620.0" width="526.0" height="40.0" rx="4" fill="#ffffff" fill-opacity="1" stroke="#e1e5ea" stroke-width="1"/></g>
-<g class="st s6"><text x="634.0" y="645.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">model-written DELETE</text></g>
-<g class="st s6"><text x="834.0" y="645.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">authorizer</text></g>
-<g class="st s6"><text x="1138.0" y="645.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="end">denied</text></g>
-<g class="st s6"><text x="626.0" y="694.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Parameters keep the model&#x27;s output as data, whatever the user</text></g>
-<g class="st s6"><text x="626.0" y="712.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">typed into the chat.</text></g>
+<rect transform="translate(0 -16)" x="18.0" y="420.0" width="572.0" height="310" rx="12" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text transform="translate(0 -16)" x="36.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Model-written SQL: allow reads of views only</text>
+<g class="st s5"><rect transform="translate(0 -16)" x="36.0" y="474.0" width="170.0" height="112.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s5"><text transform="translate(0 -16)" x="121.0" y="506.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="middle">SELECT</text></g>
+<g class="st s5"><text transform="translate(0 -16)" x="121.0" y="534.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">order_summary view</text></g>
+<g class="st s5"><text transform="translate(0 -16)" x="121.0" y="556.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">allowed</text></g>
+<g class="st s5"><rect transform="translate(0 -16)" x="218.0" y="474.0" width="170.0" height="112.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
+<g class="st s5"><text transform="translate(0 -16)" x="303.0" y="506.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="middle">DELETE</text></g>
+<g class="st s5"><text transform="translate(0 -16)" x="303.0" y="534.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">orders table</text></g>
+<g class="st s5"><text transform="translate(0 -16)" x="303.0" y="556.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">denied</text></g>
+<g class="st s5"><rect transform="translate(0 -16)" x="400.0" y="474.0" width="170.0" height="112.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
+<g class="st s5"><text transform="translate(0 -16)" x="485.0" y="506.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="middle">SELECT</text></g>
+<g class="st s5"><text transform="translate(0 -16)" x="485.0" y="534.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">payroll table</text></g>
+<g class="st s5"><text transform="translate(0 -16)" x="485.0" y="556.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="middle">denied</text></g>
+<g class="st s5"><text transform="translate(0 -16)" x="36.0" y="664.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">GenerateQuery returns the SQL without running it, so check it</text></g>
+<g class="st s5"><text transform="translate(0 -16)" x="36.0" y="682.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">first, and give the database user read access to views only.</text></g>
+<rect transform="translate(0 -16)" x="608.0" y="420.0" width="554.0" height="310" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text transform="translate(0 -16)" x="626.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Bind the parameter in the tool</text>
+<g class="st s6"><rect transform="translate(0 -16)" x="622.0" y="470.0" width="526.0" height="40.0" rx="4" fill="#f7f9fb" fill-opacity="1" stroke="#e1e5ea" stroke-width="1"/></g>
+<g class="st s6"><text transform="translate(0 -16)" x="634.0" y="495.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">f-string query</text></g>
+<g class="st s6"><text transform="translate(0 -16)" x="834.0" y="495.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">Ana&#x27; OR &#x27;1&#x27;=&#x27;1</text></g>
+<g class="st s6"><text transform="translate(0 -16)" x="1138.0" y="495.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#c0392b" font-weight="bold" text-anchor="end">all 3 orders</text></g>
+<g class="st s6"><rect transform="translate(0 -16)" x="622.0" y="520.0" width="526.0" height="40.0" rx="4" fill="#ffffff" fill-opacity="1" stroke="#e1e5ea" stroke-width="1"/></g>
+<g class="st s6"><text transform="translate(0 -16)" x="634.0" y="545.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">bound parameter</text></g>
+<g class="st s6"><text transform="translate(0 -16)" x="834.0" y="545.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">Ana&#x27; OR &#x27;1&#x27;=&#x27;1</text></g>
+<g class="st s6"><text transform="translate(0 -16)" x="1138.0" y="545.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="end">0 orders</text></g>
+<g class="st s6"><rect transform="translate(0 -16)" x="622.0" y="570.0" width="526.0" height="40.0" rx="4" fill="#f7f9fb" fill-opacity="1" stroke="#e1e5ea" stroke-width="1"/></g>
+<g class="st s6"><text transform="translate(0 -16)" x="634.0" y="595.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">bound parameter</text></g>
+<g class="st s6"><text transform="translate(0 -16)" x="834.0" y="595.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">Ana</text></g>
+<g class="st s6"><text transform="translate(0 -16)" x="1138.0" y="595.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="end">Ana&#x27;s 2 orders</text></g>
+<g class="st s6"><rect transform="translate(0 -16)" x="622.0" y="620.0" width="526.0" height="40.0" rx="4" fill="#ffffff" fill-opacity="1" stroke="#e1e5ea" stroke-width="1"/></g>
+<g class="st s6"><text transform="translate(0 -16)" x="634.0" y="645.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">model-written DELETE</text></g>
+<g class="st s6"><text transform="translate(0 -16)" x="834.0" y="645.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">authorizer</text></g>
+<g class="st s6"><text transform="translate(0 -16)" x="1138.0" y="645.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="end">denied</text></g>
+<g class="st s6"><text transform="translate(0 -16)" x="626.0" y="694.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Parameters keep the model&#x27;s output as data, whatever the user</text></g>
+<g class="st s6"><text transform="translate(0 -16)" x="626.0" y="712.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">typed into the chat.</text></g>
 <g class="st s1"><circle cx="36" cy="214" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="36.0" y="218.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
 <g class="st s2"><circle cx="548" cy="262" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="548.0" y="266.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
 <g class="st s3"><circle cx="760" cy="176" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="760.0" y="180.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
 <g class="st s4"><circle cx="1132" cy="316" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1132.0" y="320.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
-<g class="st s5"><circle cx="552" cy="616" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="552.0" y="620.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
-<g class="st s6"><circle cx="1146" cy="448" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1146.0" y="452.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+<g class="st s5"><circle transform="translate(0 -16)" cx="552" cy="616" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text transform="translate(0 -16)" x="552.0" y="620.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle transform="translate(0 -16)" cx="1146" cy="448" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text transform="translate(0 -16)" x="1146.0" y="452.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
 </svg>

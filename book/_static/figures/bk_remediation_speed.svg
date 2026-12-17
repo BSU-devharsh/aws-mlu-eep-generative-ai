@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 800" width="1180" height="800" role="img" aria-labelledby="t d"><title id="t">How fast findings get fixed: counts, three measures, a misleading MTTR, field data</title><desc id="d">Four panels. Top left, counts of findings, tools, and closed tickets say nothing about speed. Top right, three numbered measures of speed by priority. Bottom left, two teams where the closed-only MTTR favors the team that leaves urgent findings open. Bottom right, field data on remediation time.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 780" width="1180" height="780" role="img" aria-labelledby="t d"><title id="t">How fast findings get fixed: counts, three measures, a misleading MTTR, field data</title><desc id="d">Four panels. Top left, counts of findings, tools, and closed tickets say nothing about speed. Top right, three numbered measures of speed by priority. Bottom left, two teams where the closed-only MTTR favors the team that leaves urgent findings open. Bottom right, field data on remediation time.</desc>
 <style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
 <defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
 
@@ -68,7 +68,7 @@
 <rect x="46" y="36" width="8" height="28" rx="3" fill="#3e2a00"/><circle cx="50" cy="73" r="5" fill="#3e2a00"/>
 </symbol>
 </defs>
-<rect width="1180" height="800" fill="#ffffff"/>
+<rect width="1180" height="780" fill="#ffffff"/>
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">How fast findings get fixed: counts, three measures, a misleading MTTR, field data</text>
 <rect x="18.0" y="52.0" width="560.0" height="350.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
 <text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Counts describe volume, not speed</text>
@@ -98,7 +98,7 @@
 <g class="st s4"><text x="684.0" y="293.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">A survival curve with open findings</text></g>
 <g class="st s4"><text x="684.0" y="312.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">Kaplan-Meier counts what is still open,</text></g>
 <g class="st s4"><text x="684.0" y="331.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">so its median is not cut short</text></g>
-<rect x="18.0" y="420.0" width="560.0" height="362.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<rect x="18.0" y="420.0" width="560.0" height="342" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
 <text x="36.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">A closed-only MTTR rewards leaving hard work open</text>
 <g class="st s5"><text x="36.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">460 findings per team; synthetic data from the companion textbook&#x27;s lab</text></g>
 <g class="st s5"><text x="36.0" y="524.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="start">Team A</text></g>
@@ -111,7 +111,7 @@
 <g class="st s5"><text x="120.0" y="654.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">18 of 40 P1 fixed; oldest open P1 172 days</text></g>
 <g class="st s5"><text x="36.0" y="724.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Team B looks faster by MTTR and is slower where it</text></g>
 <g class="st s5"><text x="36.0" y="744.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">matters: its P1 survival median is not yet reached.</text></g>
-<rect x="596.0" y="420.0" width="566.0" height="362.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<rect x="596.0" y="420.0" width="566.0" height="342" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
 <text x="614.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">What large studies report</text>
 <g class="st s6"><use href="#i-document" x="625.0" y="481.0" width="30" height="30"/></g>
 <g class="st s6"><text x="672.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Verizon DBIR 2026</text></g>

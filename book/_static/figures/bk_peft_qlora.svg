@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 840" width="1180" height="840" role="img" aria-labelledby="t d"><title id="t">PEFT and QLoRA for Bedrock: train a few weights, then bring the model to Bedrock</title><desc id="d">Four panels. Top left, the PEFT family and where each method trains in a transformer block. Top right, LoRA trains two thin matrices beside a frozen weight that QLoRA stores in 4-bit NF4. Bottom left, the NF4 levels or the memory each fine-tuning approach needs. Bottom right, the memory needed, or the fine-tuning paths that lead to Amazon Bedrock.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 798" width="1180" height="798" role="img" aria-labelledby="t d"><title id="t">PEFT and QLoRA for Bedrock: train a few weights, then bring the model to Bedrock</title><desc id="d">Four panels. Top left, the PEFT family and where each method trains in a transformer block. Top right, LoRA trains two thin matrices beside a frozen weight that QLoRA stores in 4-bit NF4. Bottom left, the NF4 levels or the memory each fine-tuning approach needs. Bottom right, the memory needed, or the fine-tuning paths that lead to Amazon Bedrock.</desc>
 <style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
 <defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f2933" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f2933"/></marker>
 
@@ -55,9 +55,9 @@
 <path d="M36 50 L46 60 L66 38" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 </symbol>
 </defs>
-<rect width="1180" height="840" fill="#ffffff"/>
+<rect width="1180" height="798" fill="#ffffff"/>
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">PEFT and QLoRA for Bedrock: train a few weights, then bring the model to Bedrock</text>
-<rect x="18.0" y="52.0" width="572.0" height="380.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<rect x="18.0" y="52.0" width="572.0" height="364" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
 <text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">PEFT: train a few weights, freeze the rest</text>
 <g class="st s1"><rect x="40.0" y="104.0" width="210.0" height="44.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#9aa5b1" stroke-width="1.6"/></g>
 <g class="st s1"><text x="145.0" y="131.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">soft prompt + input tokens</text></g>
@@ -92,7 +92,7 @@
 <g class="st s1"><text x="290.0" y="333.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">learned vectors that rescale activations</text></g>
 <g class="st s1"><text x="40.0" y="380.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Hugging Face&#x27;s peft library implements LoRA, prompt and prefix</text></g>
 <g class="st s1"><text x="40.0" y="398.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">tuning, and IA3. In every method the base weights stay frozen.</text></g>
-<rect x="608.0" y="52.0" width="554.0" height="380.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<rect x="608.0" y="52.0" width="554.0" height="364" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
 <text x="626.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">QLoRA: LoRA on a 4-bit frozen base</text>
 <g class="st s2"><rect x="640.0" y="112.0" width="150" height="150" rx="6" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.6" filter="url(#f-drop)"/><text x="715.0" y="168.1" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">W0, frozen</text><text x="715.0" y="183.6" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">stored as NF4</text><text x="715.0" y="199.1" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">blocks of 64</text><text x="715.0" y="214.6" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">scales in 8 bits</text></g>
 <g class="st s2"><rect x="830.0" y="112.0" width="40" height="150" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.6" filter="url(#f-drop)"/><text x="850.0" y="191.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">B</text></g>
@@ -106,42 +106,42 @@
 <g class="st s2"><text x="640.0" y="344.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Paged optimizers move optimizer state to CPU memory</text></g>
 <g class="st s2"><text x="640.0" y="362.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">when the GPU runs short.</text></g>
 <g class="st s2"><text x="640.0" y="398.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">Dettmers and colleagues fine-tuned a 65B model on one 48 GB GPU.</text></g>
-<rect x="18.0" y="448.0" width="572.0" height="374.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
-<text x="36.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Memory to fine-tune LLaMA 65B, before activations</text>
-<g class="st s3"><text x="40.0" y="531.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">full fine-tuning, 16-bit</text></g>
-<g class="st s3"><rect x="236.0" y="518.0" width="244.8" height="24.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
-<g class="st s3"><text x="488.8" y="535.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">783 GB</text></g>
-<g class="st s3"><text x="40.0" y="577.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">LoRA, 16-bit frozen base</text></g>
-<g class="st s3"><rect x="236.0" y="564.0" width="43.8" height="24.0" rx="3" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
-<g class="st s3"><text x="287.8" y="581.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">140 GB</text></g>
-<g class="st s3"><text x="40.0" y="623.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">QLoRA, NF4 base</text></g>
-<g class="st s3"><rect x="236.0" y="610.0" width="13.5" height="24.0" rx="3" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
-<g class="st s3"><text x="257.5" y="627.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">43 GB</text></g>
-<g class="st s3"><line x1="251.0" y1="508" x2="251.0" y2="648" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="5 4"/></g>
-<g class="st s3"><text x="255.0" y="664.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="middle">one 48 GB GPU</text></g>
-<g class="st s3"><text x="40.0" y="712.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Weights, gradients, and Adam state only; LoRA rank 64 on</text></g>
-<g class="st s3"><text x="40.0" y="730.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">every linear layer, 800 million weights.</text></g>
-<g class="st s3"><text x="40.0" y="758.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">NF4 levels follow the normal curve: error 0.092 against</text></g>
-<g class="st s3"><text x="40.0" y="776.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">0.108 for a plain 4-bit grid.</text></g>
-<rect x="608.0" y="448.0" width="554.0" height="374.0" rx="12" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
-<text x="626.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Fine-tuning paths around Bedrock</text>
-<g class="st s4"><use href="#i-gear" x="635.0" y="499.0" width="34" height="34"/></g>
-<g class="st s4"><text x="682.0" y="510.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Amazon Nova on SageMaker AI: LoRA PEFT recipes;</text></g>
-<g class="st s4"><text x="682.0" y="528.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">PEFT models run on demand in Bedrock</text></g>
-<g class="st s4"><use href="#i-server" x="635.0" y="561.0" width="34" height="34"/></g>
-<g class="st s4"><text x="682.0" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Full-rank Nova: Provisioned Throughput or a</text></g>
-<g class="st s4"><text x="682.0" y="590.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">SageMaker AI endpoint</text></g>
-<g class="st s4"><use href="#i-database" x="635.0" y="623.0" width="34" height="34"/></g>
-<g class="st s4"><text x="682.0" y="634.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Custom Model Import: Hugging Face weights under</text></g>
-<g class="st s4"><text x="682.0" y="652.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">200 GB, so under 100B parameters at 16 bits</text></g>
-<g class="st s4"><use href="#i-cloud" x="635.0" y="685.0" width="34" height="34"/></g>
-<g class="st s4"><text x="682.0" y="696.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Ergo-1.0 weights to fine-tune yourself: about</text></g>
-<g class="st s4"><text x="682.0" y="714.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">570 GB of base weights at 4 bits</text></g>
-<g class="st s4"><use href="#i-shield" x="635.0" y="747.0" width="34" height="34"/></g>
-<g class="st s4"><text x="682.0" y="758.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Adapters are small files: check where each</text></g>
-<g class="st s4"><text x="682.0" y="776.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">came from before you load it</text></g>
+<rect transform="translate(0 -16)" x="18.0" y="448.0" width="572.0" height="348" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text transform="translate(0 -16)" x="36.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Memory to fine-tune LLaMA 65B, before activations</text>
+<g class="st s3"><text transform="translate(0 -16)" x="40.0" y="531.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">full fine-tuning, 16-bit</text></g>
+<g class="st s3"><rect transform="translate(0 -16)" x="236.0" y="518.0" width="244.8" height="24.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s3"><text transform="translate(0 -16)" x="488.8" y="535.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">783 GB</text></g>
+<g class="st s3"><text transform="translate(0 -16)" x="40.0" y="577.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">LoRA, 16-bit frozen base</text></g>
+<g class="st s3"><rect transform="translate(0 -16)" x="236.0" y="564.0" width="43.8" height="24.0" rx="3" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s3"><text transform="translate(0 -16)" x="287.8" y="581.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">140 GB</text></g>
+<g class="st s3"><text transform="translate(0 -16)" x="40.0" y="623.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">QLoRA, NF4 base</text></g>
+<g class="st s3"><rect transform="translate(0 -16)" x="236.0" y="610.0" width="13.5" height="24.0" rx="3" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s3"><text transform="translate(0 -16)" x="257.5" y="627.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">43 GB</text></g>
+<g class="st s3"><line transform="translate(0 -16)" x1="251.0" y1="508" x2="251.0" y2="648" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="5 4"/></g>
+<g class="st s3"><text transform="translate(0 -16)" x="255.0" y="664.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="middle">one 48 GB GPU</text></g>
+<g class="st s3"><text transform="translate(0 -16)" x="40.0" y="712.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Weights, gradients, and Adam state only; LoRA rank 64 on</text></g>
+<g class="st s3"><text transform="translate(0 -16)" x="40.0" y="730.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">every linear layer, 800 million weights.</text></g>
+<g class="st s3"><text transform="translate(0 -16)" x="40.0" y="758.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">NF4 levels follow the normal curve: error 0.092 against</text></g>
+<g class="st s3"><text transform="translate(0 -16)" x="40.0" y="776.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">0.108 for a plain 4-bit grid.</text></g>
+<rect transform="translate(0 -16)" x="608.0" y="448.0" width="554.0" height="348" rx="12" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text transform="translate(0 -16)" x="626.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Fine-tuning paths around Bedrock</text>
+<g class="st s4"><use transform="translate(0 -16)" href="#i-gear" x="635.0" y="499.0" width="34" height="34"/></g>
+<g class="st s4"><text transform="translate(0 -16)" x="682.0" y="510.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Amazon Nova on SageMaker AI: LoRA PEFT recipes;</text></g>
+<g class="st s4"><text transform="translate(0 -16)" x="682.0" y="528.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">PEFT models run on demand in Bedrock</text></g>
+<g class="st s4"><use transform="translate(0 -16)" href="#i-server" x="635.0" y="561.0" width="34" height="34"/></g>
+<g class="st s4"><text transform="translate(0 -16)" x="682.0" y="572.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Full-rank Nova: Provisioned Throughput or a</text></g>
+<g class="st s4"><text transform="translate(0 -16)" x="682.0" y="590.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">SageMaker AI endpoint</text></g>
+<g class="st s4"><use transform="translate(0 -16)" href="#i-database" x="635.0" y="623.0" width="34" height="34"/></g>
+<g class="st s4"><text transform="translate(0 -16)" x="682.0" y="634.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Custom Model Import: Hugging Face weights under</text></g>
+<g class="st s4"><text transform="translate(0 -16)" x="682.0" y="652.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">200 GB, so under 100B parameters at 16 bits</text></g>
+<g class="st s4"><use transform="translate(0 -16)" href="#i-cloud" x="635.0" y="685.0" width="34" height="34"/></g>
+<g class="st s4"><text transform="translate(0 -16)" x="682.0" y="696.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Ergo-1.0 weights to fine-tune yourself: about</text></g>
+<g class="st s4"><text transform="translate(0 -16)" x="682.0" y="714.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">570 GB of base weights at 4 bits</text></g>
+<g class="st s4"><use transform="translate(0 -16)" href="#i-shield" x="635.0" y="747.0" width="34" height="34"/></g>
+<g class="st s4"><text transform="translate(0 -16)" x="682.0" y="758.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Adapters are small files: check where each</text></g>
+<g class="st s4"><text transform="translate(0 -16)" x="682.0" y="776.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">came from before you load it</text></g>
 <g class="st s1"><circle cx="562" cy="80" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="562.0" y="84.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
 <g class="st s2"><circle cx="1132" cy="80" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1132.0" y="84.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
-<g class="st s3"><circle cx="562" cy="476" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="562.0" y="480.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
-<g class="st s4"><circle cx="1132" cy="476" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="1132.0" y="480.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s3"><circle transform="translate(0 -16)" cx="562" cy="476" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text transform="translate(0 -16)" x="562.0" y="480.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle transform="translate(0 -16)" cx="1132" cy="476" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text transform="translate(0 -16)" x="1132.0" y="480.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
 </svg>

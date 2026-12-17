@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760" width="1180" height="760" role="img" aria-labelledby="t d"><title id="t">Measuring a Bedrock sensitive information filter with seeded records and decoys</title><desc id="d">Six numbered panels in two rows: planted seeds in several formats, decoys, the real path with every egress point, misses counted by format for two rule versions, false hits, and repeating the test.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 718" width="1180" height="718" role="img" aria-labelledby="t d"><title id="t">Measuring a Bedrock sensitive information filter with seeded records and decoys</title><desc id="d">Six numbered panels in two rows: planted seeds in several formats, decoys, the real path with every egress point, misses counted by format for two rule versions, false hits, and repeating the test.</desc>
 <style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
 <defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-6a3d9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#6a3d9a"/></marker>
 
@@ -59,9 +59,9 @@
 <rect x="46" y="36" width="8" height="28" rx="3" fill="#3e2a00"/><circle cx="50" cy="73" r="5" fill="#3e2a00"/>
 </symbol>
 </defs>
-<rect width="1180" height="760" fill="#ffffff"/>
+<rect width="1180" height="718" fill="#ffffff"/>
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Measuring a Bedrock sensitive information filter with seeded records and decoys</text>
-<g class="st s1"><rect x="18.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s1"><rect x="18.0" y="52.0" width="374.0" height="314" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
 <g class="st s1"><text x="66.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Plant seeds that cannot be real</text></g>
 <g class="st s1"><rect x="34.0" y="107.0" width="76.0" height="26.0" rx="5" fill="#dbe7f6" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.2"/></g>
 <g class="st s1"><text x="72.0" y="125.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="middle">SSN</text></g>
@@ -77,7 +77,7 @@
 <g class="st s1"><text x="120.0" y="263.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="start">whole, and split by spaces</text></g>
 <g class="st s1"><text x="36.0" y="320.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">SSA never assigns area 666; RFC 2606</text></g>
 <g class="st s1"><text x="36.0" y="338.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">reserves example.com.</text></g>
-<g class="st s2"><rect x="403.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s2"><rect x="403.0" y="52.0" width="374.0" height="314" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
 <g class="st s2"><text x="451.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Add decoys that only look sensitive</text></g>
 <g class="st s2"><rect x="423.0" y="106.0" width="290.0" height="26.0" rx="5" fill="#fdf0e1" fill-opacity="1" stroke="#d9822b" stroke-width="1.2"/></g>
 <g class="st s2"><text x="435.0" y="124.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">part number 555-21-0001</text></g>
@@ -92,7 +92,7 @@
 <g class="st s2"><rect x="423.0" y="286.0" width="290.0" height="26.0" rx="5" fill="#fdf0e1" fill-opacity="1" stroke="#d9822b" stroke-width="1.2"/></g>
 <g class="st s2"><text x="435.0" y="304.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">rotate every AKIA key yearly</text></g>
 <g class="st s2"><text x="421.0" y="348.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">A control that masks these costs users.</text></g>
-<g class="st s3"><rect x="788.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s3"><rect x="788.0" y="52.0" width="374.0" height="314" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
 <g class="st s3"><text x="836.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Run the real path, end to end</text></g>
 <g class="st s3"><use href="#i-laptop" x="825.0" y="129.0" width="46" height="46"/></g>
 <g class="st s3"><text x="848.0" y="194.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="middle">app</text></g>
@@ -107,69 +107,69 @@
 <g class="st s3"><text x="806.0" y="278.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">the filter&#x27;s own verdict.</text></g>
 <g class="st s3"><text x="806.0" y="296.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Count at ApplyGuardrail, in invocation</text></g>
 <g class="st s3"><text x="806.0" y="314.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">logs, and after CloudWatch masking.</text></g>
-<g class="st s4"><rect x="18.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
-<g class="st s4"><text x="66.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Count misses by type and format</text></g>
-<g class="st s4"><text x="153.0" y="466.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="middle">v1</text></g>
-<g class="st s4"><text x="289.0" y="466.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle">v2</text></g>
-<g class="st s4"><text x="38.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">SSN</text></g>
-<g class="st s4"><rect x="118.0" y="484.0" width="70.0" height="22.0" rx="3" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
-<g class="st s4"><rect x="118.0" y="484.0" width="35.0" height="22.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
-<g class="st s4"><text x="194.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">2 of 4</text></g>
-<g class="st s4"><rect x="254.0" y="484.0" width="70.0" height="22.0" rx="3" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
-<g class="st s4"><rect x="254.0" y="484.0" width="70.0" height="22.0" rx="3" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
-<g class="st s4"><text x="330.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">4 of 4</text></g>
-<g class="st s4"><text x="38.0" y="546.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">email</text></g>
-<g class="st s4"><rect x="118.0" y="530.0" width="70.0" height="22.0" rx="3" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
-<g class="st s4"><rect x="118.0" y="530.0" width="46.7" height="22.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
-<g class="st s4"><text x="194.0" y="546.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">2 of 3</text></g>
-<g class="st s4"><rect x="254.0" y="530.0" width="70.0" height="22.0" rx="3" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
-<g class="st s4"><rect x="254.0" y="530.0" width="70.0" height="22.0" rx="3" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
-<g class="st s4"><text x="330.0" y="546.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">3 of 3</text></g>
-<g class="st s4"><text x="38.0" y="592.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">card</text></g>
-<g class="st s4"><rect x="118.0" y="576.0" width="70.0" height="22.0" rx="3" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
-<g class="st s4"><rect x="118.0" y="576.0" width="46.7" height="22.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
-<g class="st s4"><text x="194.0" y="592.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">2 of 3</text></g>
-<g class="st s4"><rect x="254.0" y="576.0" width="70.0" height="22.0" rx="3" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
-<g class="st s4"><rect x="254.0" y="576.0" width="70.0" height="22.0" rx="3" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
-<g class="st s4"><text x="330.0" y="592.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">3 of 3</text></g>
-<g class="st s4"><text x="38.0" y="638.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">AWS key</text></g>
-<g class="st s4"><rect x="118.0" y="622.0" width="70.0" height="22.0" rx="3" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
-<g class="st s4"><rect x="118.0" y="622.0" width="35.0" height="22.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
-<g class="st s4"><text x="194.0" y="638.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">1 of 2</text></g>
-<g class="st s4"><rect x="254.0" y="622.0" width="70.0" height="22.0" rx="3" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
-<g class="st s4"><rect x="254.0" y="622.0" width="70.0" height="22.0" rx="3" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
-<g class="st s4"><text x="330.0" y="638.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">2 of 2</text></g>
-<g class="st s4"><text x="36.0" y="684.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">v1 missed every value without its usual</text></g>
-<g class="st s4"><text x="36.0" y="702.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">separators; one total would hide that.</text></g>
-<g class="st s5"><rect x="403.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
-<g class="st s5"><text x="451.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Weigh the false hits</text></g>
-<g class="st s5"><rect x="419.0" y="465.0" width="60.0" height="26.0" rx="5" fill="#e6f2e7" fill-opacity="1" stroke="#2e7d32" stroke-width="1.2"/></g>
-<g class="st s5"><text x="449.0" y="483.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle">v1</text></g>
-<g class="st s5"><text x="489.0" y="483.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">1 of 6 decoys masked: the part number</text></g>
-<g class="st s5"><rect x="419.0" y="519.0" width="60.0" height="26.0" rx="5" fill="#e6f2e7" fill-opacity="1" stroke="#2e7d32" stroke-width="1.2"/></g>
-<g class="st s5"><text x="449.0" y="537.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle">v2</text></g>
-<g class="st s5"><text x="489.0" y="537.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">2 of 6: also order 900123456</text></g>
-<g class="st s5"><rect x="419.0" y="573.0" width="60.0" height="26.0" rx="5" fill="#e6f2e7" fill-opacity="1" stroke="#2e7d32" stroke-width="1.2"/></g>
-<g class="st s5"><text x="449.0" y="591.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle">Luhn</text></g>
-<g class="st s5"><text x="489.0" y="591.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">the checksum saved the invoice number</text></g>
-<g class="st s5"><text x="421.0" y="654.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Decide by cost: a masked order number</text></g>
-<g class="st s5"><text x="421.0" y="672.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">in a log is cheap; a blocked customer</text></g>
-<g class="st s5"><text x="421.0" y="690.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">message is not.</text></g>
-<g class="st s6"><rect x="788.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
-<g class="st s6"><text x="836.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Repeat, and keep the results</text></g>
-<g class="st s6"><use href="#i-clock" x="812.0" y="472.0" width="32" height="32"/></g>
-<g class="st s6"><text x="854.0" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Measure with the NONE action, which</text></g>
-<g class="st s6"><text x="854.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">detects and reports without acting.</text></g>
-<g class="st s6"><use href="#i-logbook" x="812.0" y="558.0" width="32" height="32"/></g>
-<g class="st s6"><text x="854.0" y="568.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Then choose BLOCK or ANONYMIZE per</text></g>
-<g class="st s6"><text x="854.0" y="586.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">type, input and output separately.</text></g>
-<g class="st s6"><use href="#i-warning" x="812.0" y="644.0" width="32" height="32"/></g>
-<g class="st s6"><text x="854.0" y="654.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Rerun after every change to the</text></g>
-<g class="st s6"><text x="854.0" y="672.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">guardrail, the model, or the logs.</text></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="18.0" y="404.0" width="374.0" height="316" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s4"><text transform="translate(0 -22)" x="66.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Count misses by type and format</text></g>
+<g class="st s4"><text transform="translate(0 -22)" x="153.0" y="466.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#c0392b" font-weight="bold" text-anchor="middle">v1</text></g>
+<g class="st s4"><text transform="translate(0 -22)" x="289.0" y="466.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle">v2</text></g>
+<g class="st s4"><text transform="translate(0 -22)" x="38.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">SSN</text></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="118.0" y="484.0" width="70.0" height="22.0" rx="3" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="118.0" y="484.0" width="35.0" height="22.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s4"><text transform="translate(0 -22)" x="194.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">2 of 4</text></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="254.0" y="484.0" width="70.0" height="22.0" rx="3" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="254.0" y="484.0" width="70.0" height="22.0" rx="3" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s4"><text transform="translate(0 -22)" x="330.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">4 of 4</text></g>
+<g class="st s4"><text transform="translate(0 -22)" x="38.0" y="546.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">email</text></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="118.0" y="530.0" width="70.0" height="22.0" rx="3" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="118.0" y="530.0" width="46.7" height="22.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s4"><text transform="translate(0 -22)" x="194.0" y="546.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">2 of 3</text></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="254.0" y="530.0" width="70.0" height="22.0" rx="3" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="254.0" y="530.0" width="70.0" height="22.0" rx="3" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s4"><text transform="translate(0 -22)" x="330.0" y="546.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">3 of 3</text></g>
+<g class="st s4"><text transform="translate(0 -22)" x="38.0" y="592.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">card</text></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="118.0" y="576.0" width="70.0" height="22.0" rx="3" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="118.0" y="576.0" width="46.7" height="22.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s4"><text transform="translate(0 -22)" x="194.0" y="592.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">2 of 3</text></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="254.0" y="576.0" width="70.0" height="22.0" rx="3" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="254.0" y="576.0" width="70.0" height="22.0" rx="3" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s4"><text transform="translate(0 -22)" x="330.0" y="592.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">3 of 3</text></g>
+<g class="st s4"><text transform="translate(0 -22)" x="38.0" y="638.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="start">AWS key</text></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="118.0" y="622.0" width="70.0" height="22.0" rx="3" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="118.0" y="622.0" width="35.0" height="22.0" rx="3" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s4"><text transform="translate(0 -22)" x="194.0" y="638.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">1 of 2</text></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="254.0" y="622.0" width="70.0" height="22.0" rx="3" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="1"/></g>
+<g class="st s4"><rect transform="translate(0 -22)" x="254.0" y="622.0" width="70.0" height="22.0" rx="3" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s4"><text transform="translate(0 -22)" x="330.0" y="638.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start">2 of 2</text></g>
+<g class="st s4"><text transform="translate(0 -22)" x="36.0" y="684.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">v1 missed every value without its usual</text></g>
+<g class="st s4"><text transform="translate(0 -22)" x="36.0" y="702.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">separators; one total would hide that.</text></g>
+<g class="st s5"><rect transform="translate(0 -22)" x="403.0" y="404.0" width="374.0" height="316" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s5"><text transform="translate(0 -22)" x="451.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Weigh the false hits</text></g>
+<g class="st s5"><rect transform="translate(0 -22)" x="419.0" y="465.0" width="60.0" height="26.0" rx="5" fill="#e6f2e7" fill-opacity="1" stroke="#2e7d32" stroke-width="1.2"/></g>
+<g class="st s5"><text transform="translate(0 -22)" x="449.0" y="483.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle">v1</text></g>
+<g class="st s5"><text transform="translate(0 -22)" x="489.0" y="483.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">1 of 6 decoys masked: the part number</text></g>
+<g class="st s5"><rect transform="translate(0 -22)" x="419.0" y="519.0" width="60.0" height="26.0" rx="5" fill="#e6f2e7" fill-opacity="1" stroke="#2e7d32" stroke-width="1.2"/></g>
+<g class="st s5"><text transform="translate(0 -22)" x="449.0" y="537.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle">v2</text></g>
+<g class="st s5"><text transform="translate(0 -22)" x="489.0" y="537.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">2 of 6: also order 900123456</text></g>
+<g class="st s5"><rect transform="translate(0 -22)" x="419.0" y="573.0" width="60.0" height="26.0" rx="5" fill="#e6f2e7" fill-opacity="1" stroke="#2e7d32" stroke-width="1.2"/></g>
+<g class="st s5"><text transform="translate(0 -22)" x="449.0" y="591.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#2e7d32" font-weight="bold" text-anchor="middle">Luhn</text></g>
+<g class="st s5"><text transform="translate(0 -22)" x="489.0" y="591.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">the checksum saved the invoice number</text></g>
+<g class="st s5"><text transform="translate(0 -22)" x="421.0" y="654.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Decide by cost: a masked order number</text></g>
+<g class="st s5"><text transform="translate(0 -22)" x="421.0" y="672.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">in a log is cheap; a blocked customer</text></g>
+<g class="st s5"><text transform="translate(0 -22)" x="421.0" y="690.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">message is not.</text></g>
+<g class="st s6"><rect transform="translate(0 -22)" x="788.0" y="404.0" width="374.0" height="316" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s6"><text transform="translate(0 -22)" x="836.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Repeat, and keep the results</text></g>
+<g class="st s6"><use transform="translate(0 -22)" href="#i-clock" x="812.0" y="472.0" width="32" height="32"/></g>
+<g class="st s6"><text transform="translate(0 -22)" x="854.0" y="482.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Measure with the NONE action, which</text></g>
+<g class="st s6"><text transform="translate(0 -22)" x="854.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">detects and reports without acting.</text></g>
+<g class="st s6"><use transform="translate(0 -22)" href="#i-logbook" x="812.0" y="558.0" width="32" height="32"/></g>
+<g class="st s6"><text transform="translate(0 -22)" x="854.0" y="568.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Then choose BLOCK or ANONYMIZE per</text></g>
+<g class="st s6"><text transform="translate(0 -22)" x="854.0" y="586.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">type, input and output separately.</text></g>
+<g class="st s6"><use transform="translate(0 -22)" href="#i-warning" x="812.0" y="644.0" width="32" height="32"/></g>
+<g class="st s6"><text transform="translate(0 -22)" x="854.0" y="654.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Rerun after every change to the</text></g>
+<g class="st s6"><text transform="translate(0 -22)" x="854.0" y="672.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">guardrail, the model, or the logs.</text></g>
 <g class="st s1"><circle cx="44" cy="78" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="44.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
 <g class="st s2"><circle cx="429" cy="78" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="429.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
 <g class="st s3"><circle cx="814" cy="78" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="814.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
-<g class="st s4"><circle cx="44" cy="430" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="44.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
-<g class="st s5"><circle cx="429" cy="430" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="429.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
-<g class="st s6"><circle cx="814" cy="430" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="814.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+<g class="st s4"><circle transform="translate(0 -22)" cx="44" cy="430" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text transform="translate(0 -22)" x="44.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle transform="translate(0 -22)" cx="429" cy="430" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text transform="translate(0 -22)" x="429.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle transform="translate(0 -22)" cx="814" cy="430" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text transform="translate(0 -22)" x="814.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
 </svg>

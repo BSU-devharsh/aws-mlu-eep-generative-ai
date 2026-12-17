@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760" width="1180" height="760" role="img" aria-labelledby="t d"><title id="t">Why the same Converse request at temperature 0 can return different text, and what to do on Amazon Bedrock</title><desc id="d">Six numbered panels in two rows. A request joins a batch on a shared server; the kernel splits its sums by batch size; rounding depends on the order of additions; a near tie flips the next token; the rest of the reply follows the flip; and a last panel lists what to do.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 736" width="1180" height="736" role="img" aria-labelledby="t d"><title id="t">Why the same Converse request at temperature 0 can return different text, and what to do on Amazon Bedrock</title><desc id="d">Six numbered panels in two rows. A request joins a batch on a shared server; the kernel splits its sums by batch size; rounding depends on the order of additions; a near tie flips the next token; the rest of the reply follows the flip; and a last panel lists what to do.</desc>
 <style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
 <defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f4e9c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f4e9c"/></marker><marker id="a-52606d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#52606d"/></marker><marker id="a-6a3d9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#6a3d9a"/></marker>
 
@@ -57,7 +57,7 @@
 <symbol id="i-check" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="url(#g-green)" stroke="#1b5e20" stroke-width="2"/>
 <path d="M32 51 L45 64 L69 38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs>
-<rect width="1180" height="760" fill="#ffffff"/>
+<rect width="1180" height="736" fill="#ffffff"/>
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Why the same Converse request at temperature 0 can return different text, and what to do on Amazon Bedrock</text>
 <g class="st s1"><rect x="18.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
 <g class="st s1"><text x="66.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Your request joins a batch</text></g>
@@ -109,7 +109,7 @@
 <g class="st s3"><text x="806.0" y="328.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Floating-point addition is not associative,</text></g>
 <g class="st s3"><text x="806.0" y="346.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">so the same numbers summed in another</text></g>
 <g class="st s3"><text x="806.0" y="364.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">order differ in the last bits.</text></g>
-<g class="st s4"><rect x="18.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s4"><rect x="18.0" y="404.0" width="374.0" height="312" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
 <g class="st s4"><text x="66.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">A near tie flips the next token</text></g>
 <g class="st s4"><text x="38.0" y="470.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">after: ... born on May 11, 1918, in</text></g>
 <g class="st s4"><rect x="38.0" y="488.0" width="268.0" height="26.0" rx="3" fill="#1f4e9c" fill-opacity="0.85" stroke="#1f4e9c" stroke-width="1"/></g>
@@ -121,7 +121,7 @@
 <g class="st s4"><text x="36.0" y="662.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Thinking Machines: 1,000 runs agreed for</text></g>
 <g class="st s4"><text x="36.0" y="680.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">102 tokens. At token 103, 992 said Queens,</text></g>
 <g class="st s4"><text x="36.0" y="698.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">New York, and 8 said New York City.</text></g>
-<g class="st s5"><rect x="403.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s5"><rect x="403.0" y="404.0" width="374.0" height="312" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
 <g class="st s5"><text x="451.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Every later token builds on the flip</text></g>
 <g class="st s5"><rect x="423.0" y="524.0" width="112.0" height="40.0" rx="6" fill="#f2f4f6" fill-opacity="1" stroke="#1f2933" stroke-width="1.5"/></g>
 <g class="st s5"><text x="479.0" y="549.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">... 1918, in</text></g>
@@ -134,7 +134,7 @@
 <g class="st s5"><text x="421.0" y="662.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Each token conditions on all before it, so</text></g>
 <g class="st s5"><text x="421.0" y="680.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">one flip sends the rest down another path:</text></g>
 <g class="st s5"><text x="421.0" y="698.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">80 distinct replies from 1,000 requests.</text></g>
-<g class="st s6"><rect x="788.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s6"><rect x="788.0" y="404.0" width="374.0" height="312" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
 <g class="st s6"><text x="836.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">What to do on Amazon Bedrock</text></g>
 <g class="st s6"><use href="#i-check" x="811.0" y="465.0" width="26" height="26"/></g>
 <g class="st s6"><text x="846.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Turn on model invocation logging and keep</text></g>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 840" width="1180" height="840" role="img" aria-labelledby="t d"><title id="t">Global and local explanations, and how to get them from an LLM triage call on Bedrock</title><desc id="d">Four panels. Top left, permutation importance for the whole detector. Top right, SHAP values that explain one flagged URL. Bottom left, mean and largest absolute SHAP values. Bottom right, a counterfactual for a false positive, or how to explain an LLM triage call on Bedrock.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 816" width="1180" height="816" role="img" aria-labelledby="t d"><title id="t">Global and local explanations, and how to get them from an LLM triage call on Bedrock</title><desc id="d">Four panels. Top left, permutation importance for the whole detector. Top right, SHAP values that explain one flagged URL. Bottom left, mean and largest absolute SHAP values. Bottom right, a counterfactual for a false positive, or how to explain an LLM triage call on Bedrock.</desc>
 <style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
 <defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
 
@@ -49,7 +49,7 @@
 <path d="M46 80 a4 4 0 0 1 8 0 v1 h-8 Z M45 81 h10 v6 h-10 Z" fill="#ffcdd2"/>
 </symbol>
 </defs>
-<rect width="1180" height="840" fill="#ffffff"/>
+<rect width="1180" height="816" fill="#ffffff"/>
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Global and local explanations, and how to get them from an LLM triage call on Bedrock</text>
 <rect x="18.0" y="52.0" width="572.0" height="380.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
 <text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Global: what drives the detector overall</text>
@@ -95,7 +95,7 @@
 <g class="st s2"><text x="630.0" y="348.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">The values add up to the score minus the average:</text></g>
 <g class="st s2"><text x="630.0" y="366.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">0.732 minus 0.072 is 0.660. A feature set on 3 percent</text></g>
 <g class="st s2"><text x="630.0" y="384.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">of URLs decides this one.</text></g>
-<rect x="18.0" y="448.0" width="572.0" height="374.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<rect x="18.0" y="448.0" width="572.0" height="350" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
 <text x="36.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">SHAP gives both: average the local values</text>
 <g class="st s3"><rect x="40.0" y="498.0" width="528" height="36" rx="6" fill="url(#g-box)" stroke="#4a6fa5" stroke-width="1.6" filter="url(#f-drop)"/><text x="304.0" y="520.4" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">Mean |SHAP| over 300 URLs, and the largest</text></g>
 <g class="st s3"><text x="300.0" y="562.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="bold" text-anchor="middle">mean</text></g>
@@ -114,7 +114,7 @@
 <g class="st s3"><text x="440.0" y="674.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">0.188</text></g>
 <g class="st s3"><text x="40.0" y="728.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">The means look alike, yet ip_host can move one score by 0.75.</text></g>
 <g class="st s3"><text x="40.0" y="746.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Averages hide rare, decisive features; report both numbers.</text></g>
-<rect x="608.0" y="448.0" width="554.0" height="374.0" rx="12" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<rect x="608.0" y="448.0" width="554.0" height="350" rx="12" fill="#f4f6f8" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
 <text x="626.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Explaining an LLM triage call on Bedrock</text>
 <g class="st s4"><use href="#i-checklist" x="634.0" y="492.0" width="36" height="36"/></g>
 <g class="st s4"><text x="684.0" y="504.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Mark a field unknown and ask again: 2 to the 5,</text></g>

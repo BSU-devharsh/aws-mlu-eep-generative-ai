@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 800" width="1180" height="800" role="img" aria-labelledby="t d"><title id="t">EU AI Act Article 25: when the team that changes a high-risk system becomes its provider</title><desc id="d">Four panels. Top left, the default roles of provider and deployer. Top right, three numbered triggers that make another party the provider of a high-risk AI system. Bottom left, what follows for the new provider, the initial provider, and suppliers. Bottom right, changes that are not triggers, and the dates.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 767" width="1180" height="767" role="img" aria-labelledby="t d"><title id="t">EU AI Act Article 25: when the team that changes a high-risk system becomes its provider</title><desc id="d">Four panels. Top left, the default roles of provider and deployer. Top right, three numbered triggers that make another party the provider of a high-risk AI system. Bottom left, what follows for the new provider, the initial provider, and suppliers. Bottom right, changes that are not triggers, and the dates.</desc>
 <style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
 <defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
 
@@ -75,9 +75,9 @@
 <symbol id="i-check" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="url(#g-green)" stroke="#1b5e20" stroke-width="2"/>
 <path d="M32 51 L45 64 L69 38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs>
-<rect width="1180" height="800" fill="#ffffff"/>
+<rect width="1180" height="767" fill="#ffffff"/>
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">EU AI Act Article 25: when the team that changes a high-risk system becomes its provider</text>
-<rect x="18.0" y="52.0" width="560.0" height="350.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<rect x="18.0" y="52.0" width="560.0" height="317" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
 <text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">The default roles</text>
 <g class="st s1"><use href="#i-factory" x="44.0" y="112.0" width="36" height="36"/></g>
 <g class="st s1"><text x="96.0" y="120.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f4e9c" font-weight="bold" text-anchor="start">Provider</text></g>
@@ -90,7 +90,7 @@
 <g class="st s1"><text x="96.0" y="288.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">uses the system under its own authority</text></g>
 <g class="st s1"><text x="96.0" y="332.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">follow instructions, assign oversight, keep logs,</text></g>
 <g class="st s1"><text x="96.0" y="351.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">report incidents: Article 26; rights impact: 27</text></g>
-<rect x="596.0" y="52.0" width="566.0" height="350.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<rect x="596.0" y="52.0" width="566.0" height="317" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
 <text x="614.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Three ways another party becomes the provider</text>
 <text x="614.0" y="104.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#52606d" font-weight="normal" text-anchor="start">any distributor, importer, deployer, or other third party</text>
 <g class="st s2"><use href="#i-idcard" x="637.0" y="123.0" width="30" height="30"/></g>
@@ -105,40 +105,40 @@
 <g class="st s4"><text x="684.0" y="310.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">A new intended purpose</text></g>
 <g class="st s4"><text x="684.0" y="329.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">that makes a system high-risk, including a</text></g>
 <g class="st s4"><text x="684.0" y="348.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">general-purpose one: Article 25(1)(c)</text></g>
-<rect x="18.0" y="420.0" width="560.0" height="362.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
-<text x="36.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">What follows</text>
-<g class="st s5"><use href="#i-certificate" x="47.0" y="479.0" width="30" height="30"/></g>
-<g class="st s5"><text x="94.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">The new provider</text></g>
-<g class="st s5"><text x="94.0" y="508.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">takes on every provider obligation of Article 16</text></g>
-<g class="st s5"><use href="#i-hub" x="47.0" y="538.0" width="30" height="30"/></g>
-<g class="st s5"><text x="94.0" y="547.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">The initial provider</text></g>
-<g class="st s5"><text x="94.0" y="567.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">is no longer that system&#x27;s provider, but cooperates:</text></g>
-<g class="st s5"><text x="94.0" y="586.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">documentation, known limits and failure modes, access</text></g>
-<g class="st s5"><use href="#i-warning" x="47.0" y="616.0" width="30" height="30"/></g>
-<g class="st s5"><text x="94.0" y="625.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Unless it opted out</text></g>
-<g class="st s5"><text x="94.0" y="645.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">it clearly said the system must not become high-risk</text></g>
-<g class="st s5"><use href="#i-document" x="47.0" y="675.0" width="30" height="30"/></g>
-<g class="st s5"><text x="94.0" y="684.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Suppliers</text></g>
-<g class="st s5"><text x="94.0" y="704.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">a written agreement on information and access, 25(4)</text></g>
-<rect x="596.0" y="420.0" width="566.0" height="362.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
-<text x="614.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Not triggers, and the dates</text>
-<g class="st s6"><use href="#i-check" x="626.0" y="480.0" width="28" height="28"/></g>
-<g class="st s6"><text x="672.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Using a system as instructed</text></g>
-<g class="st s6"><text x="672.0" y="508.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">a deployer stays a deployer</text></g>
-<g class="st s6"><use href="#i-check" x="626.0" y="538.0" width="28" height="28"/></g>
-<g class="st s6"><text x="672.0" y="546.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Reselling it unchanged</text></g>
-<g class="st s6"><text x="672.0" y="566.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">under the provider&#x27;s own name</text></g>
-<g class="st s6"><use href="#i-check" x="626.0" y="596.0" width="28" height="28"/></g>
-<g class="st s6"><text x="672.0" y="604.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">A logo on a chatbot that is not high-risk</text></g>
-<g class="st s6"><text x="672.0" y="624.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Article 50 transparency still applies</text></g>
-<g class="st s6"><rect x="614.0" y="668.0" width="530.0" height="92.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.5"/></g>
-<g class="st s6"><text x="879.0" y="694.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">High-risk obligations, after the 2026 Digital Omnibus:</text></g>
-<g class="st s6"><text x="879.0" y="716.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">December 2, 2027 for the uses in Annex III</text></g>
-<g class="st s6"><text x="879.0" y="738.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">August 2, 2028 for products under Annex I</text></g>
+<rect transform="translate(0 -33)" x="18.0" y="420.0" width="560.0" height="362.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f2933" stroke-width="2"/>
+<text transform="translate(0 -33)" x="36.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">What follows</text>
+<g class="st s5"><use transform="translate(0 -33)" href="#i-certificate" x="47.0" y="479.0" width="30" height="30"/></g>
+<g class="st s5"><text transform="translate(0 -33)" x="94.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">The new provider</text></g>
+<g class="st s5"><text transform="translate(0 -33)" x="94.0" y="508.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">takes on every provider obligation of Article 16</text></g>
+<g class="st s5"><use transform="translate(0 -33)" href="#i-hub" x="47.0" y="538.0" width="30" height="30"/></g>
+<g class="st s5"><text transform="translate(0 -33)" x="94.0" y="547.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">The initial provider</text></g>
+<g class="st s5"><text transform="translate(0 -33)" x="94.0" y="567.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">is no longer that system&#x27;s provider, but cooperates:</text></g>
+<g class="st s5"><text transform="translate(0 -33)" x="94.0" y="586.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">documentation, known limits and failure modes, access</text></g>
+<g class="st s5"><use transform="translate(0 -33)" href="#i-warning" x="47.0" y="616.0" width="30" height="30"/></g>
+<g class="st s5"><text transform="translate(0 -33)" x="94.0" y="625.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Unless it opted out</text></g>
+<g class="st s5"><text transform="translate(0 -33)" x="94.0" y="645.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">it clearly said the system must not become high-risk</text></g>
+<g class="st s5"><use transform="translate(0 -33)" href="#i-document" x="47.0" y="675.0" width="30" height="30"/></g>
+<g class="st s5"><text transform="translate(0 -33)" x="94.0" y="684.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Suppliers</text></g>
+<g class="st s5"><text transform="translate(0 -33)" x="94.0" y="704.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">a written agreement on information and access, 25(4)</text></g>
+<rect transform="translate(0 -33)" x="596.0" y="420.0" width="566.0" height="362.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
+<text transform="translate(0 -33)" x="614.0" y="448.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Not triggers, and the dates</text>
+<g class="st s6"><use transform="translate(0 -33)" href="#i-check" x="626.0" y="480.0" width="28" height="28"/></g>
+<g class="st s6"><text transform="translate(0 -33)" x="672.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Using a system as instructed</text></g>
+<g class="st s6"><text transform="translate(0 -33)" x="672.0" y="508.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">a deployer stays a deployer</text></g>
+<g class="st s6"><use transform="translate(0 -33)" href="#i-check" x="626.0" y="538.0" width="28" height="28"/></g>
+<g class="st s6"><text transform="translate(0 -33)" x="672.0" y="546.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Reselling it unchanged</text></g>
+<g class="st s6"><text transform="translate(0 -33)" x="672.0" y="566.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">under the provider&#x27;s own name</text></g>
+<g class="st s6"><use transform="translate(0 -33)" href="#i-check" x="626.0" y="596.0" width="28" height="28"/></g>
+<g class="st s6"><text transform="translate(0 -33)" x="672.0" y="604.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">A logo on a chatbot that is not high-risk</text></g>
+<g class="st s6"><text transform="translate(0 -33)" x="672.0" y="624.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Article 50 transparency still applies</text></g>
+<g class="st s6"><rect transform="translate(0 -33)" x="614.0" y="668.0" width="530.0" height="92.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.5"/></g>
+<g class="st s6"><text transform="translate(0 -33)" x="879.0" y="694.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="bold" text-anchor="middle">High-risk obligations, after the 2026 Digital Omnibus:</text></g>
+<g class="st s6"><text transform="translate(0 -33)" x="879.0" y="716.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">December 2, 2027 for the uses in Annex III</text></g>
+<g class="st s6"><text transform="translate(0 -33)" x="879.0" y="738.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="middle">August 2, 2028 for products under Annex I</text></g>
 <g class="st s1"><circle cx="552" cy="76" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="552.0" y="80.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
 <g class="st s2"><circle cx="622" cy="136" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="622.0" y="140.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
 <g class="st s3"><circle cx="622" cy="224" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="622.0" y="228.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
 <g class="st s4"><circle cx="622" cy="312" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="622.0" y="316.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
-<g class="st s5"><circle cx="552" cy="444" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="552.0" y="448.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
-<g class="st s6"><circle cx="1136" cy="444" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1136.0" y="448.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+<g class="st s5"><circle transform="translate(0 -33)" cx="552" cy="444" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text transform="translate(0 -33)" x="552.0" y="448.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle transform="translate(0 -33)" cx="1136" cy="444" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text transform="translate(0 -33)" x="1136.0" y="448.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
 </svg>

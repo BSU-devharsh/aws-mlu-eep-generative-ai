@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 772" width="1180" height="772" role="img" aria-labelledby="t d"><title id="t">Security strength of the keys and ciphers around a Bedrock application</title><desc id="d">Three panels. Left, horizontal bars of security strength in bits for each algorithm, with its key or parameter size, and lines at 112 and 128 bits. Right, why key size and strength differ. Bottom, what a large quantum computer changes.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 749" width="1180" height="749" role="img" aria-labelledby="t d"><title id="t">Security strength of the keys and ciphers around a Bedrock application</title><desc id="d">Three panels. Left, horizontal bars of security strength in bits for each algorithm, with its key or parameter size, and lines at 112 and 128 bits. Right, why key size and strength differ. Bottom, what a large quantum computer changes.</desc>
 <style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
 <defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
 
@@ -48,7 +48,7 @@
 <g stroke="#5b9bd5" stroke-width="3"><line x1="50" y1="20" x2="20" y2="70"/><line x1="50" y1="20" x2="80" y2="70"/><line x1="20" y1="70" x2="80" y2="70"/><line x1="50" y1="20" x2="50" y2="52"/><line x1="20" y1="70" x2="50" y2="52"/><line x1="80" y1="70" x2="50" y2="52"/></g>
 <circle cx="50" cy="20" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/><circle cx="20" cy="70" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/><circle cx="80" cy="70" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/><circle cx="50" cy="52" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/></symbol>
 </defs>
-<rect width="1180" height="772" fill="#ffffff"/>
+<rect width="1180" height="749" fill="#ffffff"/>
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Security strength of the keys and ciphers around a Bedrock application</text>
 <rect x="18.0" y="52.0" width="760.0" height="516.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/>
 <text x="36.0" y="80.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Security strength in bits (best known attack about 2^b)</text>
@@ -117,7 +117,7 @@
 <g class="st s5"><text x="864.0" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Lattices</text></g>
 <g class="st s5"><text x="864.0" y="480.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">N and log2 q set the strength:</text></g>
 <g class="st s5"><text x="864.0" y="496.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">a larger q lowers it.</text></g>
-<rect x="18.0" y="584.0" width="1144.0" height="170.0" rx="12" fill="#fff8ec" fill-opacity="1" stroke="#d9822b" stroke-width="2"/>
+<rect x="18.0" y="584.0" width="1144.0" height="147" rx="12" fill="#fff8ec" fill-opacity="1" stroke="#d9822b" stroke-width="2"/>
 <text x="36.0" y="612.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">With a large quantum computer</text>
 <g class="st s6"><text x="40.0" y="642.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#c0392b" font-weight="bold" text-anchor="start">Shor: RSA and ECC fall</text></g>
 <g class="st s6"><text x="40.0" y="662.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">Factoring and discrete logarithms</text></g>

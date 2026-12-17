@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 614" width="1180" height="614" role="img" aria-labelledby="t d"><title id="t">How a Bedrock request is signed with SigV4, and what an API key changes</title><desc id="d">The top lane hashes the canonical request, builds the string to sign, and computes an HMAC with a derived signing key. The middle lane derives that key from the secret access key through four HMAC steps. The bottom lane compares short-term and long-term Bedrock API keys, which are bearer tokens.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 602" width="1180" height="602" role="img" aria-labelledby="t d"><title id="t">How a Bedrock request is signed with SigV4, and what an API key changes</title><desc id="d">The top lane hashes the canonical request, builds the string to sign, and computes an HMAC with a derived signing key. The middle lane derives that key from the secret access key through four HMAC steps. The bottom lane compares short-term and long-term Bedrock API keys, which are bearer tokens.</desc>
 <style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
 <defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f4e9c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f4e9c"/></marker><marker id="a-d9822b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#d9822b"/></marker>
 
@@ -33,7 +33,7 @@
 <rect x="46" y="36" width="8" height="28" rx="3" fill="#3e2a00"/><circle cx="50" cy="73" r="5" fill="#3e2a00"/>
 </symbol>
 </defs>
-<rect width="1180" height="614" fill="#ffffff"/>
+<rect width="1180" height="602" fill="#ffffff"/>
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">How a Bedrock request is signed with SigV4, and what an API key changes</text>
 <rect x="18.0" y="60.0" width="1144.0" height="190.0" rx="12" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/>
 <text x="36.0" y="88.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">Sign the request</text>
@@ -59,14 +59,14 @@
 <g class="st s4"><rect x="952.0" y="330.0" width="130" height="40" rx="6" fill="url(#g-box)" stroke="#4a6fa5" stroke-width="1.6" filter="url(#f-drop)"/><text x="1017.0" y="354.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="middle">kSigning</text></g>
 <g class="st s4"><path d="M859.5 350.0 L946.0 350.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#a-d9822b)" stroke-linejoin="round"/><text data-al="5" x="902.0" y="335.5" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#d9822b" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">aws4_request</text></g>
 <g class="st s4"><text x="590.0" y="398.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="middle">The secret never travels; a leaked kSigning works for one day, one Region, one service</text></g>
-<g class="st s5"><rect x="18.0" y="428.0" width="560.0" height="172.0" rx="12" fill="#e8f5e9" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s5"><rect x="18.0" y="428.0" width="560.0" height="160" rx="12" fill="#e8f5e9" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
 <g class="st s5"><use href="#i-key" x="42.0" y="486.0" width="40" height="40"/></g>
 <g class="st s5"><text x="92.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">Short-term API key</text></g>
 <g class="st s5"><text x="92.0" y="504.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">a presigned SigV4 URL used as a bearer token</text></g>
 <g class="st s5"><text x="92.0" y="526.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">valid up to 12 hours or the session, whichever is shorter</text></g>
 <g class="st s5"><text x="92.0" y="548.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">inherits the permissions of the principal that made it</text></g>
 <g class="st s5"><text x="92.0" y="570.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">AWS recommends it over long-term keys for production</text></g>
-<g class="st s6"><rect x="594.0" y="428.0" width="568.0" height="172.0" rx="12" fill="#fdeeee" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
+<g class="st s6"><rect x="594.0" y="428.0" width="568.0" height="160" rx="12" fill="#fdeeee" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
 <g class="st s6"><use href="#i-warning" x="616.0" y="486.0" width="40" height="40"/></g>
 <g class="st s6"><text x="666.0" y="476.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="start">Long-term API key</text></g>
 <g class="st s6"><text x="666.0" y="504.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">an IAM service-specific credential, sent as a bearer token</text></g>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 520" width="1180" height="520" role="img" aria-labelledby="t d"><title id="t">Why Bedrock Custom Model Import takes safetensors, not pickle files</title><desc id="d">Step 1, a pickle-based model file arrives, such as a PyTorch .bin or .pt file. Step 2, a scanner walks the file&#x27;s opcodes without running it and finds a GLOBAL that imports posix.system and a REDUCE that would call it. Step 3, a denylist that names only os.system passes the file, while an allowlist of the few callables a model needs blocks it. Step 4 lists four ways scanners have been evaded: a broken or 7z-compressed file, a renamed extension, a checksum error that stops ZIP scanning, and an import of a submodule of a blocked package. Step 5, the safer path is a format that cannot carry code.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 495" width="1180" height="495" role="img" aria-labelledby="t d"><title id="t">Why Bedrock Custom Model Import takes safetensors, not pickle files</title><desc id="d">Step 1, a pickle-based model file arrives, such as a PyTorch .bin or .pt file. Step 2, a scanner walks the file&#x27;s opcodes without running it and finds a GLOBAL that imports posix.system and a REDUCE that would call it. Step 3, a denylist that names only os.system passes the file, while an allowlist of the few callables a model needs blocks it. Step 4 lists four ways scanners have been evaded: a broken or 7z-compressed file, a renamed extension, a checksum error that stops ZIP scanning, and an import of a submodule of a blocked package. Step 5, the safer path is a format that cannot carry code.</desc>
 <style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
 <defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f2933" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f2933"/></marker>
 
@@ -49,14 +49,14 @@
 <line x1="56" y1="38" x2="44" y2="66" stroke="#8fd16a" stroke-width="4" stroke-linecap="round"/>
 </symbol>
 </defs>
-<rect width="1180" height="520" fill="#ffffff"/>
+<rect width="1180" height="495" fill="#ffffff"/>
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Why Bedrock Custom Model Import takes safetensors, not pickle files</text>
-<g class="st s1"><rect x="18.0" y="54.0" width="250.0" height="200.0" rx="14" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s1"><rect x="18.0" y="54.0" width="250.0" height="190" rx="14" fill="#eef5fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
 <g class="st s1"><use href="#i-document" x="108.0" y="89.0" width="70" height="70"/></g>
 <g class="st s1"><text x="143.0" y="190.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="middle">model.bin (pickle)</text></g>
 <g class="st s1"><text x="143.0" y="214.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="middle">downloaded from a public hub</text></g>
 <g class="st s2"><path d="M273.5 154.0 L296.0 154.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
-<g class="st s2"><rect x="302.0" y="54.0" width="330.0" height="200.0" rx="14" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
+<g class="st s2"><rect x="302.0" y="54.0" width="330.0" height="190" rx="14" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
 <g class="st s2"><text x="467.0" y="86.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="middle">The scanner reads opcodes</text></g>
 <g class="st s2"><text x="330.0" y="116.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="start">PROTO 2</text></g>
 <g class="st s2"><text x="330.0" y="138.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">GLOBAL &#x27;posix system&#x27;</text></g>
@@ -65,7 +65,7 @@
 <g class="st s2"><text x="330.0" y="204.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="start">REDUCE  (call it)</text></g>
 <g class="st s2"><text x="330.0" y="226.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="start">STOP</text></g>
 <g class="st s3"><path d="M637.5 154.0 L660.0 154.0" fill="none" stroke="#1f2933" stroke-width="2.2" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
-<g class="st s3"><rect x="666.0" y="54.0" width="496.0" height="200.0" rx="14" fill="#f7f9fb" fill-opacity="1" stroke="#6a3d9a" stroke-width="2"/></g>
+<g class="st s3"><rect x="666.0" y="54.0" width="496.0" height="190" rx="14" fill="#f7f9fb" fill-opacity="1" stroke="#6a3d9a" stroke-width="2"/></g>
 <g class="st s3"><use href="#i-warning" x="699.0" y="103.0" width="42" height="42"/></g>
 <g class="st s3"><text x="752.0" y="120.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#c0392b" font-weight="bold" text-anchor="start">Denylist: pass</text></g>
 <g class="st s3"><text x="700.0" y="178.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">blocks os.system, but the</text></g>
@@ -74,28 +74,28 @@
 <g class="st s3"><text x="988.0" y="120.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#2e7d32" font-weight="bold" text-anchor="start">Allowlist: block</text></g>
 <g class="st s3"><text x="936.0" y="178.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">only tensor-rebuild calls</text></g>
 <g class="st s3"><text x="936.0" y="198.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">are allowed; this is not</text></g>
-<g class="st s4"><rect x="18" y="274" width="740" height="228" rx="14" fill="#fdeeee" stroke="#c0392b" stroke-width="2"/><text x="32.0" y="296.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#c0392b" font-weight="bold" text-anchor="start">How scanners have been evaded (2025)</text></g>
-<g class="st s4"><use href="#i-bug" x="38.0" y="318.0" width="28" height="28"/></g>
-<g class="st s4"><text x="76.0" y="330.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Broken or 7z-compressed file</text></g>
-<g class="st s4"><text x="330.0" y="330.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">nullifAI: the payload ran before the break</text></g>
-<g class="st s4"><use href="#i-document" x="38.0" y="360.0" width="28" height="28"/></g>
-<g class="st s4"><text x="76.0" y="372.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Renamed extension</text></g>
-<g class="st s4"><text x="330.0" y="372.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">a plain pickle saved as .bin or .pt</text></g>
-<g class="st s4"><use href="#i-warning" x="38.0" y="402.0" width="28" height="28"/></g>
-<g class="st s4"><text x="76.0" y="414.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Checksum error in the ZIP</text></g>
-<g class="st s4"><text x="330.0" y="414.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">scanner gives up, PyTorch still loads it</text></g>
-<g class="st s4"><use href="#i-code" x="38.0" y="444.0" width="28" height="28"/></g>
-<g class="st s4"><text x="76.0" y="456.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Submodule import</text></g>
-<g class="st s4"><text x="330.0" y="456.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">slips past a list of blocked packages</text></g>
-<g class="st s5"><rect x="776.0" y="274.0" width="386.0" height="228.0" rx="14" fill="#edf7ee" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
-<g class="st s5"><use href="#i-shield" x="804.0" y="316.0" width="56" height="56"/></g>
-<g class="st s5"><text x="876.0" y="340.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">The safer path</text></g>
-<g class="st s5"><text x="800.0" y="404.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Custom Model Import accepts only</text></g>
-<g class="st s5"><text x="800.0" y="428.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">safetensors weights, so convert and</text></g>
-<g class="st s5"><text x="800.0" y="452.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">verify before the import job</text></g>
+<g class="st s4"><rect transform="translate(0 -10)" x="18" y="274" width="740" height="213" rx="14" fill="#fdeeee" stroke="#c0392b" stroke-width="2"/><text transform="translate(0 -10)" x="32.0" y="296.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#c0392b" font-weight="bold" text-anchor="start">How scanners have been evaded (2025)</text></g>
+<g class="st s4"><use transform="translate(0 -10)" href="#i-bug" x="38.0" y="318.0" width="28" height="28"/></g>
+<g class="st s4"><text transform="translate(0 -10)" x="76.0" y="330.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Broken or 7z-compressed file</text></g>
+<g class="st s4"><text transform="translate(0 -10)" x="330.0" y="330.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">nullifAI: the payload ran before the break</text></g>
+<g class="st s4"><use transform="translate(0 -10)" href="#i-document" x="38.0" y="360.0" width="28" height="28"/></g>
+<g class="st s4"><text transform="translate(0 -10)" x="76.0" y="372.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Renamed extension</text></g>
+<g class="st s4"><text transform="translate(0 -10)" x="330.0" y="372.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">a plain pickle saved as .bin or .pt</text></g>
+<g class="st s4"><use transform="translate(0 -10)" href="#i-warning" x="38.0" y="402.0" width="28" height="28"/></g>
+<g class="st s4"><text transform="translate(0 -10)" x="76.0" y="414.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Checksum error in the ZIP</text></g>
+<g class="st s4"><text transform="translate(0 -10)" x="330.0" y="414.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">scanner gives up, PyTorch still loads it</text></g>
+<g class="st s4"><use transform="translate(0 -10)" href="#i-code" x="38.0" y="444.0" width="28" height="28"/></g>
+<g class="st s4"><text transform="translate(0 -10)" x="76.0" y="456.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Submodule import</text></g>
+<g class="st s4"><text transform="translate(0 -10)" x="330.0" y="456.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#52606d" font-weight="normal" text-anchor="start">slips past a list of blocked packages</text></g>
+<g class="st s5"><rect transform="translate(0 -10)" x="776.0" y="274.0" width="386.0" height="213" rx="14" fill="#edf7ee" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s5"><use transform="translate(0 -10)" href="#i-shield" x="804.0" y="316.0" width="56" height="56"/></g>
+<g class="st s5"><text transform="translate(0 -10)" x="876.0" y="340.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">The safer path</text></g>
+<g class="st s5"><text transform="translate(0 -10)" x="800.0" y="404.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Custom Model Import accepts only</text></g>
+<g class="st s5"><text transform="translate(0 -10)" x="800.0" y="428.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">safetensors weights, so convert and</text></g>
+<g class="st s5"><text transform="translate(0 -10)" x="800.0" y="452.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">verify before the import job</text></g>
 <g class="st s1"><circle cx="248" cy="74" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="248.0" y="78.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
 <g class="st s2"><circle cx="612" cy="74" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="612.0" y="78.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
 <g class="st s3"><circle cx="1142" cy="74" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="1142.0" y="78.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
-<g class="st s4"><circle cx="738" cy="294" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="738.0" y="298.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
-<g class="st s5"><circle cx="1142" cy="294" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1142.0" y="298.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s4"><circle transform="translate(0 -10)" cx="738" cy="294" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text transform="translate(0 -10)" x="738.0" y="298.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle transform="translate(0 -10)" cx="1142" cy="294" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text transform="translate(0 -10)" x="1142.0" y="298.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
 </svg>

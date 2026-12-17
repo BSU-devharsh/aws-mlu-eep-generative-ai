@@ -19,3 +19,9 @@ head, and moves each arrow label off its own line and arrowhead. An end never re
 that needs more is a layout to fix, and `CLEARANCE_LOG=file` lists such arrows. Icons count at their drawn extent,
 from `icon_bounds.json`. A large shape that an arrow points into on purpose counts only at its outline, and a
 background band drawn with `rect(..., bg=True)` is no obstacle at all.
+
+Boxes hug their text. At save time `svgfit.py` finds each horizontal band that is empty across the whole figure except
+for the sides of a box, where the band starts at the box's top edge or ends at its bottom edge, and cuts all of it but
+14 units: the box gets shorter and everything below it moves up. A band that any text, icon, line, or arrow crosses is
+left alone, so rows stay aligned. `FIG_FIT=0` turns this off, and `python3 svgfit.py FILE.svg --write` applies it to a
+saved figure and redraws its PNG.

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760" width="1180" height="760" role="img" aria-labelledby="t d"><title id="t">The Crypto Wars and a Bedrock application: weak options outlive the policy, and access paths are targets</title><desc id="d">Six numbered panels in two rows: export limits, key escrow, the 2015 downgrade attacks, how a shared prime is broken, the access system as a target, and where the debate stands.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 692" width="1180" height="692" role="img" aria-labelledby="t d"><title id="t">The Crypto Wars and a Bedrock application: weak options outlive the policy, and access paths are targets</title><desc id="d">Six numbered panels in two rows: export limits, key escrow, the 2015 downgrade attacks, how a shared prime is broken, the access system as a target, and where the debate stands.</desc>
 <style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
 <defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f2933" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f2933"/></marker><marker id="a-6a3d9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#6a3d9a"/></marker><marker id="a-c0392b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#c0392b"/></marker><marker id="a-d9822b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#d9822b"/></marker>
 
@@ -70,9 +70,9 @@
 <symbol id="i-check" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="url(#g-green)" stroke="#1b5e20" stroke-width="2"/>
 <path d="M32 51 L45 64 L69 38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs>
-<rect width="1180" height="760" fill="#ffffff"/>
+<rect width="1180" height="692" fill="#ffffff"/>
 <text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">The Crypto Wars and a Bedrock application: weak options outlive the policy, and access paths are targets</text>
-<g class="st s1"><rect x="18.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s1"><rect x="18.0" y="52.0" width="374.0" height="304" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
 <g class="st s1"><text x="66.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Export limits (1990s)</text></g>
 <g class="st s1"><rect x="36.0" y="114.0" width="86.0" height="34.0" rx="6" fill="#dbe7f6" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.4"/></g>
 <g class="st s1"><text x="79.0" y="136.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="middle">munitions</text></g>
@@ -90,7 +90,7 @@
 <g class="st s1"><text x="79.0" y="328.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e9c" font-weight="bold" text-anchor="middle">May 1999</text></g>
 <g class="st s1"><text x="134.0" y="320.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">Bernstein: a court holds</text></g>
 <g class="st s1"><text x="134.0" y="337.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="start">source code is speech.</text></g>
-<g class="st s2"><rect x="403.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s2"><rect x="403.0" y="52.0" width="374.0" height="304" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
 <g class="st s2"><text x="451.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Key escrow: the Clipper chip (1993)</text></g>
 <g class="st s2"><use href="#i-chip" x="450.0" y="129.0" width="46" height="46"/></g>
 <g class="st s2"><path d="M503.0 152.0 L573.0 152.0" fill="none" stroke="#6a3d9a" stroke-width="1.6" marker-end="url(#a-6a3d9a)" stroke-linejoin="round"/></g>
@@ -104,7 +104,7 @@
 <g class="st s2"><text x="421.0" y="260.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Field. In 1994 Matt Blaze forged one past</text></g>
 <g class="st s2"><text x="421.0" y="278.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">its 16-bit check. NIST withdrew FIPS 185</text></g>
 <g class="st s2"><text x="421.0" y="296.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">in 2015 (Chapter 2).</text></g>
-<g class="st s3"><rect x="788.0" y="52.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s3"><rect x="788.0" y="52.0" width="374.0" height="304" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
 <g class="st s3"><text x="836.0" y="83.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">The long tail: FREAK and Logjam (2015)</text></g>
 <g class="st s3"><use href="#i-attacker" x="826.0" y="126.0" width="44" height="44"/></g>
 <g class="st s3"><path d="M878.0 148.0 L938.0 148.0" fill="none" stroke="#c0392b" stroke-width="1.6" marker-end="url(#a-c0392b)" stroke-linejoin="round"/><text data-al="2" x="908.0" y="135.5" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#c0392b" font-weight="bold" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">export only</text></g>
@@ -117,56 +117,56 @@
 <g class="st s3"><text x="806.0" y="266.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Logjam: a week of precomputation, then</text></g>
 <g class="st s3"><text x="806.0" y="284.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">each 512-bit discrete log in about a</text></g>
 <g class="st s3"><text x="806.0" y="302.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">minute; 8.4% of top sites were exposed.</text></g>
-<g class="st s4"><rect x="18.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
-<g class="st s4"><text x="66.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Why a shared prime matters</text></g>
-<g class="st s4"><rect x="42.0" y="474.0" width="150.0" height="120.0" rx="8" fill="#fdf0e1" fill-opacity="1" stroke="#d9822b" stroke-width="1.4"/></g>
-<g class="st s4"><text x="117.0" y="516.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="middle">one big</text></g>
-<g class="st s4"><text x="117.0" y="536.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="middle">precomputation</text></g>
-<g class="st s4"><text x="117.0" y="560.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#d9822b" font-weight="normal" text-anchor="middle">per prime</text></g>
-<g class="st s4"><path d="M197.0 504.0 L251.0 504.0" fill="none" stroke="#d9822b" stroke-width="1.4" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
-<g class="st s4"><rect x="256.0" y="486.0" width="112.0" height="34.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="1.2"/></g>
-<g class="st s4"><text x="312.0" y="508.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">session 1: fast</text></g>
-<g class="st s4"><path d="M197.0 544.0 L251.0 544.0" fill="none" stroke="#d9822b" stroke-width="1.4" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
-<g class="st s4"><rect x="256.0" y="526.0" width="112.0" height="34.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="1.2"/></g>
-<g class="st s4"><text x="312.0" y="548.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">session 2: fast</text></g>
-<g class="st s4"><path d="M197.0 584.0 L251.0 584.0" fill="none" stroke="#d9822b" stroke-width="1.4" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
-<g class="st s4"><rect x="256.0" y="566.0" width="112.0" height="34.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="1.2"/></g>
-<g class="st s4"><text x="312.0" y="588.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">session 3: fast</text></g>
-<g class="st s4"><text x="36.0" y="640.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Many servers shared one prime, so one</text></g>
-<g class="st s4"><text x="36.0" y="658.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">precomputation broke them all. A nation</text></g>
-<g class="st s4"><text x="36.0" y="676.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">could do the same for a 1024-bit prime.</text></g>
-<g class="st s5"><rect x="403.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
-<g class="st s5"><text x="451.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">The access system as a target (2024)</text></g>
-<g class="st s5"><use href="#i-tower" x="444.0" y="481.0" width="46" height="46"/></g>
-<g class="st s5"><use href="#i-server" x="566.0" y="481.0" width="46" height="46"/></g>
-<g class="st s5"><use href="#i-attacker" x="688.0" y="481.0" width="46" height="46"/></g>
-<g class="st s5"><path d="M497.0 504.0 L559.0 504.0" fill="none" stroke="#1f2933" stroke-width="1.6" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
-<g class="st s5"><path d="M681.0 504.0 L619.0 504.0" fill="none" stroke="#c0392b" stroke-width="1.6" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
-<g class="st s5"><text x="467.0" y="548.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">telecom</text></g>
-<g class="st s5"><text x="589.0" y="548.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">lawful intercept</text></g>
-<g class="st s5"><text x="711.0" y="548.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">Salt Typhoon</text></g>
-<g class="st s5"><text x="421.0" y="596.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">PRC actors reached U.S. telecom systems</text></g>
-<g class="st s5"><text x="421.0" y="614.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">used for lawful intercept requests. CISA</text></g>
-<g class="st s5"><text x="421.0" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">then advised targeted people: use only</text></g>
-<g class="st s5"><text x="421.0" y="650.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">end-to-end encrypted communications.</text></g>
-<g class="st s6"><rect x="788.0" y="404.0" width="374.0" height="336.0" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
-<g class="st s6"><text x="836.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">What it means on AWS</text></g>
-<g class="st s6"><use href="#i-check" x="811.0" y="459.0" width="26" height="26"/></g>
-<g class="st s6"><text x="846.0" y="470.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">AWS API endpoints have required TLS 1.2</text></g>
-<g class="st s6"><text x="846.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">or later since February 2024.</text></g>
-<g class="st s6"><use href="#i-check" x="811.0" y="525.0" width="26" height="26"/></g>
-<g class="st s6"><text x="846.0" y="536.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Read tlsDetails in CloudTrail to find</text></g>
-<g class="st s6"><text x="846.0" y="554.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">clients that still offer old suites.</text></g>
-<g class="st s6"><use href="#i-check" x="811.0" y="591.0" width="26" height="26"/></g>
-<g class="st s6"><text x="846.0" y="602.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Keep stored prompts under KMS keys you</text></g>
-<g class="st s6"><text x="846.0" y="620.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">control; CloudTrail logs every Decrypt.</text></g>
-<g class="st s6"><use href="#i-check" x="811.0" y="657.0" width="26" height="26"/></g>
-<g class="st s6"><text x="846.0" y="668.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Remove legacy options yourself; they</text></g>
-<g class="st s6"><text x="846.0" y="686.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">outlive the reason they were added.</text></g>
+<g class="st s4"><rect transform="translate(0 -32)" x="18.0" y="404.0" width="374.0" height="300" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s4"><text transform="translate(0 -32)" x="66.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Why a shared prime matters</text></g>
+<g class="st s4"><rect transform="translate(0 -32)" x="42.0" y="474.0" width="150.0" height="120.0" rx="8" fill="#fdf0e1" fill-opacity="1" stroke="#d9822b" stroke-width="1.4"/></g>
+<g class="st s4"><text transform="translate(0 -32)" x="117.0" y="516.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="middle">one big</text></g>
+<g class="st s4"><text transform="translate(0 -32)" x="117.0" y="536.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#d9822b" font-weight="bold" text-anchor="middle">precomputation</text></g>
+<g class="st s4"><text transform="translate(0 -32)" x="117.0" y="560.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#d9822b" font-weight="normal" text-anchor="middle">per prime</text></g>
+<g class="st s4"><path transform="translate(0 -32)" d="M197.0 504.0 L251.0 504.0" fill="none" stroke="#d9822b" stroke-width="1.4" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
+<g class="st s4"><rect transform="translate(0 -32)" x="256.0" y="486.0" width="112.0" height="34.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="1.2"/></g>
+<g class="st s4"><text transform="translate(0 -32)" x="312.0" y="508.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">session 1: fast</text></g>
+<g class="st s4"><path transform="translate(0 -32)" d="M197.0 544.0 L251.0 544.0" fill="none" stroke="#d9822b" stroke-width="1.4" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
+<g class="st s4"><rect transform="translate(0 -32)" x="256.0" y="526.0" width="112.0" height="34.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="1.2"/></g>
+<g class="st s4"><text transform="translate(0 -32)" x="312.0" y="548.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">session 2: fast</text></g>
+<g class="st s4"><path transform="translate(0 -32)" d="M197.0 584.0 L251.0 584.0" fill="none" stroke="#d9822b" stroke-width="1.4" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
+<g class="st s4"><rect transform="translate(0 -32)" x="256.0" y="566.0" width="112.0" height="34.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="1.2"/></g>
+<g class="st s4"><text transform="translate(0 -32)" x="312.0" y="588.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="normal" text-anchor="middle">session 3: fast</text></g>
+<g class="st s4"><text transform="translate(0 -32)" x="36.0" y="640.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Many servers shared one prime, so one</text></g>
+<g class="st s4"><text transform="translate(0 -32)" x="36.0" y="658.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">precomputation broke them all. A nation</text></g>
+<g class="st s4"><text transform="translate(0 -32)" x="36.0" y="676.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">could do the same for a 1024-bit prime.</text></g>
+<g class="st s5"><rect transform="translate(0 -32)" x="403.0" y="404.0" width="374.0" height="300" rx="12" fill="#f7f9fb" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s5"><text transform="translate(0 -32)" x="451.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">The access system as a target (2024)</text></g>
+<g class="st s5"><use transform="translate(0 -32)" href="#i-tower" x="444.0" y="481.0" width="46" height="46"/></g>
+<g class="st s5"><use transform="translate(0 -32)" href="#i-server" x="566.0" y="481.0" width="46" height="46"/></g>
+<g class="st s5"><use transform="translate(0 -32)" href="#i-attacker" x="688.0" y="481.0" width="46" height="46"/></g>
+<g class="st s5"><path transform="translate(0 -32)" d="M497.0 504.0 L559.0 504.0" fill="none" stroke="#1f2933" stroke-width="1.6" marker-end="url(#a-1f2933)" stroke-linejoin="round"/></g>
+<g class="st s5"><path transform="translate(0 -32)" d="M681.0 504.0 L619.0 504.0" fill="none" stroke="#c0392b" stroke-width="1.6" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
+<g class="st s5"><text transform="translate(0 -32)" x="467.0" y="548.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">telecom</text></g>
+<g class="st s5"><text transform="translate(0 -32)" x="589.0" y="548.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">lawful intercept</text></g>
+<g class="st s5"><text transform="translate(0 -32)" x="711.0" y="548.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" font-weight="normal" text-anchor="middle">Salt Typhoon</text></g>
+<g class="st s5"><text transform="translate(0 -32)" x="421.0" y="596.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">PRC actors reached U.S. telecom systems</text></g>
+<g class="st s5"><text transform="translate(0 -32)" x="421.0" y="614.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">used for lawful intercept requests. CISA</text></g>
+<g class="st s5"><text transform="translate(0 -32)" x="421.0" y="632.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">then advised targeted people: use only</text></g>
+<g class="st s5"><text transform="translate(0 -32)" x="421.0" y="650.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">end-to-end encrypted communications.</text></g>
+<g class="st s6"><rect transform="translate(0 -32)" x="788.0" y="404.0" width="374.0" height="300" rx="12" fill="#ffffff" fill-opacity="1" stroke="#52606d" stroke-width="2"/></g>
+<g class="st s6"><text transform="translate(0 -32)" x="836.0" y="435.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">What it means on AWS</text></g>
+<g class="st s6"><use transform="translate(0 -32)" href="#i-check" x="811.0" y="459.0" width="26" height="26"/></g>
+<g class="st s6"><text transform="translate(0 -32)" x="846.0" y="470.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">AWS API endpoints have required TLS 1.2</text></g>
+<g class="st s6"><text transform="translate(0 -32)" x="846.0" y="488.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">or later since February 2024.</text></g>
+<g class="st s6"><use transform="translate(0 -32)" href="#i-check" x="811.0" y="525.0" width="26" height="26"/></g>
+<g class="st s6"><text transform="translate(0 -32)" x="846.0" y="536.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Read tlsDetails in CloudTrail to find</text></g>
+<g class="st s6"><text transform="translate(0 -32)" x="846.0" y="554.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">clients that still offer old suites.</text></g>
+<g class="st s6"><use transform="translate(0 -32)" href="#i-check" x="811.0" y="591.0" width="26" height="26"/></g>
+<g class="st s6"><text transform="translate(0 -32)" x="846.0" y="602.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Keep stored prompts under KMS keys you</text></g>
+<g class="st s6"><text transform="translate(0 -32)" x="846.0" y="620.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">control; CloudTrail logs every Decrypt.</text></g>
+<g class="st s6"><use transform="translate(0 -32)" href="#i-check" x="811.0" y="657.0" width="26" height="26"/></g>
+<g class="st s6"><text transform="translate(0 -32)" x="846.0" y="668.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">Remove legacy options yourself; they</text></g>
+<g class="st s6"><text transform="translate(0 -32)" x="846.0" y="686.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#1f2933" font-weight="normal" text-anchor="start">outlive the reason they were added.</text></g>
 <g class="st s1"><circle cx="44" cy="78" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="44.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
 <g class="st s2"><circle cx="429" cy="78" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="429.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
 <g class="st s3"><circle cx="814" cy="78" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="814.0" y="82.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
-<g class="st s4"><circle cx="44" cy="430" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="44.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
-<g class="st s5"><circle cx="429" cy="430" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="429.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
-<g class="st s6"><circle cx="814" cy="430" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="814.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+<g class="st s4"><circle transform="translate(0 -32)" cx="44" cy="430" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text transform="translate(0 -32)" x="44.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle transform="translate(0 -32)" cx="429" cy="430" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text transform="translate(0 -32)" x="429.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle transform="translate(0 -32)" cx="814" cy="430" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text transform="translate(0 -32)" x="814.0" y="434.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
 </svg>

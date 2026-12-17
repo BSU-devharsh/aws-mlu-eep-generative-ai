@@ -4,6 +4,7 @@ like a slide build, and shows everything at once when motion is reduced."""
 import os, html, math, re, subprocess
 import icons
 import clearance
+import svgfit
 
 FONT = "Helvetica, Arial, sans-serif"
 INK, MUTED = "#1f2933", "#52606d"
@@ -352,7 +353,10 @@ class Fig:
             with open(os.environ["ARROW_AUDIT"], "a") as fh:
                 fh.write(json.dumps({"fig": os.path.basename(path_no_ext), "w": self.w, "h": self.h,
                                      "elems": el, "arrows": self.arrows}) + "\n")
-        open(path_no_ext + ".svg", "w").write(self.svg())
+        out = self.svg()
+        if os.environ.get("FIG_FIT", "1") != "0":   # trim empty space inside boxes (svgfit.py); FIG_FIT=0 turns it off
+            out, cut = svgfit.fit(out)
+        open(path_no_ext + ".svg", "w").write(out)
         subprocess.run(["rsvg-convert", "-w", str(png_width or self.w * 2), path_no_ext + ".svg",
                         "-o", path_no_ext + ".png"], check=True)
 
