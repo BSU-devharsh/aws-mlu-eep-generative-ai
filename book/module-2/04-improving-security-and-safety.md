@@ -973,6 +973,44 @@ preserves it.
 Figure 2.30: Content Credentials: a signed record that must survive every step of your pipeline
 ```
 
+A credential is one of four ways to say where an image came from, and each fails differently. A caption sits beside
+the image, so a real photo can be reposted under a false one; the NewsCLIPpings dataset pairs unmanipulated news
+images with mismatched real captions to show that machines can now repurpose images at scale
+([Luo et al., 2021](https://doi.org/10.18653/v1/2021.emnlp-main.545)). Camera metadata in exchangeable image file
+format (EXIF) fields is unsigned: `exiftool -all= photo.jpg` deletes all of it, and the same tool writes any tag
+([ExifTool documentation](https://exiftool.org/exiftool_pod.html)). A visible watermark can be cropped. An invisible
+watermark lives in the pixels and survives metadata stripping and many edits
+([Google DeepMind](https://deepmind.google/blog/identifying-ai-generated-images-with-synthid/)), but regeneration
+attacks that add noise and rebuild the image with a generative model remove pixel-level invisible watermarks
+([Zhao et al., NeurIPS 2024](https://proceedings.neurips.cc/paper_files/paper/2024/hash/10272bfd0371ef960ec557ed6c866058-Abstract.html)),
+and a watermark holds only a short identifier, not a history. A Content Credential is signed and tamper-evident, but
+not strip-proof: the International Press Telecommunications Council calls C2PA metadata removable by design
+([IPTC FAQ, 2026](https://iptc.org/std/guidelines/media-provenance/C2PA-FAQs/IPTC-C2PA-FAQs-v1.0-2027-07-08.pdf)).
+That is why **durable Content Credentials** combine the signed manifest with an invisible watermark that points to a
+stored copy of it and a fingerprint that checks the match
+([Content Authenticity Initiative](https://contentauthenticity.org/blog/durable-content-credentials)). If you add
+both a manifest and a watermark to generated images, check them together: an image can carry a valid manifest that
+claims human authorship while its pixels carry an AI watermark, and each check passes alone
+([Nemecek et al., 2026](https://arxiv.org/pdf/2603.02378)).
+
+#### Check your understanding: four provenance signals
+
+Try this question before you open the answer. Your application publishes images from a Bedrock image model, and
+partner sites repost them through pipelines that strip metadata. Which setup lets a reader still find each image's
+origin?
+
+- **A.** Write the model name into the image's EXIF fields
+- **B.** Put the model name in the caption under each image
+- **C.** Sign a C2PA manifest, keep a copy in a manifest store, and add an invisible watermark that points to it
+- **D.** Rely on the C2PA manifest alone, because a signed record cannot be removed
+
+```{admonition} Answer
+:class: dropdown
+**C.** The watermark survives the stripping and leads back to the stored manifest, which carries the signed history.
+EXIF fields are unsigned and stripped along with the manifest (A), a caption is lost when the image is reposted on
+its own (B), and a signed manifest is tamper-evident but removable (D).
+```
+
 ## Debiasing
 
 LLMs can produce biased outputs and prejudiced language patterns. **Debiasing**
@@ -11609,7 +11647,8 @@ The points below summarize the attacks and defenses in this chapter.
   action. Stop on task success, not on the error count, because tool and store faults turn into wrong answers
   with HTTP 200.
 - **Content Credentials** (C2PA) attach a signed origin and edit history to
-  media; test that every pipeline step keeps them.
+  media; test that every pipeline step keeps them, and pair them with a watermark that points to a stored copy,
+  because a signed record is tamper-evident but not strip-proof, while EXIF fields and captions are neither.
 - Return **labels, not scores, logits, explanations, or embeddings**, to outside
   callers, and give each caller a query budget to slow model extraction.
 - **Extraction copies the function; inversion recovers the data.** A model you customize is trained on your
