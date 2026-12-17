@@ -1019,7 +1019,7 @@ Microsoft's product names show the split above clearly, and they are easy to con
 productivity assistant that answers from data each user can at least view, and Microsoft states that prompts,
 responses, and data accessed through Microsoft Graph are not used to train foundation LLMs
 ([Microsoft Learn](https://learn.microsoft.com/en-us/copilot/microsoft-365/microsoft-365-copilot-privacy)); it is sold
-per user, $30 a month as an enterprise add-on
+per user, \$30 a month as an enterprise add-on
 ([Microsoft](https://www.microsoft.com/microsoft-365/copilot/pricing/enterprise)). Microsoft Security Copilot is AI for
 security: an assistant for defenders with a standalone portal, experiences embedded in Defender XDR, Sentinel, Intune,
 and Entra, and plugins that bring in logs, alerts, incidents, and policies
@@ -1030,8 +1030,8 @@ base assistant that must filter retrieval by the caller's permissions, and a sec
 Hub, and CloudTrail where a person still acts, and neither one secures itself.
 
 The two Microsoft products are also paid for differently, and the difference maps onto Bedrock. Security Copilot runs on
-Security Compute Units (SCUs): provisioned SCUs, at least one, cost $4 per SCU per hour whether used or not and expire
-at the end of each hour, and overage SCUs cost $6 each as used
+Security Compute Units (SCUs): provisioned SCUs, at least one, cost \$4 per SCU per hour whether used or not and expire
+at the end of each hour, and overage SCUs cost \$6 each as used
 ([Microsoft Learn](https://learn.microsoft.com/en-us/copilot/security/security-compute-units-capacity);
 [pricing](https://www.microsoft.com/en-us/security/pricing/microsoft-security-copilot)). Microsoft 365 E5 and E7 include
 400 SCUs a month for every 1,000 user licenses, up to 10,000 SCUs
@@ -1102,7 +1102,7 @@ incidents, and the same company runs a Bedrock security assistant whose load is 
 statement is correct?
 
 - **A.** Microsoft 365 Copilot is the product for Defender incidents, and Bedrock Provisioned Throughput should be sized to the busiest hour
-- **B.** Security Copilot is the product for Defender incidents, E5 includes a monthly SCU allowance, and the Bedrock assistant should reserve a unit only for load present in more than its price ratio of hours, roughly two-thirds at Microsoft's $4 and $6
+- **B.** Security Copilot is the product for Defender incidents, E5 includes a monthly SCU allowance, and the Bedrock assistant should reserve a unit only for load present in more than its price ratio of hours, roughly two-thirds at Microsoft's \$4 and \$6
 - **C.** Securing Copilot is a product that summarizes incidents
 - **D.** Both workloads should run only on overage or on-demand capacity, because reservations never pay
 
@@ -7252,7 +7252,7 @@ place.
 #### An approval needs a trusted path
 
 A login spoofing program draws a fake login screen; a prompt injection can make a model write a fake approval
-prompt. If the agent's reply says *Shall I send the $50 refund? Type yes*, the words came from the model, and injected
+prompt. If the agent's reply says *Shall I send the \$50 refund? Type yes*, the words came from the model, and injected
 content can make them describe one action while the agent is about to take another. Module 3's
 {doc}`../module-3/04-agents` shows how to turn on user confirmation with `requireConfirmation`. With it enabled,
 Bedrock returns the function and its details in the `invocationInputs` of a `returnControl` object, your application

@@ -968,7 +968,7 @@ sample 2% of executed refunds: about 50 wrong refunds run before a reviewer sees
 sample 10% of executed refunds: about 10 wrong refunds run before a reviewer sees one
 ```
 
-The agent proposed a $129 refund where the person refunded $79, so the record counts as a disagreement and nothing was paid. At a true disagreement rate of 0.4 percent, 300 decisions cannot yet show a rate below 1 percent, while 1,500 can, and the gate moves the action to user confirmation first rather than straight to unattended execution. Sampling 2 percent of executed refunds lets about 50 wrong ones run before anyone sees one, so pair a low sample rate with caps that bound the damage. The companion textbook works the same numbers, adds reviewer capacity and daily breakers, and explains why shadow mode is evaluation rather than oversight ([Shadow Mode, Over the Loop, and Graduated Autonomy](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#shadow-mode-over-the-loop-and-graduated-autonomy-by-the-numbers)).
+The agent proposed a \$129 refund where the person refunded \$79, so the record counts as a disagreement and nothing was paid. At a true disagreement rate of 0.4 percent, 300 decisions cannot yet show a rate below 1 percent, while 1,500 can, and the gate moves the action to user confirmation first rather than straight to unattended execution. Sampling 2 percent of executed refunds lets about 50 wrong ones run before anyone sees one, so pair a low sample rate with caps that bound the damage. The companion textbook works the same numbers, adds reviewer capacity and daily breakers, and explains why shadow mode is evaluation rather than oversight ([Shadow Mode, Over the Loop, and Graduated Autonomy](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#shadow-mode-over-the-loop-and-graduated-autonomy-by-the-numbers)).
 
 #### Check your understanding: shadow mode on Bedrock
 
@@ -1808,12 +1808,12 @@ Try this question before you open the answer. IAM Access Analyzer reports two fi
 
 Many organizations that build agents on Bedrock also run Microsoft 365, and since May 1, 2026 Microsoft sells an
 agent control plane for that side. Microsoft 365 E7, which Microsoft calls the Frontier Suite, combines Microsoft 365
-E5, Microsoft 365 Copilot, the Microsoft Entra Suite, and Agent 365 for $99 per user per month, and Agent 365 also
-sells alone for $15 per user
+E5, Microsoft 365 Copilot, the Microsoft Entra Suite, and Agent 365 for \$99 per user per month, and Agent 365 also
+sells alone for \$15 per user
 ([Microsoft](https://blogs.microsoft.com/blog/2026/03/09/introducing-the-first-frontier-suite-built-on-intelligence-trust/)).
-In the United States, with Teams and an annual commitment, E5 costs $60 and E7 $99
+In the United States, with Teams and an annual commitment, E5 costs \$60 and E7 \$99
 ([Microsoft 365 plans](https://www.microsoft.com/en-us/microsoft-365/enterprise/microsoft-365-plans-and-pricing)); E5
-was $57 until July 1, 2026
+was \$57 until July 1, 2026
 ([Microsoft licensing](https://www.microsoft.com/licensing/news/2026-M365-Packaging-Pricing-Updates)). Agent 365's
 registry lists agents from Microsoft, partners, and the organization's own teams with their owners, usage, and risks,
 and shows risk signals from Defender, Entra, and Purview in one place
@@ -1904,8 +1904,8 @@ WILDCARD bedrock-agentcore:*                    list the actions by name instead
 
 The proposed policy syncs everything it needs and grants all three delete actions, one directly and two through the
 `bedrock-agentcore:*` wildcard. Rewrite it with the named read actions only. On the licensing side, E7 is cheaper than
-E5 with add-ons only for users who need Copilot and at least one other add-on: E5 with Copilot alone is $90, and E5
-with all three add-ons is $117 at list prices. The companion textbook prices a whole organization by role
+E5 with add-ons only for users who need Copilot and at least one other add-on: E5 with Copilot alone is \$90, and E5
+with all three add-ons is \$117 at list prices. The companion textbook prices a whole organization by role
 ([Buying Agent Governance](https://book.com.puter.tips/chapters/17_emerging/chapter17.html)).
 
 #### Check your understanding: a key for the agent registry

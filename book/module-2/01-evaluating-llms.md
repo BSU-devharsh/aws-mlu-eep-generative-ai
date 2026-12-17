@@ -343,7 +343,7 @@ Marilyn Strathern's shorter form, the one in the list above
 is the standard warning: under sales targets and compensation incentives, employees opened more than two million
 accounts that customers may not have authorized
 ([CFPB](https://www.consumerfinance.gov/enforcement/actions/wells-fargo-bank-2016/)), and the bank later agreed to pay
-$3 billion to resolve criminal and civil investigations of its sales practices
+\$3 billion to resolve criminal and civil investigations of its sales practices
 ([Department of Justice](https://www.justice.gov/archives/opa/pr/wells-fargo-agrees-pay-3-billion-resolve-criminal-and-civil-investigations-sales-practices)).
 The count went up; the thing it was meant to show did not.
 
@@ -351,8 +351,8 @@ The governance findings matter as much as the fraud. The board's own 2017 invest
 distorted sales culture and performance management system, and to a decentralized structure that gave the retail
 bank's leaders too much autonomy while holding back corporate control functions
 ([Sales Practices Investigation Report](https://www.sec.gov/Archives/edgar/data/0000072971/000119312517118654/d375947ddefa14a.htm)).
-The board clawed back about $28 million from the former chief executive and caused the former head of the retail bank
-to forfeit stock options valued at about $47 million
+The board clawed back about \$28 million from the former chief executive and caused the former head of the retail bank
+to forfeit stock options valued at about \$47 million
 ([Form 8-K](https://www.sec.gov/Archives/edgar/data/0000072971/000119312517119979/d376276d8k.htm)). In 2018 the Federal
 Reserve capped the bank's growth and told each director that the board had not met supervisory expectations, because
 serious compliance breakdowns were not escalated to it

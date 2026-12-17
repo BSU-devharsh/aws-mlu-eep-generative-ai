@@ -709,7 +709,7 @@ had published high-level AI principles and argued that AI development, unlike me
 principles into practice and robust accountability
 ([Mittelstadt, 2019](https://arxiv.org/abs/1906.06668)). Do not confuse ethics washing with **AI washing**, overstating
 what AI a product uses: in March 2024 the U.S. Securities and Exchange Commission settled charges against two
-investment advisers for false and misleading statements about their use of AI, with $400,000 in total penalties
+investment advisers for false and misleading statements about their use of AI, with \$400,000 in total penalties
 ([SEC](https://www.sec.gov/newsroom/press-releases/2024-36)). For a Bedrock program, each principle should map to a
 named owner, a metric with a threshold (a guardrail setting, an evaluation score, a fairness ratio), a release gate it
 can block, and a record of decisions it has changed. The governance program above supplies the owners and the gates;
