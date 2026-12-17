@@ -355,6 +355,119 @@ caches, so a larger batch shares each read of the weights (C ignores batching). 
 their precision, not on memory size.
 ```
 
+### How chips split the work: processor types, all-reduce, and expert routing
+
+The accelerators above are one branch of a wider family. A central processing unit (CPU) runs the operating system and orchestrates the other
+chips; a graphics processing unit (GPU) runs thousands of simple cores in parallel; a **neural processing unit (NPU)** runs AI on a phone or
+laptop, and Microsoft's Copilot+ PCs require one capable of 40 or more trillion operations per second (TOPS)
+([Microsoft Support](https://support.microsoft.com/help/5039678)). An application-specific integrated circuit (ASIC) is built for one job: Google's tensor processing unit (TPU) and AWS
+Inferentia are ASICs, and so is Groq's **language processing unit (LPU)**, which keeps weights in on-chip static
+random-access memory (SRAM), about 230 MB per chip in its first generation, so a large model spans many chips; in
+December 2025 NVIDIA took a non-exclusive license to Groq's inference technology and hired its founder
+([Constellation Research](https://www.constellationr.com/insights/news/nvidias-groq-deal-acquisition-acquihire-or-creative-licensing-deal)).
+A field-programmable gate array (FPGA) is not physically rewired: a bitstream loaded after manufacture configures its logic blocks and interconnect
+([IEEE Technology Navigator](https://technav.ieee.org/topic/field-programmable-gate-array-fpga/)).
+
+When one model spans many chips, the chips must combine their results, and three patterns are often confused.
+**MapReduce** is a batch data-processing model in which a master assigns map and reduce tasks, and many reduce
+workers each fetch their share of the intermediate data and combine it in parallel; the master never combines the
+data ([Dean and Ghemawat, 2004](https://research.google/pubs/pub62/)). A **parameter server** is the centralized
+pattern: workers send updates to server nodes that hold the shared parameters
+([Li et al., 2014](https://www.usenix.org/conference/osdi14/technical-sessions/presentation/li_mu)). **All-reduce**
+returns the combined result to every worker; in the ring version each worker sends about 2(N-1)/N times the
+gradient size, which Patarasuk and Yuan proved is the least possible
+([Patarasuk and Yuan, 2009](https://doi.org/10.1016/j.jpdc.2008.09.002)), and Horovod made ring all-reduce routine in
+deep learning ([Sergeev and Del Balso, 2018](https://arxiv.org/abs/1802.05799)). After an all-reduce every replica
+holds the same sum, so one faulty or malicious worker moves every replica's update.
+
+Serving a **mixture-of-experts** model splits the work differently: a router sends each token to a few experts.
+Switch Transformer sends each token to one ([Fedus et al.](https://arxiv.org/abs/2101.03961)), Mixtral to 2 of 8
+([Jiang et al., 2024](https://arxiv.org/abs/2401.04088)), and DeepSeek-V3 to 8 of 256 routed experts plus one shared
+expert ([DeepSeek-V3 technical report](https://arxiv.org/abs/2412.19437)). To keep tensor shapes fixed, Switch
+Transformer gives each expert a capacity of tokens per batch divided by experts, times a capacity factor; when too
+many tokens choose one expert, the extra tokens skip it and pass to the next layer through the residual connection
+([Switch Transformer paper, Section 2.2](https://arxiv.org/pdf/2101.03961v1)). That makes one token's path depend on
+the rest of the batch. Hayes, Shumailov, and Yona showed that routing strategies with such cross-batch dependencies
+let malicious queries change a model's output on other benign queries in the same batch
+([Hayes et al., 2024](https://arxiv.org/abs/2402.05526)). Bedrock does not expose how a provider batches or routes, so
+treat it as a question for the provider when you pick a hosted MoE model for a workload where one tenant must not
+affect another. {ref}`Figure 1.4 <fig-bk-chips-comm>` sets the processors, the three patterns, and expert routing side
+by side.
+
+```{figure} ../_static/figures/bk_chips_comm.*
+:name: fig-bk-chips-comm
+:alt: Six numbered cards. Step 1, general processors, where the CPU runs operating systems and orchestrates, the GPU runs thousands of parallel cores, and the NPU accelerates AI on devices, with Copilot+ PCs requiring 40 or more trillion operations per second. Step 2, fixed and configurable silicon, where ASICs such as Google's TPU and Groq's LPU, which keeps weights in about 230 MB of on-chip SRAM per chip, are built for one job, and FPGAs are configured by a bitstream that sets logic blocks and interconnect after manufacture, not physically rewired. Step 3, MapReduce, where a master assigns map and reduce tasks and tells reduce workers where the intermediate data is, and R reduce workers fetch it by remote procedure call and combine it in parallel, so the master never combines data. Step 4, a parameter server, where workers send gradients to server nodes that hold the shared parameters, so the server links carry everything. Step 5, ring all-reduce, a reduce-scatter then an all-gather of N minus 1 steps each, in which each worker sends about 2 times N minus 1 over N times the gradient size, the bandwidth-optimal amount, and every worker ends with the same sum. Step 6, expert routing in serving, where Switch Transformer sends each token to one expert, Mixtral to 2 of 8, and DeepSeek-V3 to 8 of 256 routed experts plus 1 shared, and routing that depends on the rest of the batch lets one user's queries change another user's output.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 1.4: Processors, all-reduce, and expert routing under a Bedrock model
+```
+
+The snippet builds a toy top-1 layer with four experts and a capacity factor of 1.0, so each expert takes two tokens
+from a batch of eight. The same victim token is served once beside ordinary neighbors and once beside an attacker's
+tokens that all pick the victim's expert.
+
+```python
+# No AWS calls. A toy mixture-of-experts layer with a per-batch capacity limit. The capacity rule is one kind of
+# cross-batch dependency, which Hayes et al. (2024) showed lets one user's queries change another user's output.
+import math
+
+EXPERTS = 4
+def route(token):            # top-1 router: a fixed toy rule standing in for a learned gating network
+    return token % EXPERTS
+
+def moe_layer(batch, capacity_factor=1.0):
+    cap = math.ceil(capacity_factor * len(batch) / EXPERTS)   # slots per expert for this batch
+    used, out = [0] * EXPERTS, []
+    for owner, token in batch:                                # tokens fill expert slots in arrival order
+        e = route(token)
+        if used[e] < cap:
+            used[e] += 1
+            out.append((owner, token, f"expert {e}"))
+        else:
+            out.append((owner, token, "dropped, passed through unchanged"))
+    return out
+
+victim = ("victim", 6)                                       # routes to expert 2
+quiet = [("other", t) for t in (1, 4, 7, 9, 12, 13, 15)]     # ordinary neighbors, spread across experts
+flood = [("attacker", t) for t in (2, 10, 14, 18, 22, 26, 30)]  # all route to expert 2
+
+for name, batch in (("ordinary batch", quiet + [victim]), ("batch shared with an attacker", flood + [victim])):
+    result = [r for r in moe_layer(batch) if r[0] == "victim"][0]
+    print(f"{name:<30} victim's token {result[1]} -> {result[2]}")
+```
+
+The code printed the following:
+
+```text
+ordinary batch                 victim's token 6 -> expert 2
+batch shared with an attacker  victim's token 6 -> dropped, passed through unchanged
+```
+
+Nothing about the victim's token changed. In the second batch the attacker's seven tokens arrive first and fill
+expert 2's two slots, so the victim's token is dropped and passes through unchanged. The toy rule is not any real
+model's router, but it shows the dependency the paper describes: what one user's token gets depends on what else is
+in the batch.
+
+#### Check your understanding: one batch, two users
+
+Try this question before you open the answer. A mixture-of-experts layer gives each expert a fixed number of slots per
+batch and passes overflow tokens through unchanged. Why can another user's requests change the output you get?
+
+- **A.** The experts share weights, so the other user's tokens retrain them
+- **B.** Tokens in the same batch compete for expert slots, so the other user's tokens can push yours out of the
+  expert the router chose
+- **C.** The router reads the other user's prompt as part of yours
+- **D.** It cannot, because each token is routed independently
+
+```{admonition} Answer
+:class: dropdown
+**B.** The router picks an expert from each token alone, but the capacity limit is shared by the whole batch, so the
+outcome for your token depends on the others (D misses the capacity limit). Serving does not train the weights (A), and
+the router does not merge prompts (C).
+```
+
 ## Quantization
 
 A **quantized model** stores its numerical parameters, its weights and sometimes its activations, at lower precision than it was trained in: 8-bit or 4-bit integers, or 8-bit floating-point numbers, instead of 32-bit or 16-bit floating-point numbers. Each group of weights keeps a **scale factor**, and every weight is divided by the scale, rounded to the nearest integer the format allows, and stored as that integer. At inference time the integers are multiplied back by the scale. The model loses a little numerical precision and gains a smaller memory footprint, faster inference, and lower energy use, which is what lets large models run on a laptop, a phone, or fewer GPUs.
@@ -474,7 +587,7 @@ print(job["jobArn"])
 
 Give the import role read access only to the verified bucket, so that nobody can import a model that skipped the checks.
 
-{ref}`Figure 1.4 <fig-bk-quantized-pipeline>` puts the steps in order. Step 1 verifies the lab's signed
+{ref}`Figure 1.5 <fig-bk-quantized-pipeline>` puts the steps in order. Step 1 verifies the lab's signed
 original with `model_signing verify`. Step 2 stores it in a versioned S3 bucket, with hashes recorded and only the
 build role able to write. Step 3 imports the full-precision model to Bedrock through Custom Model Import. Step 4 is
 the alternative on your own hardware: quantize it with a pinned tool and settings, and keep a provenance record.
@@ -489,14 +602,14 @@ files that someone else made.
 :align: center
 :class: anim-fig
 
-Figure 1.4: Trusting a quantized model: rebuild it from the verified original
+Figure 1.5: Trusting a quantized model: rebuild it from the verified original
 ```
 
 ### Why model files can run code: pickle and safetensors
 
 Custom Model Import's insistence on safetensors is a security property, not only a convenience. Many open models are still published as PyTorch `.bin` or `.pt` files, which are Python **pickle** streams, and a pickle can name any Python function to call while it loads. Loading an untrusted pickle therefore means running untrusted code in your build environment, with whatever credentials that environment holds. **Safetensors** stores only tensors and a small header of metadata, so loading a file cannot run code ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization-import-model.html)).
 
-{ref}`Figure 1.5 <fig-bk-pickle-scan>` follows one file. Step 1 is a pickle-based model.bin downloaded from a
+{ref}`Figure 1.6 <fig-bk-pickle-scan>` follows one file. Step 1 is a pickle-based model.bin downloaded from a
 public hub. Step 2 is what a scanner reads, the file's opcodes, without running them: `PROTO`, a `GLOBAL` that imports
 posix.system, a string argument, `TUPLE1`, a `REDUCE` that would call the function, and `STOP`. Step 3 compares two
 policies: a denylist that blocks os.system passes the file, because the file names posix.system, while an allowlist
@@ -513,7 +626,7 @@ job.
 :align: center
 :class: anim-fig
 
-Figure 1.5: Why Bedrock Custom Model Import takes safetensors, not pickle files
+Figure 1.6: Why Bedrock Custom Model Import takes safetensors, not pickle files
 ```
 
 Model hubs scan pickle files for dangerous imports, but scanners have repeatedly been evaded. In 2025 alone, attackers hid payloads in deliberately broken or 7z-compressed files ([ReversingLabs](https://www.reversinglabs.com/blog/rl-identifies-malware-ml-model-hosted-on-hugging-face)), and researchers bypassed the widely used PickleScan with renamed extensions, corrupted ZIP checksums, and imports of submodules of blocked packages ([JFrog](https://jfrog.com/blog/unveiling-3-zero-day-vulnerabilities-in-picklescan/)). PyTorch 2.6 made `torch.load` default to `weights_only=True`, which refuses arbitrary imports ([PyTorch](https://pytorch.org/blog/pytorch2-6/)), and even that mode had a code-execution flaw in earlier versions ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2025-32434)). So if a model you want exists only as a pickle, convert it to safetensors once, inside an isolated build with no network access and no credentials, using a current PyTorch with `weights_only=True`; record the hashes of the result; and import only the converted files. The companion textbook shows how scanners read pickle opcodes and why an allowlist catches what a denylist misses ([Pickle Scanning](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#pickle-scanning-how-scanners-work-and-how-they-are-evaded)).
@@ -683,7 +796,7 @@ def admit(envelope, folder, approved_original, builder="https://example.com/buil
 
 Here `approved_original` is the list of digests you recorded in step 2. KMS reports a bad signature by raising `KMSInvalidSignatureException`, not by returning false, so the gate catches that exception. The gate does not rebuild anything: verification compares the signed record with what you expect.
 
-{ref}`Figure 1.6 <fig-bk-model-provenance>` follows the files from build to use. Step 1 is the verified
+{ref}`Figure 1.7 <fig-bk-model-provenance>` follows the files from build to use. Step 1 is the verified
 original in a versioned S3 bucket. Step 2 is an isolated build job with a pinned tool and recipe. Step 3 is its
 output, the quantized files with a SHA-256 digest for each. Step 4 is the evidence, an in-toto Statement whose SLSA
 provenance predicate lists the files and their digests, the original's digests, the tool version and recipe, and the
@@ -700,7 +813,7 @@ unapproved original.
 :align: center
 :class: anim-fig
 
-Figure 1.6: Model provenance: record how the files were built, sign it outside the build, check it before use
+Figure 1.7: Model provenance: record how the files were built, sign it outside the build, check it before use
 ```
 
 Provenance records what the build saw, so it is only as trustworthy as the build platform. In May 2026, attackers poisoned a GitHub Actions cache and read a release workflow's OpenID Connect (OIDC) token from runner memory, then published 84 malicious npm package versions whose provenance was cryptographically valid and named the correct repository {cite}`mcnamara2026shaihulud`. Keep build jobs isolated from one another, do not share caches between untrusted jobs and release jobs, and alert when a release is published from a failed run.
@@ -741,7 +854,7 @@ Chat models add a stage between pretraining and your own adaptation. Their provi
 
 Light fine-tuning usually means **parameter-efficient fine-tuning (PEFT)**, a broad family of techniques, which includes LoRA and QLoRA, that adapts a large pretrained model to new tasks by updating only a tiny fraction of its parameters while the vast majority of the base model stays frozen. Hugging Face's peft library popularized the name and implements dozens of these methods ([PEFT documentation](https://huggingface.co/docs/peft/index)). Low-Rank Adaptation (LoRA) freezes each chosen weight matrix and trains two thin matrices beside it, whose product can later be added into the original {cite}`hu2022lora`. QLoRA quantizes the frozen base model to 4 bits and trains LoRA adapters on top, so large models can be fine-tuned on modest hardware {cite}`dettmers2023qlora`. In one line, QLoRA is LoRA fine-tuning applied to a quantized base model to cut memory use.
 
-{ref}`Figure 1.7 <fig-bk-peft-qlora>` has four panels. Step 1 places each PEFT method in a transformer block:
+{ref}`Figure 1.8 <fig-bk-peft-qlora>` has four panels. Step 1 places each PEFT method in a transformer block:
 prompt tuning learns vectors before the input, prefix tuning learns keys and values in every layer, LoRA and QLoRA add
 low-rank matrices beside the weights, adapters add small bottleneck layers after sublayers, and IA3 learns vectors
 that rescale activations, while the base weights stay frozen. Step 2 is QLoRA: the frozen weight `W0` is stored in
@@ -760,7 +873,7 @@ parameters at 16 bits.
 :align: center
 :class: anim-fig
 
-Figure 1.7: PEFT and QLoRA for Bedrock: train a few weights, then bring the model to Bedrock
+Figure 1.8: PEFT and QLoRA for Bedrock: train a few weights, then bring the model to Bedrock
 ```
 
 The family has older members. Adapters insert small bottleneck layers inside each layer and trained 3.6 percent of the parameters per task while staying within 0.4 percent of full fine-tuning on a language-understanding benchmark {cite}`houlsby2019parameter`. Prefix tuning trains continuous vectors that every layer attends to as virtual tokens, about 0.1 percent of the parameters {cite}`li2021prefix`. Prompt tuning trains only a soft prompt placed before the input, and it matches tuning the whole model once models pass billions of parameters {cite}`lester2021power`. IA3 trains three vectors that rescale keys, values, and feed-forward activations, a tiny number of new parameters {cite}`liu2022fewshot`.
@@ -970,7 +1083,7 @@ Two properties of self-attention explain why transformers largely replaced recur
 token attends to every other token, and the whole sequence is computed in parallel. Vaswani and colleagues compared
 the two designs on three measures: the work per layer, the number of operations that must run one after another,
 and the longest path a signal travels between two positions {cite}`vaswani2017attention`.
-{ref}`Figure 1.8 <fig-bk-transformer-vs-rnn>` puts them side by side.
+{ref}`Figure 1.9 <fig-bk-transformer-vs-rnn>` puts them side by side.
 
 ```{figure} ../_static/figures/bk_transformer_vs_rnn.*
 :name: fig-bk-transformer-vs-rnn
@@ -979,12 +1092,12 @@ and the longest path a signal travels between two positions {cite}`vaswani2017at
 :align: center
 :class: anim-fig
 
-Figure 1.8: Why transformers replaced RNNs: parallel steps and short paths, at the price of n squared pairs
+Figure 1.9: Why transformers replaced RNNs: parallel steps and short paths, at the price of n squared pairs
 ```
 
 In step 1 a recurrent network computes each hidden state from the one before, so n tokens need n steps in order,
 and a GPU's thousands of cores cannot start step 10 before step 9 is done. In step 2 the first token reaches the last
-through n - 1 hops, and the signal fades on the way; {ref}`Figure 1.11 <fig-bk-vanishing-gradients>`, later in this
+through n - 1 hops, and the signal fades on the way; {ref}`Figure 1.12 <fig-bk-vanishing-gradients>`, later in this
 chapter, measures that fading. In step 3 a self-attention layer scores every pair of tokens at once, in a constant
 number of sequential operations whatever the length, so when a model trains, or reads a prompt, a GPU processes the
 whole layer in parallel. In step 4 any token reaches any other in one hop, which fixed the long-range weakness. Step 5
@@ -1089,7 +1202,7 @@ language models?
 
 Three ideas from this chapter come up again whenever you design a Bedrock application: what kind of AI you are
 building, what an attention layer actually computes, and how retrieval keeps answers current.
-{ref}`Figure 1.9 <fig-bk-ai-foundations>` puts them side by side.
+{ref}`Figure 1.10 <fig-bk-ai-foundations>` puts them side by side.
 
 ```{figure} ../_static/figures/bk_ai_foundations.*
 :name: fig-bk-ai-foundations
@@ -1098,7 +1211,7 @@ building, what an attention layer actually computes, and how retrieval keeps ans
 :align: center
 :class: anim-fig
 
-Figure 1.9: Foundations: what kind of AI it is, how attention computes, and how retrieval keeps answers current
+Figure 1.10: Foundations: what kind of AI it is, how attention computes, and how retrieval keeps answers current
 ```
 
 - **Narrow AI, foundation models, and agentic systems.** Narrow AI addresses specific application areas, such as
@@ -1182,7 +1295,7 @@ source is synced, not on each query (C), and an output guardrail acts after the 
 
 The transformer is one of several neural network families, and the others still matter. They power embedding and image models, one of them sits inside every transformer block, and new ones compete to make long context cheaper. Knowing them helps you read a model card, size a deployment, and judge a claim that a new model runs faster.
 
-{ref}`Figure 1.10 <fig-bk-arch-map>` has four panels. Step 1 nests the terms, machine learning around deep
+{ref}`Figure 1.11 <fig-bk-arch-map>` has four panels. Step 1 nests the terms, machine learning around deep
 learning around transformers around LLMs, and contrasts a typical machine learning model, which learns one task from
 labeled data with features chosen by people, with an LLM, which predicts the next token after learning from huge
 amounts of unlabeled text. Step 2 lists nine architecture families, each with how it works and one security link,
@@ -1199,7 +1312,7 @@ billion active: memory follows the total, and the cost of each token follows the
 :align: center
 :class: anim-fig
 
-Figure 1.10: From machine learning to LLMs: architecture families and what they cost to run
+Figure 1.11: From machine learning to LLMs: architecture families and what they cost to run
 ```
 
 {ref}`Table 1.6 <tbl-1-nn-families>` lists the families, how each processes its input, where you meet it, and the papers that defined it.
@@ -1259,7 +1372,7 @@ Two costs explain why the families keep changing. Attention compares every token
 
 The vanishing gradient is easy to measure. Training a recurrent network multiplies the error signal by one Jacobian matrix for each time step it travels back, so its size behaves like a power of the distance: it shrinks toward zero when the factors are below one and grows without bound when they are above one, the exploding gradient. The LSTM gives the signal a path that adds instead of multiplies. Its cell state is updated as the forget gate times the old state plus new input, so the gradient along it is a product of forget-gate values, and in the original design of [Hochreiter and Schmidhuber](https://doi.org/10.1162/neco.1997.9.8.1735) there was no forget gate at all; [Gers, Schmidhuber, and Cummins](https://doi.org/10.1162/089976600300015015) added it in 2000 so that a cell could reset itself. Exploding gradients have a separate fix, [gradient norm clipping](https://proceedings.mlr.press/v28/pascanu13.html), which rescales a gradient whose norm passes a threshold and keeps its direction. The transformers behind Bedrock's text models sidestep the chain entirely, because attention links every token to every earlier one in a single step and lets a whole sequence train in parallel, at the price of work that grows with the square of the context.
 
-{ref}`Figure 1.11 <fig-bk-vanishing-gradients>` gathers the argument in four panels. Step 1 unrolls a plain
+{ref}`Figure 1.12 <fig-bk-vanishing-gradients>` gathers the argument in four panels. Step 1 unrolls a plain
 recurrent network over time: the error signal flows back through one Jacobian per step, so factors below 1 make the
 gradient vanish and factors above 1 make it explode, as Hochreiter described in 1991 and Bengio and colleagues in
 1994. Step 2 is the LSTM's fix, a cell state updated by addition, so the gradient along it is a product of forget-gate
@@ -1277,7 +1390,7 @@ any two tokens at a cost that grows with the square of the context.
 :align: center
 :class: anim-fig
 
-Figure 1.11: Why plain recurrent networks forget, and what LSTMs, clipping, and attention change
+Figure 1.12: Why plain recurrent networks forget, and what LSTMs, clipping, and attention change
 ```
 
 The snippet measures the gradient that reaches step 0 from steps 10, 50, and 100 for a tanh recurrent network, for linear recurrences just below and above a spectral radius of one, and along an LSTM cell, then clips an exploded gradient.
@@ -1436,7 +1549,7 @@ Try this question before you open the answer. In the MXFP4 format, each block of
 
 Six basic ideas decide much of what can go wrong in a Bedrock application, and the companion textbook runs each on toy
 data ([AI basics that change a security decision](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#ai-basics-that-change-a-security-decision-model-types-size-training-compression-prompts-and-data)).
-{ref}`Figure 1.12 <fig-bk-ai-basics>` shows them as they apply on Bedrock.
+{ref}`Figure 1.13 <fig-bk-ai-basics>` shows them as they apply on Bedrock.
 
 ```{figure} ../_static/figures/bk_ai_basics.*
 :name: fig-bk-ai-basics
@@ -1445,7 +1558,7 @@ data ([AI basics that change a security decision](https://book.com.puter.tips/ch
 :align: center
 :class: anim-fig
 
-Figure 1.12: AI basics behind a Bedrock choice: model type, size, training, compression, prompts, and data
+Figure 1.13: AI basics behind a Bedrock choice: model type, size, training, compression, prompts, and data
 ```
 
 - **Discriminative or generative.** A discriminative model, such as a fraud classifier, estimates the label from
@@ -1679,7 +1792,7 @@ window is measured in, so the concept reappears throughout the book.
 
 ### Tokens, not letters, and what happens past the context window
 
-The token in the box above explains a mistake that surprised many users: a model asked how many r letters are in *strawberry* may answer two. Models read token IDs, not letters. In OpenAI's o200k_base encoding, the question *How many r letters are in strawberry?* is 8 tokens, and *strawberry* after a space is one of them ([tiktoken](https://github.com/openai/tiktoken)). The model must recall how that token is spelled, so the reliable way to count letters is code or a tool. Each model on Bedrock has its own tokenizer, so the same text costs a different number of tokens on different models, and the CountTokens API returns a model's own count for a request at no charge ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/count-tokens.html)). {ref}`Figure 1.13 <fig-bk-tokens-window>` follows this and five related points.
+The token in the box above explains a mistake that surprised many users: a model asked how many r letters are in *strawberry* may answer two. Models read token IDs, not letters. In OpenAI's o200k_base encoding, the question *How many r letters are in strawberry?* is 8 tokens, and *strawberry* after a space is one of them ([tiktoken](https://github.com/openai/tiktoken)). The model must recall how that token is spelled, so the reliable way to count letters is code or a tool. Each model on Bedrock has its own tokenizer, so the same text costs a different number of tokens on different models, and the CountTokens API returns a model's own count for a request at no charge ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/count-tokens.html)). {ref}`Figure 1.14 <fig-bk-tokens-window>` follows this and five related points.
 
 Classic text pipelines, such as the scikit-learn ones in {doc}`../appendix-traditional-ml`, normalize text before counting words. Removing stop words can drop *not* and *never*, which reverses a note such as *the link is not malicious*. Stemming cuts suffixes by rule: the Porter stemmer maps caring to care, and only the more aggressive Lancaster stemmer maps it to car. Lemmatization uses a dictionary and the part of speech, so better as an adjective becomes good. A Bedrock model needs none of these steps, because its tokenizer keeps every word.
 
@@ -1692,7 +1805,7 @@ When a request is longer than the model's context window, Bedrock does not trim 
 :align: center
 :class: anim-fig
 
-Figure 1.13: Tokens, not letters, and a finite context window in a Bedrock application
+Figure 1.14: Tokens, not letters, and a finite context window in a Bedrock application
 ```
 
 The snippet counts the letters in code, then fits a Converse conversation into a small window by dropping the oldest user and assistant pairs, so the turns still alternate and the system prompt is always sent. It estimates tokens with the rule of thumb above; use CountTokens for exact numbers. It calls no API.
@@ -1796,6 +1909,9 @@ The points below summarize how foundation models are built, run, and trusted.
 - **Inference accelerators** differ in bandwidth, which sets each sequence's speed, and in memory capacity,
   which sets how many sequences fit in a batch; Bedrock hides the chip, while EC2 Inf2, Trainium, and SageMaker AI
   expose it.
+- MapReduce's reduce workers combine data in parallel, a **parameter server** is the centralized pattern, and ring
+  **all-reduce** sends the least data and leaves every replica with the same sum, so one bad worker moves them all; a
+  **mixture-of-experts** router with per-batch expert capacity lets other users' tokens change what yours get.
 - Traditional ML trains one model per task; foundation models pre-train once and
   adapt to many tasks.
 - The **transformer** uses **attention** to relate every token to every other

@@ -61,6 +61,9 @@ The Module 1 figures show how models are reached, prompted, and built, along wit
   - Inference accelerators compared: GPU and ASIC families, the bandwidth ceiling, batching against the KV
     cache, the serving software, and where the chip shows on AWS.
 * - {doc}`module-1/02-foundation-models-and-llms`
+  - Processor types, MapReduce, parameter servers, and ring all-reduce, and how mixture-of-experts routing with
+    per-batch capacity lets one user's tokens affect another's.
+* - {doc}`module-1/02-foundation-models-and-llms`
   - Verifying a model, importing or quantizing it, evaluating it, and signing it
     before deployment.
 * - {doc}`module-1/02-foundation-models-and-llms`
