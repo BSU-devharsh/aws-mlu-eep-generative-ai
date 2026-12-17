@@ -1576,11 +1576,110 @@ Try this question before you open the answer. A Bedrock application runs its ret
 **B.** Under the shared responsibility model, you manage the guest operating system of your instances. AWS operates and patches the Nitro Hypervisor (A), the Firecracker microVMs that run Lambda (C), and the Nitro Cards (D), which together make up the virtualization layer.
 ```
 
+#### QEMU on machines you run: emulation is not isolation
+
+The microVMs under Lambda and AgentCore Runtime are AWS's to patch, but teams also build their own tool sandboxes on
+EC2, and many reach for QEMU, a generic and open source machine emulator and virtualizer; the newest stable release
+listed on its site in December 2026 was 11.1.4 ([QEMU](https://www.qemu.org/)). QEMU has three uses. Full-system emulation boots a
+whole machine with the Tiny Code Generator (TCG), QEMU's default and purely emulated accelerator; user-mode emulation
+runs a single Linux or BSD program built for another architecture by turning each system call into the equivalent
+host call; and virtualization runs guest code on the real CPU through an accelerator such as KVM
+([QEMU introduction](https://www.qemu.org/docs/master/system/introduction.html);
+[user mode](https://www.qemu.org/docs/master/user/main.html)). Only the last one carries QEMU's security promise: the
+project covers the virtualization use case with KVM or HVF and supported machine types, does not treat TCG bugs as
+security bugs, and tells users not to rely on QEMU for guest isolation under TCG. The same page says to run QEMU as an
+unprivileged user and to use the `--sandbox` seccomp filter ([QEMU security](https://www.qemu.org/docs/master/system/security.html)).
+QEMU's control channel, the QEMU Machine Protocol (QMP), is JSON over a socket
+([QMP specification](https://www.qemu.org/docs/master/interop/qmp-spec.html)), and its commands can stop the guest or
+dump its memory, so the socket belongs to the manager alone. Firecracker, by contrast, exposes only VirtIO network,
+block, and vsock devices, a serial console, and a partial keyboard controller, under default seccomp filters
+([Firecracker design](https://github.com/firecracker-microvm/firecracker/blob/main/docs/design.md)).
+{ref}`Figure 3.23 <fig-bk-qemu-modes>` puts the three uses beside the boundaries.
+
+```{figure} ../_static/figures/bk_qemu_modes.*
+:name: fig-bk-qemu-modes
+:alt: Six numbered cards. Step 1, full-system emulation runs operating systems for any machine on any supported architecture, and its default accelerator, the Tiny Code Generator (TCG), is purely emulated; QEMU does not treat TCG bugs as security bugs, so TCG is not a security boundary. Step 2, user-mode emulation runs Linux or BSD programs built for another architecture by translating each system call into the equivalent host call, so the program acts with the rights of the user running QEMU. Step 3, virtualization uses an accelerator, KVM, Xen, or MSHV on Linux, HVF on macOS, WHPX on Windows, or NVMM on NetBSD, and QEMU's security promise covers the virtualization use case with KVM or HVF and supported machine types. Step 4, the device model is the attack surface a guest can reach, as VENOM in the virtual floppy controller showed, while Firecracker offers only VirtIO network, block, and vsock devices, a serial console, and a partial keyboard controller. Step 5, run QEMU as an unprivileged user with the sandbox option's seccomp filter, SELinux or AppArmor, cgroups, and namespaces, and keep the QEMU Machine Protocol socket, a JSON control channel that can stop a guest or dump its memory, where only the manager can open it. Step 6, under a Bedrock agent, Lambda and AgentCore Runtime run on Firecracker microVMs, while a tool sandbox you build yourself on EC2 should rely on KVM, not TCG, and code you emulate for another architecture needs a virtual machine boundary around the emulator.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.23: QEMU beside the microVMs under a Bedrock agent: emulation is not isolation
+```
+
+The snippet reviews two QEMU command lines a team might use for an agent's tool sandbox.
+
+```python
+# No AWS calls. Review the QEMU command lines a team uses for an agent's tool sandbox on EC2 against QEMU's own
+# security page: an accelerator it covers, an unprivileged user, the seccomp sandbox, and a private QMP socket.
+import shlex
+
+def review(cmdline, runs_as_root=False):
+    args = shlex.split(cmdline)
+    opt = lambda name: [args[i + 1] for i, a in enumerate(args[:-1]) if a.lstrip("-") == name]
+    findings = []
+    accel = (opt("accel") or ["tcg"])[0].split(",")[0]           # QEMU's default is TCG
+    if accel not in ("kvm", "hvf"):
+        findings.append(f"accelerator {accel}: outside QEMU's security promise, add another boundary")
+    if runs_as_root:
+        findings.append("runs as root: QEMU says to run as an unprivileged user")
+    if not any(s.startswith("on") for s in opt("sandbox")):
+        findings.append("no --sandbox on: the seccomp filter is off")
+    for q in opt("qmp"):
+        if q.startswith("tcp:"):
+            findings.append(f"QMP on {q.split(',')[0]}: anyone who reaches the port controls the VM")
+    return findings or ["no findings"]
+
+sandboxes = {
+    "arm-tools (emulated)": ("qemu-system-aarch64 -M virt -cpu max -m 2G -drive file=tools.qcow2 "
+                             "-qmp tcp:0.0.0.0:4444,server,wait=off", True),
+    "x86-tools (KVM)":      ("qemu-system-x86_64 -accel kvm -M q35 -m 2G -drive file=tools.qcow2 "
+                             "-sandbox on -qmp unix:/run/qemu/tools.qmp,server,wait=off", False),
+}
+for name, (cmd, root) in sandboxes.items():
+    print(name)
+    for f in review(cmd, root):
+        print("   -", f)
+```
+
+The code printed the following:
+
+```text
+arm-tools (emulated)
+   - accelerator tcg: outside QEMU's security promise, add another boundary
+   - runs as root: QEMU says to run as an unprivileged user
+   - no --sandbox on: the seccomp filter is off
+   - QMP on tcp:0.0.0.0:4444: anyone who reaches the port controls the VM
+x86-tools (KVM)
+   - no findings
+```
+
+The emulated ARM sandbox fails every check: TCG is outside the security promise, it runs as root, the seccomp filter
+is off, and QMP listens on every interface. If a tool truly needs another architecture, run the emulator inside a
+KVM virtual machine or a Firecracker microVM, so a TCG bug lands in a guest you can throw away. The companion textbook
+adds QEMU in the browser and a QMP proxy ([QEMU: Three Uses](https://book.com.puter.tips/chapters/17_emerging/chapter17.html)).
+
+#### Check your understanding: QEMU as a sandbox
+
+Try this question before you open the answer. An agent's tool runs untrusted ARM code on an x86 EC2 instance inside
+`qemu-system-aarch64` with TCG, started by root. Which change matters most for isolation?
+
+- **A.** Upgrade QEMU, because the newest TCG is a security boundary
+- **B.** Treat TCG as no boundary: run the emulator as an unprivileged user with `--sandbox on` inside a KVM virtual machine or microVM, and keep QMP on a private Unix socket
+- **C.** Switch to user-mode emulation, because it has a smaller device model
+- **D.** Move QMP to a TCP port so monitoring tools can reach it
+
+```{admonition} Answer
+:class: dropdown
+**B.** QEMU does not treat TCG bugs as security bugs, so a newer TCG (A) is still not a promised boundary. User-mode
+emulation (C) passes system calls to the host kernel with the QEMU user's rights, and a TCP QMP port (D) hands control
+of the VM to anyone who can reach it.
+```
+
 ### Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM
 
 Bedrock runs and patches the hosts behind its models, but the tool servers, vector stores, and self-hosted models around an agent often run on EC2 instances that you own, and those start from firmware like any PC. A boot loader that has been tampered with runs before every control in this chapter, so check how your instances boot. The companion textbook explains legacy BIOS, UEFI, and Secure Boot from the ground up ([From BIOS to UEFI](https://book.com.puter.tips/chapters/01_intro/chapter01.html#from-bios-to-uefi-how-a-pc-starts)).
 
-{ref}`Figure 3.23 <fig-bk-ec2-boot>` follows an instance's boot. Step 1, an AMI's boot mode parameter is uefi,
+{ref}`Figure 3.24 <fig-bk-ec2-boot>` follows an instance's boot. Step 1, an AMI's boot mode parameter is uefi,
 legacy-bios, or uefi-preferred, and with no value Graviton instance types boot UEFI while Intel and AMD instance types
 boot legacy BIOS. Step 2, UEFI Secure Boot checks each boot binary against keys in the instance's UEFI variable store.
 Step 3, NitroTPM, a virtual TPM 2.0, records the boot stages in its PCRs. Step 4, the instance can prove its boot state
@@ -1596,7 +1695,7 @@ do not support UEFI Secure Boot.
 :align: center
 :class: anim-fig
 
-Figure 3.23: Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM on EC2
+Figure 3.24: Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM on EC2
 ```
 
 EC2 supports both boot modes, and an AMI says which one it needs with a boot mode parameter of `uefi`, `legacy-bios`, or `uefi-preferred`. When the AMI sets none, Graviton instance types boot UEFI and Intel and AMD instance types boot legacy BIOS ([AWS documentation](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-boot.html)). The difference matters because the two protections below exist only on a UEFI boot.
@@ -1622,7 +1721,7 @@ Try this question before you open the answer. A team runs a self-hosted embeddin
 
 ## Identity posture for agents: ISPM on AWS
 
-Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). {ref}`Figure 3.24 <fig-bk-ispm-loop>` shows the loop as it applies to a Bedrock account.
+Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). {ref}`Figure 3.25 <fig-bk-ispm-loop>` shows the loop as it applies to a Bedrock account.
 
 Step 1 discovers IAM users and roles and agent and tool identities. Step 2 correlates trust policies, role
 chains, and effective access into a graph. Step 3 finds weak posture, such as unused roles and keys, unused actions,
@@ -1639,7 +1738,7 @@ management asks whether AI models and data are exposed.
 :align: center
 :class: anim-fig
 
-Figure 3.24: Identity security posture management for a Bedrock account
+Figure 3.25: Identity security posture management for a Bedrock account
 ```
 
 ### What AWS gives you
@@ -1731,7 +1830,7 @@ actions for harnesses and runtimes, and, for activity, read access to the trace 
 Logs queries once Transaction Search is turned on (AgentCore). It names `bedrock:DeleteAgent`,
 `bedrock-agentcore:DeleteHarness`, and `bedrock-agentcore:DeleteAgentRuntime` as the optional delete permissions
 ([Microsoft Learn](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms-amazon-bedrock)).
-{ref}`Figure 3.25 <fig-bk-agent365>` puts the license stack beside the AWS side of the connection.
+{ref}`Figure 3.26 <fig-bk-agent365>` puts the license stack beside the AWS side of the connection.
 
 ```{figure} ../_static/figures/bk_agent365.*
 :name: fig-bk-agent365
@@ -1740,7 +1839,7 @@ Logs queries once Transaction Search is turned on (AgentCore). It names `bedrock
 :align: center
 :class: anim-fig
 
-Figure 3.25: Syncing Bedrock agents into Microsoft Agent 365 with a read-only key
+Figure 3.26: Syncing Bedrock agents into Microsoft Agent 365 with a read-only key
 ```
 
 That access key is exactly the kind of identity the posture checklist above is for: a long-lived credential held by a
@@ -1829,7 +1928,7 @@ A root key (C) is never shared.
 ### Keeping secrets out of an agent's reach on AWS
 
 The posture checklist above says to keep tokens in the AgentCore token vault and out of prompts, code, and memory.
-{ref}`Figure 3.26 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
+{ref}`Figure 3.27 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
 checklist about tokens can miss: credentials that outlive the person, and copies under other keys.
 
 ```{figure} ../_static/figures/bk_secrets_reach.*
@@ -1839,7 +1938,7 @@ checklist about tokens can miss: credentials that outlive the person, and copies
 :align: center
 :class: anim-fig
 
-Figure 3.26: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
+Figure 3.27: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
 ```
 
 - **Broker the credential.** When the tool layer attaches the token on the outbound call, the model sees only a tool
@@ -1928,6 +2027,8 @@ Build an agent on Amazon Bedrock in {doc}`labs/Lab-4/lab4_agents`.
 
 The points below summarize what agents add and how to keep them safe and reliable.
 
+- **QEMU's security promise** covers KVM or HVF virtualization, not TCG emulation or user-mode emulation; run it
+  unprivileged with `--sandbox on`, keep QMP on a private Unix socket, and wrap emulated tools in a real VM boundary.
 - **Bedrock agents in Microsoft Agent 365** sync through an IAM user's access key, because role assumption is not
   supported; scope it to named read actions, withhold the delete actions, give it an owner, and rotate it. E7 pays
   only for users who need Copilot plus another add-on.
