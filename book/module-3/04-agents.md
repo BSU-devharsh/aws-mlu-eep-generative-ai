@@ -1375,9 +1375,70 @@ names Googlebot. Which rule is sound?
 **B.** A signature that Bot Control verified identifies the sender; a User-Agent string does not, so A trusts a claim anyone can make. Nearly every browser sends `Mozilla/5.0`, so C blocks people. A suffix every visitor must send (D) is a shared secret in a header that the site's logs record, not an identity.
 ```
 
+### What an isolated browser keeps out, and what it lets in
+
+AgentCore Browser gives an agent a browser that runs away from your systems. Each session runs in a dedicated microVM
+with its own CPU, memory, and file system, and the browser runs in a containerized environment separate from your
+systems with sessions that reset after each use
+([AWS](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-session-characteristics.html),
+[AWS](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-tool.html)). That is **browser
+isolation**: page code, including a drive-by exploit, runs inside the session instead of on a workstation or on the
+host that runs your agent, and anything it plants is discarded with the session. A blocklist cannot do that for a
+site nobody has reported yet, and phishing moves fast: the average campaign in one large study ran 21 hours from
+start to last victim ([Oest et al., USENIX Security 2020](https://www.usenix.org/conference/usenixsecurity20/presentation/oest-sunrise)).
+Endpoint detection and response acts only after the code has run on the machine it watches.
+
+Isolation contains code, not meaning, so four things still cross into your agent or out of it:
+
+- **Instructions in the page.** The text and screenshots the agent reads go to the model, so indirect prompt
+  injection passes through. Anthropic's computer use documentation pairs isolation with no sensitive data in the
+  environment, a domain allowlist, and a person to confirm consequential actions
+  ([Anthropic](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool.md)).
+- **Saved sign-ins.** Browser profiles, added in February 2026, save cookies and local storage and restore them in
+  later sessions, so the agent stays signed in
+  ([AWS](https://aws.amazon.com/about-aws/whats-new/2026/02/amazon-bedrock-agentcore-browser-profiles)). A profile is
+  a credential: scope it to one task and one site, and prefer read-only use.
+- **Network reach.** A session routed through your own proxy can reach internal web pages
+  ([AWS](https://aws.amazon.com/blogs/machine-learning/customize-ai-agent-browsing-with-proxies-profiles-and-extensions-in-amazon-bedrock-agentcore-browser)),
+  which brings internal systems within reach of whatever steers the agent. Use public egress unless a task needs
+  more.
+- **What the agent types or downloads.** A phishing form still receives what the agent enters, and a downloaded file
+  leaves the session with the agent unless you scan or block it.
+
+{ref}`Figure 3.19 <fig-bk-browser-iso>` sets out the gap, the isolated session, and what still gets through. The
+cybersecurity textbook covers remote browser isolation for people in more depth
+([Browser Isolation for People and Agents](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#browser-isolation-for-people-and-agents)).
+
+```{figure} ../_static/figures/bk_browser_iso.*
+:name: fig-bk-browser-iso
+:alt: Six numbered cards. Step 1, every page is untrusted, because a person or an agent opens links from email, search results, or instructions inside other pages, and the average phishing campaign runs about 21 hours from start to last victim. Step 2, a blocklist blocks only sites already reported, so a new domain or a fresh phishing page passes until someone lists it. Step 3, endpoint detection and response watches the workstation and responds after code runs there, so a drive-by exploit has already executed on the machine it guards. Step 4, a remote or disposable browser runs page code in a remote container or microVM, sends only pixels, draw commands, or cleaned content to the user or the agent, and destroys the session after use, so exploit code never runs inside. Step 5, what isolation cannot stop, because page text still reaches the model as indirect prompt injection, credentials typed into a fake form still leave, and downloads, saved profiles, and routes to internal networks cross the boundary, so it contains code, not meaning. Step 6, AgentCore Browser in practice, where each session runs in its own microVM with isolated CPU, memory, and file system and resets after use, but saved browser profiles carry cookies and local storage into later sessions and proxies can reach internal pages, so a profile is treated like a credential.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.19: An isolated browser for a Bedrock agent, and what it does not stop
+```
+
+#### Check your understanding: isolated, but still steerable
+
+Try this question before you open the answer. Your agent browses only through AgentCore Browser. A supplier page it
+visits hides text that tells it to send the customer list to an outside address. What stops the leak?
+
+- **A.** The microVM, because page content cannot leave the session
+- **B.** Narrow tools with no general send action, egress limits, and a person's approval for sending data out
+- **C.** The session reset at the end of the task
+- **D.** The browser's Chrome User-Agent string
+
+```{admonition} Answer
+:class: dropdown
+**B.** The instruction reaches the model as page text, so the isolation does not touch it (A); the session ends
+after the harm is done (C), and a User-Agent string identifies nothing (D). What the agent can do is set by its tools,
+its network reach, and its approval steps.
+```
+
 ## Sandboxing tool code: seccomp profiles
 
-An agent that runs code, or a tool server that parses files users upload, is a process that may one day run an attacker's instructions. Whatever that code then tries, it has to ask the kernel through system calls. **Seccomp**, short for secure computing mode, lets a process install a filter that decides which system calls it may make, and a **seccomp profile** is the set of rules a container runtime turns into that filter. A typical model server or tool server needs a few dozen of the hundreds of calls Linux offers, so a profile removes most of the kernel an attacker could reach. {ref}`Figure 3.19 <fig-bk-seccomp-filter>` shows where the filter sits and who sets it on AWS.
+An agent that runs code, or a tool server that parses files users upload, is a process that may one day run an attacker's instructions. Whatever that code then tries, it has to ask the kernel through system calls. **Seccomp**, short for secure computing mode, lets a process install a filter that decides which system calls it may make, and a **seccomp profile** is the set of rules a container runtime turns into that filter. A typical model server or tool server needs a few dozen of the hundreds of calls Linux offers, so a profile removes most of the kernel an attacker could reach. {ref}`Figure 3.20 <fig-bk-seccomp-filter>` shows where the filter sits and who sets it on AWS.
 
 Step 1, a model server or tool sandbox makes normal calls such as read, futex, and sendto, while injected
 attacker code tries unshare and mount. Step 2, the seccomp filter, a small BPF program, checks each call's number and
@@ -1395,7 +1456,7 @@ EKS with EC2 nodes you set the profile, and on ECS with Fargate AWS runs the con
 :align: center
 :class: anim-fig
 
-Figure 3.19: Seccomp for model servers and agent tools on AWS
+Figure 3.20: Seccomp for model servers and agent tools on AWS
 ```
 
 ### What the filter can and cannot do
@@ -1452,7 +1513,7 @@ Try this question before you open the answer. Your team hosts an MCP tool server
 
 Seccomp narrows what a container can ask the kernel, but every container on a node still shares that kernel. For code no one has reviewed, such as code an agent writes or a converter that parses files from the internet, the stronger choice is to put a second kernel between the code and the host.
 
-{ref}`Figure 3.20 <fig-bk-sandbox-layers>` compares four places where agent and tool code can run on AWS.
+{ref}`Figure 3.21 <fig-bk-sandbox-layers>` compares four places where agent and tool code can run on AWS.
 Step 1 is an EKS pod on EC2 with runc, where the code reaches the node kernel shared by all pods through a seccomp
 RuntimeDefault filter that you set. Step 2 is an EKS pod with gVisor, where the code talks to the Sentry, a user-space
 kernel, and only a few calls reach the node kernel, but you install runsc yourself. Step 3 is an EKS Nitro Sandbox,
@@ -1467,7 +1528,7 @@ AWS runs and wipes. Step 5 lists the trade-offs: start-up time and overhead, com
 :align: center
 :class: anim-fig
 
-Figure 3.20: Where agent and tool code can run on AWS, and the kernel an attacker must break
+Figure 3.21: Where agent and tool code can run on AWS, and the kernel an attacker must break
 ```
 
 There are two ways to add that kernel. **gVisor** gives the container a kernel written in Go that runs in user space: its Sentry handles the application's system calls itself, and only a small, seccomp-filtered set of calls reaches the host. It ships as the `runsc` runtime, at the cost of some compatibility and extra overhead on every system call ([gVisor](https://gvisor.dev/docs)). A **microVM** gives the workload a real guest kernel inside a lightweight virtual machine, as Kata Containers does per pod. On AWS you rarely need to build either yourself:
@@ -1483,7 +1544,7 @@ Two cautions apply to all of them. Sandboxed pods often cannot use GPUs, so a se
 
 If you install gVisor on EC2 nodes yourself, it helps to know what you are installing, because many diagrams online still show the design from before 2023.
 
-{ref}`Figure 3.21 <fig-bk-gvisor-arch>` looks inside gVisor on an EKS node. Step 1, an EKS pod with a
+{ref}`Figure 3.22 <fig-bk-gvisor-arch>` looks inside gVisor on an EKS node. Step 1, an EKS pod with a
 RuntimeClass for runsc reaches runsc, which you install on EC2 nodes and which starts the sandbox and the Gofer. Step
 2, the systrap platform, or KVM on bare metal, traps the tool's system calls. Step 3, the Sentry, a kernel written in
 Go, handles them and reaches the host kernel only through a strict seccomp filter. Step 4, the Gofer owns the
@@ -1499,7 +1560,7 @@ inside gVisor, while the host still needs the patch.
 :align: center
 :class: anim-fig
 
-Figure 3.21: Inside gVisor on an EKS node: one kernel in Go between a tool and the host
+Figure 3.22: Inside gVisor on an EKS node: one kernel in Go between a tool and the host
 ```
 
 The systrap platform, the default since mid-2023, traps each system call the tool makes and hands it to the Sentry, which answers it in Go with its own network stack and file layer ([gVisor platform guide](https://gvisor.dev/docs/architecture_guide/platforms)). The Gofer, a separate process outside the sandbox, owns the container's files. It used to serve every file operation over a chatty 9P protocol; it now speaks LISAFS, and since June 2023 its directfs mode passes the Sentry file descriptors for each mount so the Sentry can open files itself, relative to those descriptors and without following symbolic links ([gVisor blog](https://www.gvisor.dev/blog/2023/06/27/directfs/)). Two practical points follow for a Bedrock team. Your node's own security sensors cannot see the calls the Sentry handles, so connect a monitor such as Falco to gVisor's trace points ([gVisor documentation](https://gvisor.dev/docs/tutorials/falco)). And a second kernel buys time, not a patch: when the Copy Fail flaw in the Linux kernel's crypto interface (CVE-2026-31431) was disclosed on April 29, 2026, its public exploit failed inside the gVisor sandbox of the Dangerzone document converter, because gVisor does not support the vulnerable protocol ([Dangerzone](https://dangerzone.rocks/news/2026-05-06-april-is-the-cruelest-month/)), yet the EC2 nodes underneath still needed the kernel update ([CERT/CC](https://kb.cert.org/vuls/id/260001)).
@@ -1536,7 +1597,7 @@ Try this question before you open the answer. A team runs agent tool containers 
 
 Every piece of code that calls Bedrock runs inside a virtual machine, so the hypervisor that runs those machines is part of your security story even though you never touch it. Robert P. Goldberg's 1973 thesis split hypervisors into two types: a Type 1 hypervisor runs on the bare hardware, and a Type 2 hypervisor runs as an application on a host operating system ([Goldberg, 1973](https://apps.dtic.mil/sti/pdfs/AD0772809.pdf)).
 
-{ref}`Figure 3.22 <fig-bk-hypervisor-types>` sets two stacks side by side. Step 1 is a Type 1 hypervisor,
+{ref}`Figure 3.23 <fig-bk-hypervisor-types>` sets two stacks side by side. Step 1 is a Type 1 hypervisor,
 the Nitro Hypervisor under EC2, which runs on the hardware with instances on top. Step 2 is a Type 2 hypervisor, such
 as VirtualBox or Workstation, which runs as an application on a laptop's operating system. Step 3 lists the Nitro
 Hypervisor, Firecracker, and AgentCore Runtime as the hypervisors under a Bedrock application. Step 4 traces an escape
@@ -1551,7 +1612,7 @@ notes.
 :align: center
 :class: anim-fig
 
-Figure 3.22: The hypervisors under a Bedrock application, and where escapes happen
+Figure 3.23: The hypervisors under a Bedrock application, and where escapes happen
 ```
 
 On AWS the Type 1 hypervisor is the **Nitro Hypervisor**, a custom, minimized hypervisor based on KVM. The device emulation that once ran in a privileged management VM, the Dom0 of the older Xen hosts, moved onto separate Nitro Cards, so an EC2 host needs no general-purpose management VM at all ([AWS Nitro whitepaper](https://docs.aws.amazon.com/whitepapers/latest/security-design-of-aws-nitro-system/the-nitro-system-journey.html)). Serverless compute adds a layer of its own. **Firecracker**, an open-source virtual machine monitor built on KVM, starts the microVMs that run Lambda functions and Fargate tasks ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2018/11/firecracker-lightweight-virtualization-for-serverless-computing)), and every AgentCore Runtime session runs in its own Firecracker microVM ([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/run-agents-securely-and-efficiently-with-the-next-generation-agentcore-runtime/)).
@@ -1594,7 +1655,7 @@ QEMU's control channel, the QEMU Machine Protocol (QMP), is JSON over a socket
 dump its memory, so the socket belongs to the manager alone. Firecracker, by contrast, exposes only VirtIO network,
 block, and vsock devices, a serial console, and a partial keyboard controller, under default seccomp filters
 ([Firecracker design](https://github.com/firecracker-microvm/firecracker/blob/main/docs/design.md)).
-{ref}`Figure 3.23 <fig-bk-qemu-modes>` puts the three uses beside the boundaries.
+{ref}`Figure 3.24 <fig-bk-qemu-modes>` puts the three uses beside the boundaries.
 
 ```{figure} ../_static/figures/bk_qemu_modes.*
 :name: fig-bk-qemu-modes
@@ -1603,7 +1664,7 @@ block, and vsock devices, a serial console, and a partial keyboard controller, u
 :align: center
 :class: anim-fig
 
-Figure 3.23: QEMU beside the microVMs under a Bedrock agent: emulation is not isolation
+Figure 3.24: QEMU beside the microVMs under a Bedrock agent: emulation is not isolation
 ```
 
 The snippet reviews two QEMU command lines a team might use for an agent's tool sandbox.
@@ -1679,7 +1740,7 @@ of the VM to anyone who can reach it.
 
 Bedrock runs and patches the hosts behind its models, but the tool servers, vector stores, and self-hosted models around an agent often run on EC2 instances that you own, and those start from firmware like any PC. A boot loader that has been tampered with runs before every control in this chapter, so check how your instances boot. The companion textbook explains legacy BIOS, UEFI, and Secure Boot from the ground up ([From BIOS to UEFI](https://book.com.puter.tips/chapters/01_intro/chapter01.html#from-bios-to-uefi-how-a-pc-starts)).
 
-{ref}`Figure 3.24 <fig-bk-ec2-boot>` follows an instance's boot. Step 1, an AMI's boot mode parameter is uefi,
+{ref}`Figure 3.25 <fig-bk-ec2-boot>` follows an instance's boot. Step 1, an AMI's boot mode parameter is uefi,
 legacy-bios, or uefi-preferred, and with no value Graviton instance types boot UEFI while Intel and AMD instance types
 boot legacy BIOS. Step 2, UEFI Secure Boot checks each boot binary against keys in the instance's UEFI variable store.
 Step 3, NitroTPM, a virtual TPM 2.0, records the boot stages in its PCRs. Step 4, the instance can prove its boot state
@@ -1695,7 +1756,7 @@ do not support UEFI Secure Boot.
 :align: center
 :class: anim-fig
 
-Figure 3.24: Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM on EC2
+Figure 3.25: Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM on EC2
 ```
 
 EC2 supports both boot modes, and an AMI says which one it needs with a boot mode parameter of `uefi`, `legacy-bios`, or `uefi-preferred`. When the AMI sets none, Graviton instance types boot UEFI and Intel and AMD instance types boot legacy BIOS ([AWS documentation](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-boot.html)). The difference matters because the two protections below exist only on a UEFI boot.
@@ -1721,7 +1782,7 @@ Try this question before you open the answer. A team runs a self-hosted embeddin
 
 ## Identity posture for agents: ISPM on AWS
 
-Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). {ref}`Figure 3.25 <fig-bk-ispm-loop>` shows the loop as it applies to a Bedrock account.
+Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). {ref}`Figure 3.26 <fig-bk-ispm-loop>` shows the loop as it applies to a Bedrock account.
 
 Step 1 discovers IAM users and roles and agent and tool identities. Step 2 correlates trust policies, role
 chains, and effective access into a graph. Step 3 finds weak posture, such as unused roles and keys, unused actions,
@@ -1738,7 +1799,7 @@ management asks whether AI models and data are exposed.
 :align: center
 :class: anim-fig
 
-Figure 3.25: Identity security posture management for a Bedrock account
+Figure 3.26: Identity security posture management for a Bedrock account
 ```
 
 ### What AWS gives you
@@ -1830,7 +1891,7 @@ actions for harnesses and runtimes, and, for activity, read access to the trace 
 Logs queries once Transaction Search is turned on (AgentCore). It names `bedrock:DeleteAgent`,
 `bedrock-agentcore:DeleteHarness`, and `bedrock-agentcore:DeleteAgentRuntime` as the optional delete permissions
 ([Microsoft Learn](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms-amazon-bedrock)).
-{ref}`Figure 3.26 <fig-bk-agent365>` puts the license stack beside the AWS side of the connection.
+{ref}`Figure 3.27 <fig-bk-agent365>` puts the license stack beside the AWS side of the connection.
 
 ```{figure} ../_static/figures/bk_agent365.*
 :name: fig-bk-agent365
@@ -1839,7 +1900,7 @@ Logs queries once Transaction Search is turned on (AgentCore). It names `bedrock
 :align: center
 :class: anim-fig
 
-Figure 3.26: Syncing Bedrock agents into Microsoft Agent 365 with a read-only key
+Figure 3.27: Syncing Bedrock agents into Microsoft Agent 365 with a read-only key
 ```
 
 That access key is exactly the kind of identity the posture checklist above is for: a long-lived credential held by a
@@ -1928,7 +1989,7 @@ A root key (C) is never shared.
 ### Keeping secrets out of an agent's reach on AWS
 
 The posture checklist above says to keep tokens in the AgentCore token vault and out of prompts, code, and memory.
-{ref}`Figure 3.27 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
+{ref}`Figure 3.28 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
 checklist about tokens can miss: credentials that outlive the person, and copies under other keys.
 
 ```{figure} ../_static/figures/bk_secrets_reach.*
@@ -1938,7 +1999,7 @@ checklist about tokens can miss: credentials that outlive the person, and copies
 :align: center
 :class: anim-fig
 
-Figure 3.27: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
+Figure 3.28: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
 ```
 
 - **Broker the credential.** When the tool layer attaches the token on the outbound call, the model sees only a tool
@@ -2076,6 +2137,9 @@ The points below summarize what agents add and how to keep them safe and reliabl
 - A **User-Agent** string is a pile of compatibility tokens that anyone can send. AgentCore Browser is a managed
   Chrome browser, so its pages run on Blink and V8; let sites verify your agent with Web Bot Auth signatures, and on
   your own site act on AWS WAF Bot Control labels, not on the string.
+- **Browser isolation** keeps page code and drive-by exploits off your hosts, but not the page's instructions: pair
+  AgentCore Browser with narrow tools, public egress, approval for sending data out, and profiles treated as
+  credentials.
 - **Seccomp** profiles limit the system calls a model or tool server can make;
   Kubernetes runs Pods Unconfined unless you set `RuntimeDefault` or enable
   seccomp-default, while AgentCore sessions run in their own microVMs.
