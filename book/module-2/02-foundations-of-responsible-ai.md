@@ -369,6 +369,48 @@ system, not your application (C), and an event that changes the data flow should
 than at the next scheduled review (D).
 ```
 
+### Four ISO management systems, and what AWS's certificates cover
+
+Vendor reviews for a Bedrock application often ask about four certifiable ISO management system standards, each for
+a different subject: ISO/IEC 42001 for an AI management system, ISO/IEC 27001 for information security, ISO 22301 for
+business continuity, and ISO 9001 for quality. All four share ISO's harmonized structure, with identical clause
+numbers, titles, common terms, and core text, so one organization can run them as one integrated management system
+([ISO](https://committee.iso.org/sites/jtcg/home/exploring-mss.html)). As of December 2026 the current editions are
+ISO/IEC 42001:2023 ([ISO](https://www.iso.org/standard/42001)), ISO/IEC 27001:2022 with a 2024 amendment
+([ISO](https://www.iso.org/standard/27001)), ISO 22301:2019 with a 2024 amendment, which ISO marked to be revised in
+December 2025 ([ISO](https://www.iso.org/standard/75106.html)), and ISO 9001:2026, published on September 16, 2026,
+which replaces the 2015 edition ([ISO](https://www.iso.org/standard/9001)).
+
+AWS lists Amazon Bedrock (excluding Bedrock Marketplace) and Amazon Bedrock AgentCore among the services in scope of
+its certificates for ISO/IEC 27001:2022, ISO 22301:2019, and ISO 9001:2015, among others
+([AWS](https://aws.amazon.com/compliance/iso-certified/)). Those certificates show that AWS runs those management
+systems for its own services. They do not show that your application can survive an outage. If the model your
+application calls is throttled, unavailable in a Region, or reaches the end of its life, your own continuity plan has
+to answer with a business impact analysis, recovery objectives, and a tested fallback, such as a cross-Region
+inference profile or a second model. ISO/IEC 27031:2025 gives guidance on that information and communication
+technology side of continuity ([ISO](https://www.iso.org/standard/80975.html)), and the cybersecurity textbook's
+section on
+[business continuity and disaster recovery](https://book.com.puter.tips/chapters/05_risk/chapter05.html#business-continuity-and-disaster-recovery)
+covers the recovery objectives and the full ISO family.
+
+#### Check your understanding: whose continuity plan
+
+Try this question before you open the answer. A customer's vendor review asks for evidence that your Bedrock-based
+claims assistant has a business continuity plan. What answers it?
+
+- **A.** AWS's ISO 22301:2019 certificate, because Bedrock is in its scope
+- **B.** Your own business impact analysis, recovery objectives, and the record of a tested failover to a second
+  Region or model
+- **C.** AWS's ISO 9001:2015 certificate
+- **D.** AWS's ISO/IEC 42001 certificate, because the assistant uses AI
+
+```{admonition} Answer
+:class: dropdown
+**B.** AWS's certificates cover AWS's own management systems for its services, not your application (A, C, D). The
+review needs evidence about the assistant itself: what an outage would cost, how fast it must recover, and proof that
+the fallback works.
+```
+
 ## The EU AI Act: Article 50 versus Article 15
 
 Two articles of the EU AI Act {cite}`eu2024aiact` touch almost every generative AI application, and they are easy to confuse. Article 50 is about transparency: telling people that they are dealing with AI and marking what AI generates. Article 15 is about engineering quality: how accurate, robust, and secure a high-risk system must be. Article 50 applies to many systems at any risk level, while Article 15 applies only to high-risk systems but reaches into how they are built and tested. {ref}`Figure 2.12 <fig-bk-art50-vs-art15>` sets the two side by side.
@@ -921,6 +963,9 @@ The points below summarize the foundations that the next two chapters build on.
 - Keep assessments current: assess **impact on people** as well as risk, reopen the assessment on
   events such as a model moving to **Legacy** or a switch to a **global** inference profile, and give
   every **exception** an owner and an expiry date.
+- **ISO/IEC 42001, ISO/IEC 27001, ISO 22301, and ISO 9001** cover AI, information security, business continuity,
+  and quality, share one harmonized structure, and can run as one integrated system; AWS's certificates cover AWS's
+  services, so your application still needs its own tested continuity plan.
 - In the EU AI Act, **Article 50** requires disclosure and machine-readable marking of AI
   output at any risk level, while **Article 15** requires accuracy, robustness, and
   cybersecurity from high-risk systems.
