@@ -11,7 +11,7 @@ Usage as a tool: python3 svgfit.py FILE.svg ... [--write] rewrites each SVG and 
 """
 import re
 
-PAD, MIN_GAIN = 14.0, 10.0
+PAD, MIN_GAIN, EDGE = 14.0, 10.0, 3.0
 _LEAF = re.compile(r'<(rect|use|image|circle|ellipse|line|polyline|polygon|path)\b[^>]*?/?>|<text\b[^>]*>.*?</text>', re.S)
 _SKIP = re.compile(r'<(defs|style|title|desc|marker)\b.*?</\1>', re.S)
 
@@ -87,8 +87,10 @@ def _leaves(svg):
             d = re.search(r'\sd="([^"]*)"', head)
             ys = _path_ys(d.group(1)) if d else None
             if not ys: return None
-            e = sw / 2 + (3.5 * sw if 'marker-' in head else 0)       # an arrowhead is wider than its line
-            top, bot, x0, x1 = min(ys) - e, max(ys) + e, -1e9, 1e9
+            top, bot, x0, x1 = min(ys) - sw / 2, max(ys) + sw / 2, -1e9, 1e9
+            ends = [ys[0]] * ('marker-start' in head) + [ys[-1]] * ('marker-end' in head)
+            for ye in ends:                                           # an arrowhead is wider than its line
+                top, bot = min(top, ye - 3.5 * sw), max(bot, ye + 3.5 * sw)
         else:                                                         # text, with any tspans
             size = _num(head, 'font-size', 13.0)
             yv = [float(v) for v in re.findall(r'\sy="(-?[\d.]+)"', tag)] or [0.0]
@@ -129,8 +131,8 @@ def bands(svg, pad=PAD, min_gain=MIN_GAIN):
         g0, g1 = left[1], right[0]
         spanning = [B for B in boxes if B[3] < g0 and B[4] > g1]
         if not spanning: continue
-        ends_box = any(abs(B[4] - B[8] - g1) < 1e-6 for B in spanning)      # the band ends at a box's bottom edge
-        starts_box = any(abs(B[3] + B[8] - g0) < 1e-6 for B in spanning)    # or starts at a box's top edge
+        ends_box = any(abs(B[4] - B[8] - g1) < EDGE for B in spanning)      # the band ends at a box's bottom edge
+        starts_box = any(abs(B[3] + B[8] - g0) < EDGE for B in spanning)    # or starts at its top edge; EDGE allows for an arrow touching the edge
         amount = round(g1 - g0 - pad)
         if (ends_box or starts_box) and amount >= min_gain:
             cuts.append((g0, g1, amount))
