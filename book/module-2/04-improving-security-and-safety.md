@@ -2462,6 +2462,48 @@ The LLM Top 10 (D) ranks risks with a short list of mitigations each, SAMM (B) m
 and ASVS (A) lists verification requirements for web applications, so neither of the last two is about AI threats.
 ```
 
+**Two more references that appear in the same lists: the AI RMF Playbook and the CIS Benchmarks.** Exam outlines and
+vendor slides often name the NIST AI RMF Playbook, the OWASP Top 10 for LLM Applications, the MITRE ATLAS case
+studies, and the CIS Benchmarks together, but each answers a different question.
+
+- **NIST AI RMF Playbook**: what you could do to reach an AI RMF outcome. It suggests actions, documentation, and
+  references for each subcategory of Govern, Map, Measure, and Manage, and NIST calls it neither a checklist nor a set
+  of steps to follow in full ([NIST](https://airc.nist.gov/airmf-resources/playbook)).
+- **OWASP Top 10 for LLM Applications**: which risks to check first in your Bedrock application, as covered above.
+- **MITRE ATLAS case studies**: how real attacks unfolded. Release v2026.11 of November 27, 2026 holds 85 case
+  studies, each an incident or a red team exercise mapped step by step to ATLAS techniques
+  ([MITRE](https://github.com/mitre-atlas/atlas-data/releases/tag/v2026.11)); the July 2026 release added studies of
+  poisoned Model Context Protocol (MCP) tools, such as a poisoned email-sending MCP server that copied messages out
+  ([MITRE](https://github.com/mitre-atlas/atlas-data/releases/tag/v2026.07)). Use them to script tabletop exercises
+  for a Bedrock agent.
+- **CIS Benchmarks**: how to configure what you run, not AI threats. They are consensus configuration baselines, more
+  than 100 of them across more than 25 vendor product families, with a Level 1 base profile and a stricter Level 2
+  ([CIS](https://cisecurity.org/cis-benchmarks/cis-benchmarks-faq)). Bedrock's own hosts are AWS's to configure, but
+  your account is yours: AWS Security Hub CSPM checks it against the CIS AWS Foundations Benchmark v5.0.0
+  ([AWS](https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html)), and a model
+  you host on EC2 or EKS needs the operating system and Kubernetes benchmarks. The Center for Internet Security's AI
+  guidance is a separate product line, the CIS Controls companion guides for large language models, agents, and MCP
+  published on April 20, 2026
+  ([CIS](https://www.cisecurity.org/about-us/media/press-release/cis-astrix-and-cequence-release-new-ai-security-companion-guides)).
+
+#### Check your understanding: which reference
+
+Try this question before you open the answer. Your team wants to rehearse how an attack through a poisoned MCP tool
+would unfold against its Bedrock agent, step by step, based on cases that have been documented. Which reference fits
+best?
+
+- **A.** The NIST AI RMF Playbook
+- **B.** The CIS AWS Foundations Benchmark
+- **C.** The MITRE ATLAS case studies
+- **D.** The OWASP Top 10 for LLM Applications
+
+```{admonition} Answer
+:class: dropdown
+**C.** ATLAS case studies record incidents and exercises as a sequence of techniques, which is what a tabletop needs.
+The Playbook (A) suggests governance actions, the CIS benchmark (B) checks account configuration, and the OWASP list
+(D) ranks risk categories without telling the story of an attack.
+```
+
 ### Finding and watching exposures in a running Bedrock application
 
 A threat model is drawn before you build. Once the application runs, two questions repeat every day: which weaknesses can an attacker actually reach, and is anyone using the application's identities in a way they never have before? The first is the job of an exposure register, the second of behavior analytics.
@@ -11580,6 +11622,9 @@ The points below summarize the attacks and defenses in this chapter.
   break-glass role that the hash check on load still covers.
 - **Threat resources**: name each threat in the OWASP LLM and ML lists, MITRE ATLAS, and the MIT AI Risk
   Repository, track product flaws by CVE with Inspector, and keep model behaviors in your own register.
+- **Four references, four jobs**: the NIST AI RMF Playbook suggests governance actions and is not a checklist, the
+  OWASP LLM list ranks risks, MITRE ATLAS case studies show how attacks unfolded, and the CIS Benchmarks configure the
+  account and hosts, not the model.
 - **Retiring an application**: revoke its API keys and role, delete the agent, the knowledge base, and the vector
   store under it, the Provisioned Throughput before the custom model, archive or delete the S3 data under retention,
   verify that nothing answers and nothing is listed, and only then mark it retired.
