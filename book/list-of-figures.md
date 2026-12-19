@@ -217,6 +217,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Screening a Bedrock hiring assistant with the four-fifths rule, and what a
     flag triggers.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
+  - Leaving the group out hides bias: proxies, measuring skew in data, labels, and outcomes with the group
+    kept in an audit table, then resampling and a record.
+* - {doc}`module-2/03-dimensions-of-responsible-ai`
   - Global and local explanations, and how to get them from an LLM triage call on
     Bedrock.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`

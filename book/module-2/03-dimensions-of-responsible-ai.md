@@ -467,6 +467,144 @@ Try this question before you open the answer. A Bedrock assistant that flags ris
 **B.** Both lines are well sampled, and more wholesale data did not help, so scarcity (A) is not the cause. The model treats a large order the same way for both lines, while a large order means something different for wholesale. That is aggregation bias, and the fix is to let the business line reach the model, then check each line against its own baseline. Nothing points to a bad proxy label (C\), and removing the business-line field (D) would make the problem worse.
 ```
 
+### Leaving the group out does not remove the bias: proxies and measuring skew
+
+The **Measuring it** paragraph above noted that deleting the protected column prevents only disparate treatment. A
+Bedrock application meets the same trap in a new form: a prompt that leaves out race or sex still carries a ZIP code, a
+purchase history, a name, and a writing style, and a model can treat groups differently through any of them. Leaving
+the attribute out is called **fairness through unawareness** {cite}`kusner2017counterfactual`, and it often changes
+little. Kamiran and Calders trained classifiers on the Census Income data with and without the sex attribute; the gap in
+positive predictions in favor of men was 16.48 percentage points with it and 16.65 without it
+{cite}`kamiran2012preprocessing`. Leaving the attribute out also removes the means to see the gap, because nobody
+can compute a rate for each group without it. The bias does not go away. It goes out of sight.
+
+So measure first, in four places:
+
+- **Proxies.** Test whether the other inputs predict the attribute. Feldman and colleagues score this with the
+  **balanced error rate**, the average of the error rates on each group, where 0.50 means the inputs reveal nothing
+  about the group {cite}`feldman2015certifying`.
+- **Data.** SageMaker Clarify's **class imbalance (CI)**, $(n_a - n_d)/n$, compares the size of a favored group $a$
+  with a disfavored group $d$; despite its name, it counts groups, not the classes of the label
+  ([AWS documentation](https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-measure-data-bias.html)).
+- **Labels.** The **difference in proportions of labels (DPL)**, $q_a - q_d$, where $q_a = n_a^{(1)}/n_a$ is the share
+  of group $a$ with a positive label, shows whether past decisions, and so any fine-tuning data or few-shot examples
+  drawn from them, already favor one group.
+- **Outcomes.** The **difference in positive proportions in predicted labels (DPPL)** takes the same difference over
+  the model's decisions. A DPPL larger than DPL means the model widened the gap that its examples held
+  ([AWS documentation](https://docs.aws.amazon.com/sagemaker/latest/dg/clarify-post-training-bias-metric-dppl.html)).
+  Clarify is closed to new customers, as noted above, but each metric is one line of pandas.
+
+Every one of these needs the attribute, so keep it in an access-controlled **audit table** keyed by an applicant or
+request ID, join it only inside the test job, and never place it in a prompt. The law shapes that table. In the EU, the
+Digital Omnibus on AI deleted the permission in Article 10(5) of the AI Act and replaced it with a new Article 4a, which
+allows processing special categories of personal data to the extent strictly necessary for bias detection and
+correction, under cumulative safeguards: other data, including synthetic or anonymised data, must not suffice, and the
+data must be secured, access-controlled, kept from other parties, deleted once the bias is corrected, and justified in
+the records ([AI Act Service Desk](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-4a)). Article 4a creates
+no duty to run bias detection. In US consumer credit, Regulation B generally bars a creditor from asking about race,
+color, religion, national origin, or sex outside certain home-secured loans
+([12 CFR Part 1002](https://www.ecfr.gov/current/title-12/chapter-X/part-1002)), so the Consumer Financial Protection
+Bureau estimates race and ethnicity for non-mortgage products with **Bayesian Improved Surname Geocoding (BISG)**,
+which combines surname and address with census data into probabilities
+([CFPB](https://github.com/cfpb/proxy-methodology)). Such estimates carry their own errors, which can bias the measured
+gap {cite}`greenwald2023regulatory`.
+
+Fix only where measurement points. A large CI calls for more examples from the smaller group. A large DPL means the
+examples carry past decisions; Kamiran and Calders compared suppression, massaging (relabeling the examples nearest
+the boundary), **reweighing**, and resampling {cite}`kamiran2012preprocessing`. Reweighing gives each example in the
+cell of group $g$ and label $y$ the weight $P(g)\,P(y)/P(g, y)$, so group and label become independent and no label
+changes; Bedrock fine-tuning jobs take examples rather than weights, so resample the fine-tuning set or the few-shot
+pool with those weights. A DPPL that stays high after that points at the prompt, the decision threshold, or the model.
+Then measure again and record the metrics, the gap that remains, and who accepted it in the model card.
+
+{ref}`Figure 2.20 <fig-bk-proxy-bias>` follows one synthetic set of loan applications through the steps. Steps 1 to 3
+show why leaving the group out fails, Step 4 the measurement, Step 5 the fix, and Step 6 the record.
+
+```{figure} ../_static/figures/bk_proxy_bias.*
+:name: fig-bk-proxy-bias
+:alt: Six numbered cards on synthetic loan applications scored by a model. Step 1, the prompt leaves out the group, while ZIP region, purchase history, names, and writing style stay. Step 2, proxies carry the group back, ZIP region alone guesses it with a balanced error rate of 0.15, where 0.50 would mean no leak. Step 3, the gap remains, the model's replies approve group 0 at a rate 0.16 higher than group 1, and without the audit table nobody can measure that. Step 4, measure first, in the data, where class imbalance is 0.39, in the labels, where the difference in proportions of labels is 0.26, and in the outcomes, where the difference in positive proportions in predicted labels is 0.16, with the group kept in an access-controlled audit table and never in a prompt, under controls such as those of EU AI Act Article 4a. Step 5, then mitigate, resampling the fine-tuning or few-shot examples cuts the label gap from 0.26 to 0.01, and if the outcome gap stays, change the prompt, the threshold, or the model. Step 6, record the metrics, the remaining gap, and who accepted it in a model card, and measure again after every prompt or model change.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.20: Leaving the group out hides bias rather than removing it
+```
+
+The snippet measures a model's decisions with the group kept in a separate audit table, then resamples the examples
+with reweighing weights. It makes no AWS calls; the decision column stands in for the model's replies.
+
+```python
+import numpy as np
+import pandas as pd
+
+# Synthetic loan applications scored by a model. The prompt never includes the group: an access-controlled audit
+# table keeps it, keyed by applicant ID, and only the test job joins the two. No AWS calls; the decision column
+# stands in for the model's replies, which lean on ZIP region the way a model fit to past approvals does.
+rng = np.random.default_rng(4)
+n = 20000
+audit = pd.DataFrame({"applicant_id": range(n), "group": (rng.random(n) < 0.3).astype(int)})  # 1 = disfavored
+g = audit["group"].to_numpy()
+apps = pd.DataFrame({"applicant_id": range(n),
+                     "zip_region": np.where(rng.random(n) < 0.85, g, 1 - g),
+                     "purchases": rng.normal(0.8 * g, 1.0),
+                     "skill": rng.normal(0, 1, n)})
+apps["past_ok"] = (apps.skill - 0.8 * g + rng.normal(0, 0.5, n) > 0).astype(int)     # historical labels
+apps["decision"] = (apps.skill - 0.6 * apps.zip_region > 0).astype(int)              # the model's replies
+
+df = apps.merge(audit, on="applicant_id")                       # the only place the group meets the data
+a, d = df[df.group == 0], df[df.group == 1]
+guess = df.zip_region                                           # proxy test: guess the group from ZIP region
+ber = ((guess[df.group == 0] != 0).mean() + (guess[df.group == 1] != 1).mean()) / 2
+print(f"proxy test, balanced error rate of ZIP region: {ber:.2f}  (0.50 = no leak)")
+print(f"data:     class imbalance CI = {(len(a) - len(d)) / len(df):.2f}")
+print(f"labels:   DPL  = {a.past_ok.mean() - d.past_ok.mean():.2f}")
+print(f"outcomes: DPPL = {a.decision.mean() - d.decision.mean():.2f}")
+
+# Only now fix the examples: resample fine-tuning or few-shot examples with Kamiran-Calders weights
+# P(group) P(label) / P(group, label), so group and label are independent in the new set.
+p_gy = df.groupby(["group", "past_ok"]).size() / len(df)
+expected = df.group.map(df.group.value_counts(normalize=True)) * df.past_ok.map(df.past_ok.value_counts(normalize=True))
+w = expected / pd.Series(list(zip(df.group, df.past_ok))).map(p_gy)
+fixed = df.sample(n=len(df), replace=True, weights=w.to_numpy(), random_state=0)
+print(f"resampled examples: DPL = {round(fixed[fixed.group == 0].past_ok.mean() - fixed[fixed.group == 1].past_ok.mean(), 2) + 0.0:.2f}")
+```
+
+```text
+proxy test, balanced error rate of ZIP region: 0.15  (0.50 = no leak)
+data:     class imbalance CI = 0.39
+labels:   DPL  = 0.26
+outcomes: DPPL = 0.16
+resampled examples: DPL = 0.01
+```
+
+ZIP region alone leaks the group, with a balanced error rate of 0.15, far from the 0.50 of no leak. The decisions never
+use the group, yet they approve group 0 at a rate 0.16 higher than group 1, a gap that only the audit table reveals.
+The labels hold a larger gap, 0.26, which is what fine-tuning or few-shot examples drawn from them would teach.
+Resampling with reweighing weights brings the label gap to about zero; the next step is to rebuild the examples from the
+resampled set, measure DPPL again, and record both numbers. The companion textbook trains models on the same kind of
+data and shows reweighing cut the approval gap from 0.14 to 0.08, not to zero
+([Deleting the Column Does Not Delete the Bias](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#deleting-the-column-does-not-delete-the-bias-proxies-measurement-and-then-mitigation)).
+
+#### Check your understanding: proxies and measurement
+
+Try this question before you open the answer. A team removes every demographic field from the prompts of a Bedrock
+loan assistant, deletes those fields from its data store, and reports that the assistant is now fair. What is wrong
+with this plan?
+
+- **A.** Nothing; a model cannot discriminate on fields it never sees
+- **B.** ZIP code, purchase history, and names can still carry the group, and with the fields deleted the team cannot measure the gap
+- **C.** The prompts are now too short for the model to answer well
+- **D.** The fields should have been encrypted instead, which removes the bias
+
+```{admonition} Answer
+:class: dropdown
+**B.** Leaving the attribute out is fairness through unawareness, and proxies defeat it: in the snippet, ZIP region
+alone guesses the group with a balanced error rate of 0.15, and the decisions still differ by 0.16 between the groups.
+Deleting the fields also deletes the ability to compute that 0.16, so keep them in an access-controlled audit table for
+testing. A model can discriminate through correlated inputs it does see (A), prompt length is not the issue (C), and
+encryption protects the fields without changing what the model does with the proxies (D).
+```
+
 ## Transparency and explainability
 
 These are often confused but differ:
@@ -547,7 +685,7 @@ someone tune a fraudulent claim to pass.
 
 A global explanation describes how a model behaves across all inputs; a local explanation says why it produced one output. Global methods such as permutation importance show what drives a model in general. Local methods such as SHAP values and counterfactuals explain an individual outcome, and SHAP can produce both kinds, because the average of the absolute SHAP values over many outputs ranks the features for the model as a whole {cite}`lundberg2020local`. Panels 1 to 3 of the figure show the three views for a small phishing-URL detector, which the companion textbook works in runnable code ([Global and Local Explanations](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#global-and-local-explanations-permutation-importance-shap-and-counterfactuals)). Panel 4 shows how to get the same views from a model on Bedrock.
 
-{ref}`Figure 2.20 <fig-bk-xai-global-local>` explains one phishing-URL detector and then an LLM call. Step 1 is
+{ref}`Figure 2.21 <fig-bk-xai-global-local>` explains one phishing-URL detector and then an LLM call. Step 1 is
 permutation importance, the accuracy lost when one column is shuffled across the test set: `ip_host` matters most, at
 0.034, against a test accuracy of 0.928. Step 2 explains one URL whose host is an IP address: from an average score of
 0.072, `ip_host = 1` adds 0.699 and the other features add or subtract small amounts, and the values sum to the score,
@@ -564,7 +702,7 @@ the whole prompt; and temperature 0 with a cache keeps repeated calls consistent
 :align: center
 :class: anim-fig
 
-Figure 2.20: Global and local explanations, and how to get them from an LLM triage call on Bedrock
+Figure 2.21: Global and local explanations, and how to get them from an LLM triage call on Bedrock
 ```
 
 #### Prompt fields as features
@@ -675,7 +813,7 @@ every row of a dataset, average the outputs, and repeat for each value {cite}`fr
 conditional expectation (ICE)** curves keep one curve per row instead of the average, which shows when groups move in
 opposite directions {cite}`goldstein2015peeking`. The companion textbook computes all three for one phishing-link
 model in runnable code ([SHAP, LIME, and partial dependence side by side](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#shap-lime-and-partial-dependence-side-by-side-a-split-a-surrogate-and-an-average)).
-{ref}`Figure 2.21 <fig-bk-xai-three-ways>` shows the results.
+{ref}`Figure 2.22 <fig-bk-xai-three-ways>` shows the results.
 
 ```{figure} ../_static/figures/bk_xai_three_ways.*
 :name: fig-bk-xai-three-ways
@@ -684,7 +822,7 @@ model in runnable code ([SHAP, LIME, and partial dependence side by side](https:
 :align: center
 :class: anim-fig
 
-Figure 2.21: SHAP, LIME, and partial dependence: three answers to three different questions
+Figure 2.22: SHAP, LIME, and partial dependence: three answers to three different questions
 ```
 
 The model scores emails from four yes-or-no features, and a link shortener raises the score of mail from outside the
@@ -757,7 +895,7 @@ better choice here; LIME saves calls only when the fields are many.
 
 ### Interpretable by design: measure the gap before choosing a black box
 
-Explanations of a black box are one route to understanding; a model people can read directly is another. Teams often assume that a readable model, such as a logistic regression, a short decision tree, or a generalized additive model, costs accuracy. For tabular data with meaningful features the cost is often small or zero: Rudin calls a necessary trade-off between accuracy and interpretability a myth for such data ([Rudin, 2019](https://doi.org/10.1038/s42256-019-0048-x)), and Microsoft's Explainable Boosting Machine, a readable generalized additive model, was designed to match random forests and boosted trees ([InterpretML](https://arxiv.org/abs/1909.09223)). This matters for the classic models around a Bedrock application, such as a fraud score or a ticket router, more than for the language model itself, where raw text has no readable features. {ref}`Figure 2.22 <fig-bk-interp-gap>` shows a case with no gap, a case where one readable feature closes a gap, and the two security points.
+Explanations of a black box are one route to understanding; a model people can read directly is another. Teams often assume that a readable model, such as a logistic regression, a short decision tree, or a generalized additive model, costs accuracy. For tabular data with meaningful features the cost is often small or zero: Rudin calls a necessary trade-off between accuracy and interpretability a myth for such data ([Rudin, 2019](https://doi.org/10.1038/s42256-019-0048-x)), and Microsoft's Explainable Boosting Machine, a readable generalized additive model, was designed to match random forests and boosted trees ([InterpretML](https://arxiv.org/abs/1909.09223)). This matters for the classic models around a Bedrock application, such as a fraud score or a ticket router, more than for the language model itself, where raw text has no readable features. {ref}`Figure 2.23 <fig-bk-interp-gap>` shows a case with no gap, a case where one readable feature closes a gap, and the two security points.
 
 ```{figure} ../_static/figures/bk_interp_gap.*
 :name: fig-bk-interp-gap
@@ -766,7 +904,7 @@ Explanations of a black box are one route to understanding; a model people can r
 :align: center
 :class: anim-fig
 
-Figure 2.22: Interpretable by design beside Bedrock: a small gap on tabular data, and no deployment limit
+Figure 2.23: Interpretable by design beside Bedrock: a small gap on tabular data, and no deployment limit
 ```
 
 Interpretability places no limit on how a model is protected or deployed. A readable model is a file like any other: encrypt it with a KMS key, sign it, version it, and serve it from the same private endpoint as a black box. The one limit that does apply is ease of copying: an interface that returns confidence scores lets an attacker solve for a logistic regression's weights with one query per parameter plus one ([Tramèr and colleagues, 2016](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/tramer)). The snippet runs the comparison on data bundled with scikit-learn, with no downloads and no AWS calls.
@@ -829,7 +967,7 @@ systems, resourced according to the organization's risk priorities
 ([NIST AI 100-1](https://doi.org/10.6028/NIST.AI.100-1)); the December 2026 SI RMF 2.0 draft keeps GOVERN 1.6 under
 the title building the SI inventory, as {doc}`02-foundations-of-responsible-ai` notes.
 
-{ref}`Figure 2.23 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
+{ref}`Figure 2.24 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
 service itself. List the custom models, guardrails, agents, and knowledge bases, read each one's tags, and treat a
 resource without an owner tag or a tier tag as a finding, the same way the tags section of Module 2, Chapter 4 uses
 tags to decide what you pay for and protect. The coverage indicators of step 5, such as the share of resources with
@@ -842,7 +980,7 @@ an owner, then come straight from that inventory.
 :align: center
 :class: anim-fig
 
-Figure 2.23: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
+Figure 2.24: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
 ```
 
 The snippet below builds that inventory from list results and tags and reports the gaps. It makes no AWS calls; the
@@ -1070,6 +1208,9 @@ The points below collect the dimensions and the main lever for each.
   rates differ, and overall accuracy hides the gap.
 - **Aggregation bias** is one model serving groups whose inputs mean different things; more data fixes
   **representation bias** but not this, so let the group reach the model and evaluate each group against its own baseline.
+- Leaving the group out of a prompt or a table **hides bias rather than removing it**: proxies such as ZIP code carry
+  it back. Keep the attribute in an audit table for testing, measure skew in the data, labels, and outcomes (CI, DPL,
+  DPPL), and only then resample or reweigh, measure again, and record the result.
 - **Governance** works as a program: a charter that can pause an AI use, a board that decides and a center of
   excellence that enables, one accountable owner per system, an inventory tiered by impact that you can build from
   the Bedrock APIs and tags, and key risk indicators with board-set thresholds.
