@@ -5351,6 +5351,39 @@ STILL READABLE  CSV export on a developer laptop                   key: none (pl
 
 Three of the six copies sit outside the project key. Disabling or deleting that key does nothing to them, so each needs its own action: delete the logs that the retention policy allows you to delete, re-create or delete the older model, and remove the export.
 
+**Making the revocation work on the day.** A key you can revoke in theory protects nothing if the revocation is slow
+or someone else can undo it. Five practices close the usual gaps.
+
+- **The right people, at once.** Give a named on-call role permission to disable the project key, and test it.
+  Disabling is reversible, so it should not wait for a ticket queue or one engineer; keep two-person approval for the
+  irreversible steps. AWS KMS offers a key policy condition that stops recently used keys from being disabled or
+  scheduled for deletion, which guards against mistakes, so exempt the break-glass role
+  ([AWS](https://docs.aws.amazon.com/kms/latest/developerguide/monitoring-keys-determining-usage.html)).
+- **Know what will stop.** AWS KMS stores no ciphertexts and cannot list what a key protects, so build the map from
+  the key policy and grants, tags, CloudTrail, and the last-usage data KMS has kept for every key since April 2026
+  ([AWS](https://docs.aws.amazon.com/kms/latest/developerguide/monitoring-keys-determining-usage.html);
+  [AWS](https://aws.amazon.com/about-aws/whats-new/2026/04/aws-kms-tracks-last-usage-kms-keys/)). For a Bedrock
+  project the map names the custom model, the knowledge base, the agent, the buckets, and the batch jobs above.
+- **No printed copies.** A printed copy of key material is a copy that no hardware security module protects and no log
+  records.
+- **Revocation that stays revoked.** If you imported your own key material (bring your own key, BYOK), AWS KMS still
+  uses a copy of it while you keep the original, and deleting the imported material is reversible by design: whoever
+  holds the original and may call ImportKeyMaterial can restore the key
+  ([AWS](https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys.html)). Restrict that permission, alert
+  on it, and destroy the outside copies or schedule key deletion when the revocation must be final.
+- **Alerts, not reports.** KMS Encrypt, Decrypt, and GenerateDataKey calls are CloudTrail read events, more than
+  99 percent of KMS events ([AWS](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-management-events-with-cloudtrail.html)),
+  and an EventBridge rule receives them only in the state that includes all CloudTrail management events
+  ([AWS](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-service-event-cloudtrail-management.html)).
+  Alert on use of a disabled project key and on any ImportKeyMaterial call instead of reading a monthly report.
+
+BYOK has a second meaning in AI tools: bringing your own model API key to someone else's application. If a third-party
+tool asks for your Bedrock API key, it gets the use of your account; Anthropic gives the same warning about its own API
+keys and advises spend limits, separate keys per purpose, and rotation
+([Anthropic](https://support.claude.com/en/articles/9767949-api-key-best-practices-keeping-your-keys-safe-and-secure)).
+Prefer short-term Bedrock API keys or a role the tool assumes, as described in the section on how a Bedrock request is
+authenticated.
+
 #### Check your understanding: cryptographic erase
 
 Try this question before you open the answer. When is cryptographic erase a
@@ -5391,6 +5424,24 @@ protected its custom model, knowledge base, and training bucket. Which data can 
 unreadable, though a service already holding a decrypted data key may keep working until it needs the key again.
 Revocation reaches only data under that key, so copies under other keys and plaintext exports survive, which is why
 D is wrong. Disabling is also reversible; only deletion after the waiting period is permanent.
+```
+
+#### Check your understanding: revocation that holds
+
+Try this question before you open the answer. A team's runbook for its Bedrock project key, which uses imported key
+material, says: delete the imported material if the project is compromised, and re-import it from the printed backup
+in the safe if a service breaks. Which change makes the revocation dependable?
+
+- **A.** Keep the printed backup but move the safe off site
+- **B.** Replace the monthly key report with a weekly one
+- **C.** Require three approvers before anyone may disable the key
+- **D.** Keep the original material only in a hardware security module, restrict and alert on ImportKeyMaterial, let an
+  on-call role disable the key at once, and keep a current map of what uses the key
+
+```{admonition} Answer
+:class: dropdown
+**D.** A printed copy is unprotected and unlogged, and anyone who can re-import it can undo the revocation (A). Reports
+arrive after the harm (B), and more approvers slow the one step that is reversible and urgent (C).
 ```
 
 ### Tag, encrypt, archive, or delete: how long deleted data lingers in a Bedrock application
@@ -11661,6 +11712,9 @@ The points below summarize the attacks and defenses in this chapter.
 - **Clear, purge, destroy**: deleting or formatting is none of them, a host overwrite of an SSD is only clear, and
   crypto-shredding is the purge you control on AWS, while AWS sanitizes the physical media. **Revoking** your key
   supports an exit, from a reversible disable to a final deletion, but it reaches only data under that key.
+- **Revocation that holds** needs an on-call role that can disable the key at once, a current map of what uses it, no
+  printed or unguarded copies of imported material, control and alerts on ImportKeyMaterial, and alerts on key use; with
+  BYOK, AWS KMS still uses a copy of your material.
 - **Deletion lingers** in copies the request never touched: a noncurrent S3 version, knowledge base vectors until a
   sync, invocation logs that CloudWatch Logs keeps indefinitely by default, and backups. Give every copy an end date,
   tag records so lifecycle rules can act on them, and remember that encryption stops thieves, not an order to the key
