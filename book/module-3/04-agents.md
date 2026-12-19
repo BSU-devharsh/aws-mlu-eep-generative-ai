@@ -387,6 +387,112 @@ detects it soonest?
 **D.** The loop stays under the per-task cap and adds little to the total, so per-task consumption against a per-type baseline, together with a loop signature, is what stands out. A monthly alert (A) fires weeks late, a per-model metric (B) mixes every task together, and a tighter step limit for all types (C) breaks legitimate long tasks without detecting anything.
 ```
 
+### Recursion across agents: limits that travel with the task
+
+A loop is worst when agents call other agents. A supervisor hands parts of a task to collaborators, a collaborator
+can delegate again, and two agents can keep handing the same task back to each other. OWASP's list for agentic
+applications counts feedback loops between agents among the symptoms of cascading failures and prescribes quotas,
+progress caps, and circuit breakers
+([OWASP](https://genai.owasp.org/agentic-applications-2026/asi08-cascading-failures/)). Recursive loops are not
+new with agents: since July 2023 AWS Lambda has stopped a function invoked about 16 times in the same chain of
+requests, for loops through Amazon SQS, Amazon SNS, Amazon S3, EventBridge custom event buses, or Lambda alone, but
+not through DynamoDB ([AWS](https://docs.aws.amazon.com/lambda/latest/dg/invocation-recursion.html)). What agents
+add is that the model decides when to stop, so a confusing tool error can keep the chain going with no attack at all.
+
+Three caps stop the chain: **delegation depth**, the number of hops a task may take; **steps**, the model turns and
+tool calls; and a **token or cost budget**. Enforce them in the harness, outside the model, and pass what is left to
+each sub-agent with the task, the way an IP packet's time-to-live falls at every router. A cap that each agent
+checks for itself starts fresh at every hop, so the task as a whole has none. Platform limits help but are not
+task budgets. Multi-agent collaboration in Bedrock Agents, now called Agents Classic and closed to new customers
+since July 30, 2026, allows at most 10 collaborators per supervisor
+([AWS](https://docs.aws.amazon.com/en_en/bedrock/latest/userguide/create-multi-agent-collaboration.html),
+[AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-multi-agent-collaboration.html)), which limits
+fan-out, not the steps a task may take. Amazon Connect's agent-to-agent collaboration allows one level, so
+collaborators cannot have their own collaborators, and 10 handoffs per customer turn
+([AWS](https://docs.aws.amazon.com/connect/latest/adminguide/a2a-quotas.html)). On AgentCore you bring the
+framework, so the limits are your code's to set: carry the remaining budget and the chain of agents in every
+delegated request, and refuse a delegation when the budget is spent or the next agent is already in the chain.
+
+The snippet carries one budget and the delegation chain with the task. It runs without AWS calls.
+
+```python
+class TaskBudget:
+    """Limits that travel with one task: every hop draws on what is left."""
+    def __init__(self, steps=100, max_depth=3):
+        self.steps_left, self.max_depth, self.chain = steps, max_depth, []
+
+    def enter(self, agent):
+        if agent in self.chain:
+            return f"refused: {agent} is already in the chain {' > '.join(self.chain)}"
+        if len(self.chain) >= self.max_depth:
+            return f"refused: depth {len(self.chain)} reached the cap of {self.max_depth}"
+        self.chain.append(agent)
+        return "ok"
+
+    def spend(self, steps):
+        used = min(steps, self.steps_left)
+        self.steps_left -= used
+        return used
+
+    def leave(self):
+        self.chain.pop()
+
+def run(agent, budget, delegates, steps=20):
+    status = budget.enter(agent)
+    if status != "ok":
+        print(f"  {agent}: {status}")
+        return 0
+    used = budget.spend(steps)
+    for child in delegates.get(agent, []):
+        if budget.steps_left == 0:
+            print(f"  {agent}: refused to delegate to {child}, the task budget is spent")
+            break
+        used += run(child, budget, delegates, steps)
+    budget.leave()
+    return used
+
+loop = {"supervisor": ["planner"], "planner": ["researcher"], "researcher": ["planner"]}
+print("A planner and a researcher that hand the task back:")
+print("  steps used:", run("supervisor", TaskBudget(), loop))
+
+fan = {"supervisor": ["a", "b", "c"], "a": ["a1", "a2", "a3"], "b": ["b1", "b2", "b3"], "c": ["c1", "c2", "c3"]}
+print("A supervisor that fans out to three agents, each with three sub-agents:")
+print("  steps used:", run("supervisor", TaskBudget(steps=100), fan), "of 100")
+```
+
+```text
+A planner and a researcher that hand the task back:
+  planner: refused: planner is already in the chain supervisor > planner > researcher
+  steps used: 60
+A supervisor that fans out to three agents, each with three sub-agents:
+  supervisor: refused to delegate to b, the task budget is spent
+  steps used: 100 of 100
+```
+
+The planner and the researcher stop at the first repeat, because the planner is already in the task's chain. The
+fan-out stops at 100 steps however many agents could still be called; with a 20-step cap checked by each agent
+instead, the same tree would spend 260 steps. The other common answers fail in predictable ways: a larger quota
+only delays the stop and raises the bill, an injection filter misses loops that start with no injection, and a
+usage report arrives after the spend. Caps bound the damage; the per-task detection above catches loops that stay
+under them. The companion textbook compares the two kinds of cap at several depths
+([Recursive loops](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#runaway-agent-loops-abnormal-consumption-per-task)).
+
+#### Check your understanding: a budget that resets
+
+Try this question before you open the answer. A supervisor delegates to collaborators that may delegate again, and
+each agent stops itself after 20 steps. A collaborator and a sub-agent start handing the same task back and forth,
+and the bill keeps rising. What fixes the cause?
+
+- **A.** Raise the account's token quota so tasks finish
+- **B.** Add a stricter prompt injection filter
+- **C.** A step budget and a hop count carried with the task and enforced by the harness, plus a refusal to delegate to an agent already in the task's chain
+- **D.** Review the monthly cost report sooner
+
+```{admonition} Answer
+:class: dropdown
+**C.** Each agent's own cap starts fresh at every hop, so the task as a whole has no cap. A budget and a delegation chain that travel with the task stop the loop at the first repeat. A larger quota (A) delays the stop, the loop needs no injection for a filter (B) to catch, and a report (D) arrives after the spend.
+```
+
 ### Switching a capability off: feature flags, run limits, and oversight that can act
 
 Caps and per-task detection stop one runaway task. When a whole capability misbehaves, the question is how fast you
@@ -2107,6 +2213,9 @@ The points below summarize what agents add and how to keep them safe and reliabl
 - Stop conditions are ceilings; a **runaway loop** under them shows up as abnormal **consumption per task**.
   Tag calls with `requestMetadata`, sum `usage` per task, compare with a per-type baseline, and watch for
   repeated identical tool calls.
+- Agents that delegate to agents need **limits that travel with the task**: a delegation depth, a step budget,
+  and a token budget enforced by the harness and passed down with each hop, plus a refusal to delegate to an agent
+  already in the chain. Per-agent caps reset at every hop, and a bigger quota only delays the stop.
 - Keep **initiation and approval** in separate identities: give the agent a
   propose tool only, let the harness supply the caller's identity, and check
   independence in the approval service. User confirmation checks intent, not
