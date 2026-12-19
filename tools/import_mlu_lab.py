@@ -45,17 +45,29 @@ def convert(src, dest, title, course, repo):
     nb["cells"] = [head] + cells
     for c in nb["cells"]:
         c.setdefault("id", os.urandom(4).hex())
+    dest = os.path.abspath(dest)
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     json.dump(nb, open(dest, "w"), ensure_ascii=False, indent=1)
     open(dest, "a").write("\n")
+    # Raw HTML images are not copied by Sphinx, so every image goes to book/_static, which the build copies whole,
+    # and each reference is rewritten to a path relative to the notebook.
+    book = dest[: dest.index("/book/") + len("/book/")]
+    m = re.search(r"/(aws-mlu-eep-[^/]+)/([^/]+)/", os.path.abspath(src))   # repo and course folder, e.g. mlu-mlta
+    sub = (m.group(1) + "/" + re.sub(r"[^A-Za-z0-9.-]+", "-", m.group(2)).strip("-").lower()) if m else "misc"
+    static = os.path.join(book, "_static", "mlu-labs", sub)
+    os.makedirs(static, exist_ok=True)
+    mapping = {}
     for rel in sorted(images):
         s = os.path.normpath(os.path.join(os.path.dirname(src), rel))
-        d = os.path.normpath(os.path.join(os.path.dirname(dest), rel))
         if os.path.exists(s):
-            os.makedirs(os.path.dirname(d), exist_ok=True)
-            shutil.copy(s, d)
+            shutil.copy(s, os.path.join(static, os.path.basename(s)))
+            mapping[rel] = os.path.relpath(os.path.join(static, os.path.basename(s)), os.path.dirname(dest))
         else:
             print("missing image", s)
+    text = open(dest).read()
+    for rel, new_rel in mapping.items():
+        text = text.replace(rel, new_rel)
+    open(dest, "w").write(text)
     return len(nb["cells"]), sorted(images)
 
 
