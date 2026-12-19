@@ -46,6 +46,22 @@ The primer's figures introduce the vocabulary and habits the rest of the book re
   - The seven steps of the practical AI workflow, with a feedback loop.
 ```
 
+## ML Module 1: What Is Machine Learning?
+
+The figures of ML Module 1 contrast hand-written rules with learning and trace the ML lifecycle.
+
+```{list-table}
+:header-rows: 1
+:widths: 20 80
+
+* - Location
+  - Figure
+* - {doc}`ml-1/01-what-is-ml`
+  - From hand-written rules to a model that learns its rules from data.
+* - {doc}`ml-1/02-ml-lifecycle-and-automl`
+  - The machine learning lifecycle, and the steps AutoML automates.
+```
+
 ## Module 1: Fundamentals of Generative AI
 
 The Module 1 figures show how models are reached, prompted, and built, along with the diagrams in its labs.

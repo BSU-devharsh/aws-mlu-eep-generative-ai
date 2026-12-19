@@ -61,6 +61,9 @@ def prefix(path):
     m = re.match(r"module-(\d)/", rel)
     if m:
         return m.group(1)
+    m = re.match(r"(ml|dl|agentic)-(\d)/", rel)        # AWS MLU course parts: ML1-ML3, DL1-DL3, AG1-AG5
+    if m:
+        return {"ml": "ML", "dl": "DL", "agentic": "AG"}[m.group(1)] + m.group(2)
     if rel.startswith("appendix-ai-security-exams"):
         return "A"
     if rel.startswith("appendix-outcomes-mapping"):

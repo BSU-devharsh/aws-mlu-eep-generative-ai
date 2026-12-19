@@ -13,6 +13,18 @@ parts:
       - file: primer/ten-ai-skills-2025
       - file: primer/practical-ai-workflow
       - file: primer/make-america-ai-ready
+  - caption: Machine Learning through Application - Module 1
+    chapters:
+      - file: ml-1/index
+      - file: ml-1/01-what-is-ml
+      - file: ml-1/02-ml-lifecycle-and-automl
+      - file: ml-1/labs-overview
+        sections:
+          - file: ml-1/labs/Lab-1/lab1-jupyter
+          - file: ml-1/labs/Lab-2/lab2-jupyter-extended
+          - file: ml-1/labs/Lab-3/lab3-autogluon
+          - file: ml-1/labs/Lab-4/lab4-autogluon-refining
+          - file: ml-1/labs/Lab-5/lab5-autogluon-advanced
   - caption: Module 1 - Fundamentals of Generative AI
     chapters:
       - file: module-1/index

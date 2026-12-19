@@ -128,6 +128,18 @@ activities target, and the NACE competencies it gives practice in.
   - 4
   - 2
   - Career and self-development
+* - ML 1.1 Machine Learning, Data, and Types of Problems
+  - 1, 2
+  - 1, 2, 3, 5
+  - Critical thinking, technology
+* - ML 1.2 The ML Lifecycle, Notebooks, and AutoML
+  - 1, 2, 6
+  - 2, 3, 4
+  - Technology, critical thinking
+* - ML Module 1 labs
+  - 2, 6
+  - 3
+  - Technology
 * - 1.1 Introduction to Generative AI
   - 1
   - 1, 2
