@@ -42,7 +42,6 @@ parse:
     - html_admonition
     - html_image
     - linkify
-    - replacements
     - smartquotes
     - substitution
     - tasklist
