@@ -2102,6 +2102,69 @@ subsection on
 [the December copy](https://book.com.puter.tips/chapters/04_social_engineering/chapter04.html#the-december-copy-a-new-sender-and-a-landing-page-on-google-cloud-storage)
 explains how to read the link and where to report the page.
 
+A seventh copy, which had arrived by December 19, 2026, shows why the extracted indicators should feed detection
+rather than a list of exact links. Its sender, `support[@]ericmetaxas[.]com`, is new again, its display name is a
+headline, *Your Wellness Reward Is Ready*, and its two buttons now open
+`[https]://storage[.]googleapis[.]com/gbgfsfdhhhhj/li.html`: a new bucket, the same page name, and the same body
+text. The triage code above needs no change, because it extracts whatever link a report holds. What must change is
+the rule that acts on the verdict. A block on the December 9 link misses the new bucket, while a rule that requires
+both the campaign's text and a Cloud Storage page named `li.html` catches both copies. The snippet below makes that
+comparison, with no AWS calls and no link opened. The companion textbook tests the same rule against a news report
+that quotes the scam and an unrelated page with the same file name
+([The Seventh Copy](https://book.com.puter.tips/chapters/04_social_engineering/chapter04.html#the-seventh-copy-a-new-bucket-behind-the-same-page-name)).
+
+```python
+import re
+from urllib.parse import urlsplit
+
+# The two December copies, stored defanged; the code restores each link only in memory to parse it.
+COPIES = {
+    "December 9": "You've been selected to complete a short survey for a chance to receive a Medicare Kit.\n"
+                  "[START SURVEY]([https]://storage[.]googleapis[.]com/rtyuityuio/li.html)",
+    "seventh":    "You've been selected to complete a short survey for a chance to receive a Medicare Kit.\n"
+                  "[START SURVEY]([https]://storage[.]googleapis[.]com/gbgfsfdhhhhj/li.html)",
+}
+BLOCKED = "[https]://storage[.]googleapis[.]com/rtyuityuio/li.html"     # an exact-link block from the first report
+STABLE = "complete a short survey for a chance to receive a Medicare Kit"
+
+def refang(s):
+    return re.sub(r"^\[(\w+)\]:", r"\1:", s).replace("[.]", ".")
+
+def stable_rule(body):
+    urls = [urlsplit(refang(u)) for u in re.findall(r"\]\((\[https?\][^)]+)\)", body)]
+    return STABLE in body and any(u.hostname == "storage.googleapis.com" and u.path.endswith("/li.html") for u in urls)
+
+for name, body in COPIES.items():
+    bucket = urlsplit(refang(re.search(r"\((\[https\][^)]+)\)", body).group(1))).path.split("/")[1]
+    print(f"{name:<11} bucket {bucket:<13} exact-link block: {BLOCKED in body!s:<5}  stable-parts rule: {stable_rule(body)}")
+```
+
+```text
+December 9  bucket rtyuityuio    exact-link block: True   stable-parts rule: True
+seventh     bucket gbgfsfdhhhhj  exact-link block: False  stable-parts rule: True
+```
+
+The exact-link block catches only the copy it was written for, and the rule on the parts the campaign keeps catches
+both. Report each new bucket to Google as well, because removing a page stops every copy that links to it.
+
+#### Check your understanding: when the landing page moves
+
+Try this question before you open the answer. Your triage pipeline blocked the December 9 link, and a week later the
+same email arrives from a new sender with a link to a new bucket and the same page name. What should the pipeline act
+on?
+
+- **A.** The new sender domain, added to a blocklist
+- **B.** The campaign's text together with a link to a Cloud Storage page named `li.html`, plus an abuse report for the new bucket
+- **C.** Every link to `storage[.]googleapis[.]com`
+- **D.** Nothing new, because the old block still applies
+
+```{admonition} Answer
+:class: dropdown
+**B.** The parts that stay the same across copies catch the next one, and each abuse report can remove one page. A
+sender blocklist (A) has missed every copy so far, because each one used a new sender. Blocking all of Cloud Storage
+(C) blocks legitimate files too, and the old block (D) matches only the old bucket.
+```
+
 #### Check your understanding: triaging reported emails
 
 Try this question before you open the answer. Your team wants a Bedrock agent to triage reported phishing emails.
@@ -11687,6 +11750,8 @@ The points below summarize the attacks and defenses in this chapter.
   decisions against targets.
 - A reported **phishing email** is attacker-written input: extract and **defang** its links in code, give the
   triage model no tool that opens them, and report the hosting page as well as the message.
+- When a campaign **rotates** its senders and landing pages, act on the parts it keeps, such as its text and page
+  name, rather than on one exact link or sender.
 - To tell users whether a message came from you, **verify instead of judging**: a tool checks the details against a
   record of what you sent, and a guardrail denied topic on the output keeps the assistant from asking for a
   password or one-time code.
