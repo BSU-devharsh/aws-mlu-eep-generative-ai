@@ -67,6 +67,8 @@ def prefix(path):
         return "B"
     if rel.startswith("appendix-ai-security-exams"):
         return "C"
+    if rel.startswith("appendix-outcomes-mapping"):
+        return "D"
     return None
 
 

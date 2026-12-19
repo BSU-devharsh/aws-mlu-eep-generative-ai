@@ -36,8 +36,10 @@ Step 1 is the primer, on AI literacy, tools, tokens, and embeddings. Step 2 is M
 large language models and prompting. Step 3 is Module 2, responsible AI, including evaluation and safety. Step 4 is
 Module 3, applications such as retrieval-augmented generation and agents. Step 5 is the labs in every module, Jupyter
 notebooks that send API calls to a foundation model on Amazon Bedrock. Step 6 is the appendices, on traditional
-machine learning and a serverless backend. Figures and tables are numbered by part: I for this introduction, P for the
-primer, 1 to 3 for the modules and their labs, and A and B for the appendices.
+machine learning, a serverless backend, the AI security exams, and how every chapter maps to Bloom's taxonomy, ABET
+student outcomes, and the career readiness competencies of the National Association of Colleges and Employers
+({doc}`appendix-outcomes-mapping`). Figures and tables are numbered by part: I for this introduction, P for the
+primer, 1 to 3 for the modules and their labs, and A to D for the appendices.
 
 ```{figure} _static/figures/bk_book_roadmap.*
 :name: fig-bk-book-roadmap

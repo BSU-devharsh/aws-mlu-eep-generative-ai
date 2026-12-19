@@ -316,7 +316,8 @@ examples, and labs target progressively higher levels.
 
 ```{admonition} For course and grant proposals
 :class: tip
-Together, the ABET and Bloom mappings let you show that the curriculum is both
+The appendix on outcomes maps every chapter to ABET outcomes, Bloom levels, and the NACE career readiness
+competencies ({doc}`../appendix-outcomes-mapping`). Together, the ABET and Bloom mappings let you show that the curriculum is both
 **accreditation-aligned** (ABET CAC outcomes 1-6) and **pedagogically scaffolded**
 (Bloom's six levels), alongside the DOL AI-literacy framework alignment above.
 Verify ABET outcome wording and any accreditation specifics against current ABET

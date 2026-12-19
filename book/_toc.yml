@@ -65,6 +65,7 @@ parts:
       - file: appendix-traditional-ml
       - file: appendix-serverless-backend
       - file: appendix-ai-security-exams
+      - file: appendix-outcomes-mapping
   - caption: Back matter
     chapters:
       - file: list-of-figures
