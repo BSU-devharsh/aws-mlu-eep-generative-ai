@@ -195,6 +195,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
   - The eight dimensions of responsible AI.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
+  - Machine-checked proofs and Automated Reasoning checks: the statement, untrusted
+    provers, a small kernel, proved code, what stays trusted, and the translation into logic.
+* - {doc}`module-2/03-dimensions-of-responsible-ai`
   - Screening a Bedrock hiring assistant with the four-fifths rule, and what a
     flag triggers.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`

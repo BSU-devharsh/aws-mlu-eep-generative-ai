@@ -96,6 +96,139 @@ their own conclusion. A 2026 study of AI-assisted forensic opinion, described in
 to an examiner's stated view, but that they checked conclusions without auditing
 the reasons behind them {cite}`trivedi2026tool`.
 
+### Proofs instead of samples: Lean, AWS, and Automated Reasoning checks
+
+The five facets above are usually checked by sampling: run test prompts, compare answers with sources, and hope the
+cases you did not try behave like the ones you did. Formal verification checks every case covered by a precise
+statement. Two kinds of formal tool now reach Bedrock users. A **proof assistant** such as Lean checks proofs that
+people or models write, and **Automated Reasoning checks** in Amazon Bedrock Guardrails check a model's answer against
+rules you supply.
+
+**Lean and the trusted kernel.** Lean, in its fourth version, is an open-source programming language and proof
+assistant whose chief architect, Leonardo de Moura, is also an AWS scientist
+([The State of Lean](https://leodemoura.github.io/files/LeanTogether2026.pdf)). You state a theorem, build a proof with
+tactics and solvers, and a small trusted **kernel** checks every step, so a wrong step is rejected whoever wrote it. AWS
+uses Lean in production work. The Cedar authorization language, behind Amazon Verified Permissions, is specified as
+executable Lean models with proofs, and the models are compared with the shipping Rust code on millions of random
+inputs; the proofs found 4 bugs in Cedar's validator
+([How We Built Cedar](https://arxiv.org/abs/2407.01688)). SampCert, more than 12,000 lines of Lean proof, supplies
+verified noise samplers to AWS Clean Rooms Differential Privacy
+([Verified Foundations for Differential Privacy](https://arxiv.org/abs/2412.01671)). Other proof assistants matter too:
+Fiat Cryptography, proved in Rocq (formerly Coq), supplies field arithmetic to BoringSSL in Chrome and Android, and
+HACL\*, written in F\*, supplies verified C to Firefox, Linux, and Python
+([MIT CSAIL](https://www.csail.mit.edu/node/8677), [CPython](https://github.com/python/cpython/issues/99108)). One name
+collides with this book's subject: BoringSSL also takes code proven in Rocq with a framework called Bedrock2, which is
+unrelated to Amazon Bedrock
+([BoringSSL](https://boringssl.googlesource.com/boringssl/+/45f35e007cf55285581fae079b721c63922871b9)).
+
+**AI-written proofs.** Because the kernel checks every step, a proof is as trustworthy when a model writes it as when a
+person does. Google DeepMind's AlphaProof learned to prove theorems in Lean by reinforcement learning
+([Nature, 2025](https://doi.org/10.1038/s41586-025-09833-y)), and the lattice papers of November 2026 in
+{doc}`04-improving-security-and-safety` came with a Lean 4 formalization. The kernel answers whether a proof is right.
+It does not answer whether the theorem is the one that matters, which is why reviewers still had to judge what the
+lattice results meant for ML-KEM.
+
+**Automated Reasoning checks.** Automated Reasoning checks became generally available in Amazon Bedrock Guardrails on
+August 6, 2025
+([AWS](https://aws.amazon.com/about-aws/whats-new/2025/08/automated-reasoning-checks-amazon-bedrock-guardrails)). You
+upload a policy document, and the service extracts formal rules and a schema of variables, with a fidelity report to
+review. At run time, foundation models translate a model's answer into logic, and the rules decide the result: VALID,
+INVALID, SATISFIABLE, IMPOSSIBLE, TRANSLATION_AMBIGUOUS when the translation falls below your confidence threshold,
+TOO_COMPLEX, or NO_TRANSLATIONS
+([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/validate-automated-reasoning-policy-results.html)).
+The limits follow from the design. A VALID result guarantees validity only for the parts of the input captured
+through policy variables, the checks ignore text unrelated to the policy and cannot flag an off-topic answer, they
+support English (US) only and no streaming APIs, and each validation request is billed whatever its result
+([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html)).
+The logic is exact; the translation into logic is where errors enter.
+
+{ref}`Figure 2.18 <fig-bk-proof-kernel>` puts both tools in one picture. Step 1 is the statement, written by a person.
+Step 2 is the untrusted provers, people, tactics and solvers, and AI models. Step 3 is the kernel, which checks every
+step and sends a wrong one back. Step 4 puts the theorem to use in proved code or a checked model. Step 5 is what is
+still trusted: the statement, the kernel, and the model of the machine and the adversary. Step 6 is Automated
+Reasoning checks, where the translation from an answer into logic is the weak link.
+
+```{figure} ../_static/figures/bk_proof_kernel.*
+:name: fig-bk-proof-kernel
+:alt: Six numbered cards. Step 1, a person writes the statement, for example that decrypting an encryption returns the message, which is correctness and not secrecy. Step 2, untrusted provers propose steps, people, tactics and solvers, and AI models such as AlphaProof. Step 3, a small trusted kernel in Lean, Rocq, or Isabelle checks every step and rejects a wrong one. Step 4, the theorem is put to use, Fiat Cryptography in BoringSSL, HACL* in Firefox, Linux, and Python, Cedar models with differential tests against Rust, and SampCert in AWS Clean Rooms. Step 5, what is still trusted, the statement, the kernel, and the model of the machine, compiler, and adversary. Step 6, Automated Reasoning checks in Amazon Bedrock Guardrails, where foundation models translate a response into logic and a VALID result covers only the parts captured by policy variables.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.18: Machine-checked proofs and Automated Reasoning checks: the checker is sound, the statement is yours
+```
+
+The snippet below is a toy model of the result types, not the service's algorithm. It writes the parental leave rule
+from the AWS documentation's examples, 12 or more months of service and form HR-101, as one rule over typed variables
+and tries every assignment, with no AWS calls.
+
+```python
+from itertools import product
+
+# A toy model of the result types, not the service's algorithm. The policy is one rule over typed variables, and the
+# check tries every assignment; the service extracts rules from your document and uses a solver. No AWS calls.
+DOMAIN = {"tenure_months": range(0, 121), "form_hr101": (False, True), "eligible": (False, True)}
+
+def policy(v):                       # parental leave needs 12 or more months of service and form HR-101
+    return v["eligible"] == (v["tenure_months"] >= 12 and v["form_hr101"])
+
+def check(premises, claim):
+    worlds = [dict(zip(DOMAIN, vals)) for vals in product(*DOMAIN.values())]
+    fits = [w for w in worlds if policy(w) and all(w[k] == x for k, x in premises.items())]
+    if not fits:
+        return "IMPOSSIBLE"          # the premises contradict the policy or the variable types
+    holds = [all(w[k] == x for k, x in claim.items()) for w in fits]
+    return "VALID" if all(holds) else "INVALID" if not any(holds) else "SATISFIABLE"
+
+CASES = [
+    ("3 months of service, so you are eligible",          {"tenure_months": 3}, {"eligible": True}),
+    ("2 years of service, so you are eligible",           {"tenure_months": 24}, {"eligible": True}),
+    ("2 years and form HR-101 filed, so you are eligible", {"tenure_months": 24, "form_hr101": True}, {"eligible": True}),
+    ("-5 months of service, so you are eligible",          {"tenure_months": -5}, {"eligible": True}),
+]
+for text, premises, claim in CASES:
+    print(f"{check(premises, claim):<12} {text}")
+
+# Only text that maps to a policy variable is checked; the rest of an answer is not.
+answer = ["2 years and form HR-101 filed, so you are eligible", "you can also carry over 20 days of leave"]
+checked = [s for s in answer if "eligible" in s]
+print("\nchecked:    ", checked)
+print("not checked:", [s for s in answer if s not in checked])
+```
+
+```text
+INVALID      3 months of service, so you are eligible
+SATISFIABLE  2 years of service, so you are eligible
+VALID        2 years and form HR-101 filed, so you are eligible
+IMPOSSIBLE   -5 months of service, so you are eligible
+
+checked:     ['2 years and form HR-101 filed, so you are eligible']
+not checked: ['you can also carry over 20 days of leave']
+```
+
+The first answer contradicts the rule, the second fits it without being forced by it because the form is not
+mentioned, the third follows from it, and the fourth starts from a premise that no valid assignment allows. The last
+two lines show the limit that matters most in practice: the sentence about carrying over 20 days maps to no policy
+variable, so nothing checked it, and a VALID result for the answer says nothing about it.
+
+#### Check your understanding: what VALID covers
+
+Try this question before you open the answer. An HR assistant answers that an employee with two years of service who
+filed form HR-101 is eligible for parental leave and may carry over 20 unused days. Automated Reasoning checks return
+VALID, and the policy has no variable for carry-over. What does the result tell you about the carry-over claim?
+
+- **A.** It is correct, because the whole answer was found VALID
+- **B.** Nothing, because a VALID result covers only the parts of the answer captured by policy variables
+- **C.** It is wrong, because unchecked claims are treated as INVALID
+- **D.** It is correct, because the foundation model that translated it is reliable
+
+```{admonition} Answer
+:class: dropdown
+**B.** The check is exact for what it translates and silent about the rest, so the carry-over claim needs a policy
+variable, another guardrail, or a person. Nothing marks unchecked text as INVALID (C), and the translation is done by
+foundation models, which is the step that can go wrong, not a guarantee (D).
+```
+
 ## Fairness and safety
 
 Fairness considers how a system affects different subpopulations of users. In
@@ -121,7 +254,7 @@ jailbreaking, prompt injection, and adversarial attacks, the subject of Chapter 
 
 The group criteria above become concrete when a model screens people. Suppose a recruiting team uses a Bedrock model to shortlist applicants for an analyst role. The test that US employers and auditors have used most often for such tools is the **four-fifths rule**, and it has a limit that an individual-level test fills.
 
-{ref}`Figure 2.18 <fig-bk-four-fifths>` works one example. Steps 1 and 2 are the counts: a Bedrock hiring
+{ref}`Figure 2.19 <fig-bk-four-fifths>` works one example. Steps 1 and 2 are the counts: a Bedrock hiring
 assistant shortlists 50 of 100 applicants from group A and 30 of 100 from group B, selection rates of 0.50 and 0.30.
 Step 3 divides 0.30 by 0.50 to get an impact ratio of 0.60, below 0.80, so the result is flagged for review. Step 4
 tests significance, because small samples mislead in both directions, with an exact or two-proportion test alongside
@@ -139,7 +272,7 @@ recorded.
 :align: center
 :class: anim-fig
 
-Figure 2.18: Screening a Bedrock hiring assistant for adverse impact
+Figure 2.19: Screening a Bedrock hiring assistant for adverse impact
 ```
 
 #### Selection rates and the impact ratio
@@ -191,7 +324,7 @@ The companion textbook works the same tests in runnable code, including a model 
 #### Error rates by group: what the impact ratio cannot see
 
 The impact ratio compares who is shortlisted and ignores who was qualified. Suppose a structured review later rates
-every applicant in {ref}`Figure 2.18 <fig-bk-four-fifths>`, so each shortlist decision can be scored against a true
+every applicant in {ref}`Figure 2.19 <fig-bk-four-fifths>`, so each shortlist decision can be scored against a true
 label. {ref}`Table 2.10 <tbl-2-fairness-confusion>` gives the confusion counts, with the same 50 and 30 shortlisted.
 
 ```{list-table} Table 2.10: Confusion counts for the hiring assistant, by group
@@ -280,7 +413,7 @@ Try this question before you open the answer. A screening model has 92 percent o
 0.55 for one group. Is it fine to deploy?
 
 - **A.** Yes, because accuracy above 90 percent shows the model works for everyone
-- **B.** No, not yet: 0.55 is below the 0.80 threshold, a flag that calls for the review in Figure 2.18 before use
+- **B.** No, not yet: 0.55 is below the 0.80 threshold, a flag that calls for the review in Figure 2.19 before use
 - **C.** Yes, because the impact ratio matters only when accuracy is below 80 percent
 - **D.** No, because any impact ratio below 1.0 is illegal
 
@@ -414,7 +547,7 @@ someone tune a fraudulent claim to pass.
 
 A global explanation describes how a model behaves across all inputs; a local explanation says why it produced one output. Global methods such as permutation importance show what drives a model in general. Local methods such as SHAP values and counterfactuals explain an individual outcome, and SHAP can produce both kinds, because the average of the absolute SHAP values over many outputs ranks the features for the model as a whole {cite}`lundberg2020local`. Panels 1 to 3 of the figure show the three views for a small phishing-URL detector, which the companion textbook works in runnable code ([Global and Local Explanations](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#global-and-local-explanations-permutation-importance-shap-and-counterfactuals)). Panel 4 shows how to get the same views from a model on Bedrock.
 
-{ref}`Figure 2.19 <fig-bk-xai-global-local>` explains one phishing-URL detector and then an LLM call. Step 1 is
+{ref}`Figure 2.20 <fig-bk-xai-global-local>` explains one phishing-URL detector and then an LLM call. Step 1 is
 permutation importance, the accuracy lost when one column is shuffled across the test set: `ip_host` matters most, at
 0.034, against a test accuracy of 0.928. Step 2 explains one URL whose host is an IP address: from an average score of
 0.072, `ip_host = 1` adds 0.699 and the other features add or subtract small amounts, and the values sum to the score,
@@ -431,7 +564,7 @@ the whole prompt; and temperature 0 with a cache keeps repeated calls consistent
 :align: center
 :class: anim-fig
 
-Figure 2.19: Global and local explanations, and how to get them from an LLM triage call on Bedrock
+Figure 2.20: Global and local explanations, and how to get them from an LLM triage call on Bedrock
 ```
 
 #### Prompt fields as features
@@ -542,7 +675,7 @@ every row of a dataset, average the outputs, and repeat for each value {cite}`fr
 conditional expectation (ICE)** curves keep one curve per row instead of the average, which shows when groups move in
 opposite directions {cite}`goldstein2015peeking`. The companion textbook computes all three for one phishing-link
 model in runnable code ([SHAP, LIME, and partial dependence side by side](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#shap-lime-and-partial-dependence-side-by-side-a-split-a-surrogate-and-an-average)).
-{ref}`Figure 2.20 <fig-bk-xai-three-ways>` shows the results.
+{ref}`Figure 2.21 <fig-bk-xai-three-ways>` shows the results.
 
 ```{figure} ../_static/figures/bk_xai_three_ways.*
 :name: fig-bk-xai-three-ways
@@ -551,7 +684,7 @@ model in runnable code ([SHAP, LIME, and partial dependence side by side](https:
 :align: center
 :class: anim-fig
 
-Figure 2.20: SHAP, LIME, and partial dependence: three answers to three different questions
+Figure 2.21: SHAP, LIME, and partial dependence: three answers to three different questions
 ```
 
 The model scores emails from four yes-or-no features, and a link shortener raises the score of mail from outside the
@@ -624,7 +757,7 @@ better choice here; LIME saves calls only when the fields are many.
 
 ### Interpretable by design: measure the gap before choosing a black box
 
-Explanations of a black box are one route to understanding; a model people can read directly is another. Teams often assume that a readable model, such as a logistic regression, a short decision tree, or a generalized additive model, costs accuracy. For tabular data with meaningful features the cost is often small or zero: Rudin calls a necessary trade-off between accuracy and interpretability a myth for such data ([Rudin, 2019](https://doi.org/10.1038/s42256-019-0048-x)), and Microsoft's Explainable Boosting Machine, a readable generalized additive model, was designed to match random forests and boosted trees ([InterpretML](https://arxiv.org/abs/1909.09223)). This matters for the classic models around a Bedrock application, such as a fraud score or a ticket router, more than for the language model itself, where raw text has no readable features. {ref}`Figure 2.21 <fig-bk-interp-gap>` shows a case with no gap, a case where one readable feature closes a gap, and the two security points.
+Explanations of a black box are one route to understanding; a model people can read directly is another. Teams often assume that a readable model, such as a logistic regression, a short decision tree, or a generalized additive model, costs accuracy. For tabular data with meaningful features the cost is often small or zero: Rudin calls a necessary trade-off between accuracy and interpretability a myth for such data ([Rudin, 2019](https://doi.org/10.1038/s42256-019-0048-x)), and Microsoft's Explainable Boosting Machine, a readable generalized additive model, was designed to match random forests and boosted trees ([InterpretML](https://arxiv.org/abs/1909.09223)). This matters for the classic models around a Bedrock application, such as a fraud score or a ticket router, more than for the language model itself, where raw text has no readable features. {ref}`Figure 2.22 <fig-bk-interp-gap>` shows a case with no gap, a case where one readable feature closes a gap, and the two security points.
 
 ```{figure} ../_static/figures/bk_interp_gap.*
 :name: fig-bk-interp-gap
@@ -633,7 +766,7 @@ Explanations of a black box are one route to understanding; a model people can r
 :align: center
 :class: anim-fig
 
-Figure 2.21: Interpretable by design beside Bedrock: a small gap on tabular data, and no deployment limit
+Figure 2.22: Interpretable by design beside Bedrock: a small gap on tabular data, and no deployment limit
 ```
 
 Interpretability places no limit on how a model is protected or deployed. A readable model is a file like any other: encrypt it with a KMS key, sign it, version it, and serve it from the same private endpoint as a black box. The one limit that does apply is ease of copying: an interface that returns confidence scores lets an attacker solve for a logistic regression's weights with one query per parameter plus one ([Tramèr and colleagues, 2016](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/tramer)). The snippet runs the comparison on data bundled with scikit-learn, with no downloads and no AWS calls.
@@ -696,7 +829,7 @@ systems, resourced according to the organization's risk priorities
 ([NIST AI 100-1](https://doi.org/10.6028/NIST.AI.100-1)); the December 2026 SI RMF 2.0 draft keeps GOVERN 1.6 under
 the title building the SI inventory, as {doc}`02-foundations-of-responsible-ai` notes.
 
-{ref}`Figure 2.22 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
+{ref}`Figure 2.23 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
 service itself. List the custom models, guardrails, agents, and knowledge bases, read each one's tags, and treat a
 resource without an owner tag or a tier tag as a finding, the same way the tags section of Module 2, Chapter 4 uses
 tags to decide what you pay for and protect. The coverage indicators of step 5, such as the share of resources with
@@ -709,7 +842,7 @@ an owner, then come straight from that inventory.
 :align: center
 :class: anim-fig
 
-Figure 2.22: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
+Figure 2.23: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
 ```
 
 The snippet below builds that inventory from list results and tags and reports the gaps. It makes no AWS calls; the
@@ -912,6 +1045,9 @@ The points below collect the dimensions and the main lever for each.
   controllability**, are the working vocabulary of responsible AI.
 - **Robustness** has noise, OOD, adversarial, and multi-task forms; **veracity**
   has credibility, factuality, coherence, completeness, and temporal facets.
+- A **proof assistant** such as Lean checks every step with a small kernel, so a proof is trusted whoever wrote it;
+  **Automated Reasoning checks** are exact for the parts of an answer they translate into logic and silent about the
+  rest, so the statement and the translation are where errors enter.
 - **Transparency** informs engagement; **explainability** justifies outputs (for
   example, RAG citations).
 - **Transparency** works at the organization and system level and is prepared before use; an **explanation**
