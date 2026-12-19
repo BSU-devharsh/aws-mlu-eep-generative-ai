@@ -287,6 +287,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - The practice loop on your own Bedrock application: attack within the AWS policy, detect in the logs, fix the
     class outside the model, and retest.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Eight career readiness competencies and the Bedrock work that shows each, with employer ratings of
+    importance and of new graduates' proficiency.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Five whys and a fishbone for a Bedrock incident in which an assistant leaked
     another user's order.
 * - {doc}`module-2/04-improving-security-and-safety`
