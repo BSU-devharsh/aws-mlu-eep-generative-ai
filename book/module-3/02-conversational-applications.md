@@ -176,6 +176,307 @@ and caching mechanics here lets you reason about cost and quality whichever path
 you choose.
 ```
 
+(bk-serverless-backend)=
+## Keeping state: a free serverless backend with Lambda and DynamoDB
+
+The memory classes above live inside one running program, and a notebook kernel or a Lambda function forgets them when
+it stops. A chatbot that remembers a user next week needs a store outside the model and outside the process. This
+section builds the smallest useful one, a zero-cost HTTP backend with **AWS Lambda** for compute and **Amazon
+DynamoDB**, a NoSQL database, for state. It stores the tasks of a TODO list, and the last subsection shows how the same
+table design holds chat history, RAG metadata, or feedback on model outputs.
+
+```{admonition} Verify Free Tier terms before you build
+:class: warning
+AWS changed the Free Tier for accounts created on or after July 15, 2025. A new account chooses a free plan, which ends
+after six months or when its credits run out, whichever comes first, or a paid plan; both start with \$100 in credits and
+can earn up to \$100 more ([AWS](https://aws.amazon.com/about-aws/whats-new/2025/07/aws-free-tier-credits-month-free-plan)).
+The always-free offers below apply on both plans and to older accounts. Limits and console layouts change, so confirm
+them on the [AWS Free Tier page](https://aws.amazon.com/free/) and each service's pricing page, and always set a
+billing alarm.
+```
+
+{ref}`Figure 3.3 <fig-bk-serverless-backend>` shows the backend you will build, numbered by the steps that follow.
+
+Step 1 is a DynamoDB table named TodoTable, with partition key id and provisioned capacity of 5 read and 5
+write units. Step 2 is an IAM role named LambdaTodoRole, which gives the function access to the table and to CloudWatch
+logging. Step 3 is a Lambda function named TodoHandler, which reads and writes the table. Step 4 is a Lambda Function
+URL with CORS, which exposes the function over HTTPS; its auth type NONE makes it public, so a real system should use
+AWS_IAM or API Gateway. Step 5 is a client that tests the backend with curl, sending POST to add a task and GET to
+list the tasks.
+
+```{figure} ../_static/figures/bk_serverless_backend.*
+:name: fig-bk-serverless-backend
+:alt: A client sends POST and GET requests to a public Lambda Function URL with CORS, which invokes the TodoHandler Lambda function, which assumes the LambdaTodoRole IAM role and reads and writes the TodoTable DynamoDB table provisioned at 5 read and 5 write units
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.3: A free serverless backend, a Lambda Function URL in front of a DynamoDB table
+```
+
+### The always-free allowances
+
+These allowances reset every month and do not expire:
+
+- **AWS Lambda:** 1 million requests and up to 400,000 GB-seconds of compute per month
+  ([AWS](https://aws.amazon.com/free/serverless)).
+- **Amazon DynamoDB:** 25 GB of storage, 25 provisioned write capacity units (WCU), and 25 provisioned read capacity
+  units (RCU), which AWS says is enough for about 200 million requests a month, depending on item size
+  ([DynamoDB pricing](https://aws.amazon.com/dynamodb/pricing/)). The allowance is per Region and per payer account, so
+  every provisioned table and index in the Region shares it, and it covers provisioned capacity on the DynamoDB
+  Standard table class, not on-demand requests.
+
+Staying at or below those capacity units is what keeps the project free.
+
+### Step 1: Create the DynamoDB table
+
+The table stores the tasks. Fixed provisioned capacity at a low setting keeps it inside the always-free allowance.
+
+1. Sign in to the **AWS Management Console**.
+2. Open **DynamoDB** and click **Create table**.
+3. Configure:
+   - **Table name:** `TodoTable`
+   - **Partition key:** `id` (type **String**)
+4. Under **Table settings**, choose **Customize settings** (not Default).
+5. Set **Capacity mode** to **Provisioned**.
+6. Turn **Auto scaling** off for both read and write capacity, then set both **Read capacity units (RCU)** and
+   **Write capacity units (WCU)** to `5`. The console turns auto scaling on by default when it creates a table
+   ([AWS documentation](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/AutoScaling.html)), and a
+   scaling policy could raise capacity past the free 25 units. With fixed capacity, requests beyond it are throttled
+   rather than billed.
+7. Click **Create table**.
+
+### Step 2: Create an IAM role for Lambda
+
+AWS resources cannot talk to each other without explicit permissions, so your
+Lambda function needs an execution role.
+
+1. Open the **IAM** console, go to **Roles**, and click **Create role**.
+2. Trusted entity type: **AWS service**; use case: **Lambda**. Click **Next**.
+3. Attach the managed policy **`AmazonDynamoDBFullAccess`** (for table access).
+4. Also attach **`AWSLambdaBasicExecutionRole`** (for CloudWatch logging). Click
+   **Next**.
+5. Name the role `LambdaTodoRole` and click **Create role**.
+
+```{admonition} Least privilege in production
+:class: tip
+`AmazonDynamoDBFullAccess` is convenient for learning but broad. For real systems,
+scope the policy down to only the actions and the single table this function needs
+(`dynamodb:PutItem` and `dynamodb:Scan` or `dynamodb:Query` on `TodoTable`), consistent with the
+security practices in {doc}`../module-2/04-improving-security-and-safety`.
+```
+
+### Step 3: Write the Lambda function
+
+The function handles every request: it adds a task on POST and returns all tasks on GET. First create it in the
+console, then paste in the code.
+
+1. Open the **AWS Lambda** console and click **Create function**.
+2. Choose **Author from scratch** and configure:
+   - **Function name:** `TodoHandler`
+   - **Runtime:** Python 3.14, or 3.12 or 3.13
+     ([AWS documentation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-python.html))
+   - **Permissions:** choose **Use an existing role** and select `LambdaTodoRole`.
+3. Click **Create function**.
+4. In the code editor, replace the placeholder with this handler, then click
+   **Deploy**:
+
+```python
+import json
+import boto3
+import uuid
+
+# Initialize the DynamoDB client outside the handler for reuse across invocations.
+dynamodb = boto3.resource("dynamodb")
+table = dynamodb.Table("TodoTable")
+
+
+def lambda_handler(event, context):
+    try:
+        # Extract the HTTP method (Lambda Function URL event shape).
+        http_method = event.get("requestContext", {}).get("http", {}).get("method", "GET")
+
+        # 1. CREATE (POST)
+        if http_method == "POST":
+            body = json.loads(event.get("body", "{}"))
+            todo_id = str(uuid.uuid4())
+            item = {
+                "id": todo_id,
+                "task": body.get("task", "Untitled Task"),
+                "completed": False,
+            }
+            table.put_item(Item=item)
+            return response(201, item)
+
+        # 2. READ ALL (GET)
+        elif http_method == "GET":
+            scan_result = table.scan()
+            return response(200, scan_result.get("Items", []))
+
+        return response(400, {"error": "Unsupported HTTP method"})
+
+    except Exception as e:
+        return response(500, {"error": str(e)})
+
+
+def response(status_code, body_content):
+    return {
+        "statusCode": status_code,
+        "headers": {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",  # needed for browser (CORS) calls
+        },
+        "body": json.dumps(body_content),
+    }
+```
+
+### Test the handler before you deploy
+
+A handler can be tested on your laptop with no AWS account. Save the handler as `todo_handler.py`, then run the
+script below beside it. `unittest.mock` replaces `boto3.resource`, so the table becomes a Python dictionary and no
+AWS call is made. The script sends the same event shape a function URL sends.
+
+```python
+import json
+from unittest import mock
+
+store = {}
+with mock.patch("boto3.resource") as resource:      # no AWS call: the table becomes a dictionary
+    table = resource.return_value.Table.return_value
+    table.put_item.side_effect = lambda Item: store.__setitem__(Item["id"], Item)
+    table.scan.side_effect = lambda: {"Items": list(store.values())}
+    import todo_handler                              # the handler above, saved as todo_handler.py
+
+def call(method, body=None):
+    event = {"requestContext": {"http": {"method": method}}}   # the Function URL event shape
+    if body is not None:
+        event["body"] = json.dumps(body)
+    reply = todo_handler.lambda_handler(event, None)
+    return reply["statusCode"], json.loads(reply["body"])
+
+print(call("POST", {"task": "Buy groceries"})[0])
+status, items = call("GET")
+print(status, [item["task"] for item in items])
+print(*call("DELETE"))
+```
+
+```text
+201
+200 ['Buy groceries']
+400 {'error': 'Unsupported HTTP method'}
+```
+
+The POST returns 201 with the new item, the GET lists the one task, and an unsupported method gets a 400 instead of a
+crash.
+
+### Step 4: Expose a free Function URL
+
+Instead of API Gateway, use a built-in **Lambda Function URL**. It has no charge of its own; each call counts as a
+Lambda request against the free allowance.
+
+1. In the `TodoHandler` function, open the **Configuration** tab.
+2. Select **Function URL** and click **Create function URL**.
+3. Set **Auth type** to **NONE** (publicly accessible).
+4. Under **Additional settings**, enable **Configure cross-origin resource sharing
+   (CORS)** so browsers can call it.
+5. Click **Save** and copy the generated URL.
+
+Since October 2025, a new function URL needs two permissions on the function, `lambda:InvokeFunctionUrl` and
+`lambda:InvokeFunction`. When you choose NONE in the console, Lambda writes both resource-based policy statements for
+you; with the AWS CLI, AWS CloudFormation, or the Lambda API you must add both yourself. Deleting a NONE function URL
+does not delete that policy, so remove it by hand
+([AWS documentation](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html)).
+
+```{admonition} Auth type NONE is public
+:class: warning
+A `NONE` auth Function URL is open to anyone with the link. That is fine for a
+learning demo, but for anything real, use **AWS_IAM** auth (or put the function
+behind API Gateway with an authorizer) and never store sensitive data in a
+publicly writable endpoint. CORS does not protect it: browsers enforce CORS, and curl or a bot ignores it.
+```
+
+### Step 5: Test it
+
+Use `curl`, Postman, or a small web page. Replace the placeholder with your copied
+Function URL.
+
+**Insert a task (POST):**
+
+```bash
+curl -X POST https://YOUR-FUNCTION-URL.lambda-url.us-east-1.on.aws/ \
+     -H "Content-Type: application/json" \
+     -d '{"task": "Buy groceries"}'
+```
+
+Expected response:
+
+```json
+{"id": "some-random-uuid", "task": "Buy groceries", "completed": false}
+```
+
+**Retrieve all tasks (GET):**
+
+```bash
+curl https://YOUR-FUNCTION-URL.lambda-url.us-east-1.on.aws/
+```
+
+Expected response: a JSON array of all saved task objects.
+
+### Design rules for the free tier
+
+A few habits keep the backend fast, cheap, and inside the free allowances as it grows.
+
+- **Avoid table scans on large datasets.** `table.scan()` reads the entire table
+  and uses read capacity for every item. For production, use `table.query()` with a
+  partition key (and global secondary indexes for other access patterns) so you
+  read only what you need.
+- **Keep items small.** DynamoDB caps each item at **400 KB**. It is built for
+  structured records, not files, images, or large binaries; store those in Amazon
+  S3 and keep only a reference in DynamoDB.
+- **Set a short Lambda timeout.** Configure the execution timeout to about 3 to 5
+  seconds so a stuck invocation cannot quietly consume your 400,000 free
+  GB-seconds.
+- **Add a billing alarm.** Create a CloudWatch billing alarm (or AWS Budgets alert)
+  so you are notified before any accidental cost.
+
+### From tasks to chat history
+
+The same pattern, Lambda for logic and DynamoDB for state behind a function URL, is the backbone of many small AI
+apps. To keep conversation memory instead of tasks, make the session ID the partition key and a turn number the sort
+key, so one `query` returns a whole conversation in order and reads nothing else. Store the window or the running
+summary from *Handling long conversations* rather than the full transcript, so items stay well under 400 KB, and add a
+time-to-live attribute to expire old sessions; {doc}`04-agents` explains the epoch-seconds value it needs. The same
+table design holds a feedback store for evaluating model outputs ({doc}`../module-2/01-evaluating-llms`) or a metadata
+index for a RAG system ({doc}`03-retrieval-augmented-generation`). Natural extensions include **DELETE** and **PUT**
+handlers, a query in place of the scan, and API Gateway with an authorizer in front of the function, or a call to it
+as a tool from an agent.
+
+#### Check your understanding: what keeps the backend free
+
+Try this question before you open the answer. A student's backend uses a provisioned DynamoDB table at 5 read and 5
+write units with auto scaling off, behind a NONE auth function URL with CORS on. A bot finds the URL and floods it
+with POST requests. What happens?
+
+- **A.** DynamoDB bills the extra writes at on-demand rates
+- **B.** CORS blocks the bot, so nothing happens
+- **C.** Writes beyond the provisioned rate are throttled rather than billed, but every call still counts as a Lambda request and the public table fills with junk, so the fix is AWS_IAM auth or an authorizer
+- **D.** DynamoDB raises the provisioned capacity to keep up with the bot
+
+```{admonition} Answer
+:class: dropdown
+**C.** Fixed provisioned capacity caps what DynamoDB will do, so extra writes are throttled, not billed at on-demand
+rates (A), and with auto scaling off it stays at 5 units (D). CORS is enforced by browsers, and a bot ignores it (B).
+Lambda requests past the free million draw down credits or are billed, depending on the account's plan, which is why
+the URL needs authentication and the account needs a billing alarm.
+```
+
+```{admonition} Attribution
+:class: seealso
+This walkthrough is adapted from widely shared community guides on building a free
+serverless API with AWS Lambda and DynamoDB. Verify all Free Tier limits, IAM
+policy names, and console steps against current AWS documentation before use.
+```
+
 ## In the news
 
 Conversational AI has moved from stateless chat toward **persistent memory**:
@@ -197,5 +498,8 @@ The points below summarize how to build and tune a conversational application.
   and bills cached reads at a much lower rate.
 - Long conversations need **window** or **summary** memory; stuffing whole
   documents into the prompt does not scale, motivating RAG.
+- Memory that must outlive a process needs a store: **Lambda** behind a function URL with a **provisioned DynamoDB**
+  table costs nothing within the always-free allowances, but a NONE auth URL is public, so use AWS_IAM auth or an
+  authorizer for anything real.
 
 Next, we ground models in external data with retrieval-augmented generation.

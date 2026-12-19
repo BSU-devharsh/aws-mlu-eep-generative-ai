@@ -32,14 +32,14 @@ explanation followed by a set of labs.
 
 {ref}`Figure I.1 <fig-bk-book-roadmap>` shows the reading order, including the primer that comes before the modules and the appendices that follow them.
 
-Step 1 is the primer, on AI literacy, tools, tokens, and embeddings. Step 2 is Module 1, the fundamentals of
+Step 1 is the primer, on AI literacy, tools, classical machine learning, tokens, and embeddings. Step 2 is Module 1, the fundamentals of
 large language models and prompting. Step 3 is Module 2, responsible AI, including evaluation and safety. Step 4 is
 Module 3, applications such as retrieval-augmented generation and agents. Step 5 is the labs in every module, Jupyter
-notebooks that send API calls to a foundation model on Amazon Bedrock. Step 6 is the appendices, on traditional
-machine learning, a serverless backend, the AI security exams, and how every chapter maps to Bloom's taxonomy, ABET
+notebooks that send API calls to a foundation model on Amazon Bedrock. Step 6 is the appendices, on the AI security
+exams and how every chapter maps to Bloom's taxonomy, ABET
 student outcomes, and the career readiness competencies of the National Association of Colleges and Employers
 ({doc}`appendix-outcomes-mapping`). Figures and tables are numbered by part: I for this introduction, P for the
-primer, 1 to 3 for the modules and their labs, and A to D for the appendices.
+primer, 1 to 3 for the modules and their labs, and A and B for the appendices.
 
 ```{figure} _static/figures/bk_book_roadmap.*
 :name: fig-bk-book-roadmap

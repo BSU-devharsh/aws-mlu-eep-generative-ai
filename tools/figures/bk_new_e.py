@@ -20,16 +20,16 @@ def hcard(p, x, y, w, h, icon, title, sub, color, step, isz=54, tsize=16):
 
 def book_roadmap():
     p = Fig(1180, 450, "How the book is organized, from AI literacy to applications on Amazon Bedrock",
-            "Five cards run left to right in reading order. The primer covers AI literacy, tools, tokens, and embeddings. "
+            "Five cards run left to right in reading order. The primer covers AI literacy, tools, classical machine learning, tokens, and embeddings. "
             "Module 1 covers the fundamentals of large language models and prompting. Module 2 covers responsible AI, "
             "including evaluation and safety. Module 3 covers applications such as retrieval-augmented generation and agents. "
             "Each module ends with labs, which are Jupyter notebooks that send API calls to foundation models on Amazon Bedrock. "
-            "The appendices cover traditional machine learning and a serverless backend.")
-    cards = [(30, "document", "Primer", "AI literacy, tools,\ntokens, embeddings", MUTED, 1),
+            "The appendices map the book to AI security exams and to learning outcomes.")
+    cards = [(30, "document", "Primer", "AI literacy, ML,\ntokens, embeddings", MUTED, 1),
              (266, "chip", "Module 1", "Fundamentals,\nLLMs, prompting", BLUE, 2),
              (502, "shield", "Module 2", "Responsible AI,\nevaluation, safety", PURPLE, 3),
              (738, "nodes", "Module 3", "Applications,\nRAG, agents", GREEN, 4),
-             (974, "checklist", "Appendices", "Traditional ML,\nserverless backend", ORANGE, 6)]
+             (974, "checklist", "Appendices", "AI security exams,\noutcomes mapping", ORANGE, 6)]
     for x, ic, t, sub, col, st in cards:
         p.card(x, 64, 176, 160, ic, t, sub, col, step=st, icon_size=62, title_size=17)
         p.badge(st, x + 10, 74, step=st, color=col)
@@ -578,7 +578,7 @@ if __name__ == "__main__" and "m3" in sys.argv:
 
 def serverless_backend():
     p = Fig(1180, 420, "A free serverless backend, a Lambda Function URL in front of a DynamoDB table",
-            "The figure follows the five steps of the appendix. A DynamoDB table named TodoTable with partition key id uses "
+            "The figure follows the five steps of the section. A DynamoDB table named TodoTable with partition key id uses "
             "provisioned capacity of 5 read and 5 write units. An IAM role named LambdaTodoRole gives the function table access "
             "and CloudWatch logging. A Lambda function named TodoHandler reads and writes the table. A Lambda Function URL with "
             "CORS exposes the function over HTTPS; its auth type NONE makes it public, so a real system should use AWS_IAM or "

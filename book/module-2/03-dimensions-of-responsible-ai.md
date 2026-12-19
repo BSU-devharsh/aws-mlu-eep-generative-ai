@@ -104,7 +104,7 @@ means a disparity in performance across groups.
 
 **Where bias comes from.** Bias can enter at every stage of building a model {cite}`suresh2021framework`. **Historical bias** is in the world itself, so even perfectly collected data reproduces it: a hiring model trained on past promotion decisions learns past discrimination. **Representation bias** comes from sampling: a group that is rare in the training data gets worse predictions. **Measurement bias** comes from proxies: a label or feature that measures the real target differently for different groups, such as arrests used as a stand-in for crime. **Aggregation bias** comes from the model, not the sample: one model is used for groups whose inputs relate to the outcome differently, so it assumes a feature means the same thing for everyone. Suresh and Guttag's example is clinical, since diabetes complications differ across ethnicities. With a Bedrock application the same trap appears when one prompt, one set of few-shot examples, or one fine-tuned model serves user groups whose words mean different things, such as a support assistant tuned on retail tickets answering wholesale customers, where large orders are normal. Each source needs a different fix: more data helps representation bias but cures neither historical nor aggregation bias, and aggregation bias needs the group to reach the model, through a group-aware prompt, separate examples, or a separate model, followed by evaluation for each group against its own baseline. The companion textbook shows a pooled login-risk model that stays near a never-flag baseline at two sites even when one site's data more than doubles, while a site-aware model reaches about 0.9 at both ([Aggregation Bias Versus Representation Bias](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#aggregation-bias-versus-representation-bias-one-model-for-two-populations)).
 
-**Measuring it.** Three group-fairness criteria are common. **Demographic parity** asks that groups receive positive predictions at the same rate. **Equal opportunity** asks for equal true-positive rates, and **equalized odds** asks for equal true-positive and false-positive rates, both conditional on the true label {cite}`hardt2016equality`. These criteria can conflict: when two groups have different base rates, a well-calibrated model cannot equalize all error rates at once {cite}`chouldechova2017fair`, so choosing a criterion is a policy decision, not only a technical one. A fourth criterion, **predictive parity**, asks that a positive prediction be equally reliable for every group, meaning equal precision; it is the one that conflicts most directly with equal error rates. The law adds a distinction of its own. **Disparate treatment**, or direct discrimination, treats someone worse because of a **protected characteristic** such as race, sex, age, or disability; **disparate impact**, or indirect discrimination, is a neutral-looking rule that falls harder on a protected group. Deleting the protected column prevents only the first, because **proxy variables** such as a ZIP code or a first name can carry the same information. The {doc}`../appendix-traditional-ml` works a numerical example, including the four-fifths rule for disparate impact.
+**Measuring it.** Three group-fairness criteria are common. **Demographic parity** asks that groups receive positive predictions at the same rate. **Equal opportunity** asks for equal true-positive rates, and **equalized odds** asks for equal true-positive and false-positive rates, both conditional on the true label {cite}`hardt2016equality`. These criteria can conflict: when two groups have different base rates, a well-calibrated model cannot equalize all error rates at once {cite}`chouldechova2017fair`, so choosing a criterion is a policy decision, not only a technical one. A fourth criterion, **predictive parity**, asks that a positive prediction be equally reliable for every group, meaning equal precision; it is the one that conflicts most directly with equal error rates. The law adds a distinction of its own. **Disparate treatment**, or direct discrimination, treats someone worse because of a **protected characteristic** such as race, sex, age, or disability; **disparate impact**, or indirect discrimination, is a neutral-looking rule that falls harder on a protected group. Deleting the protected column prevents only the first, because **proxy variables** such as a ZIP code or a first name can carry the same information. The hiring example below works the four-fifths rule for disparate impact and then reads every criterion off one table of confusion counts.
 
 **Mitigating it.** Fixes act at three stages: **pre-processing** changes the data (re-weighting or resampling under-represented groups), **in-processing** adds a fairness constraint to training, and **post-processing** adjusts decisions, for example with per-group thresholds. For generative models, test with **counterfactual prompts**: pairs that differ only in a name, gender, or other attribute, then compare the answers.
 
@@ -188,6 +188,110 @@ print(impact_ratios({"A": 50, "B": 30}, {"A": 100, "B": 100}))  # {'A': 1.0, 'B'
 
 The companion textbook works the same tests in runnable code, including a model that passes the name swap and fails the causal counterfactual ([Testing a Hiring Model for Adverse Impact](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#testing-a-hiring-model-for-adverse-impact-the-four-fifths-rule-and-counterfactual-fairness)).
 
+#### Error rates by group: what the impact ratio cannot see
+
+The impact ratio compares who is shortlisted and ignores who was qualified. Suppose a structured review later rates
+every applicant in {ref}`Figure 2.18 <fig-bk-four-fifths>`, so each shortlist decision can be scored against a true
+label. {ref}`Table 2.10 <tbl-2-fairness-confusion>` gives the confusion counts, with the same 50 and 30 shortlisted.
+
+```{list-table} Table 2.10: Confusion counts for the hiring assistant, by group
+:header-rows: 1
+:widths: 12 12 12 12 12 20 20
+:name: tbl-2-fairness-confusion
+
+* - Group
+  - TP
+  - FP
+  - FN
+  - TN
+  - Shortlisted
+  - Qualified
+* - A
+  - 40
+  - 10
+  - 10
+  - 40
+  - 50 of 100
+  - 50 of 100
+* - B
+  - 24
+  - 6
+  - 16
+  - 54
+  - 30 of 100
+  - 40 of 100
+```
+
+Each criterion from the start of this section reads off the table:
+
+- **Selection rate**, for demographic parity: A is 50/100 = 0.50 and B is 30/100 = 0.30, a difference of 0.20 and the
+  impact ratio of 0.60 from before.
+- **True-positive rate**, for equal opportunity: A is 40/50 = 0.80 and B is 24/40 = 0.60. A qualified applicant from
+  group B is shortlisted less often, an equal-opportunity difference of 0.20.
+- **False-positive rate**, which equalized odds adds: A is 10/50 = 0.20 and B is 6/60 = 0.10, so equalized odds fails
+  on both rates.
+- **Precision**, for predictive parity: 40/50 and 24/30 are both 0.80, so a shortlisted applicant is equally likely to
+  be qualified in either group.
+- **Accuracy**: A is 80/100 = 0.80 and B is 78/100 = 0.78, nearly equal.
+
+The model meets predictive parity and fails equal opportunity at once. The base rates differ, 50 and 40 qualified per
+100, which is the condition under which Chouldechova shows the criteria cannot all hold. Overall accuracy hides the gap
+completely, which is why fairness is measured per group. The snippet rebuilds one row per applicant from the counts and
+computes the same five numbers with pandas, with no AWS calls.
+
+```python
+import pandas as pd
+
+# Rebuild one row per applicant from the confusion counts in the table.
+counts = {"A": {"TP": 40, "FP": 10, "FN": 10, "TN": 40},
+          "B": {"TP": 24, "FP": 6, "FN": 16, "TN": 54}}
+cell = {"TP": (1, 1), "FP": (0, 1), "FN": (1, 0), "TN": (0, 0)}   # (qualified, shortlisted)
+rows = [(g, *cell[k]) for g, c in counts.items() for k, n in c.items() for _ in range(n)]
+res = pd.DataFrame(rows, columns=["group", "y", "pred"])
+
+by = res.groupby("group")
+report = pd.DataFrame({
+    "selection_rate": by["pred"].mean(),                                   # demographic parity
+    "true_positive_rate": by.apply(lambda d: d.pred[d.y == 1].mean()),     # equal opportunity
+    "false_positive_rate": by.apply(lambda d: d.pred[d.y == 0].mean()),    # equalized odds, with the TPR
+    "precision": by.apply(lambda d: d.y[d.pred == 1].mean()),              # predictive parity
+    "accuracy": by.apply(lambda d: (d.y == d.pred).mean()),
+}).round(2)
+print(report.to_string())
+print("impact ratio:", round(report.selection_rate.min() / report.selection_rate.max(), 2))
+print("equal opportunity difference:", round(report.true_positive_rate.max() - report.true_positive_rate.min(), 2))
+```
+
+```text
+       selection_rate  true_positive_rate  false_positive_rate  precision  accuracy
+group                                                                              
+A                 0.5                 0.8                  0.2        0.8      0.80
+B                 0.3                 0.6                  0.1        0.8      0.78
+impact ratio: 0.6
+equal opportunity difference: 0.2
+```
+
+Fairness toolkits such as Fairlearn and AIF360 compute these metrics in one call and implement the pre-processing,
+in-processing, and post-processing mitigations described above, which makes the checks repeatable and easy to audit.
+
+#### Check your understanding: accuracy and adverse impact
+
+Try this question before you open the answer. A screening model has 92 percent overall accuracy and an impact ratio of
+0.55 for one group. Is it fine to deploy?
+
+- **A.** Yes, because accuracy above 90 percent shows the model works for everyone
+- **B.** No, not yet: 0.55 is below the 0.80 threshold, a flag that calls for the review in Figure 2.18 before use
+- **C.** Yes, because the impact ratio matters only when accuracy is below 80 percent
+- **D.** No, because any impact ratio below 1.0 is illegal
+
+```{admonition} Answer
+:class: dropdown
+**B.** High overall accuracy can hide serious harm to one group, as {ref}`Table 2.10 <tbl-2-fairness-confusion>` shows with accuracies of 0.80 and 0.78
+beside a 0.20 gap in true-positive rates. A ratio of 0.55 is evidence of adverse impact that starts a review:
+significance, job relatedness, and a less discriminatory alternative. Accuracy and the impact ratio measure different
+things, so neither excuses the other (C), and a ratio below 1.0 is a screen, not a finding of illegality (D).
+```
+
 #### Check your understanding: the four-fifths rule
 
 Try this question before you open the answer. An auditor compares the share of applicants a Bedrock screening tool advances in each demographic group and flags any group whose rate is below 80 percent of the highest group's rate. Which test is this?
@@ -254,9 +358,9 @@ transparency answers what happened in the system, explainability how a decision 
 it was made and what it means to the user ([NIST AI 100-1](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf),
 Section 3.5). Neither property gives you the other. A published model card does not explain why one answer came
 out as it did, and a citation for one answer says nothing about how the system was built or who owns it.
-{ref}`Table 2.10 <tbl-3-transparency-explainability>` shows each in a Bedrock application.
+{ref}`Table 2.11 <tbl-3-transparency-explainability>` shows each in a Bedrock application.
 
-```{list-table} Table 2.10: Transparency, explainability, and interpretability in a Bedrock application
+```{list-table} Table 2.11: Transparency, explainability, and interpretability in a Bedrock application
 :header-rows: 1
 :widths: 18 27 55
 :name: tbl-3-transparency-explainability
@@ -826,6 +930,8 @@ The points below collect the dimensions and the main lever for each.
 - **Fairness** needs both kinds of test: a group screen such as the four-fifths
   rule, with a significance test beside it, and an individual probe such as a
   name swap, which misses proxies on its own.
+- Measure fairness **per group**: a model can match accuracy and precision across groups while its true-positive
+  rates differ, and overall accuracy hides the gap.
 - **Aggregation bias** is one model serving groups whose inputs mean different things; more data fixes
   **representation bias** but not this, so let the group reach the model and evaluate each group against its own baseline.
 - **Governance** works as a program: a charter that can pause an AI use, a board that decides and a center of

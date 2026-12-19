@@ -122,6 +122,150 @@ def estimate_cost(prompt_tokens, completion_tokens,
 print(f"${estimate_cost(1200, 400):.4f} for a 1200-in / 400-out call")
 ```
 
+(bk-classic-text)=
+### Before embeddings: cleaning text and counting words
+
+LLM tokenizers keep every word, split into subword pieces, and the model works out what they mean. Classical machine
+learning took a shorter path: it cleaned the text, kept whole words, and counted them. These counts are still strong
+baselines for search and classification, and they show what embeddings improve on. The rest of the classical workflow,
+from exploring data to regression, is in {ref}`bk-classic-ml`.
+
+#### Cleaning text
+
+Before text becomes features in a classical pipeline it is **cleaned and tokenized**. A typical pipeline
+lowercases, removes punctuation and stop words, and reduces words to a base form.
+
+```python
+import re, nltk
+from nltk.corpus import stopwords
+from nltk.stem import WordNetLemmatizer
+nltk.download("stopwords"); nltk.download("wordnet")
+
+stops = set(stopwords.words("english"))
+lem = WordNetLemmatizer()
+
+def clean(text):
+    text = text.lower()
+    text = re.sub(r"[^a-z\s]", " ", text)          # keep letters only
+    tokens = text.split()
+    tokens = [lem.lemmatize(t) for t in tokens if t not in stops and len(t) > 2]
+    return tokens
+
+print(clean("The runners were running quickly!"))
+# -> ['runner', 'running', 'quickly']   (stop words removed, lemmatized)
+```
+
+- **Tokenization** splits text into units: whole words here, and the subword tokens of Part 1 for LLMs.
+- **Stop-word removal** drops uninformative words such as *the* and *is*.
+- **Stemming and lemmatization** collapse word variants, such as *running* and *run*, so the
+  model sees them as one feature. WordNet's lemmatizer treats every word as a noun unless you pass a part of
+  speech, which is why *running* survives in the output above; `lem.lemmatize("running", pos="v")` returns *run*.
+
+#### Bag-of-words and TF-IDF
+
+The classic way to turn cleaned text into numbers is **bag-of-words (BoW)**: build
+a vocabulary of all words, then represent each document by how often each word
+appears, order is ignored.
+
+```python
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+
+docs = ["the cat sat", "the dog sat", "the cat ran"]
+
+bow = CountVectorizer()
+X_bow = bow.fit_transform(docs)          # sparse counts
+print(bow.get_feature_names_out())       # ['cat' 'dog' 'ran' 'sat' 'the']
+print(X_bow.toarray())                   # one row per document
+
+# TF-IDF down-weights words common to every document, such as the
+tfidf = TfidfVectorizer()
+X_tfidf = tfidf.fit_transform(docs)
+```
+
+**TF-IDF** (term frequency-inverse document frequency) improves on raw counts by
+scaling down words that appear in many documents and up words that are distinctive.
+
+```{admonition} Worked numerical example: TF-IDF by hand
+:class: note
+Take the three documents above and the textbook formula
+$\text{tfidf}(t,d) = \text{tf}(t,d)\times \log_{10}\!\frac{N}{\text{df}(t)}$,
+with $N=3$ documents and $\text{tf}=1$ for a word present once.
+
+First the **document frequencies** and **IDF** for each vocabulary word, in {ref}`Table P.26 <tbl-p-idf>`:
+
+```{table} Table P.26: Document frequency and IDF for each vocabulary word
+:name: tbl-p-idf
+
+| term | df (docs with term) | IDF = log10(3/df) |
+| --- | --- | --- |
+| the | 3 | log10(1) = **0.000** |
+| cat | 2 | log10(1.5) = **0.176** |
+| sat | 2 | log10(1.5) = **0.176** |
+| dog | 1 | log10(3) = **0.477** |
+| ran | 1 | log10(3) = **0.477** |
+```
+
+Now the TF-IDF weights for document d1, *the cat sat*, in {ref}`Table P.27 <tbl-p-tfidf>`:
+
+```{table} Table P.27: TF-IDF weights for document d1
+:name: tbl-p-tfidf
+
+| term | tf | IDF | tf-idf |
+| --- | --- | --- | --- |
+| the | 1 | 0.000 | **0.000** |
+| cat | 1 | 0.176 | **0.176** |
+| sat | 1 | 0.176 | **0.176** |
+```
+
+The word *the* gets weight **0** because it appears in every document (it carries no
+distinguishing signal), while rarer words like *dog* or *ran* would score highest.
+That is exactly the behavior TF-IDF is designed for. (Note: scikit-learn's
+`TfidfVectorizer` uses a smoothed IDF, $\ln\frac{1+N}{1+\text{df}}+1$, and then
+L2-normalizes each row, so its numbers differ slightly but rank terms the same way.)
+```
+
+```{admonition} From bag-of-words to embeddings
+:class: tip
+BoW and TF-IDF are **sparse** and ignore meaning: *car* and *automobile* are
+unrelated dimensions. **Embeddings**, in Part 2 below, fix
+this by mapping words to **dense** vectors where similar meanings sit close
+together. BoW is the historical stepping stone to the embeddings that power modern
+generative AI and RAG.
+```
+
+#### Check your understanding: a weight of zero
+
+Try this question before you open the answer. In the TF-IDF example, why does *the* get a weight of zero?
+
+- **A.** It is a stop word, and TF-IDF deletes stop words
+- **B.** It appears in all three documents, so its IDF is $\log_{10}(3/3) = 0$
+- **C.** It appears only once in each document
+- **D.** Short words always get a weight of zero
+
+```{admonition} Answer
+:class: dropdown
+**B.** *the* appears in all $N = 3$ documents, so its document frequency is 3 and its IDF is
+$\log_{10}(3/3) = \log_{10}(1) = 0$. Any term frequency times 0 is 0: a word common to every document carries no
+distinguishing information. TF-IDF removes no stop words by itself (A), every word in the example appears once per
+document that holds it (C), and length plays no part (D).
+```
+
+#### Check your understanding: what bag-of-words misses
+
+Try this question before you open the answer. What is the main limitation of bag-of-words that embeddings fix?
+
+- **A.** It cannot count words that appear more than once
+- **B.** It treats every word as its own dimension, so *car* and *automobile* are unrelated
+- **C.** It only works in English
+- **D.** It needs a GPU
+
+```{admonition} Answer
+:class: dropdown
+**B.** Bag-of-words is **sparse** and treats every word as an independent dimension. **Embeddings** map words to
+**dense** vectors where similar meanings sit close together, which captures relationships that counts cannot. It
+counts repeats (A), works for any language you can split into words (C), and runs on a CPU (D).
+```
+
 ## Part 2: Embeddings
 
 Tokens let a model read text, and embeddings let a program compare meanings. This part explains what an embedding is, how to measure similarity between two of them, how to get real embeddings from Amazon Bedrock, and how search scales to millions of vectors.
@@ -199,7 +343,7 @@ zero vector has no direction, so its cosine is undefined; in NumPy it comes back
 such as `if score > 0.8: block()` lets it through, because every comparison with NaN is false. Write such checks so
 that an undefined score blocks or flags the input.
 
-{ref}`Figure P.6 <fig-bk-cosine-zero>` gathers these points. Step 1 is the angle: A and B at 90 degrees score 0, A and 3A
+{ref}`Figure P.8 <fig-bk-cosine-zero>` gathers these points. Step 1 is the angle: A and B at 90 degrees score 0, A and 3A
 score 1, and A and -A score -1. Step 2 is word counts: two texts with no shared word have a dot product of 0 and score
 exactly 0. Step 3 compares unrelated pairs: random directions in 1,024 dimensions cluster tightly around 0, while
 vectors that share a cone, drawn here as an illustration, cluster near 0.6. Step 4 lists the edge cases and
@@ -214,7 +358,7 @@ Step 5 states the rule: a 0 means orthogonal in this vector space, not unrelated
 :align: center
 :class: anim-fig
 
-Figure P.6: What a cosine similarity of 0 means when you search embeddings on Amazon Bedrock
+Figure P.8: What a cosine similarity of 0 means when you search embeddings on Amazon Bedrock
 ```
 
 The snippet below runs without an AWS account. It stands in for Titan vectors with synthetic unit vectors that share a
@@ -383,9 +527,9 @@ The most widely used index is **HNSW** (Hierarchical Navigable Small World) {cit
 
 ## How tokens and embeddings relate
 
-They are different stages of the pipeline, and {ref}`Table P.25 <tbl-p-tokens-embeddings>` compares them aspect by aspect so that they are not confused.
+They are different stages of the pipeline, and {ref}`Table P.28 <tbl-p-tokens-embeddings>` compares them aspect by aspect so that they are not confused.
 
-```{list-table} Table P.25: Tokens versus embeddings
+```{list-table} Table P.28: Tokens versus embeddings
 :header-rows: 1
 :widths: 20 40 40
 :name: tbl-p-tokens-embeddings
@@ -413,7 +557,7 @@ dedicated **embedding model** can output a single vector for a whole passage tha
 you compare against others. Tokens are about *processing* text; embeddings are
 about *comparing* meaning.
 
-{ref}`Figure P.7 <fig-bk-tokens-embeddings>` draws the two lanes side by side.
+{ref}`Figure P.9 <fig-bk-tokens-embeddings>` draws the two lanes side by side.
 
 In the top lane, Step 1 passes text to a tokenizer, Step 2 splits it into subword tokens, each mapped to
 an integer ID, and Step 3 has a language model read and write those tokens, with the prompt and the reply counted in
@@ -428,7 +572,7 @@ cosine similarity, the ones nearest in meaning.
 :align: center
 :class: anim-fig
 
-Figure P.7: Tokens are for processing text, embeddings are for comparing meaning
+Figure P.9: Tokens are for processing text, embeddings are for comparing meaning
 ```
 
 ## Key takeaways
@@ -439,6 +583,8 @@ The points below are the essentials of tokens and embeddings.
   words each. Tokens define the **context window** and **billing**, so count them.
 - Tokenizers use **subword (BPE)** encoding, so rare words split into pieces and
   token count is not word count.
+- Classical pipelines **clean** text and **count** whole words with **bag-of-words** or **TF-IDF**, sparse
+  vectors that ignore meaning; TF-IDF gives a word found in every document a weight of zero.
 - An **embedding** is a vector representing meaning; **cosine similarity** measures
   how close two embeddings are.
 - A cosine similarity of **0 means orthogonal**, not opposite (-1) and not necessarily

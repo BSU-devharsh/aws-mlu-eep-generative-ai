@@ -62,8 +62,6 @@ parts:
           - file: module-3/labs/Lab-5/lab5c-multimodal_agents
   - caption: Appendices
     chapters:
-      - file: appendix-traditional-ml
-      - file: appendix-serverless-backend
       - file: appendix-ai-security-exams
       - file: appendix-outcomes-mapping
   - caption: Back matter

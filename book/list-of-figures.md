@@ -32,6 +32,11 @@ The primer's figures introduce the vocabulary and habits the rest of the book re
 * - {doc}`primer/aws-ai-services`
   - Decision flow for choosing a task-specific AWS AI service, Amazon Bedrock, or
     Amazon SageMaker AI.
+* - {doc}`primer/aws-ai-services`
+  - Traditional machine learning pipeline, from raw data to fairness checks.
+* - {doc}`primer/aws-ai-services`
+  - The regression family on synthetic incident data: least squares, ridge, lasso,
+    elastic net, polynomial fits, logistic regression, and poisoning with TRIM.
 * - {doc}`primer/tokens-and-embeddings`
   - Tokens for processing text versus embeddings for comparing meaning.
 * - {doc}`primer/tokens-and-embeddings`
@@ -533,6 +538,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
 * - {doc}`module-3/02-conversational-applications`
   - One chatbot turn with a response cache, conversation memory, and prompt
     caching.
+* - {doc}`module-3/02-conversational-applications`
+  - A free serverless backend, a Lambda Function URL in front of a DynamoDB
+    table.
 * - {doc}`module-3/03-retrieval-augmented-generation`
   - Fine-tuning versus retrieval-augmented generation.
 * - {doc}`module-3/03-retrieval-augmented-generation`
@@ -628,7 +636,7 @@ The Module 3 figures show how applications combine models with chains, memory, r
 
 ## Appendix
 
-The appendix figures cover the classical machine learning workflow, a small serverless backend, and the weights of three AI security exams.
+The appendix figure compares the weights of three AI security exams.
 
 ```{list-table}
 :header-rows: 1
@@ -636,14 +644,6 @@ The appendix figures cover the classical machine learning workflow, a small serv
 
 * - Location
   - Figure
-* - {doc}`appendix-traditional-ml`
-  - Traditional machine learning pipeline, from raw data to fairness checks.
-* - {doc}`appendix-traditional-ml`
-  - The regression family on synthetic incident data: least squares, ridge, lasso,
-    elastic net, polynomial fits, logistic regression, and poisoning with TRIM.
-* - {doc}`appendix-serverless-backend`
-  - A free serverless backend, a Lambda Function URL in front of a DynamoDB
-    table.
 * - {doc}`appendix-ai-security-exams`
   - Three AI security exams by domain weight, and the module of this book that
     serves each domain.

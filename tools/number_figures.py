@@ -61,14 +61,10 @@ def prefix(path):
     m = re.match(r"module-(\d)/", rel)
     if m:
         return m.group(1)
-    if rel.startswith("appendix-traditional-ml"):
-        return "A"
-    if rel.startswith("appendix-serverless-backend"):
-        return "B"
     if rel.startswith("appendix-ai-security-exams"):
-        return "C"
+        return "A"
     if rel.startswith("appendix-outcomes-mapping"):
-        return "D"
+        return "B"
     return None
 
 

@@ -22,10 +22,10 @@ only the acronym, because it now accredits computing and applied science program
 ([ABET](https://abet.org/faq)). The six outcomes below come from the Criteria for Accrediting Computing Programs
 effective for reviews in the 2026-2027 cycle
 ([ABET](https://www.abet.org/?p=32471)). Outcomes 1 to 5 are the General Criteria for baccalaureate computing
-programs, and outcome 6 is the one the Computer Science Program Criteria add. {ref}`Table D.1 <tbl-d-abet>` lists
+programs, and outcome 6 is the one the Computer Science Program Criteria add. {ref}`Table B.1 <tbl-d-abet>` lists
 them; the chapter mapping refers to them by number.
 
-```{list-table} Table D.1: ABET student outcomes for computing programs, 2026-2027 cycle
+```{list-table} Table B.1: ABET student outcomes for computing programs, 2026-2027 cycle
 :header-rows: 1
 :widths: 8 92
 :name: tbl-d-abet
@@ -84,10 +84,10 @@ this book shows it ({doc}`module-2/04-improving-security-and-safety`).
 
 ## Chapter mapping
 
-{ref}`Table D.2 <tbl-d-map>` maps each part of the book to the ABET outcomes it addresses, the Bloom levels its
+{ref}`Table B.2 <tbl-d-map>` maps each part of the book to the ABET outcomes it addresses, the Bloom levels its
 activities target, and the NACE competencies it gives practice in.
 
-```{list-table} Table D.2: Chapters mapped to ABET outcomes, Bloom levels, and NACE competencies
+```{list-table} Table B.2: Chapters mapped to ABET outcomes, Bloom levels, and NACE competencies
 :header-rows: 1
 :widths: 34 12 18 36
 :name: tbl-d-map
@@ -109,9 +109,9 @@ activities target, and the NACE competencies it gives practice in.
   - 1, 2
   - Technology, critical thinking
 * - Primer: AI, ML, and AWS AI Services
-  - 1, 2
-  - 2, 3
-  - Technology
+  - 1, 2, 6
+  - 2, 3, 4
+  - Technology, critical thinking
 * - Primer: Tokens and Embeddings
   - 1, 6
   - 2, 3, 4
@@ -196,15 +196,7 @@ activities target, and the NACE competencies it gives practice in.
   - 2, 5, 6
   - 3, 6
   - Technology, teamwork
-* - Appendix A: Traditional Machine Learning Foundations
-  - 1, 6
-  - 2, 3, 4
-  - Technology, critical thinking, equity and inclusion
-* - Appendix B: A Free Serverless Backend
-  - 2, 6
-  - 3, 6
-  - Technology
-* - Appendix C: Mapping This Book to AI Security Exams
+* - Appendix A: Mapping This Book to AI Security Exams
   - 4
   - 1, 2
   - Career and self-development
@@ -212,7 +204,7 @@ activities target, and the NACE competencies it gives practice in.
 
 ## Coverage, and checking a course of your own
 
-Every ABET outcome and every Bloom level appears in Table D.2, but not evenly. Outcomes 1, 2, and 6 and the
+Every ABET outcome and every Bloom level appears in Table B.2, but not evenly. Outcomes 1, 2, and 6 and the
 technology competency run through almost every chapter. Outcomes 3 and 4, communication, and professionalism
 concentrate in the AI Literacy primer and Module 2. Outcome 5, teamwork, and leadership depend on how the labs are
 run: the book's own activities give them practice mainly in the evaluation and security chapters of Module 2, so a
@@ -221,10 +213,10 @@ Equity and inclusion comes from the fairness material in Module 2 and Appendix A
 
 A course built from part of the book can miss outcomes the whole book covers. The snippet checks a selection of
 chapters against all three frameworks and names the chapters that would fill each missing ABET outcome. It uses a
-subset of Table D.2 and makes no AWS call.
+subset of Table B.2 and makes no AWS call.
 
 ```python
-# Each chapter: (ABET outcomes, Bloom levels 1-6, NACE competencies), as in Table D.2
+# Each chapter: (ABET outcomes, Bloom levels 1-6, NACE competencies), as in Table B.2
 NACE8 = ["Career and self-development", "Communication", "Critical thinking", "Equity and inclusion",
          "Leadership", "Professionalism", "Teamwork", "Technology"]
 MAP = {
@@ -293,7 +285,7 @@ inclusion among the NACE competencies, which the primer chapters and Module 2, C
 
 ## Key takeaways
 
-- Table D.2 maps every part of the book to ABET outcomes 1 to 6 (Computer Science), Bloom's six levels, and NACE's
+- Table B.2 maps every part of the book to ABET outcomes 1 to 6 (Computer Science), Bloom's six levels, and NACE's
   eight competencies, using the ABET criteria for the 2026-2027 cycle.
 - Outcomes 1, 2, and 6 and the technology competency are everywhere; outcomes 3, 4, and 5, professionalism, teamwork,
   and leadership come mainly from Module 2 and from labs run in teams.

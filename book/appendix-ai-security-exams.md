@@ -10,7 +10,7 @@ The mapping is built from the three public exam outlines, which the tables parap
 
 ## The three exams at a glance
 
-{ref}`Figure C.1 <fig-bk-ai-exam-weights>` puts the three outlines side by side. Step 1 is CompTIA SecAI+, whose largest domain, Securing AI Systems, carries 40 percent of the exam. Step 2 is ISACA AAISM, which spreads its weight across governance, risk, and controls. Step 3 is the ISC2 pilot, with six domains of nearly equal weight. Step 4 is the key: each segment is colored by the part of this book that is the main home of that domain, and most of the weight lands on Module 2.
+{ref}`Figure A.1 <fig-bk-ai-exam-weights>` puts the three outlines side by side. Step 1 is CompTIA SecAI+, whose largest domain, Securing AI Systems, carries 40 percent of the exam. Step 2 is ISACA AAISM, which spreads its weight across governance, risk, and controls. Step 3 is the ISC2 pilot, with six domains of nearly equal weight. Step 4 is the key: each segment is colored by the part of this book that is the main home of that domain, and most of the weight lands on Module 2.
 
 ```{figure} _static/figures/bk_ai_exam_weights.*
 :name: fig-bk-ai-exam-weights
@@ -19,12 +19,12 @@ The mapping is built from the three public exam outlines, which the tables parap
 :align: center
 :class: anim-fig
 
-Figure C.1: Three AI security exams by domain weight, and the module of this book that serves each domain
+Figure A.1: Three AI security exams by domain weight, and the module of this book that serves each domain
 ```
 
-{ref}`Table C.1 <tbl-c-exams>` gives the facts of each exam as the vendors published them by December 2026.
+{ref}`Table A.1 <tbl-c-exams>` gives the facts of each exam as the vendors published them by December 2026.
 
-```{list-table} Table C.1: The three AI security exams
+```{list-table} Table A.1: The three AI security exams
 :header-rows: 1
 :widths: 16 28 28 28
 :name: tbl-c-exams
@@ -61,9 +61,9 @@ Each table lists an exam's topics in brief and the sections of this book that te
 
 ## CompTIA SecAI+
 
-SecAI+ weights its four domains at 17 percent for basic AI concepts, 40 percent for securing AI systems, 24 percent for AI-assisted security, and 19 percent for governance, risk, and compliance. {ref}`Table C.2 <tbl-c-secai>` maps its sixteen objectives.
+SecAI+ weights its four domains at 17 percent for basic AI concepts, 40 percent for securing AI systems, 24 percent for AI-assisted security, and 19 percent for governance, risk, and compliance. {ref}`Table A.2 <tbl-c-secai>` maps its sixteen objectives.
 
-```{list-table} Table C.2: CompTIA SecAI+ objectives mapped to this book
+```{list-table} Table A.2: CompTIA SecAI+ objectives mapped to this book
 :header-rows: 1
 :widths: 8 42 40 10
 :name: tbl-c-secai
@@ -136,9 +136,9 @@ SecAI+ weights its four domains at 17 percent for basic AI concepts, 40 percent 
 
 ## ISACA AAISM
 
-AAISM has three domains: AI Governance and Program Management at 31 percent, AI Risk Management at 31 percent, and AI Technologies and Controls at 38 percent. ISACA also lists 22 tasks that an AI security manager performs, and {ref}`Table C.3 <tbl-c-aaism>` maps each task.
+AAISM has three domains: AI Governance and Program Management at 31 percent, AI Risk Management at 31 percent, and AI Technologies and Controls at 38 percent. ISACA also lists 22 tasks that an AI security manager performs, and {ref}`Table A.3 <tbl-c-aaism>` maps each task.
 
-```{list-table} Table C.3: ISACA AAISM tasks mapped to this book
+```{list-table} Table A.3: ISACA AAISM tasks mapped to this book
 :header-rows: 1
 :widths: 6 44 40 10
 :name: tbl-c-aaism
@@ -239,9 +239,9 @@ AAISM has three domains: AI Governance and Program Management at 31 percent, AI 
 
 ## ISC2 AI security certification (pilot)
 
-The ISC2 pilot outline has six domains, and each domain lists six or seven objectives. {ref}`Table C.4 <tbl-c-isc2>` maps the domains to this book. The companion textbook maps each of the 41 objectives one by one.
+The ISC2 pilot outline has six domains, and each domain lists six or seven objectives. {ref}`Table A.4 <tbl-c-isc2>` maps the domains to this book. The companion textbook maps each of the 41 objectives one by one.
 
-```{list-table} Table C.4: ISC2 AI security pilot domains mapped to this book
+```{list-table} Table A.4: ISC2 AI security pilot domains mapped to this book
 :header-rows: 1
 :widths: 6 36 8 50
 :name: tbl-c-isc2
@@ -278,9 +278,9 @@ The ISC2 pilot outline has six domains, and each domain lists six or seven objec
 
 ## Other AI security and governance credentials
 
-The three exams above test AI security most directly, but readers meet many other AI credentials, and they are not all the same kind. A certification requires a proctored exam and often prior experience or another credential. A certificate is earned by finishing a training program and its assessment. A course awards continuing professional education (CPE) credits and no credential. {ref}`Table C.5 <tbl-c-landscape>` lists the ones readers ask about most, as their issuers described them in December 2026. The companion textbook's [Section C.13](https://book.com.puter.tips/chapters/appendix_c/appendix_c.html#c-13-the-wider-ai-security-and-governance-credential-landscape) gives the same table with the audience for each and its sources.
+The three exams above test AI security most directly, but readers meet many other AI credentials, and they are not all the same kind. A certification requires a proctored exam and often prior experience or another credential. A certificate is earned by finishing a training program and its assessment. A course awards continuing professional education (CPE) credits and no credential. {ref}`Table A.5 <tbl-c-landscape>` lists the ones readers ask about most, as their issuers described them in December 2026. The companion textbook's [Section C.13](https://book.com.puter.tips/chapters/appendix_c/appendix_c.html#c-13-the-wider-ai-security-and-governance-credential-landscape) gives the same table with the audience for each and its sources.
 
-```{list-table} Table C.5: Other AI security and governance credentials
+```{list-table} Table A.5: Other AI security and governance credentials
 :header-rows: 1
 :widths: 26 24 25 25
 :name: tbl-c-landscape
