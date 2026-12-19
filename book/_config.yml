@@ -84,6 +84,8 @@ sphinx:
     html_no_numfig: _ext/
   config:
     html_show_copyright: true
+    # Keep quotes and ellipses smart, but leave -- as typed: CLI flags, xn-- labels, SQL comments, STIX ids.
+    smartquotes_action: qe
     html_last_updated_fmt: "%b %d, %Y"
     bibtex_reference_style: author_year
     html_css_files:
