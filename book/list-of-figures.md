@@ -272,6 +272,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Finding poisoned training records at scale: tight clusters in embedding space, activation clustering and spectral
     signatures, and why spot checks and random deletion miss.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Tracing a bad output from a custom model back to its training records: influence, the stand-in and
+    similarity options when Bedrock returns only text, and confirmation by a new job.
+* - {doc}`module-2/04-improving-security-and-safety`
   - A thin app in front of Bedrock: a release gate, a server-side prompt and model,
     and short-term keys.
 * - {doc}`module-2/04-improving-security-and-safety`
