@@ -569,6 +569,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
   - Which demangler a Bedrock agent's tool should pick: one class through MSVC-style and MinGW toolchains, the PE
     header, decorated names, the this register, and two vtable layouts.
 * - {doc}`module-3/04-agents`
+  - Date limits on the calendar, from Y2K to two-digit certificate years in 2050, and the data formats that set
+    them.
+* - {doc}`module-3/04-agents`
   - Graduated autonomy for an agent: shadow mode, in the loop, on the loop, and in command,
     with shadow evidence, reviewer time, and sampled review.
 * - {doc}`module-3/04-agents`
