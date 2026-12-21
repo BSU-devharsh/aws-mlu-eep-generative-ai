@@ -302,6 +302,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Where to look up threats to a Bedrock application: the OWASP LLM and ML lists, MITRE ATLAS, the MIT AI Risk
     Repository, and the CVE Program.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Naming the weakness in a Bedrock finding: CWE-1427 for prompt injection, CWE-1426 and its suggested
+    alternatives, and the consequence weakness.
+* - {doc}`module-2/04-improving-security-and-safety`
   - A vulnerability register sorted by CVSS versus an exposure register ranked by
     reachable risk, for a Bedrock application.
 * - {doc}`module-2/04-improving-security-and-safety`
