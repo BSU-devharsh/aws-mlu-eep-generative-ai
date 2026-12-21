@@ -373,6 +373,8 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Chaos testing a Bedrock application: FIS Lambda actions for the tools, a chaos flag for the model and the
     knowledge base, and stop conditions on task success.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - FAIR-AIR for a Bedrock application: one loss scenario, a simulated year, and two controls compared.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Risk treatments for a Bedrock application: names across frameworks, simulated costs, how a
     policy splits a large loss, and the duties that stay with the organization.
 * - {doc}`module-2/04-improving-security-and-safety`
