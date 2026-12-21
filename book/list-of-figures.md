@@ -317,6 +317,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Inside PyRIT, pointed at a Bedrock application: seeds, attacks, converters, a custom Converse target,
     scorers, memory, front ends, and the Crescendo and Skeleton Key attacks.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - When the attacker is an agent: ARTEX against a Bedrock application, on stolen keys, and past prompt
+    controls, with rate limits sized to its bursts.
+* - {doc}`module-2/04-improving-security-and-safety`
   - The practice loop on your own Bedrock application: attack within the AWS policy, detect in the logs, fix the
     class outside the model, and retest.
 * - {doc}`module-2/04-improving-security-and-safety`
