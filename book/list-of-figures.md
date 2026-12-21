@@ -495,6 +495,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - An AI bill of materials for a Bedrock application: CycloneDX with an ML-BOM and VEX, SPDX 3, the 2026
     minimum elements, and what GetFoundationModel and Amazon Inspector contribute.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Training data from a URL manifest: split-view and frontrunning poisoning, a SHA-256 check per item, and
+    a hashed training file.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An open dataset as a supply chain: what checks prove, an intake gate, provenance, lineage, and chain of
     custody, and joining the register, inventory, and AIBOM to match an advisory.
 * - {doc}`module-2/04-improving-security-and-safety`
