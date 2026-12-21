@@ -608,6 +608,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
   - Which demangler a Bedrock agent's tool should pick: one class through MSVC-style and MinGW toolchains, the PE
     header, decorated names, the this register, and two vtable layouts.
 * - {doc}`module-3/04-agents`
+  - A reverse-engineering tool server such as REA behind a Bedrock agent: untrusted results, a gate in code, the
+    data terms, and isolation.
+* - {doc}`module-3/04-agents`
   - Date limits on the calendar, from Y2K to two-digit certificate years in 2050, and the data formats that set
     them.
 * - {doc}`module-3/04-agents`
