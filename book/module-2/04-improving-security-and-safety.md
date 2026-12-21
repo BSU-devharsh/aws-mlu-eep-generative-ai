@@ -12016,11 +12016,111 @@ Try this question before you open the answer. A US startup sells an AI scribe, b
 **C.** The startup is the hospitals' business associate, and AWS is the startup's subcontractor, so the chain needs a BAA at each link: AWS with the startup, and the startup with each hospital. A confuses training policy with HIPAA's contract requirement, and B reverses the chain. D confuses eligibility with compliance: the startup still owes a Security Rule risk analysis and a correct configuration.
 ```
 
+### Financial data on Bedrock: GLBA, the Safeguards Rule, FCRA, and the laws people confuse with them
+
+Health data is not the only regulated data a Bedrock application may read. A lender, auto dealer, or tax preparer that
+uses a model to summarize loan files or answer customer questions handles customer information under the
+Gramm-Leach-Bliley Act (GLBA) of 1999. For nonbank institutions, the Federal Trade Commission's **Safeguards Rule**
+(16 CFR Part 314) turns that into a security program: a Qualified Individual who runs it, a written risk assessment,
+encryption in transit and at rest, multi-factor authentication for anyone who accesses an information system,
+continuous monitoring or else yearly penetration tests and vulnerability assessments every six months, and oversight of
+service providers ([16 CFR 314.4](https://www.law.cornell.edu/cfr/text/16/314.4)). Since May 13, 2024, the rule also
+requires notice to the FTC as soon as possible and no later than 30 days after discovering a **notification event**
+that involves at least 500 consumers
+([Federal Register](https://www.federalregister.gov/documents/2023/11/13/2023-24412/standards-for-safeguarding-customer-information)).
+A notification event is the acquisition of unencrypted customer information without the customer's authorization, and
+encrypted data counts as unencrypted if the encryption key was accessed by an unauthorized person
+([FTC](https://www.ftc.gov/node/85367)).
+
+For a Bedrock application, the data is not only where you stored the loan files. Model invocation logging copies
+prompts and responses to CloudWatch Logs, Amazon S3, or both, so the logs, their exports, and any copies a team makes
+for evaluation hold customer information too. Whether a leak of those copies is a notification event comes down to
+encryption and to who could use the key.
+
+Three other laws often appear beside GLBA. The Fair Credit Reporting Act (FCRA) of 1970 governs consumer reports: a
+lender needs a permissible purpose to obtain one, and if a model's score built from a report leads to a denial, the
+lender still owes the consumer an adverse action notice
+([15 U.S.C. 1681b](https://www.govinfo.gov/link/uscode/15/1681b)). The Sarbanes-Oxley Act of 2002 and the Foreign
+Corrupt Practices Act (FCPA) of 1977 are not privacy laws: Section 404 of the first requires public companies to assess
+their internal control over financial reporting, and the second prohibits bribing foreign officials and requires
+issuers to keep accurate books and internal accounting controls
+([SEC](https://www.sec.gov/files/spotlight/fcpa.shtml)). FCRA and FCPA differ by one letter and cover unrelated things.
+
+{ref}`Figure 2.132 <fig-bk-glba-safeguards>` follows customer information from a loan file into the logs and through
+an incident. Steps 1 to 3 show where the data lives, and Steps 4 to 6 show when a notice is owed and the control that
+decides it.
+
+```{figure} ../_static/figures/bk_glba_safeguards.*
+:name: fig-bk-glba-safeguards
+:alt: Six numbered cards. Step 1, customer information, as a lender's Bedrock assistant reads loan files that are nonpublic personal information under GLBA, so the Safeguards Rule applies. Step 2, required safeguards in 16 CFR 314.4, including encryption, multi-factor authentication, access limits, monitoring, and oversight of service providers. Step 3, invocation logs hold the same data, as model invocation logging copies prompts and replies to Amazon S3 or CloudWatch Logs. Step 4, a notification event, when logs are acquired without authorization while unencrypted, or encrypted with the key also accessed; in the snippet two of three incidents qualify. Step 5, the FTC within 30 days, for 500 or more consumers, and state law otherwise. Step 6, keep the key separate, because a role that can read the bucket but cannot use the KMS key gets no plaintext.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.132: A lender's Bedrock assistant under the GLBA Safeguards Rule: logs, keys, and the FTC notice
+```
+
+The snippet applies the rule's two tests, encryption with the key and the 500-consumer threshold, to three incidents
+involving the assistant's logs and exports, all discovered on December 7, 2026.
+
+```python
+from datetime import date, timedelta
+
+def safeguards_notice(consumers, encrypted, key_accessed, discovered):
+    """FTC Safeguards Rule: an acquisition of unencrypted customer information is a notification event;
+    encrypted data counts as unencrypted if the key was accessed. 500 or more consumers: FTC within 30 days."""
+    if encrypted and not key_accessed:
+        return "not a notification event"
+    if consumers < 500:
+        return "notification event; under 500 consumers, so no FTC notice (check state law)"
+    return f"notify the FTC by {discovered + timedelta(days=30)}"
+
+found = date(2026, 12, 7)
+incidents = [
+    ("Encrypted export of invocation logs stolen; key not accessed", 12000, True, False),
+    ("Same export stolen with the key from the same server", 12000, True, True),
+    ("Prompts exported to an unencrypted CSV on a laptop", 350, False, False),
+]
+for what, n, enc, key in incidents:
+    print(f"{what:60} {n:>6,} -> {safeguards_notice(n, enc, key, found)}")
+```
+
+```text
+Encrypted export of invocation logs stolen; key not accessed 12,000 -> not a notification event
+Same export stolen with the key from the same server         12,000 -> notify the FTC by 2027-01-06
+Prompts exported to an unencrypted CSV on a laptop              350 -> notification event; under 500 consumers, so no FTC notice (check state law)
+```
+
+The first two incidents differ only in the key. An encrypted export of 12,000 customers' prompts is not a notification
+event while the key stays safe, and it is one, with a January 6, 2027 deadline, once the key went with it, so keys and
+the data they protect belong in different places, and the KMS key policy should let as few roles decrypt as possible.
+The 350-customer CSV is a notification event below the FTC threshold; state breach laws may still require notices to
+the customers themselves.
+
+#### Check your understanding: GLBA and a Bedrock assistant
+
+Try this question before you open the answer. A nonbank lender's Bedrock assistant writes invocation logs to S3 with
+SSE-KMS. An attacker copies 2,000 customers' log records and, through a misconfigured role, can also use the KMS key.
+What does the Safeguards Rule require?
+
+- **A.** Nothing, because the logs were encrypted
+- **B.** Notice to the FTC as soon as possible and no later than 30 days after discovery
+- **C.** Notice to HHS within 60 days
+- **D.** An adverse action notice under FCRA
+
+```{admonition} Answer
+:class: dropdown
+**B.** Encrypted data counts as unencrypted when the key was accessed, and 2,000 consumers is above the 500 threshold, so
+this is a notification event that must be reported to the FTC within 30 days. Encryption alone (A) does not help when
+the key went too, HHS (C) receives HIPAA breach reports, and FCRA's adverse action notice (D) concerns credit decisions,
+not breaches.
+```
+
 ### Before a table reaches Bedrock: k-anonymity, the homogeneity attack, l-diversity, and t-closeness
 
 The Safe Harbor steps above generalize ZIP codes and ages, and generalizing groups records that end up with the same values. That is the idea behind k-anonymity: every combination of quasi-identifiers, the attributes such as ZIP code and age that someone can match against a voter list, must appear at least k times {cite}`sweeney2002kanonymity`. k-anonymity only ensures that each group has at least k records, so if a group shares one sensitive value, membership in the group reveals it. This is the homogeneity attack, and l-diversity and t-closeness address it. The checks matter whenever a table goes into a knowledge base, a fine-tuning job, or an evaluation set, because Bedrock will then serve, learn, or score whatever the table gives away.
 
-{ref}`Figure 2.132 <fig-bk-kanon-attacks>` has four panels. Step 1 is a hospital release generalized to a
+{ref}`Figure 2.133 <fig-bk-kanon-attacks>` has four panels. Step 1 is a hospital release generalized to a
 3-digit ZIP prefix and an age decade, with four groups of three records each, so k is 3 everywhere, while l is 1, 2,
 3, and 3 and t is 0.67, 0.67, 0.75, and 0.25, and the first group lists diabetes three times. Steps 2 to 5 are four
 attacks by someone with a voter list: homogeneity, background knowledge, similarity, and composition. Step 6 states what
@@ -12036,12 +12136,12 @@ because guardrails that redact names do not make a table anonymous.
 :align: center
 :class: anim-fig
 
-Figure 2.132: Before a table reaches Bedrock: k-anonymity, four attacks, l-diversity, and t-closeness
+Figure 2.133: Before a table reaches Bedrock: k-anonymity, four attacks, l-diversity, and t-closeness
 ```
 
 #### Four attacks that a k-anonymous table does not stop
 
-In {ref}`Figure 2.132 <fig-bk-kanon-attacks>` every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
+In {ref}`Figure 2.133 <fig-bk-kanon-attacks>` every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
 
 #### What to measure before upload
 
@@ -12088,7 +12188,7 @@ def publish_if_safe(rows, category, k_min=5, l_min=3, t_max=0.3):
     return {"published": True, "ingestionJobId": job["ingestionJob"]["ingestionJobId"]}
 ```
 
-On the twelve records in {ref}`Figure 2.132 <fig-bk-kanon-attacks>`, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
+On the twelve records in {ref}`Figure 2.133 <fig-bk-kanon-attacks>`, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
 
 #### Check your understanding: a 4-anonymous table in a knowledge base
 
@@ -12139,7 +12239,7 @@ reports how much of the budget the queries have used
 800-226, finalized in March 2025, explains how to evaluate such guarantees
 ([NIST](https://csrc.nist.gov/pubs/sp/800/226/final)).
 
-{ref}`Figure 2.133 <fig-bk-hash-dp>` follows one transcript in six steps. Step 1 is a support transcript that names
+{ref}`Figure 2.134 <fig-bk-hash-dp>` follows one transcript in six steps. Step 1 is a support transcript that names
 the same customer twice, written two ways. Step 2 finds each address with a regular expression and normalizes it.
 Step 3 calls KMS `GenerateMac` with an HMAC key, so both mentions become the same token. Step 4 shows what the
 Bedrock model, the logs, and the knowledge base receive: tokens only. Step 5 explains why an unkeyed SHA-256 is
@@ -12153,7 +12253,7 @@ identifiers, not aggregates.
 :align: center
 :class: anim-fig
 
-Figure 2.133: Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential privacy for shared counts
+Figure 2.134: Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential privacy for shared counts
 ```
 
 The snippet runs without AWS credentials. It replaces each address with an HMAC token, using a local demonstration
@@ -12370,6 +12470,8 @@ The points below summarize the attacks and defenses in this chapter.
 - **GPU nodes you run yourself** need a record of GPU and memory type, firmware, driver, toolkits, and settings such as
   ECC and tenancy, so a toolkit escape or a GPU memory attack becomes a list of nodes to fix; for Bedrock itself, AWS
   runs the accelerators.
+- **GLBA's Safeguards Rule** covers customer information wherever it lands, including invocation logs: when
+  unencrypted data, or encrypted data with its key, on 500 or more consumers is taken, notify the FTC within 30 days.
 - **Prompt injection is CWE-1427**: name it as the root cause and add the weakness its consequence exposes, such as
   CWE-918 or CWE-94; CWE discourages mapping to CWE-1426.
 - **URL manifests** point to content they do not hold: record a SHA-256 per item at curation, drop downloads that
