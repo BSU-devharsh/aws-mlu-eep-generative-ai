@@ -221,9 +221,9 @@ Figure P.5: Which AWS AI service fits the job, a ready-made service, a foundatio
 
 Step 4 of {ref}`Figure P.5 <fig-bk-aws-ai-choice>` builds your own model, and most models built that way are classical
 machine learning on tables of data. Generative AI sits on top of this work. Before a foundation model ever sees your
-data, someone explores it, cleans it, engineers features, and checks the result for bias. This section covers that
-workflow, from a first look at the data through feature engineering to the regression family, with short, runnable
-examples. Two threads continue in other chapters: turning text into numbers leads into embeddings in
+data, someone explores it, cleans it, engineers features, and checks the result for bias. This section shows that
+workflow at a glance and covers the regression family with short, runnable examples. Exploring the data and
+engineering features each have a chapter in ML Module 2. Two threads continue in other chapters: turning text into numbers leads into embeddings in
 {ref}`bk-classic-text`, and checking a model for bias is worked in {doc}`../module-2/03-dimensions-of-responsible-ai`.
 
 ```{admonition} Practical companion
@@ -270,127 +270,13 @@ how you understand data, build tabular models, and evaluate any system, includin
 generative ones.
 ```
 
-### Working with data in pandas
+### Exploring data and engineering features
 
-Most classical ML starts with a **DataFrame**: rows are samples, columns are
-features. The first job is simply to look at it, its shape, column types, missing
-values, and a few rows.
-
-```python
-import pandas as pd
-
-df = pd.read_csv("data.csv")
-print(df.shape)          # (rows, columns)
-df.info()                # column dtypes and non-null counts
-df.describe(include="all")  # summary stats for numeric and categorical columns
-df.isna().mean().sort_values(ascending=False)  # fraction missing per column
-```
-
-Knowing which columns are **numerical** (ages, prices) versus **categorical**
-(country, product type) determines every later step, they are explored, cleaned,
-and encoded differently.
-
-### Exploratory data analysis (EDA)
-
-EDA is the practice of understanding a dataset before modeling: its
-distributions, relationships, and quality problems. Do it well and later steps get
-much easier.
-
-#### Categorical features
-
-For categorical columns you count categories and look at balance. Rare categories
-and high cardinality (many distinct values) both cause trouble downstream.
-
-```python
-col = "product_category"
-print(df[col].value_counts(normalize=True))     # class balance
-print("distinct:", df[col].nunique())           # cardinality
-
-import matplotlib.pyplot as plt
-df[col].value_counts().head(10).plot(kind="barh")
-plt.title(f"Top categories in {col}"); plt.tight_layout(); plt.show()
-```
-
-#### Numerical features
-
-For numerical columns you inspect the distribution (center, spread, skew) and hunt
-for outliers, which distort many models.
-
-```python
-import seaborn as sns
-
-num = "price"
-print(df[num].describe())
-sns.histplot(df[num], bins=40, kde=True); plt.show()
-sns.boxplot(x=df[num]); plt.show()             # outliers show as points past whiskers
-
-# correlations between numeric features
-corr = df.select_dtypes("number").corr()
-sns.heatmap(corr, annot=False, cmap="coolwarm"); plt.show()
-```
-
-```{admonition} Worked numerical example: the IQR outlier rule
-:class: note
-A common, distribution-free way to flag outliers uses the **interquartile range
-(IQR)**. Suppose a `price` column has first quartile $Q_1 = 20$ and third quartile
-$Q_3 = 40$, so $\text{IQR} = Q_3 - Q_1 = 20$. The standard fences are:
-
-- lower fence = $Q_1 - 1.5\times\text{IQR} = 20 - 30 = -10$
-- upper fence = $Q_3 + 1.5\times\text{IQR} = 40 + 30 = 70$
-
-Any value below -10 or above 70 is flagged as a potential outlier. A price of 250
-would be well past the upper fence and worth investigating (data error, or a real
-but rare luxury item?). This is exactly what the whiskers of a box plot draw.
-```
-
-```{admonition} What to look for
-:class: tip
-Skewed distributions (long tails), heavy outliers, strongly correlated features,
-class imbalance, and columns that are mostly missing. Each points to a specific
-fix in the next step.
-```
-
-### Feature engineering
-
-Feature engineering turns raw columns into inputs a model can learn from. The
-core moves:
-
-- **Impute missing values** (fill with a median, mode, or a learned value).
-- **Scale numerical features** so no single large-range column dominates.
-- **Encode categorical features** as numbers (one-hot for low cardinality; other
-  schemes for high cardinality).
-- **Create new features** (ratios, dates split into parts, text length).
-
-A `scikit-learn` **Pipeline** with a **ColumnTransformer** applies the right
-transform to each column type and prevents data leakage by fitting only on
-training data:
-
-```python
-from sklearn.compose import ColumnTransformer
-from sklearn.pipeline import Pipeline
-from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler, OneHotEncoder
-
-numeric = ["price", "age"]
-categorical = ["product_category", "country"]
-
-num_pipe = Pipeline([("impute", SimpleImputer(strategy="median")),
-                     ("scale",  StandardScaler())])
-cat_pipe = Pipeline([("impute", SimpleImputer(strategy="most_frequent")),
-                     ("onehot", OneHotEncoder(handle_unknown="ignore"))])
-
-pre = ColumnTransformer([("num", num_pipe, numeric),
-                         ("cat", cat_pipe, categorical)])
-X = pre.fit_transform(train_df)      # fit on train only, then .transform(test_df)
-```
-
-```{admonition} Why pipelines matter
-:class: note
-Fitting a scaler or encoder on the whole dataset leaks information from the test
-set into training and inflates your scores. Pipelines fit transforms on the
-training fold only, the same discipline that matters when evaluating LLMs in
-{doc}`../module-2/01-evaluating-llms`.
-```
+Steps 2 and 3 of the figure have their own chapters. {doc}`../ml-2/01-exploratory-data-analysis` takes a first look
+at a table, studies features one and two at a time, flags outliers with the IQR rule, and handles class imbalance and
+missing values. {doc}`../ml-2/02-feature-engineering` scales numbers, encodes categories without inventing an order or
+leaking the label, turns text into bag-of-words vectors, and joins every step in a pipeline fitted on the training
+rows only. The regression models below take those features as input.
 
 ### Regression: linear, regularized, and logistic
 
@@ -514,41 +400,6 @@ The classical workflow is increasingly automated and audited:
   {doc}`../module-2/02-foundations-of-responsible-ai`) increasingly expects per-group bias
   checks to be documented, not optional.
 
-#### Check your understanding: data leakage
-
-Try this question before you open the answer. A team standardizes every column of its dataset, then splits the rows
-80/20 into training and test sets, trains a model, and reports an excellent test score. What is wrong?
-
-- **A.** Nothing; scaling changes no information
-- **B.** The scaler learned the test rows' means and spreads, so information leaked into training and the score is inflated
-- **C.** Scaling should be done after the model is trained
-- **D.** The split should be 50/50 for a fair test
-
-```{admonition} Answer
-:class: dropdown
-**B.** Fitting a scaler or encoder on the full dataset lets the test set's means, scales, and categories leak into
-training, which inflates evaluation scores and overstates how well the model will generalize. A pipeline fits on the
-training fold and only *transforms* the test fold. Scaling after training (C) would feed the model inputs on a
-different scale from the ones it learned, and the split ratio (D) does not cause the leak.
-```
-
-#### Check your understanding: the IQR rule
-
-Try this question before you open the answer. A column has first quartile $Q_1 = 30$ and third quartile $Q_3 = 50$.
-Does the 1.5 IQR rule flag a value of 95 as a potential outlier?
-
-- **A.** Yes, because the upper fence is 80
-- **B.** No, because the upper fence is 125
-- **C.** No, because only values more than three standard deviations from the mean are outliers
-- **D.** Yes, because every value above $Q_3$ is an outlier
-
-```{admonition} Answer
-:class: dropdown
-**A.** $\text{IQR} = 50 - 30 = 20$, so the upper fence is $Q_3 + 1.5 \times 20 = 50 + 30 = 80$, and $95 > 80$ is
-flagged. B multiplies by the wrong factor, C describes a different rule that assumes a roughly normal distribution,
-and D would flag a quarter of every column.
-```
-
 #### Check your understanding: correlated features
 
 Try this question before you open the answer. Two features are near-duplicates and four are noise. Which model
@@ -595,10 +446,8 @@ The points below summarize the AWS AI services and the classical machine learnin
   Comprehend** extracts insights from text.
 - **SageMaker** builds and operates custom models; **Bedrock** delivers and
   fine-tunes foundation models.
-- Classical ML begins with **EDA**: understand distributions, cardinality,
-  correlations, and data-quality issues before modeling.
-- **Feature engineering** (impute, scale, encode, create) via leak-safe
-  **pipelines** turns raw columns into model inputs.
+- Classical ML begins with **EDA** and **feature engineering**, each covered in ML Module 2, which turn raw columns
+  into model inputs through leak-safe **pipelines**.
 - **Regression** fits lines and planes by least squares; ridge shrinks correlated
   coefficients, the lasso zeroes some, the elastic net keeps correlated groups together,
   polynomial regression stays linear in its coefficients, and logistic regression is a

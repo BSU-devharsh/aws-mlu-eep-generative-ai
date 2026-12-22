@@ -140,6 +140,18 @@ activities target, and the NACE competencies it gives practice in.
   - 2, 6
   - 3
   - Technology
+* - ML 2.1 Exploratory Data Analysis
+  - 1, 6
+  - 2, 3, 4
+  - Critical thinking, technology
+* - ML 2.2 Basic Feature Engineering
+  - 1, 2, 6
+  - 3, 4
+  - Technology, critical thinking
+* - ML Module 2 labs
+  - 2, 6
+  - 3
+  - Technology
 * - 1.1 Introduction to Generative AI
   - 1
   - 1, 2

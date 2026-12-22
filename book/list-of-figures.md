@@ -62,6 +62,22 @@ The figures of ML Module 1 contrast hand-written rules with learning and trace t
   - The machine learning lifecycle, and the steps AutoML automates.
 ```
 
+## ML Module 2: Preparing Data and Building Models
+
+The figures of ML Module 2 walk through exploring a dataset and engineering its features.
+
+```{list-table}
+:header-rows: 1
+:widths: 20 80
+
+* - Location
+  - Figure
+* - {doc}`ml-2/01-exploratory-data-analysis`
+  - Exploratory data analysis, from a first look to findings for feature engineering.
+* - {doc}`ml-2/02-feature-engineering`
+  - Feature engineering turns every column type into numbers.
+```
+
 ## Module 1: Fundamentals of Generative AI
 
 The Module 1 figures show how models are reached, prompted, and built, along with the diagrams in its labs.

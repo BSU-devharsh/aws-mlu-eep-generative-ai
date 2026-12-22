@@ -314,6 +314,7 @@ Try this question before you open the answer. A Bedrock model summarizing a poli
 **D.** The claim adds information the source cannot support, which is an extrinsic hallucination, and a strict contextual grounding check would score it as ungrounded even if the waiver happened to exist. An intrinsic hallucination (A) would contradict or distort the source, such as changing the fee from 2 to 3 percent. Aleatoric uncertainty (B) is ambiguity or noise in the data itself. Model collapse (C\) is the degradation of models trained, generation after generation, on the output of earlier models; it describes training, not one summary.
 ```
 
+(bk-rare-class-metrics)=
 ## Measuring a classifier when one class is rare
 
 Many evaluation tasks are classification: is this message toxic, is this transaction fraud, does this answer cite a real source. When one class is rare, **accuracy** misleads. Picture 100,000 transactions of which 517 are fraud. A model that calls every transaction legitimate is 99.48 percent accurate and catches no fraud at all. Use the **confusion matrix** instead, which counts true positives, false positives, false negatives, and true negatives, and the measures built on it:

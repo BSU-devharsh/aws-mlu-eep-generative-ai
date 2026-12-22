@@ -120,7 +120,7 @@ learning differ in what signal the model learns from, as {ref}`Table P.10 <tbl-p
 LeCun, Bengio and Hinton describe supervised learning as the most common form of
 machine learning {cite}`lecun2015deep`, while self-supervised learning at very
 large scale is what made foundation models possible {cite}`bommasani2021opportunities`.
-{ref}`bk-classic-ml` walks through classic machine learning, from exploring data to regression.
+{ref}`bk-classic-ml` walks through the classic machine learning workflow and regression, and ML Module 2 covers exploring data ({doc}`../ml-2/01-exploratory-data-analysis`) and engineering features ({doc}`../ml-2/02-feature-engineering`).
 
 ### Deep learning (DL)
 

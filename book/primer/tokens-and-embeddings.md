@@ -127,8 +127,9 @@ print(f"${estimate_cost(1200, 400):.4f} for a 1200-in / 400-out call")
 
 LLM tokenizers keep every word, split into subword pieces, and the model works out what they mean. Classical machine
 learning took a shorter path: it cleaned the text, kept whole words, and counted them. These counts are still strong
-baselines for search and classification, and they show what embeddings improve on. The rest of the classical workflow,
-from exploring data to regression, is in {ref}`bk-classic-ml`.
+baselines for search and classification, and they show what embeddings improve on. Exploring data and engineering
+features are in {doc}`../ml-2/01-exploratory-data-analysis` and {doc}`../ml-2/02-feature-engineering`, and the
+classical workflow and regression are in {ref}`bk-classic-ml`.
 
 #### Cleaning text
 
