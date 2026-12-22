@@ -511,6 +511,8 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Checking feedback before a Bedrock fine-tuning job: topic PSI, a human audit, and a new-phrase scan against
     drift, availability poisoning, and a backdoor.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Synthetic data for a Bedrock fine-tuning job: memorized records, vanished rare cases, and model collapse.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An open dataset as a supply chain: what checks prove, an intake gate, provenance, lineage, and chain of
     custody, and joining the register, inventory, and AIBOM to match an advisory.
 * - {doc}`module-2/04-improving-security-and-safety`
