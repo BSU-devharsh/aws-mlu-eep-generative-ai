@@ -228,6 +228,22 @@ activities target, and the NACE competencies it gives practice in.
   - 2, 6
   - 3
   - Technology
+* - DL 3.1 Images as Data
+  - 1, 6
+  - 1, 2, 3
+  - Technology, critical thinking
+* - DL 3.2 Convolution, Padding, and Stride
+  - 1, 6
+  - 3, 4
+  - Critical thinking, technology
+* - DL 3.3 Convolutional Neural Networks
+  - 1, 2, 6
+  - 3, 4
+  - Technology, critical thinking
+* - DL Module 3 labs
+  - 2, 6
+  - 3
+  - Technology
 * - 1.1 Introduction to Generative AI
   - 1
   - 1, 2

@@ -146,6 +146,24 @@ The figures of DL Module 2 trace text from a hard input to counted features, lea
   - From encoder-decoder RNNs to attention and transformers.
 ```
 
+## DL Module 3: Computer Vision
+
+The figures of DL Module 3 trace an image from stored pixels through convolution to complete convolutional networks.
+
+```{list-table}
+:header-rows: 1
+:widths: 20 80
+
+* - Location
+  - Figure
+* - {doc}`dl-3/01-images-as-data`
+  - Images as data: tasks, pixels, channels, and tensors.
+* - {doc}`dl-3/02-convolution`
+  - Convolution: one small kernel slid across the image.
+* - {doc}`dl-3/03-convolutional-neural-networks`
+  - Convolutional neural networks: LeNet and the course's labs.
+```
+
 ## Module 1: Fundamentals of Generative AI
 
 The Module 1 figures show how models are reached, prompted, and built, along with the diagrams in its labs.
