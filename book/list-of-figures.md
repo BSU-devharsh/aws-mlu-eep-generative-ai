@@ -437,6 +437,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - The practice loop on your own Bedrock application: attack within the AWS policy, detect in the logs, fix the
     class outside the model, and retest.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Assurance that holds up on Bedrock: garak beside PyRIT, seeded review cases, load-time checks, a living threat
+    model, and resold keys.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Eight career readiness competencies and the Bedrock work that shows each, with employer ratings of
     importance and of new graduates' proficiency.
 * - {doc}`module-2/04-improving-security-and-safety`
@@ -448,6 +451,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/04-improving-security-and-safety`
   - Recovering from an AI incident: freezing a compromised pipeline, one timeline in UTC, retention older than
     the poison, and a known-good model and knowledge base.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Running a Bedrock application day to day: a logging policy, change types, routing by incident category,
+    and a staged return.
 * - {doc}`module-2/04-improving-security-and-safety`
   - Terraform, Docker Compose, and Prometheus around a Bedrock application, and
     the main security risk at each layer.
@@ -791,6 +797,9 @@ The Module 3 figures show how applications combine models with chains, agent loo
 * - {doc}`module-3/04-agents`
   - The identity security posture management loop for a Bedrock account, and
     where ISPM fits beside IGA, ITDR, and AI-SPM.
+* - {doc}`module-3/04-agents`
+  - Trust nothing by position around a Bedrock agent: attention, assume breach, scoped agents, ABAC tags,
+    and a record per identity.
 * - {doc}`module-3/04-agents`
   - Syncing Bedrock agents into Microsoft Agent 365: the E5 and E7 license stack, the read-only
     access key, its permissions, and the delete actions to withhold.

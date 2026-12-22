@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 512" width="1180" height="512" role="img" aria-labelledby="t d"><title id="t">Running a Bedrock application: logs worth keeping, change types, routing, and a staged return</title><desc id="d">Six numbered cards. Step 1, logging policy: CloudTrail records Bedrock configuration changes as management events, data events such as InvokeAgent and Retrieve must be turned on, and routine traffic can be sampled; in the demo a uniform 5 percent sample kept none of 8 security events, while the policy kept all 8 in 1,016 of 20,008 records. Step 2, change types: a standard change is pre-approved and follows a template, a normal change gets a risk assessment and approval, and an emergency change is expedited during an incident and reviewed after; a new retrieval source is a normal change because it changes what the model reads. Step 3, routing by category: data poisoning goes to data owners, ML engineers, and security, model extraction to the API platform, security, and legal, and prompt injection to application security and the agent owner; an unlabeled anomaly is classified before anyone is paged. Step 4, a circuit breaker opens after repeated failures, sends traffic to a safe fallback, and after a cooldown a half-open state lets a few trial requests through before closing. Step 5, return criteria agreed before the incident: regression tests, red-team results, and quality thresholds; in the demo the rebuilt application passes regression and the red team but stops at shadow, with 7 percent disagreement against a 5 percent limit. Step 6, staged return: shadow on mirrored traffic, then a small canary compared with a control, then a wider rollout.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-2e7d32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#2e7d32"/></marker><marker id="a-6a3d9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#6a3d9a"/></marker><marker id="a-c0392b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#c0392b"/></marker><marker id="a-d9822b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#d9822b"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-logbook" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="12" width="58" height="78" rx="3" fill="#8d6e63" stroke="#4e342e" stroke-width="1.4"/>
+<rect x="28" y="16" width="50" height="70" rx="2" fill="url(#g-paper)"/>
+<line x1="34" y1="26" x2="72" y2="26" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="35" x2="72" y2="35" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="44" x2="72" y2="44" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="53" x2="72" y2="53" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="62" x2="72" y2="62" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="71" x2="72" y2="71" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="80" x2="72" y2="80" stroke="#9aa6b3" stroke-width="2.2"/>
+<g fill="#6b7785" font-family="Courier, monospace" font-size="6"><text x="34" y="24">09:14</text><text x="34" y="33">09:15</text></g>
+</symbol>
+<symbol id="i-gear" viewBox="0 0 100 100">
+<path d="M50 10 l7 2 2 10 8 4 9 -5 5 5 -5 9 4 8 10 2 2 7 -2 7 -10 2 -4 8 5 9 -5 5 -9 -5 -8 4 -2 10 -7 2 -7 -2 -2 -10 -8 -4 -9 5 -5 -5 5 -9 -4 -8 -10 -2 -2 -7 2 -7 10 -2 4 -8 -5 -9 5 -5 9 5 8 -4 2 -10 Z"
+ fill="url(#g-steel-top)" stroke="#3d4450" stroke-width="1.4"/>
+<circle cx="50" cy="50" r="14" fill="#eef1f4" stroke="#3d4450" stroke-width="1.4"/>
+</symbol>
+<symbol id="i-hub" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M10 46 L24 36 H90 L76 46 Z" fill="#d7dce2" stroke="#5b6570" stroke-width="1.2"/>
+<path d="M10 46 H76 V66 H10 Z" fill="url(#g-silver)" stroke="#5b6570" stroke-width="1.2"/>
+<path d="M76 46 L90 36 V56 L76 66 Z" fill="#9aa3ae" stroke="#5b6570" stroke-width="1.2"/>
+<rect x="15" y="51" width="8" height="8" rx="1" fill="#3b424d"/><circle cx="19" cy="62.5" r="1.2" fill="#f5b041"/><rect x="27" y="51" width="8" height="8" rx="1" fill="#3b424d"/><circle cx="31" cy="62.5" r="1.2" fill="#f5b041"/><rect x="39" y="51" width="8" height="8" rx="1" fill="#3b424d"/><circle cx="43" cy="62.5" r="1.2" fill="#f5b041"/><rect x="51" y="51" width="8" height="8" rx="1" fill="#3b424d"/><circle cx="55" cy="62.5" r="1.2" fill="#f5b041"/><rect x="63" y="51" width="8" height="8" rx="1" fill="#3b424d"/><circle cx="67" cy="62.5" r="1.2" fill="#f5b041"/></symbol>
+<symbol id="i-firewall" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="14" y="26" width="72" height="62" rx="2" fill="url(#g-brick)" stroke="#7a2e18" stroke-width="1.2"/>
+<g stroke="#f6d3c4" stroke-width="2.2" fill="none">
+<path d="M14 41 H86 M14 57 H86 M14 73 H86"/>
+<path d="M38 26 V41 M62 26 V41 M26 41 V57 M50 41 V57 M74 41 V57 M38 57 V73 M62 57 V73 M26 73 V88 M50 73 V88 M74 73 V88"/></g>
+<path d="M50 4 C58 14 66 16 62 26 H38 C34 18 44 14 50 4 Z" fill="#ffb300" stroke="#e65100" stroke-width="1"/>
+<path d="M50 12 C55 18 57 21 55 26 H45 C43 21 47 18 50 12 Z" fill="#fff176"/>
+</symbol>
+<symbol id="i-checklist" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="14" width="56" height="76" rx="4" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.4"/>
+<rect x="38" y="9" width="24" height="10" rx="3" fill="#7d8796"/>
+<path d="M30 32 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="33" x2="70" y2="33" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 48 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="49" x2="70" y2="49" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 64 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="65" x2="70" y2="65" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/>
+<line x1="30" y1="81" x2="70" y2="81" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-server" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M28 16 L40 8 L72 8 L60 16 Z" fill="url(#g-steel-top)" stroke="#14181d" stroke-width="1"/>
+<path d="M60 16 L72 8 L72 82 L60 91 Z" fill="#1b1f25" stroke="#14181d" stroke-width="1"/>
+<rect x="28" y="16" width="32" height="75" rx="1.5" fill="url(#g-steel)" stroke="#14181d" stroke-width="1"/>
+<g fill="#59626f" stroke="#14181d" stroke-width=".6">
+<rect x="32" y="21" width="24" height="5" rx="1"/><rect x="32" y="28" width="24" height="5" rx="1"/>
+<rect x="32" y="35" width="24" height="5" rx="1"/><rect x="32" y="42" width="24" height="5" rx="1"/></g>
+<g fill="#8fd16a"><circle cx="53" cy="23.5" r="1"/><circle cx="53" cy="30.5" r="1"/><circle cx="53" cy="37.5" r="1"/></g>
+<g stroke="#3d4450" stroke-width="1"><line x1="32" y1="56" x2="56" y2="56"/><line x1="32" y1="60" x2="56" y2="60"/><line x1="32" y1="64" x2="56" y2="64"/></g>
+<circle cx="44" cy="80" r="3" fill="#2196f3" stroke="#0d47a1" stroke-width=".8"/>
+</symbol>
+</defs>
+<rect width="1180" height="512" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Running a Bedrock application: logs worth keeping, change types, routing, and a staged return</text>
+<g class="st s1"><rect x="18.0" y="56.0" width="370.0" height="201" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2.2"/></g>
+<g class="st s1"><rect x="18.0" y="56.0" width="370.0" height="8.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s1"><use href="#i-logbook" x="30.0" y="80.0" width="40" height="40"/></g>
+<g class="st s1"><text x="78.0" y="106.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">A logging policy</text></g>
+<g class="st s1"><text x="32.0" y="144.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">CloudTrail: config changes</text></g>
+<g class="st s1"><text x="32.0" y="163.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">are management events</text></g>
+<g class="st s1"><text x="32.0" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Turn on data events for</text></g>
+<g class="st s1"><text x="32.0" y="201.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">InvokeAgent and Retrieve</text></g>
+<g class="st s1"><text x="32.0" y="220.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Demo: 8 of 8 kept, 1,016 rows</text></g>
+<g class="st s1"><text x="32.0" y="239.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Complete where it matters</text></g>
+<g class="st s2"><rect x="405.0" y="56.0" width="370.0" height="201" rx="12" fill="#ffffff" fill-opacity="1" stroke="#6a3d9a" stroke-width="2.2"/></g>
+<g class="st s2"><rect x="405.0" y="56.0" width="370.0" height="8.0" rx="4" fill="#6a3d9a" fill-opacity="1" stroke="#6a3d9a" stroke-width="1"/></g>
+<g class="st s2"><use href="#i-gear" x="417.0" y="80.0" width="40" height="40"/></g>
+<g class="st s2"><text x="465.0" y="106.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#6a3d9a" font-weight="bold" text-anchor="start">Change types</text></g>
+<g class="st s2"><text x="419.0" y="144.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Standard: pre-approved</text></g>
+<g class="st s2"><text x="419.0" y="163.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">template, low risk</text></g>
+<g class="st s2"><text x="419.0" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Normal: assess, then approve</text></g>
+<g class="st s2"><text x="419.0" y="201.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Emergency: fast, review after</text></g>
+<g class="st s2"><text x="419.0" y="220.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">New retrieval source: normal</text></g>
+<g class="st s2"><text x="419.0" y="239.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">It changes what the model reads</text></g>
+<g class="st s3"><rect x="792.0" y="56.0" width="370.0" height="201" rx="12" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="2.2"/></g>
+<g class="st s3"><rect x="792.0" y="56.0" width="370.0" height="8.0" rx="4" fill="#c0392b" fill-opacity="1" stroke="#c0392b" stroke-width="1"/></g>
+<g class="st s3"><use href="#i-hub" x="804.0" y="80.0" width="40" height="40"/></g>
+<g class="st s3"><text x="852.0" y="106.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="start">Route by category</text></g>
+<g class="st s3"><text x="806.0" y="144.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Poisoning: data owners,</text></g>
+<g class="st s3"><text x="806.0" y="163.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">ML engineers, security</text></g>
+<g class="st s3"><text x="806.0" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Extraction: API platform,</text></g>
+<g class="st s3"><text x="806.0" y="201.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">security, legal</text></g>
+<g class="st s3"><text x="806.0" y="220.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Injection: app security, owner</text></g>
+<g class="st s3"><text x="806.0" y="239.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">The category picks the team</text></g>
+<g class="st s4"><rect transform="translate(0 -49)" x="792.0" y="336.0" width="370.0" height="201" rx="12" fill="#ffffff" fill-opacity="1" stroke="#d9822b" stroke-width="2.2"/></g>
+<g class="st s4"><rect transform="translate(0 -49)" x="792.0" y="336.0" width="370.0" height="8.0" rx="4" fill="#d9822b" fill-opacity="1" stroke="#d9822b" stroke-width="1"/></g>
+<g class="st s4"><use transform="translate(0 -49)" href="#i-firewall" x="804.0" y="360.0" width="40" height="40"/></g>
+<g class="st s4"><text transform="translate(0 -49)" x="852.0" y="386.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#d9822b" font-weight="bold" text-anchor="start">Circuit breaker</text></g>
+<g class="st s4"><text transform="translate(0 -49)" x="806.0" y="424.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Opens after failures and</text></g>
+<g class="st s4"><text transform="translate(0 -49)" x="806.0" y="443.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">sends traffic to a fallback</text></g>
+<g class="st s4"><text transform="translate(0 -49)" x="806.0" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Half-open: a few trial</text></g>
+<g class="st s4"><text transform="translate(0 -49)" x="806.0" y="481.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">requests after a cooldown</text></g>
+<g class="st s4"><text transform="translate(0 -49)" x="806.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Close only if they succeed</text></g>
+<g class="st s4"><text transform="translate(0 -49)" x="806.0" y="519.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Fail safe, recover slowly</text></g>
+<g class="st s5"><rect transform="translate(0 -49)" x="405.0" y="336.0" width="370.0" height="201" rx="12" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2.2"/></g>
+<g class="st s5"><rect transform="translate(0 -49)" x="405.0" y="336.0" width="370.0" height="8.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s5"><use transform="translate(0 -49)" href="#i-checklist" x="417.0" y="360.0" width="40" height="40"/></g>
+<g class="st s5"><text transform="translate(0 -49)" x="465.0" y="386.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">Return criteria</text></g>
+<g class="st s5"><text transform="translate(0 -49)" x="419.0" y="424.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Agreed before the incident:</text></g>
+<g class="st s5"><text transform="translate(0 -49)" x="419.0" y="443.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">regression pass rate,</text></g>
+<g class="st s5"><text transform="translate(0 -49)" x="419.0" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">red-team success limit,</text></g>
+<g class="st s5"><text transform="translate(0 -49)" x="419.0" y="481.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">quality thresholds</text></g>
+<g class="st s5"><text transform="translate(0 -49)" x="419.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Demo: stops at shadow, 0.07</text></g>
+<g class="st s5"><text transform="translate(0 -49)" x="419.0" y="519.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Decide the bar in calm</text></g>
+<g class="st s6"><rect transform="translate(0 -49)" x="18.0" y="336.0" width="370.0" height="201" rx="12" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2.2"/></g>
+<g class="st s6"><rect transform="translate(0 -49)" x="18.0" y="336.0" width="370.0" height="8.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s6"><use transform="translate(0 -49)" href="#i-server" x="30.0" y="360.0" width="40" height="40"/></g>
+<g class="st s6"><text transform="translate(0 -49)" x="78.0" y="386.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">Staged return</text></g>
+<g class="st s6"><text transform="translate(0 -49)" x="32.0" y="424.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Shadow on mirrored traffic,</text></g>
+<g class="st s6"><text transform="translate(0 -49)" x="32.0" y="443.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">compared, never used</text></g>
+<g class="st s6"><text transform="translate(0 -49)" x="32.0" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Canary: small share vs</text></g>
+<g class="st s6"><text transform="translate(0 -49)" x="32.0" y="481.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">a control, time-limited</text></g>
+<g class="st s6"><text transform="translate(0 -49)" x="32.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Then widen step by step</text></g>
+<g class="st s6"><text transform="translate(0 -49)" x="32.0" y="519.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Earn the way back</text></g>
+<g class="st s2"><path d="M393.0 181.0 L403.5 181.0" fill="none" stroke="#6a3d9a" stroke-width="1.3" marker-end="url(#a-6a3d9a)" stroke-linejoin="round"/></g>
+<g class="st s3"><path d="M780.0 181.0 L790.5 181.0" fill="none" stroke="#c0392b" stroke-width="1.3" marker-end="url(#a-c0392b)" stroke-linejoin="round"/></g>
+<g class="st s4"><path transform="translate(0 -49)" d="M977.0 311.5 L977.0 330.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
+<g class="st s5"><path transform="translate(0 -49)" d="M787.0 461.0 L776.5 461.0" fill="none" stroke="#2e7d32" stroke-width="1.3" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s6"><path transform="translate(0 -49)" d="M400.0 461.0 L389.5 461.0" fill="none" stroke="#2e7d32" stroke-width="1.3" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s1"><circle cx="368" cy="80" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="368.0" y="84.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="755" cy="80" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="755.0" y="84.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="1142" cy="80" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="1142.0" y="84.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle transform="translate(0 -49)" cx="1142" cy="360" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text transform="translate(0 -49)" x="1142.0" y="364.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle transform="translate(0 -49)" cx="755" cy="360" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text transform="translate(0 -49)" x="755.0" y="364.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle transform="translate(0 -49)" cx="368" cy="360" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text transform="translate(0 -49)" x="368.0" y="364.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+</svg>
