@@ -810,6 +810,24 @@ The Module 3 figures show how applications combine models with chains, agent loo
     document pages).
 ```
 
+## AG Module 1: Agentic AI Essentials
+
+The figures of AG Module 1 follow an agent from the steps it repeats, through the controls that keep it responsible, to the patterns and protocol that connect several agents and many tools.
+
+```{list-table}
+:header-rows: 1
+:widths: 20 80
+
+* - Location
+  - Figure
+* - {doc}`agentic-1/01-from-llms-to-agents`
+  - How an AI agent works: five steps from request to result.
+* - {doc}`agentic-1/02-responsible-agents-and-evaluation`
+  - Responsible agents: risks, autonomy, human checkpoints, and evaluation.
+* - {doc}`agentic-1/03-orchestration-mcp-and-landscape`
+  - Orchestration patterns, MCP, and where agents run.
+```
+
 ## Appendix
 
 The appendix figure compares the weights of three AI security exams.

@@ -161,6 +161,13 @@ parts:
           - file: module-3/labs/strands/Lab-5/lab5a-personalization
           - file: module-3/labs/strands/Lab-5/lab5b-troubleshooting
           - file: module-3/labs/strands/Lab-5/lab5c-multimodal_agents
+  - caption: Agentic AI - Module 1
+    chapters:
+      - file: agentic-1/index
+      - file: agentic-1/01-from-llms-to-agents
+      - file: agentic-1/02-responsible-agents-and-evaluation
+      - file: agentic-1/03-orchestration-mcp-and-landscape
+      - file: agentic-1/labs-overview
   - caption: Appendices
     chapters:
       - file: appendix-ai-security-exams

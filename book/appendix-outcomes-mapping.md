@@ -324,6 +324,22 @@ activities target, and the NACE competencies it gives practice in.
   - 2, 5, 6
   - 3, 6
   - Technology, teamwork
+* - AG 1.1 From LLMs to Agents
+  - 1, 2, 6
+  - 1, 2, 4, 5
+  - Critical thinking, technology
+* - AG 1.2 Responsible Agents and Evaluation
+  - 1, 2, 4, 6
+  - 3, 4, 5
+  - Critical thinking, professionalism, technology
+* - AG 1.3 Orchestration, MCP, and the Landscape
+  - 1, 2, 6
+  - 2, 3, 4, 5
+  - Technology, critical thinking
+* - AG Module 1 labs
+  - 2, 3, 5
+  - 3, 5, 6
+  - Technology, communication, teamwork
 * - Appendix A: Mapping This Book to AI Security Exams
   - 4
   - 1, 2
