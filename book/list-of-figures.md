@@ -646,6 +646,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
   - How a seccomp profile filters the system calls of a model or tool server,
     and who sets the filter on AWS.
 * - {doc}`module-3/04-agents`
+  - Confining an AgentCore Code Interpreter session: network mode, execution role, planted calls, and the
+    AI exposure register row.
+* - {doc}`module-3/04-agents`
   - Four places agent and tool code can run on AWS, and the kernel an attacker
     must break in each.
 * - {doc}`module-3/04-agents`
