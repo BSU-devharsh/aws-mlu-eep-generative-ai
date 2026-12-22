@@ -12911,6 +12911,155 @@ changes what an authorized reader can see. Change the data, assess the result, a
 extra layers.
 ```
 
+### Data around a Bedrock application: clean first, inferred traits, personalized prices, health data outside HIPAA, and Macie
+
+The privacy controls above apply once you have chosen the data. Five questions come earlier: whether the data is fit
+to use, what the application's own guesses about people count as, whether prices differ by group, which law covers
+the health data, and where the sensitive data sits. {ref}`Figure 2.140 <fig-bk-data-around>` summarizes them.
+
+```{figure} ../_static/figures/bk_data_around.*
+:name: fig-bk-data-around
+:alt: Six numbered cards. Step 1, clean, then transform: remove duplicates, fix errors, and handle missing values before building features, and fit scalers on cleaned training rows; in the demo a scaler fitted on raw rows learns a mean age of 66.4 instead of 38.8. Step 2, inferred traits: a guess about a person's health is health data about that person under the GDPR, whether or not the guess is right. Step 3, personalized prices: a price set from postal code never sees the group, yet in the demo group B pays 8.6 percent more, so test by group, review the law, and monitor. Step 4, health data: PHI is identifiable health information held by covered entities and business associates; a consumer health app outside HIPAA may fall under the FTC Health Breach Notification Rule and state laws, and de-identified data is not PHI. Step 5, Amazon Macie finds sensitive data in S3, such as knowledge base sources, exports, and prompt-log buckets; vector stores need their own checks, and public or widely shared findings come first. Step 6, red teaming tests behavior, a WAF filters web requests, and SOAR automates response, but none of them finds and classifies stored data.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.140: Data around a Bedrock application: clean first, inferences, prices, health data, and Macie
+```
+
+**Clean, then transform.** The CRISP-DM process model puts *clean data*, which raises quality to the level the
+analysis needs, before *construct data*, which builds derived attributes
+([CRISP-DM 1.0](https://s2.smu.edu/tfomby/eco5385_eco6380/data/SPSS/CRISPWP-0800%20Data%20Mining%20Standards.pdf)).
+Remove duplicates, fix or drop impossible values, and handle missing values first, because a scaler, an encoder, or a
+chunker learns from whatever you give it. Then split, and fit every transformation on the training rows only, inside a
+pipeline ([scikit-learn](https://scikit-learn.org/stable/common_pitfalls.html)). The same order holds for documents
+headed for a knowledge base: remove duplicates and broken pages before chunking and embedding them.
+
+**Inferred traits are personal data.** If your application asks a Bedrock model to guess a customer's health,
+religion, or sexual orientation, the guess is new personal data about that customer. European regulators wrote in 2007
+that information need not be true or proven to be personal data
+([Article 29 Working Party, WP 136](https://ec.europa.eu/justice/article-29/documentation/opinion-recommendation/files/2007/wp136_en.pdf)),
+and the Court of Justice held in 2022, in Case C-184/20, that data from which a special category can be deduced
+falls under Article 9 of the GDPR
+([summary](https://www.insideprivacy.com/eu-data-protection/special-category-data-by-inference-cjeu-significantly-expands-the-scope-of-article-9-gdpr/)).
+Record inferred fields in your data catalog, treat a health inference as special category data that needs an Article
+9 condition, and keep it out of prompts, logs, and evaluation sets that lack that basis. A wrong guess does not lift
+the obligation; it adds harm.
+
+**Personalized prices.** FTC staff reported in January 2025 that details such as precise location and browsing
+history can be used to show individuals different prices for the same goods, in a staff perspective that made no
+finding of illegality
+([FTC](https://ftc.gov/policy/advocacy-research/tech-at-ftc/2025/01/surveillance-pricing-update-work-ahead)). New
+York requires the disclosure *THIS PRICE WAS SET BY AN ALGORITHM USING YOUR PERSONAL DATA* when a price uses a
+consumer's personal data ([N.Y. Gen. Bus. Law 349-a](https://www.nysenate.gov/legislation/laws/GBS/349-A)), and a
+federal court dismissed a First Amendment challenge to that law in October 2025
+([Orrick](https://infobytes.orrick.com/2025-10-10/u-s-sdny-dismisses-lawsuit-challenging-new-york-algorithmic-pricing-disclosure-law/)).
+A pricing model that never sees a protected attribute can still charge one group more through a proxy such as postal
+code, so test outcomes by group before launch, have counsel review the practice, and keep monitoring by group.
+
+**Health data outside HIPAA.** PHI is individually identifiable health information held or transmitted by a covered
+entity or its business associate ([45 CFR 160.103](https://www.law.cornell.edu/cfr/text/45/160.103)). The same heart
+rate record is PHI at a clinic that uses Bedrock under a business associate agreement and is not PHI in a consumer
+fitness app outside HIPAA. That app is not unregulated: the FTC's Health Breach Notification Rule, amended effective
+July 29, 2024, covers most health apps and similar technologies not covered by HIPAA
+([Federal Register](https://www.federalregister.gov/documents/2024/05/30/2024-10855/health-breach-notification-rule)),
+and state laws add duties. De-identified data and published aggregates are not PHI.
+
+**Finding the sensitive data.** Data security posture management starts from the data itself: where it resides, who
+can access it, how it is used, and whether it is protected
+([Microsoft Purview](https://learn.microsoft.com/en-us/purview/data-security-posture-management-learn-about)). On AWS,
+Amazon Macie discovers sensitive data in S3 with machine learning and pattern matching
+([AWS](https://docs.aws.amazon.com/macie/latest/userguide/macie-what-is.html)), which covers knowledge base source
+buckets, exports, and buckets of prompt logs. A vector store such as OpenSearch Serverless is outside Macie's reach,
+so check what you embed before it goes in. Red teaming, a web application firewall, and SOAR answer other questions:
+how the system behaves under attack, which requests to block, and how to automate a response.
+
+```python
+# No AWS calls. Four checks on data around a Bedrock application, on simulated records: clean before you
+# transform, inferred traits in the data catalog, prices by group, and where sensitive data sits.
+import re
+import numpy as np
+from sklearn.preprocessing import StandardScaler
+
+# 1. Clean, then transform: the scaler learns from whatever it is fitted on.
+ids = np.array(["u1", "u2", "u2", "u3", "u4", "u5", "u6", "u7"])
+age = np.array([34, 41, 41, 230, np.nan, 29, 52, 38])
+raw = StandardScaler().fit(age[~np.isnan(age)].reshape(-1, 1))
+_, first = np.unique(ids, return_index=True)
+keep = np.zeros(len(ids), bool)
+keep[first] = True
+keep &= ~np.isnan(age) & (age > 0) & (age < 120)
+clean = StandardScaler().fit(age[keep].reshape(-1, 1))
+print("1. scaler mean, raw rows:", round(raw.mean_[0], 1), "| cleaned rows:", round(clean.mean_[0], 1))
+
+# 2. A field the application infers is personal data; a health inference is special category data.
+catalog = {"email": "supplied", "postal_code": "supplied", "predicted_diabetes_risk": "inferred, health",
+           "churn_score": "inferred"}
+for field, origin in catalog.items():
+    tag = "special category (Art. 9)" if "health" in origin else "personal data"
+    print(f"2. {field:24} {origin:17} -> {tag}")
+
+# 3. Prices from postal code only, then compared by group.
+price = {"10001": 100, "10002": 100, "11368": 112, "11373": 112}
+rows = [("10001", "A")] * 40 + [("10002", "A")] * 35 + [("11368", "B")] * 30 + [("11373", "B")] * 25 + \
+       [("10001", "B")] * 10 + [("11368", "A")] * 10
+for g in ("A", "B"):
+    print(f"3. group {g}: mean price {np.mean([price[z] for z, gg in rows if gg == g]):.2f}")
+
+# 4. Which stores hold sensitive data, and which of them are exposed. Macie covers the S3 buckets only.
+stores = [("s3://crm-export", "public", True, "jane@example.com 555-01-2345"),
+          ("s3://kb-source", "private", True, "Refund policy: 30 days with receipt"),
+          ("vector index (OpenSearch)", "private", False, "patient note: SSN 555-01-9876"),
+          ("s3://prompt-logs", "team-wide", True, "card 4111 1111 1111 1111")]
+pat = {"SSN": r"\b\d{3}-\d{2}-\d{4}\b", "email": r"\b[\w.]+@[\w.]+\.\w+\b", "card": r"\b(?:\d{4} ){3}\d{4}\b"}
+for name, access, in_s3, text in stores:
+    found = [k for k, p in pat.items() if re.search(p, text)]
+    who = "Macie" if in_s3 else "own check"
+    act = "FIX FIRST" if found and access != "private" else ("review" if found else "ok")
+    print(f"4. {name:26} {access:9} {who:9} {found} -> {act}")
+```
+
+The code printed the following:
+
+```text
+1. scaler mean, raw rows: 66.4 | cleaned rows: 38.8
+2. email                    supplied          -> personal data
+2. postal_code              supplied          -> personal data
+2. predicted_diabetes_risk  inferred, health  -> special category (Art. 9)
+2. churn_score              inferred          -> personal data
+3. group A: mean price 101.41
+3. group B: mean price 110.15
+4. s3://crm-export            public    Macie     ['SSN', 'email'] -> FIX FIRST
+4. s3://kb-source             private   Macie     [] -> ok
+4. vector index (OpenSearch)  private   own check ['SSN'] -> review
+4. s3://prompt-logs           team-wide Macie     ['card'] -> FIX FIRST
+```
+
+The raw fit learned a mean age of 66.4 from a duplicate and a typo; the cleaned fit learned 38.8. The catalog marks
+the predicted diabetes risk as special category data, because it is an inference about health. Group B pays 110.15 on
+average against 101.41 for group A, from postal code alone. The public export and the team-wide prompt log come first,
+and the vector index needs its own check because Macie does not scan it. The companion textbook covers the law in
+more depth ([Data Around the Model](https://book.com.puter.tips/chapters/17_emerging/chapter17.html)).
+
+#### Check your understanding: data around a Bedrock application
+
+Try this question before you open the answer. A retailer's Bedrock assistant tags shoppers as *likely diabetic* from
+their baskets to tailor offers, and a separate model sets prices from postal code. The team says the tag is fine
+because it is often wrong, and the prices are fine because race is not an input. Which response is right?
+
+- **A.** Both claims hold, because inaccurate data and absent attributes carry no obligations
+- **B.** The tag is personal data about health whether or not it is accurate, so it needs a lawful basis and an
+  Article 9 condition, and the prices need testing and monitoring by group because postal code can act as a proxy
+- **C.** Only the prices need review, because inferences are not personal data
+- **D.** Only the tag needs review, because a price model without race cannot discriminate
+
+```{admonition} Answer
+:class: dropdown
+**B.** Personal data need not be true, and an inference about health is special category data (A, C). A proxy such as
+postal code can carry a protected group into prices that never use the group directly (A, D), so outcomes must be
+measured by group.
+```
+
 ### Bounding AI inside security systems
 
 When AI becomes part of a security system, its own account of what it did is
@@ -12957,6 +13106,9 @@ robustness, watermarking, and debiasing. See {doc}`labs-overview`.
 
 The points below summarize the attacks and defenses in this chapter.
 
+- **Data around the model**: clean before you transform, treat inferences about people as personal data whether
+  or not they are right, test personalized prices by group because proxies carry groups, remember that PHI depends
+  on who holds health data, and find sensitive data in every store, with Macie for S3 and your own checks elsewhere.
 - **Copilot, Security Copilot, and securing Copilot** are three jobs: a productivity assistant, an assistant
   for defenders billed in Security Compute Units, and the work of keeping the first from exposing overshared data.
   Size any capacity reservation, SCUs or Provisioned Throughput, from measured hourly load.

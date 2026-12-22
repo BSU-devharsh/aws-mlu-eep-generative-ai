@@ -677,6 +677,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/04-improving-security-and-safety`
   - Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential
     privacy for counts shared with a partner.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Data around a Bedrock application: clean first, inferred traits, personalized prices, health data
+    outside HIPAA, and finding sensitive data with Macie.
 * - {doc}`module-2/labs/Lab-3/lab3-robustness`
   - Robustness and guardrails architecture diagrams.
 * - {doc}`module-2/labs/Lab-4/lab4b-watermarking`
