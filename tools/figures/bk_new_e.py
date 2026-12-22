@@ -19,35 +19,39 @@ def hcard(p, x, y, w, h, icon, title, sub, color, step, isz=54, tsize=16):
 
 
 def book_roadmap():
-    p = Fig(1180, 450, "How the book is organized, from AI literacy to applications on Amazon Bedrock",
-            "Five cards run left to right in reading order. The primer covers AI literacy, tools, classical machine learning, tokens, and embeddings. "
-            "Module 1 covers the fundamentals of large language models and prompting. Module 2 covers responsible AI, "
-            "including evaluation and safety. Module 3 covers applications such as retrieval-augmented generation and agents. "
-            "Each module ends with labs, which are Jupyter notebooks that send API calls to foundation models on Amazon Bedrock. "
-            "The appendices map the book to AI security exams and to learning outcomes.")
-    cards = [(30, "document", "Primer", "AI literacy, ML,\ntokens, embeddings", MUTED, 1),
-             (266, "chip", "Module 1", "Fundamentals,\nLLMs, prompting", BLUE, 2),
-             (502, "shield", "Module 2", "Responsible AI,\nevaluation, safety", PURPLE, 3),
-             (738, "nodes", "Module 3", "Applications,\nRAG, agents", GREEN, 4),
-             (974, "checklist", "Appendices", "AI security exams,\noutcomes mapping", ORANGE, 6)]
+    p = Fig(1180, 470, "How the book is organized, from AI literacy to agents on Amazon Bedrock",
+            "Seven cards run left to right in reading order. Step 1, the primer covers AI literacy, tools, tokens, and "
+            "embeddings. Step 2, ML Modules 1 to 3 build classical machine learning, from data to responsible ML. Step 3, "
+            "DL Modules 1 to 3 cover neural networks, natural language processing, and computer vision. Step 4, Modules 1 "
+            "to 3 cover generative AI: large language models and prompting, responsible AI, and applications such as "
+            "retrieval-augmented generation. Step 5, AG Modules 1 to 5 cover agentic AI: agent essentials, applications, "
+            "multi-agent collaboration, agentic RAG, and building with agents. Step 6, labs in every part are Jupyter "
+            "notebooks, most of which call foundation models on Amazon Bedrock. Step 7, the appendices map the book to AI "
+            "security exams and to learning outcomes.")
+    W = 176
+    cards = [(16, "document", "Primer", "AI literacy,\ntokens, embeddings", MUTED, 1),
+             (210, "database", "ML 1-3", "Classical ML,\nresponsible ML", PURPLE, 2),
+             (404, "nodes", "DL 1-3", "Networks, text,\nimages", PURPLE, 3),
+             (598, "chip", "Modules 1-3", "LLMs, responsible\nAI, RAG", BLUE, 4),
+             (792, "robot", "AG 1-5", "Agents, multi-agent,\nRAG, building", GREEN, 5),
+             (986, "checklist", "Appendices", "AI security exams,\noutcomes mapping", ORANGE, 7)]
     for x, ic, t, sub, col, st in cards:
-        p.card(x, 64, 176, 160, ic, t, sub, col, step=st, icon_size=62, title_size=17)
+        p.card(x, 64, W, 160, ic, t, sub, col, step=st, icon_size=58, title_size=16)
         p.badge(st, x + 10, 74, step=st, color=col)
-    for i in range(4):
-        x0 = cards[i][0] + 176
-        st = cards[i + 1][5]
-        p.arrow([(x0 + 6, 144), (cards[i + 1][0] - 6, 144)], None, INK, step=st)
-    # labs band under modules 1 to 3
-    p.zone(266, 282, 648, 150, "Labs in every module: Jupyter notebooks that call Amazon Bedrock", GREEN, "#eef7ee", step=5)
-    for x in (354, 590, 826):
-        p.arrow([(x, 228), (x, 278)], None, GREEN, step=5, dash=True)
-    p.badge(5, 254, 272, step=5, color=GREEN)
-    cy = 372
-    p.icon("laptop", 380, cy, 54, "Notebook", None, step=5, label_size=14)
-    p.arrow([(414, cy), (560, cy)], "API call", GREEN, step=5, size=12)
-    p.icon("cloud", 590, cy, 58, "Amazon Bedrock", None, step=5, label_size=14)
-    p.arrow([(622, cy), (774, cy)], "invoke", GREEN, step=5, size=12)
-    p.icon("robot", 800, cy, 52, "Foundation model", None, step=5, label_size=14)
+    for i in range(5):
+        x0 = cards[i][0] + W
+        p.arrow([(x0 + 4, 144), (cards[i + 1][0] - 4, 144)], None, INK, step=cards[i + 1][5])
+    # labs band under the four module parts
+    p.zone(210, 282, 758, 160, "Labs in every part: Jupyter notebooks, most calling Amazon Bedrock", GREEN, "#eef7ee", step=6)
+    for x in (298, 492, 686, 880):
+        p.arrow([(x, 228), (x, 278)], None, GREEN, step=6, dash=True)
+    p.badge(6, 198, 272, step=6, color=GREEN)
+    cy = 376
+    p.icon("laptop", 340, cy, 54, "Notebook", None, step=6, label_size=14)
+    p.arrow([(374, cy), (552, cy)], "API call", GREEN, step=6, size=12)
+    p.icon("cloud", 589, cy, 58, "Amazon Bedrock", None, step=6, label_size=14)
+    p.arrow([(626, cy), (804, cy)], "invoke", GREEN, step=6, size=12)
+    p.icon("robot", 838, cy, 52, "Foundation model", None, step=6, label_size=14)
     p.save(OUT + "bk_book_roadmap")
 
 

@@ -7,10 +7,10 @@ use of large language models, and on to building real applications with
 foundation models. Each chapter pairs theory with worked examples and links
 directly to runnable Jupyter lab notebooks that use Amazon Bedrock.
 
-This material is adapted from the AWS Machine Learning University Early Talent
-(EEP) Generative AI curriculum. It reorganizes the original slide decks and lab
-notebooks into a continuous narrative so that concepts build on one another from
-the first page to the last.
+This material is adapted from the AWS Machine Learning University Educator Enablement Program (EEP) curricula:
+*Machine Learning through Application*, *Application of Deep Learning to Text and Image Data*, the Generative AI
+curriculum, and the *Agentic AI Learning Path*. It reorganizes the original slide decks and lab notebooks into a
+continuous narrative so that concepts build on one another from the first page to the last.
 
 ## Who this book is for
 
@@ -27,41 +27,53 @@ The prerequisites are deliberately light:
 
 ## How the book is organized
 
-The book is divided into three modules. Each module contains several chapters of
-explanation followed by a set of labs.
+The book is divided into parts that follow the AWS Machine Learning University courses, from classical machine
+learning to agents. Each part contains chapters of explanation followed by a set of labs.
 
-{ref}`Figure I.1 <fig-bk-book-roadmap>` shows the reading order, including the primer that comes before the modules and the appendices that follow them.
+{ref}`Figure I.1 <fig-bk-book-roadmap>` shows the reading order, including the primer that comes before the parts and
+the appendices that follow them.
 
-Step 1 is the primer, on AI literacy, tools, classical machine learning, tokens, and embeddings. The machine learning modules that follow the primer, from the AWS Machine Learning University course
-*Machine Learning through Application*, build classical ML from the ground up before the generative AI modules begin. Step 2 is Module 1, the fundamentals of
-large language models and prompting. Step 3 is Module 2, responsible AI, including evaluation and safety. Step 4 is
-Module 3, applications such as retrieval-augmented generation and agents. Step 5 is the labs in every module, Jupyter
-notebooks that send API calls to a foundation model on Amazon Bedrock. Step 6 is the appendices, on the AI security
-exams and how every chapter maps to Bloom's taxonomy, ABET
-student outcomes, and the career readiness competencies of the National Association of Colleges and Employers
-({doc}`appendix-outcomes-mapping`). Figures and tables are numbered by part: I for this introduction, P for the
-primer, ML followed by a number for the machine learning modules, 1 to 3 for the generative AI modules and their labs, and A and B for the appendices.
+Step 1 is the primer, on AI literacy, tools, tokens, and embeddings. Step 2 is ML Modules 1 to 3, from *Machine
+Learning through Application*, which build classical machine learning from data preparation to responsible ML. Step 3
+is DL Modules 1 to 3, from *Application of Deep Learning to Text and Image Data*: neural networks, natural language
+processing, and computer vision. Step 4 is Modules 1 to 3 on generative AI: the fundamentals of large language models
+and prompting, responsible AI including evaluation and safety, and applications such as retrieval-augmented
+generation. Step 5 is AG Modules 1 to 5, from the *Agentic AI Learning Path*: agent essentials, agentic applications,
+multi-agent collaboration, agentic RAG, and building with agents. Step 6 is the labs in every part, Jupyter notebooks,
+most of which send API calls to a foundation model on Amazon Bedrock. Step 7 is the appendices, on the AI security
+exams and how every chapter maps to Bloom's taxonomy, ABET student outcomes, and the career readiness competencies of
+the National Association of Colleges and Employers ({doc}`appendix-outcomes-mapping`). Figures and tables are numbered
+by part: I for this introduction, P for the primer, ML, DL, and AG followed by a number for those modules, 1 to 3 for
+the generative AI modules and their labs, and A and B for the appendices.
 
 ```{figure} _static/figures/bk_book_roadmap.*
 :name: fig-bk-book-roadmap
-:alt: Reading order of the book, from the primer through Modules 1, 2, and 3 to the appendices, with labs in every module in which a Jupyter notebook sends API calls to a foundation model on Amazon Bedrock
+:alt: Seven cards run left to right in reading order. Step 1, the primer covers AI literacy, tools, tokens, and embeddings. Step 2, ML Modules 1 to 3 build classical machine learning, from data to responsible ML. Step 3, DL Modules 1 to 3 cover neural networks, natural language processing, and computer vision. Step 4, Modules 1 to 3 cover generative AI, large language models and prompting, responsible AI, and applications such as retrieval-augmented generation. Step 5, AG Modules 1 to 5 cover agentic AI, agent essentials, applications, multi-agent collaboration, agentic RAG, and building with agents. Step 6, labs in every part are Jupyter notebooks, most of which call foundation models on Amazon Bedrock. Step 7, the appendices map the book to AI security exams and to learning outcomes.
 :width: 95%
 :align: center
 :class: anim-fig
 
-Figure I.1: How the book is organized, from AI literacy to applications on Amazon Bedrock
+Figure I.1: How the book is organized, from AI literacy to agents on Amazon Bedrock
 ```
 
-{ref}`Table I.1 <tbl-intro-modules>` lists the three modules with the focus and the outcome of each.
+{ref}`Table I.1 <tbl-intro-modules>` lists the parts with the focus and the outcome of each.
 
-```{list-table} Table I.1: The three modules, their focus, and their outcomes
+```{list-table} Table I.1: The parts of the book, their focus, and their outcomes
 :header-rows: 1
 :widths: 18 52 30
 :name: tbl-intro-modules
 
-* - Module
+* - Part
   - Focus
   - Outcome
+* - **ML Modules 1-3**
+  - Machine Learning through Application: what ML is, preparing data, building and tuning models, and responsible
+    ML with fairness metrics and mitigation.
+  - Build, evaluate, and audit classical ML models.
+* - **DL Modules 1-3**
+  - Application of Deep Learning to Text and Image Data: neural networks, natural language processing, and computer
+    vision.
+  - Train and fine-tune neural networks for text and images.
 * - **Module 1**
   - Fundamentals of Generative AI: foundation models, the transformer
     architecture, prompt engineering, advanced prompting, and multimodal models.
@@ -74,6 +86,10 @@ Figure I.1: How the book is organized, from AI literacy to applications on Amazo
   - Building Applications with Foundation Models: LangChain, chatbots, retrieval
     augmented generation, agents, and multimodal applications.
   - Build production-style generative AI applications.
+* - **AG Modules 1-5**
+  - Agentic AI Learning Path: agent essentials, reasoning and planning, multi-agent collaboration, agentic RAG, and
+    building, evaluating, and deploying agents.
+  - Design, secure, evaluate, and deploy agents and multi-agent systems.
 ```
 
 ## Companion book on AI security
@@ -103,6 +119,12 @@ companion book that secures it.
 * - Tool use, MCP, and agents
   - {doc}`module-3/04-agents`
   - [MCP tool poisoning](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#mcp-tool-poisoning-when-tool-metadata-is-the-attack) and [the output channel as an exfiltration path](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#the-output-channel-as-an-exfiltration-path)
+* - Responsible agents, multi-agent systems, and coding agents
+  - {doc}`agentic-2/03-responsible-agents`, {doc}`agentic-3/03-running-multi-agent-systems`, {doc}`agentic-5/01-coding-agents-and-agentops`
+  - [Multi-agent systems and coding agents](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#multi-agent-systems-and-coding-agents-split-tasks-shield-agent-cards-skills-and-tests-that-prove-nothing) and [the OWASP Top 10 for Agentic Applications](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#the-owasp-top-10-for-agentic-applications-2026)
+* - Fairness auditing
+  - {doc}`ml-3/index`
+  - [Testing a hiring model for adverse impact](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#testing-a-hiring-model-for-adverse-impact-the-four-fifths-rule-and-counterfactual-fairness)
 * - Logging and monitoring AI
   - {doc}`module-3/04-agents` (AgentCore Observability)
   - [Protecting AI telemetry](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#protecting-ai-telemetry-redact-before-the-siem)

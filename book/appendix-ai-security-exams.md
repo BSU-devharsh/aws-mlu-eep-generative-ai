@@ -57,7 +57,7 @@ Figure A.1: Three AI security exams by domain weight, and the module of this boo
 
 ## How to read the tables
 
-Each table lists an exam's topics in brief and the sections of this book that teach them. A number such as 2.4 names a chapter, here Module 2, Chapter 4, and links to it; the words in parentheses are short forms of section titles inside that chapter. The Coverage column says Full when the listed sections teach every topic in the row and Partial when it teaches some but not all of them. Since December 2026 every row reads Full; the companion textbook carries the deeper attack and defense material behind each row.
+Each table lists an exam's topics in brief and the sections of this book that teach them. A number such as 2.4 names a chapter, here Module 2, Chapter 4, and links to it, and AG1.2 names AG Module 1, Chapter 2; the words in parentheses are short forms of section titles inside that chapter. The Coverage column says Full when the listed sections teach every topic in the row and Partial when it teaches some but not all of them. Since December 2026 every row reads Full; the companion textbook carries the deeper attack and defense material behind each row.
 
 ## CompTIA SecAI+
 
@@ -82,7 +82,7 @@ SecAI+ weights its four domains at 17 percent for basic AI concepts, 40 percent 
   - Full
 * - 1.3
   - Security across the AI life cycle, from business case and data collection through evaluation, deployment, validation, monitoring, and feedback; human-centered design and human oversight
-  - {doc}`2.2 <module-2/02-foundations-of-responsible-ai>` (Responsibility spans the whole lifecycle); {doc}`2.1 <module-2/01-evaluating-llms>` (Drift); {doc}`3.4 <module-3/04-agents>` (Shadow mode, confirmation, and sampling)
+  - {doc}`2.2 <module-2/02-foundations-of-responsible-ai>` (Responsibility spans the whole lifecycle); {doc}`2.1 <module-2/01-evaluating-llms>` (Drift); {doc}`3.4 <module-3/04-agents>` (Shadow mode, confirmation, and sampling); {doc}`AG1.2 <agentic-1/02-responsible-agents-and-evaluation>` (The agentic AI lifecycle; Measuring an agent)
   - Full
 * - 2.1
   - Threat-modeling resources for AI: the OWASP lists for LLM and machine learning, the MIT AI Risk Repository, MITRE's Adversarial Threat Landscape for Artificial-Intelligence Systems (ATLAS), the CVE program's AI work, and general frameworks
@@ -90,11 +90,11 @@ SecAI+ weights its four domains at 17 percent for basic AI concepts, 40 percent 
   - Full
 * - 2.2
   - Security controls: model guardrails and their testing, and gateway controls such as prompt filtering, rate and token limits, input size caps, modality limits, and endpoint access
-  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Guardrails; Is the guardrail working?; Denial of service; One gateway for every caller)
+  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Guardrails; Is the guardrail working?; Denial of service; One gateway for every caller); {doc}`AG1.2 <agentic-1/02-responsible-agents-and-evaluation>` (Responsible design and implementation; Security basics); {doc}`AG2.3 <agentic-2/03-responsible-agents>` (SHIELD; Tool design)
   - Full
 * - 2.3
   - Access controls for models, data, agents, and network or API access
-  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (How a Bedrock request is authenticated; Service-to-service authentication; OAuth and OpenID Connect); {doc}`3.4 <module-3/04-agents>` (Identity posture for agents)
+  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (How a Bedrock request is authenticated; Service-to-service authentication; OAuth and OpenID Connect); {doc}`3.4 <module-3/04-agents>` (Identity posture for agents); {doc}`AG3.3 <agentic-3/03-running-multi-agent-systems>` (Privacy and security: agent cards)
   - Full
 * - 2.4
   - Data security controls: encryption in transit, at rest, and in use; anonymization, classification labels, redaction, masking, and minimization
@@ -102,15 +102,15 @@ SecAI+ weights its four domains at 17 percent for basic AI concepts, 40 percent 
   - Full
 * - 2.5
   - Monitoring and auditing: prompts, queries, and responses; log sanitization and protection; response confidence; rate and cost; audits for hallucination, accuracy, bias, and access
-  - {doc}`2.1 <module-2/01-evaluating-llms>` (Hallucinations, grounding); {doc}`2.4 <module-2/04-improving-security-and-safety>` (Tamper-evident logs; One gateway for every caller); {doc}`3.3 <module-3/03-retrieval-augmented-generation>` (Retrieval telemetry); {doc}`3.4 <module-3/04-agents>` (Detecting runaway loops)
+  - {doc}`2.1 <module-2/01-evaluating-llms>` (Hallucinations, grounding); {doc}`2.4 <module-2/04-improving-security-and-safety>` (Tamper-evident logs; One gateway for every caller); {doc}`3.3 <module-3/03-retrieval-augmented-generation>` (Retrieval telemetry); {doc}`3.4 <module-3/04-agents>` (Detecting runaway loops); {doc}`AG2.4 <agentic-2/04-evaluating-agents>` (Observability and traces); {doc}`AG3.3 <agentic-3/03-running-multi-agent-systems>` (Evaluating multi-agent systems)
   - Full
 * - 2.6
   - Analyze evidence of attacks on AI (backdoors, poisoning, prompt injection, jailbreaks, model theft, denial of service) and choose compensating controls
-  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Adversarial machine learning; Designing a model API that resists extraction; Recovering after a pipeline compromise; Denial of service)
+  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (Adversarial machine learning; Designing a model API that resists extraction; Recovering after a pipeline compromise; Denial of service); {doc}`AG2.3 <agentic-2/03-responsible-agents>` (Attack vectors); {doc}`AG3.3 <agentic-3/03-running-multi-agent-systems>` (Multi-agent attacks)
   - Full
 * - 3.1
   - AI-enabled security tools (editor, browser, and command-line assistants, chatbots, MCP servers) and their uses, from linting and vulnerability analysis to anomaly detection, fraud detection, and summarization
-  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (AI at a Bedrock team's change gate); {doc}`3.4 <module-3/04-agents>` (The Model Context Protocol); {doc}`2.4 <module-2/04-improving-security-and-safety>` (Triaging a reported phishing email; Linting; AI for security, and security for AI); {doc}`Primer: AI and tools reference <primer/ai-and-tools-reference>`
+  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (AI at a Bedrock team's change gate); {doc}`3.4 <module-3/04-agents>` (The Model Context Protocol); {doc}`2.4 <module-2/04-improving-security-and-safety>` (Triaging a reported phishing email; Linting; AI for security, and security for AI); {doc}`Primer: AI and tools reference <primer/ai-and-tools-reference>`; {doc}`AG5.1 <agentic-5/01-coding-agents-and-agentops>` (The risks of AI-generated code)
   - Full
 * - 3.2
   - AI-enhanced attacks: deepfakes, impersonation and disinformation, reconnaissance, social engineering, obfuscation, data correlation, and automated attack generation
@@ -118,7 +118,7 @@ SecAI+ weights its four domains at 17 percent for basic AI concepts, 40 percent 
   - Full
 * - 3.3
   - AI-driven automation: low-code and no-code scripting, summarization, ticket handling, AI-assisted change approval, automated deployment and rollback, agents, and AI in continuous integration and delivery pipelines with code scanning and model tests
-  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (AI at a Bedrock team's change gate; Prompts as configuration items; Keeping setup in code; Linting); {doc}`3.4 <module-3/04-agents>` (Separating initiation from approval; Testing an agent); {doc}`Primer: practical workflow <primer/practical-ai-workflow>`
+  - {doc}`2.4 <module-2/04-improving-security-and-safety>` (AI at a Bedrock team's change gate; Prompts as configuration items; Keeping setup in code; Linting); {doc}`3.4 <module-3/04-agents>` (Separating initiation from approval; Testing an agent); {doc}`Primer: practical workflow <primer/practical-ai-workflow>`; {doc}`AG5.2 <agentic-5/02-spec-driven-development-and-deployment>` (Specifications; Deploying to AgentCore Runtime)
   - Full
 * - 4.1
   - AI governance structures: an AI center of excellence, AI policies and procedures, and AI roles from data scientist to AI auditor
@@ -126,7 +126,7 @@ SecAI+ weights its four domains at 17 percent for basic AI concepts, 40 percent 
   - Full
 * - 4.2
   - AI risks: responsible AI principles; bias, data leakage, reputational harm, accuracy, intellectual property, and autonomous systems; shadow IT and shadow AI
-  - {doc}`2.2 <module-2/02-foundations-of-responsible-ai>`; {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>`; {doc}`2.2 <module-2/02-foundations-of-responsible-ai>` (Open, fair, and secret); {doc}`2.4 <module-2/04-improving-security-and-safety>` (Concentration risk)
+  - {doc}`2.2 <module-2/02-foundations-of-responsible-ai>`; {doc}`2.3 <module-2/03-dimensions-of-responsible-ai>`; {doc}`2.2 <module-2/02-foundations-of-responsible-ai>` (Open, fair, and secret); {doc}`2.4 <module-2/04-improving-security-and-safety>` (Concentration risk); {doc}`AG1.2 <agentic-1/02-responsible-agents-and-evaluation>` (Risks that come with actions; Scoring risk and setting autonomy)
   - Full
 * - 4.3
   - Compliance impact: the EU AI Act, the AI principles of the Organisation for Economic Co-operation and Development (OECD), ISO AI standards, and the NIST AI RMF; policies on sanctioned and private models and sensitive data; third-party evaluations; data sovereignty
