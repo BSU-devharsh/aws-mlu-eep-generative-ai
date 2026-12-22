@@ -180,6 +180,16 @@ parts:
           - file: agentic-2/labs/agapp-lab1-agents_vs_no_agents
           - file: agentic-2/labs/agapp-lab2-strands_agents
           - file: agentic-2/labs/agapp-lab3-strands_guardrails
+  - caption: Agentic AI - Module 3
+    chapters:
+      - file: agentic-3/index
+      - file: agentic-3/01-from-one-agent-to-many
+      - file: agentic-3/02-designing-multi-agent-systems
+      - file: agentic-3/03-running-multi-agent-systems
+      - file: agentic-3/labs-overview
+        sections:
+          - file: agentic-3/labs/agmac-lab1a-specialized_agents
+          - file: agentic-3/labs/agmac-lab1b-orchestration_patterns
   - caption: Appendices
     chapters:
       - file: appendix-ai-security-exams

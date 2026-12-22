@@ -360,6 +360,22 @@ activities target, and the NACE competencies it gives practice in.
   - 2, 4, 6
   - 3, 5, 6
   - Technology, professionalism
+* - AG 3.1 From One Agent to Many
+  - 1, 6
+  - 2, 4, 5
+  - Critical thinking, technology
+* - AG 3.2 Designing Multi-Agent Systems
+  - 1, 2, 6
+  - 3, 4, 6
+  - Technology, critical thinking, teamwork
+* - AG 3.3 Running Multi-Agent Systems Responsibly
+  - 1, 2, 4, 6
+  - 3, 4, 5
+  - Critical thinking, professionalism, technology
+* - AG Module 3 labs
+  - 2, 5, 6
+  - 3, 4, 6
+  - Technology, teamwork
 * - Appendix A: Mapping This Book to AI Security Exams
   - 4
   - 1, 2

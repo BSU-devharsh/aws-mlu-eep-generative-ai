@@ -848,6 +848,24 @@ The figures of AG Module 2 follow an agent from how it reasons and plans, throug
   - Evaluating agents: datasets, evaluators, traces, and online checks.
 ```
 
+## AG Module 3: Multi-Agent Collaboration
+
+The figures of AG Module 3 follow a system from the point where one agent is no longer enough, through its design, to running it responsibly.
+
+```{list-table}
+:header-rows: 1
+:widths: 20 80
+
+* - Location
+  - Figure
+* - {doc}`agentic-3/01-from-one-agent-to-many`
+  - From one agent to many: when context becomes the bottleneck.
+* - {doc}`agentic-3/02-designing-multi-agent-systems`
+  - Designing a multi-agent system: roles, patterns, context, and decisions.
+* - {doc}`agentic-3/03-running-multi-agent-systems`
+  - Running multi-agent systems responsibly: limits, threats, evaluation, and deployment.
+```
+
 ## Appendix
 
 The appendix figure compares the weights of three AI security exams.
