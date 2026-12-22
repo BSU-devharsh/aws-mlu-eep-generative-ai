@@ -115,6 +115,7 @@ parts:
         sections:
           - file: module-1/labs/Lab-2/lab2a-introduction-to-amazon-bedrock
           - file: module-1/labs/Lab-2/lab2b-chat_amazon_bedrock
+          - file: module-1/labs/strands/Lab-2/lab2b-chat_amazon_bedrock
           - file: module-1/labs/Lab-3/lab3-prompt-engineering
           - file: module-1/labs/Lab-4/lab4a-Self-consistency
           - file: module-1/labs/Lab-4/lab4b-Tree-of-Thought
@@ -130,8 +131,10 @@ parts:
         sections:
           - file: module-2/labs/Lab-2/lab2-data_protection
           - file: module-2/labs/Lab-3/lab3-robustness
+          - file: module-2/labs/strands/Lab-3/lab3-robustness
           - file: module-2/labs/Lab-4/lab4b-watermarking
           - file: module-2/labs/Lab-4/lab4c-debiasing
+          - file: module-2/labs/strands/Lab-4/lab4c-debiasing
   - caption: Module 3 - Building Applications with Foundation Models
     chapters:
       - file: module-3/index

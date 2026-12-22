@@ -37,6 +37,15 @@ theory. Each maps to a lesson you have just studied, as {ref}`Table 1.14 <tbl-1-
   - Ch. 5: multimodal prompting with images and text.
 ```
 
+```{admonition} The course's current edition of Lab 2b
+:class: note
+The course's current release rewrote Lab 2b with the Strands Agents SDK and Amazon Nova Micro, so the book adds that
+edition, {doc}`labs/strands/Lab-2/lab2b-chat_amazon_bedrock`, beside the one above; Module 3's
+{ref}`bk-strands-agents` introduces Strands. Its `requirements.txt` adds `strands-agents==1.63.0`. The course's other
+Module 1 labs changed only in small ways, such as formatting prompts with Python strings instead of LangChain's
+`PromptTemplate`, so the book keeps its editions of them.
+```
+
 ```{admonition} Expected error: AccessDeniedException (a policy refused the call)
 :class: warning
 Some lab cells may display an error like:

@@ -29,6 +29,17 @@ Bedrock. Read each chapter first, then work the lab; {ref}`Table 2.18 <tbl-2-lab
   - Ch. 4: debiasing model outputs.
 ```
 
+```{admonition} The course's current editions of Labs 3 and 4c
+:class: note
+The course's current release rewrote Labs 3 and 4c around the Strands Agents SDK: Lab 3 compares a Strands agent with
+and without an Amazon Bedrock guardrail, and Lab 4c debiases outputs with a Strands agent and a system prompt. The book
+adds those editions, {doc}`labs/strands/Lab-3/lab3-robustness` and {doc}`labs/strands/Lab-4/lab4c-debiasing`, beside the
+ones above; Module 3's {ref}`bk-strands-agents` introduces Strands. The course's Lab 2 now loads its review data with
+the generic JSON loader of `datasets` 5.1.0, because version 4.0.0 removed support for dataset loading scripts
+([datasets 4.0.0 release notes](https://github.com/huggingface/datasets/releases/tag/4.0.0)); the book's edition pins
+`datasets==3.6.0`, from the 3.x line that still supported them.
+```
+
 ```{admonition} Expected error: AccessDeniedException (a policy refused the call)
 :class: warning
 Some lab cells may display an error like:
