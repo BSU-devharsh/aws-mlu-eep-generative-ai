@@ -201,6 +201,11 @@ Only one of these rows, secure and resilient, is about confidentiality, integrit
 built on those three alone misses the rest: a Bedrock application can be secure and available and still harm people
 through its decisions, for example by denying loans unfairly or by giving answers no one can explain or answer for.
 
+Governance of those risks starts from an AI use-case inventory, and the inventory supports risk decisions only if
+each entry says what the use case does, who answers for it, what data it touches, how risky it is, and whether it is
+live. A Bedrock application's entry also names the model ID it calls and the guardrail in front of it. Cost, hardware,
+and project details can be useful to record, but they do not tell a reviewer whether the use case needs attention.
+
 ### The four core functions
 
 The AI RMF organizes practice into four functions, which align with the
