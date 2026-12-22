@@ -2350,7 +2350,11 @@ The 2025 Salesloft Drift campaign is the case to remember. Attackers used stolen
 
 ### A posture checklist for Bedrock agents
 
-These steps keep agent identities from drifting into risk.
+The checklist starts from an inventory. You must know which identities exist, who owns each one, and what kind it
+is before you can choose controls: interactive multi-factor authentication fits a person but not an agent's execution
+role, which needs short-lived credentials and narrow permissions instead. A new identity provider bought before the
+inventory exists only moves the unknowns, and removing access broadly without knowing what depends on it risks
+outages. These steps keep agent identities from drifting into risk.
 
 1. **One identity per agent.** Give each agent its own workload identity and execution role. Never let it run on a person's credentials or a role shared with other agents.
 2. **An owner for every identity.** Record the person accountable for each agent's purpose, permissions, and retirement, for example in a tag.
