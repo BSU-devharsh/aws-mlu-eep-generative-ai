@@ -164,7 +164,7 @@ activities target, and the NACE competencies it gives practice in.
   - 1, 2, 6
   - 2, 3, 4
   - Technology, critical thinking
-* - ML Module 2 labs (4 to 6)
+* - ML Module 2 labs
   - 2, 6
   - 3, 4
   - Technology
@@ -204,7 +204,19 @@ activities target, and the NACE competencies it gives practice in.
   - 2, 6
   - 3
   - Technology
-* - ML Module 2 labs
+* - DL 2.1 Text Data and Natural Language Processing
+  - 1, 6
+  - 2, 4
+  - Critical thinking, technology
+* - DL 2.2 Processing Text into Features
+  - 1, 2, 6
+  - 3, 4
+  - Technology, critical thinking
+* - DL 2.3 Word Embeddings
+  - 1, 6
+  - 2, 4
+  - Critical thinking, technology
+* - DL Module 2 labs
   - 2, 6
   - 3
   - Technology

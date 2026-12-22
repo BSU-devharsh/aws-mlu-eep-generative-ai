@@ -71,6 +71,17 @@ parts:
           - file: dl-1/labs/Lab-2/lab2-mlp-dropout
           - file: dl-1/labs/Lab-3/lab3-end-to-end-network
           - file: dl-1/labs/Lab-4/lab4-intro-cnns
+  - caption: Application of Deep Learning to Text and Image Data - Module 2
+    chapters:
+      - file: dl-2/index
+      - file: dl-2/01-nlp-challenges-and-domains
+      - file: dl-2/02-processing-text
+      - file: dl-2/03-word-embeddings
+      - file: dl-2/labs-overview
+        sections:
+          - file: dl-2/labs/Lab-1/lab1-processing-text
+          - file: dl-2/labs/Lab-2/lab2-bag-of-words
+          - file: dl-2/labs/Lab-3/lab3-glove
   - caption: Module 1 - Fundamentals of Generative AI
     chapters:
       - file: module-1/index

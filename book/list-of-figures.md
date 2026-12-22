@@ -124,6 +124,24 @@ The figures of DL Module 1 trace a network's forward and backward passes, its tr
   - Matching the architecture to the data: weight sharing for images and text.
 ```
 
+## DL Module 2: Natural Language Processing
+
+The figures of DL Module 2 trace text from a hard input to counted features and then to learned word vectors.
+
+```{list-table}
+:header-rows: 1
+:widths: 20 80
+
+* - Location
+  - Figure
+* - {doc}`dl-2/01-nlp-challenges-and-domains`
+  - Natural language processing: why text is hard, and what NLP does with it.
+* - {doc}`dl-2/02-processing-text`
+  - Processing text into features: cleaning, counting, and weighting.
+* - {doc}`dl-2/03-word-embeddings`
+  - Word embeddings: dense vectors that place similar words close together.
+```
+
 ## Module 1: Fundamentals of Generative AI
 
 The Module 1 figures show how models are reached, prompted, and built, along with the diagrams in its labs.
