@@ -627,6 +627,8 @@ The Module 3 figures show how applications combine models with chains, memory, r
   - Review combinations, not items: five approved grants add up to read and
     exfiltrate.
 * - {doc}`module-3/04-agents`
+  - The OWASP Top 10 for Agentic Applications mapped to a Bedrock agent's controls: six covered, four gaps.
+* - {doc}`module-3/04-agents`
   - C++ name mangling, the names GCC, Clang, and MSVC emit, how an Itanium name
     reads, and recovering signatures from a stripped library with c++filt.
 * - {doc}`module-3/04-agents`

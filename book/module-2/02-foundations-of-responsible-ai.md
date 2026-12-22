@@ -197,6 +197,10 @@ shows the one it adds. They map closely onto this module's dimensions, as {ref}`
   - Fairness; veracity and robustness
 ```
 
+Only one of these rows, secure and resilient, is about confidentiality, integrity, and availability. A risk register
+built on those three alone misses the rest: a Bedrock application can be secure and available and still harm people
+through its decisions, for example by denying loans unfairly or by giving answers no one can explain or answer for.
+
 ### The four core functions
 
 The AI RMF organizes practice into four functions, which align with the

@@ -888,11 +888,93 @@ the problem; the agent's job may require reading customer email, so break the pa
 the sink, a narrower destination, or a second agent.
 ```
 
+### The OWASP agentic top 10 against a Bedrock agent's controls
+
+Earlier sections cite entries of the **OWASP Top 10 for Agentic Applications 2026**, released in December 2025, one at a
+time ([OWASP](https://genai.owasp.org/top-10-for-agentic-applications-2026/)). The list has ten: ASI01 agent goal hijack,
+ASI02 tool misuse and exploitation, ASI03 identity and privilege abuse, ASI04 agentic supply chain vulnerabilities,
+ASI05 unexpected code execution, ASI06 memory and context poisoning, ASI07 insecure inter-agent communication, ASI08
+cascading failures, ASI09 human-agent trust exploitation, and ASI10 rogue agents. The entries chain in practice: text
+that hijacks a goal (ASI01) can be written to memory (ASI06), drive a tool later (ASI02) under a broad identity (ASI03),
+spread to other agents (ASI08), and end with a person who confirms what the agent told them was approved (ASI09). Map a
+Bedrock agent's controls against all ten, so that each link of such a chain meets something.
+
+{ref}`Figure 3.16 <fig-bk-owasp-asi>` shows one such mapping and its gaps.
+
+```{figure} ../_static/figures/bk_owasp_asi.*
+:name: fig-bk-owasp-asi
+:alt: Six numbered cards. Step 1, ten entries, the OWASP Top 10 for Agentic Applications released in December 2025, ASI01 to ASI10. Step 2, mapped to Bedrock controls such as Guardrails, execution roles, pinned tools, Code Interpreter, budgets, and a kill switch, with six of ten addressed in the snippet. Step 3, the ASI06 gap, as memory writes without validation let one injection shape later sessions. Step 4, the ASI02 gap, as action groups allow any API operation. Step 5, the ASI07 and ASI09 gaps, unsigned agent-to-agent calls and confirmations that hide the real amount. Step 6, close the gaps by naming operations, validating and attributing memory, signing agent calls, and showing the real action in every confirmation, then retest all ten.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.16: The OWASP agentic top 10 mapped to a Bedrock agent's controls: six covered, four gaps
+```
+
+The snippet records, for one synthetic agent, whether a control is in place for each entry and lists the gaps with the
+control to add.
+
+```python
+# Which OWASP agentic entries a Bedrock agent's configuration addresses (synthetic configuration).
+config = {
+    "guardContent on retrieved text, prompt attack filter": True,    # ASI01
+    "action groups limited to named API operations": False,          # ASI02
+    "one execution role per agent, no shared keys": True,            # ASI03
+    "tool servers pinned by version and digest": True,               # ASI04
+    "Code Interpreter in Sandbox mode, narrow role": True,           # ASI05
+    "memory writes validated and attributed": False,                 # ASI06
+    "agent-to-agent calls signed and authorized": False,             # ASI07
+    "circuit breakers and per-task budgets": True,                   # ASI08
+    "confirmation shows the real action and amount": False,          # ASI09
+    "kill switch and behavior monitoring per agent": True,           # ASI10
+}
+entries = ["ASI01 Agent Goal Hijack", "ASI02 Tool Misuse and Exploitation", "ASI03 Identity and Privilege Abuse",
+           "ASI04 Agentic Supply Chain Vulnerabilities", "ASI05 Unexpected Code Execution",
+           "ASI06 Memory and Context Poisoning", "ASI07 Insecure Inter-Agent Communication",
+           "ASI08 Cascading Failures", "ASI09 Human-Agent Trust Exploitation", "ASI10 Rogue Agents"]
+gaps = [(e, c) for e, (c, done) in zip(entries, config.items()) if not done]
+print(f"addressed: {len(entries) - len(gaps)} of {len(entries)}")
+for entry, control in gaps:
+    print(f"  gap  {entry:40} add: {control}")
+```
+
+```text
+addressed: 6 of 10
+  gap  ASI02 Tool Misuse and Exploitation       add: action groups limited to named API operations
+  gap  ASI06 Memory and Context Poisoning       add: memory writes validated and attributed
+  gap  ASI07 Insecure Inter-Agent Communication add: agent-to-agent calls signed and authorized
+  gap  ASI09 Human-Agent Trust Exploitation     add: confirmation shows the real action and amount
+```
+
+Six entries have a control and four do not. The four gaps line up with the chain above: memory that accepts whatever the
+agent writes, action groups that allow any operation of an API, calls between agents that nobody signs, and
+confirmations that show a summary instead of the real action and amount. Bedrock Agents can ask the user to confirm an
+action before it runs ([user confirmation](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-userconfirmation.html)),
+but the confirmation protects only if it shows what will actually happen, so build the prompt from the action group's
+parameters, not from the model's description of them.
+
+#### Check your understanding: the OWASP agentic top 10
+
+Try this question before you open the answer. An instruction hidden in a support ticket is stored in a Bedrock agent's
+long-term memory and changes how the agent handles refunds a week later. Which entry describes the stored instruction?
+
+- **A.** ASI06 Memory and Context Poisoning
+- **B.** ASI04 Agentic Supply Chain Vulnerabilities
+- **C.** ASI08 Cascading Failures
+- **D.** ASI10 Rogue Agents
+
+```{admonition} Answer
+:class: dropdown
+**A.** Corrupted memory that affects later work is ASI06. The hidden instruction that first changed the agent's behavior
+is ASI01, but storing it and acting on it later is memory poisoning, which is why memory writes need validation and an
+attributed source.
+```
+
 ### A deterministic tool: demangling C++ names
 
 A model can often guess what `_ZN3net6Socket4sendEPKcm` means, but a guess is not a decoding. When an agent reads crash reports, linker errors, or the symbols a binary exports, names like that one are C++ functions that the compiler has **mangled**, encoding each function's namespace, class, and parameter types into one linker symbol so that overloaded functions get distinct names. **c++filt**, part of GNU Binutils, decodes them exactly ([c++filt manual page](https://www.man7.org/linux/man-pages/man1/c++filt.1.html)), and **llvm-cxxfilt** is the LLVM replacement ([LLVM documentation](https://llvm.org/docs/CommandGuide/llvm-cxxfilt.html)). Give the agent a tool that runs one, the same way you would give it a calculator instead of trusting its arithmetic. The cybersecurity textbook's subsection on [demangling names with c++filt](https://book.com.puter.tips/chapters/15_malware/chapter15.html#demangling-names-with-c-filt) covers the options and what a stripped library still reveals.
 
-{ref}`Figure 3.16 <fig-bk-cxxfilt>` has four panels. Step 1 is C++ source with a namespace net, a class Socket,
+{ref}`Figure 3.17 <fig-bk-cxxfilt>` has four panels. Step 1 is C++ source with a namespace net, a class Socket,
 and two overloaded send methods. Step 2 shows the names that GCC and Clang emit under the Itanium C++ ABI,
 _ZN3net6Socket4sendEPKcm and _ZN3net6Socket4sendEi, and the decorated names that Microsoft Visual C++ emits, which
 begin with a question mark. Step 3 reads _ZN3net6Socket4sendEPKcm token by token: _Z marks a mangled name, N and E
@@ -908,7 +990,7 @@ c++filt unchanged and need undname or llvm-undname.
 :align: center
 :class: anim-fig
 
-Figure 3.16: Demangling C++ symbols: what a deterministic tool reads in a mangled name
+Figure 3.17: Demangling C++ symbols: what a deterministic tool reads in a mangled name
 ```
 
 The names the GCC and Clang compilers produce follow the [Itanium C++ ABI](https://itanium-cxx-abi.github.io/cxx-abi/abi.html#mangling) and begin with `_Z`; on macOS they carry one more leading underscore. Microsoft Visual C++ writes **decorated names** that begin with `?`, which c++filt prints unchanged; Microsoft's `undname.exe` or LLVM's `llvm-undname` decodes those ([Microsoft Learn](https://learn.microsoft.com/en-us/cpp/build/reference/decorated-names)). The tool's input comes from the model, and the model may have read text an attacker wrote, so build it the way the rest of this chapter builds tools:
@@ -987,7 +1069,7 @@ Try this question before you open the answer. Your Bedrock agent triages crash r
 The tool above handles names from GCC and Clang, and it leaves MSVC names alone. An agent that triages Windows crash
 dumps or a DLL's exports needs the next step, and it is easy to take the wrong one. A Windows program is a Portable
 Executable (PE) file, but the PE format does not say how the C++ inside was compiled. The name does.
-{ref}`Figure 3.17 <fig-bk-pe-msabi>` follows one class through two toolchains.
+{ref}`Figure 3.18 <fig-bk-pe-msabi>` follows one class through two toolchains.
 
 ```{figure} ../_static/figures/bk_pe_msabi.*
 :name: fig-bk-pe-msabi
@@ -996,7 +1078,7 @@ Executable (PE) file, but the PE format does not say how the C++ inside was comp
 :align: center
 :class: anim-fig
 
-Figure 3.17: Which demangler a Bedrock agent's tool should pick: the name decides the C++ ABI, not the PE file
+Figure 3.18: Which demangler a Bedrock agent's tool should pick: the name decides the C++ ABI, not the PE file
 ```
 
 - **Steps 1 and 2, the container.** Microsoft's specification describes image files and object files together and
@@ -1120,7 +1202,7 @@ reverse engineers a customer's file needs the same written authorization a human
 covers the analyst's side, including how to verify each claim
 ([REA in the textbook](https://book.com.puter.tips/chapters/15_malware/chapter15.html#agent-harnesses-for-reverse-engineering-rea-2026)).
 
-{ref}`Figure 3.18 <fig-bk-rea-gate>` follows one tool-use loop. Steps 1 to 3 show the model, the server, and the untrusted
+{ref}`Figure 3.19 <fig-bk-rea-gate>` follows one tool-use loop. Steps 1 to 3 show the model, the server, and the untrusted
 results, and Steps 4 to 6 show the gate, the data, and the isolation.
 
 ```{figure} ../_static/figures/bk_rea.*
@@ -1130,7 +1212,7 @@ results, and Steps 4 to 6 show the gate, the data, and the isolation.
 :align: center
 :class: anim-fig
 
-Figure 3.18: A reverse-engineering tool server behind a Bedrock agent: what to gate
+Figure 3.19: A reverse-engineering tool server behind a Bedrock agent: what to gate
 ```
 
 The snippet puts a gate between the model's `toolUse` requests and the tool server. It records every tool result that
@@ -1216,7 +1298,7 @@ receivers that use only the legacy C/A code and its legacy navigation (LNAV) mes
 database, its certificates, and the devices that send it data. They have already struck: on January 1, 2022, on-premises
 Exchange servers held mail in their queues because a date-based version number, 2201010001, did not fit in a signed
 32-bit integer ([BleepingComputer](https://www.bleepingcomputer.com/news/microsoft/microsoft-exchange-year-2022-bug-in-fip-fs-breaks-email-delivery/)).
-{ref}`Figure 3.19 <fig-bk-date-limits>` puts eight such limits on one calendar.
+{ref}`Figure 3.20 <fig-bk-date-limits>` puts eight such limits on one calendar.
 
 ```{figure} ../_static/figures/bk_date_limits.*
 :name: fig-bk-date-limits
@@ -1225,7 +1307,7 @@ Exchange servers held mail in their queues because a date-based version number, 
 :align: center
 :class: anim-fig
 
-Figure 3.19: Date limits on the calendar, and the data formats that set them
+Figure 3.20: Date limits on the calendar, and the data formats that set them
 ```
 
 AWS services keep time in wide fields. DynamoDB's time to live (TTL), for example, reads epoch seconds from a Number
@@ -1299,7 +1381,7 @@ error (not C or D). Storing a Number does not undo the wrap that happened before
 
 Human oversight of an agent comes in stages. In **shadow mode** the agent decides every case, but its decisions are only recorded beside the ones people actually make, and none takes effect. **Human-in-the-loop** puts a person's approval before each action, and **human-on-the-loop** lets the agent act while a person monitors and can step in. Above all three, the people in command choose the stage for each action, set its limits, and can withdraw the agent; some product writing calls that level human-over-the-loop, but the established term is human-in-command. Bedrock Agents supports each stage. Return of control hands the agent's chosen function and parameters to your application instead of a Lambda function ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-returncontrol.html)), so the application can log the proposal and execute nothing, which is shadow mode. User confirmation, or the approval service of the previous section, is the gate. A Lambda function that executes the action, with logs that people sample, is on the loop, and IAM permissions, AgentCore Policy, and spending limits are the bounds set in command.
 
-{ref}`Figure 3.20 <fig-bk-oversight-ladder>` has four panels. Step 1 shows four stages of autonomy: shadow
+{ref}`Figure 3.21 <fig-bk-oversight-ladder>` has four panels. Step 1 shows four stages of autonomy: shadow
 mode, where the agent proposes and nothing executes; in the loop, where a person approves each action; on the loop,
 where the agent acts and a person watches; and out of the loop, within preset limits, all under a human in command who
 chooses the stage and sets the limits. Step 2 gives the 95 percent upper bound on the error rate after 300, 1,500, and
@@ -1315,7 +1397,7 @@ bounds a week of injected errors.
 :align: center
 :class: anim-fig
 
-Figure 3.20: Human oversight for a Bedrock agent: shadow mode, confirmation, monitoring, and limits
+Figure 3.21: Human oversight for a Bedrock agent: shadow mode, confirmation, monitoring, and limits
 ```
 
 Each promotion needs evidence. A clean record does not prove a zero error rate: after zero disagreements in n shadow decisions, the 95 percent upper bound on the rate is about 3/n ([Hanley and Lippman-Hand](https://doi.org/10.1001/jama.1983.03330370053031)), so 300 clean decisions show a rate below 1 percent, and with disagreements the exact binomial bound of Clopper and Pearson applies. On the loop, a reviewer who samples a share s of executed actions sees, on average, the first wrong one only after about 1/s of them have run. The snippet handles a returnControl payload in shadow mode, records the proposal beside the refund a person made, tells the agent that nothing was executed, and then applies a promotion gate to the log.
@@ -1417,7 +1499,7 @@ Try this question before you open the answer. A refund agent agreed with people 
 
 An agent fails in more ways than a single prompt does, so test it four ways. Regression testing repeats known test cases. Fuzzing hunts for edge-case failures automatically: it generates random or structured input variations to find crashes, parsing errors, and unsafe behavior that normal tests miss. Spike testing applies sudden bursts of traffic. Soak testing runs a steady load for many hours. NIST counts historical test cases and fuzzing among the eleven minimum techniques it recommends for developer verification {cite}`black2021nist8397`. The companion textbook runs all four tests against a small parser in code ([Four Kinds of Testing](https://book.com.puter.tips/chapters/09_exploitation/chapter09.html#four-kinds-of-testing-regression-fuzzing-spike-and-soak)); this section applies them to a Bedrock agent.
 
-{ref}`Figure 3.21 <fig-bk-test-types>` has four panels. Step 1 is regression: golden prompts with known
+{ref}`Figure 3.22 <fig-bk-test-types>` has four panels. Step 1 is regression: golden prompts with known
 outcomes, such as a refund of 42.50 that goes through and a refund of 900 that the agent asks about again, all pass on
 every change to the model, prompt, guardrail, or handler. Step 2 is fuzzing: a fuzzer mutates the event the agent sends
 to an action group Lambda handler and an oracle checks each reply; a naive handler fails 2,647 of 3,000 events,
@@ -1434,7 +1516,7 @@ whole history is resent, against at most 2,550 when only the last 4 turns are ke
 :align: center
 :class: anim-fig
 
-Figure 3.21: Four tests for a Bedrock agent: golden prompts, fuzzed action calls, a spike, and long sessions
+Figure 3.22: Four tests for a Bedrock agent: golden prompts, fuzzed action calls, a spike, and long sessions
 ```
 
 Regression tests for an agent are golden prompts: requests whose right outcome you know, such as a refund that should go through, a refund over the limit that the agent should ask about again, and every failure that a fuzzer or a user has found. They are the golden test set of {doc}`../module-2/01-evaluating-llms`, aimed at actions. Rerun them whenever the model version, the prompt, a guardrail, or a handler changes, and check each outcome with code, such as the amount the refund handler received, rather than by reading the reply.
@@ -1679,7 +1761,7 @@ Isolation settings deserve testing, not trust. In March 2026, researchers at Bey
 When an agent browses through AgentCore Browser, every request it sends carries a `User-Agent` header, just as a
 person's browser does. That string tells a website far less than it seems to, and the sites your agent visits, like
 the site you run yourself, need a better way to tell a known agent from a scraper.
-{ref}`Figure 3.22 <fig-bk-ua-engines>` covers the string, the engine underneath it, and the signed identity that
+{ref}`Figure 3.23 <fig-bk-ua-engines>` covers the string, the engine underneath it, and the signed identity that
 replaces it.
 
 ```{figure} ../_static/figures/bk_ua_engines.*
@@ -1689,7 +1771,7 @@ replaces it.
 :align: center
 :class: anim-fig
 
-Figure 3.22: What an agent's browser says about itself: User-Agent tokens, the engine underneath, and a signed identity
+Figure 3.23: What an agent's browser says about itself: User-Agent tokens, the engine underneath, and a signed identity
 ```
 
 - **Steps 1 and 2, a string built from imitation.** HTTP defines the header as products and comments listed in
@@ -1820,7 +1902,7 @@ Isolation contains code, not meaning, so four things still cross into your agent
 - **What the agent types or downloads.** A phishing form still receives what the agent enters, and a downloaded file
   leaves the session with the agent unless you scan or block it.
 
-{ref}`Figure 3.23 <fig-bk-browser-iso>` sets out the gap, the isolated session, and what still gets through. The
+{ref}`Figure 3.24 <fig-bk-browser-iso>` sets out the gap, the isolated session, and what still gets through. The
 cybersecurity textbook covers remote browser isolation for people in more depth
 ([Browser Isolation for People and Agents](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#browser-isolation-for-people-and-agents)).
 
@@ -1831,7 +1913,7 @@ cybersecurity textbook covers remote browser isolation for people in more depth
 :align: center
 :class: anim-fig
 
-Figure 3.23: An isolated browser for a Bedrock agent, and what it does not stop
+Figure 3.24: An isolated browser for a Bedrock agent, and what it does not stop
 ```
 
 #### Check your understanding: isolated, but still steerable
@@ -1853,7 +1935,7 @@ its network reach, and its approval steps.
 
 ## Sandboxing tool code: seccomp profiles
 
-An agent that runs code, or a tool server that parses files users upload, is a process that may one day run an attacker's instructions. Whatever that code then tries, it has to ask the kernel through system calls. **Seccomp**, short for secure computing mode, lets a process install a filter that decides which system calls it may make, and a **seccomp profile** is the set of rules a container runtime turns into that filter. A typical model server or tool server needs a few dozen of the hundreds of calls Linux offers, so a profile removes most of the kernel an attacker could reach. {ref}`Figure 3.24 <fig-bk-seccomp-filter>` shows where the filter sits and who sets it on AWS.
+An agent that runs code, or a tool server that parses files users upload, is a process that may one day run an attacker's instructions. Whatever that code then tries, it has to ask the kernel through system calls. **Seccomp**, short for secure computing mode, lets a process install a filter that decides which system calls it may make, and a **seccomp profile** is the set of rules a container runtime turns into that filter. A typical model server or tool server needs a few dozen of the hundreds of calls Linux offers, so a profile removes most of the kernel an attacker could reach. {ref}`Figure 3.25 <fig-bk-seccomp-filter>` shows where the filter sits and who sets it on AWS.
 
 Step 1, a model server or tool sandbox makes normal calls such as read, futex, and sendto, while injected
 attacker code tries unshare and mount. Step 2, the seccomp filter, a small BPF program, checks each call's number and
@@ -1871,7 +1953,7 @@ EKS with EC2 nodes you set the profile, and on ECS with Fargate AWS runs the con
 :align: center
 :class: anim-fig
 
-Figure 3.24: Seccomp for model servers and agent tools on AWS
+Figure 3.25: Seccomp for model servers and agent tools on AWS
 ```
 
 ### What the filter can and cannot do
@@ -1946,7 +2028,7 @@ agent, the code interpreter, its MCP servers, and its data connectors, each link
 themselves, the buckets, and the build servers stay in the inventories that already track them; the link is what lets
 a reviewer see that a harmless-looking agent runs with permissions to change the company website.
 
-{ref}`Figure 3.25 <fig-bk-agent-reach>` follows one session from the register to a planted instruction.
+{ref}`Figure 3.26 <fig-bk-agent-reach>` follows one session from the register to a planted instruction.
 
 ```{figure} ../_static/figures/bk_agent_reach.*
 :name: fig-bk-agent-reach
@@ -1955,7 +2037,7 @@ a reviewer see that a harmless-looking agent runs with permissions to change the
 :align: center
 :class: anim-fig
 
-Figure 3.25: Confining an AgentCore Code Interpreter session: network mode, execution role, planted calls
+Figure 3.26: Confining an AgentCore Code Interpreter session: network mode, execution role, planted calls
 ```
 
 The snippet evaluates four S3 calls that code in a session attempts, two of them planted by instructions inside an
@@ -2022,7 +2104,7 @@ mode (D) widens network reach rather than limiting AWS permissions.
 
 Seccomp narrows what a container can ask the kernel, but every container on a node still shares that kernel. For code no one has reviewed, such as code an agent writes or a converter that parses files from the internet, the stronger choice is to put a second kernel between the code and the host.
 
-{ref}`Figure 3.26 <fig-bk-sandbox-layers>` compares four places where agent and tool code can run on AWS.
+{ref}`Figure 3.27 <fig-bk-sandbox-layers>` compares four places where agent and tool code can run on AWS.
 Step 1 is an EKS pod on EC2 with runc, where the code reaches the node kernel shared by all pods through a seccomp
 RuntimeDefault filter that you set. Step 2 is an EKS pod with gVisor, where the code talks to the Sentry, a user-space
 kernel, and only a few calls reach the node kernel, but you install runsc yourself. Step 3 is an EKS Nitro Sandbox,
@@ -2037,7 +2119,7 @@ AWS runs and wipes. Step 5 lists the trade-offs: start-up time and overhead, com
 :align: center
 :class: anim-fig
 
-Figure 3.26: Where agent and tool code can run on AWS, and the kernel an attacker must break
+Figure 3.27: Where agent and tool code can run on AWS, and the kernel an attacker must break
 ```
 
 There are two ways to add that kernel. **gVisor** gives the container a kernel written in Go that runs in user space: its Sentry handles the application's system calls itself, and only a small, seccomp-filtered set of calls reaches the host. It ships as the `runsc` runtime, at the cost of some compatibility and extra overhead on every system call ([gVisor](https://gvisor.dev/docs)). A **microVM** gives the workload a real guest kernel inside a lightweight virtual machine, as Kata Containers does per pod. On AWS you rarely need to build either yourself:
@@ -2053,7 +2135,7 @@ Two cautions apply to all of them. Sandboxed pods often cannot use GPUs, so a se
 
 If you install gVisor on EC2 nodes yourself, it helps to know what you are installing, because many diagrams online still show the design from before 2023.
 
-{ref}`Figure 3.27 <fig-bk-gvisor-arch>` looks inside gVisor on an EKS node. Step 1, an EKS pod with a
+{ref}`Figure 3.28 <fig-bk-gvisor-arch>` looks inside gVisor on an EKS node. Step 1, an EKS pod with a
 RuntimeClass for runsc reaches runsc, which you install on EC2 nodes and which starts the sandbox and the Gofer. Step
 2, the systrap platform, or KVM on bare metal, traps the tool's system calls. Step 3, the Sentry, a kernel written in
 Go, handles them and reaches the host kernel only through a strict seccomp filter. Step 4, the Gofer owns the
@@ -2069,7 +2151,7 @@ inside gVisor, while the host still needs the patch.
 :align: center
 :class: anim-fig
 
-Figure 3.27: Inside gVisor on an EKS node: one kernel in Go between a tool and the host
+Figure 3.28: Inside gVisor on an EKS node: one kernel in Go between a tool and the host
 ```
 
 The systrap platform, the default since mid-2023, traps each system call the tool makes and hands it to the Sentry, which answers it in Go with its own network stack and file layer ([gVisor platform guide](https://gvisor.dev/docs/architecture_guide/platforms)). The Gofer, a separate process outside the sandbox, owns the container's files. It used to serve every file operation over a chatty 9P protocol; it now speaks LISAFS, and since June 2023 its directfs mode passes the Sentry file descriptors for each mount so the Sentry can open files itself, relative to those descriptors and without following symbolic links ([gVisor blog](https://www.gvisor.dev/blog/2023/06/27/directfs/)). Two practical points follow for a Bedrock team. Your node's own security sensors cannot see the calls the Sentry handles, so connect a monitor such as Falco to gVisor's trace points ([gVisor documentation](https://gvisor.dev/docs/tutorials/falco)). And a second kernel buys time, not a patch: when the Copy Fail flaw in the Linux kernel's crypto interface (CVE-2026-31431) was disclosed on April 29, 2026, its public exploit failed inside the gVisor sandbox of the Dangerzone document converter, because gVisor does not support the vulnerable protocol ([Dangerzone](https://dangerzone.rocks/news/2026-05-06-april-is-the-cruelest-month/)), yet the EC2 nodes underneath still needed the kernel update ([CERT/CC](https://kb.cert.org/vuls/id/260001)).
@@ -2106,7 +2188,7 @@ Try this question before you open the answer. A team runs agent tool containers 
 
 Every piece of code that calls Bedrock runs inside a virtual machine, so the hypervisor that runs those machines is part of your security story even though you never touch it. Robert P. Goldberg's 1973 thesis split hypervisors into two types: a Type 1 hypervisor runs on the bare hardware, and a Type 2 hypervisor runs as an application on a host operating system ([Goldberg, 1973](https://apps.dtic.mil/sti/pdfs/AD0772809.pdf)).
 
-{ref}`Figure 3.28 <fig-bk-hypervisor-types>` sets two stacks side by side. Step 1 is a Type 1 hypervisor,
+{ref}`Figure 3.29 <fig-bk-hypervisor-types>` sets two stacks side by side. Step 1 is a Type 1 hypervisor,
 the Nitro Hypervisor under EC2, which runs on the hardware with instances on top. Step 2 is a Type 2 hypervisor, such
 as VirtualBox or Workstation, which runs as an application on a laptop's operating system. Step 3 lists the Nitro
 Hypervisor, Firecracker, and AgentCore Runtime as the hypervisors under a Bedrock application. Step 4 traces an escape
@@ -2121,7 +2203,7 @@ notes.
 :align: center
 :class: anim-fig
 
-Figure 3.28: The hypervisors under a Bedrock application, and where escapes happen
+Figure 3.29: The hypervisors under a Bedrock application, and where escapes happen
 ```
 
 On AWS the Type 1 hypervisor is the **Nitro Hypervisor**, a custom, minimized hypervisor based on KVM. The device emulation that once ran in a privileged management VM, the Dom0 of the older Xen hosts, moved onto separate Nitro Cards, so an EC2 host needs no general-purpose management VM at all ([AWS Nitro whitepaper](https://docs.aws.amazon.com/whitepapers/latest/security-design-of-aws-nitro-system/the-nitro-system-journey.html)). Serverless compute adds a layer of its own. **Firecracker**, an open-source virtual machine monitor built on KVM, starts the microVMs that run Lambda functions and Fargate tasks ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2018/11/firecracker-lightweight-virtualization-for-serverless-computing)), and every AgentCore Runtime session runs in its own Firecracker microVM ([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/run-agents-securely-and-efficiently-with-the-next-generation-agentcore-runtime/)).
@@ -2164,7 +2246,7 @@ QEMU's control channel, the QEMU Machine Protocol (QMP), is JSON over a socket
 dump its memory, so the socket belongs to the manager alone. Firecracker, by contrast, exposes only VirtIO network,
 block, and vsock devices, a serial console, and a partial keyboard controller, under default seccomp filters
 ([Firecracker design](https://github.com/firecracker-microvm/firecracker/blob/main/docs/design.md)).
-{ref}`Figure 3.29 <fig-bk-qemu-modes>` puts the three uses beside the boundaries.
+{ref}`Figure 3.30 <fig-bk-qemu-modes>` puts the three uses beside the boundaries.
 
 ```{figure} ../_static/figures/bk_qemu_modes.*
 :name: fig-bk-qemu-modes
@@ -2173,7 +2255,7 @@ block, and vsock devices, a serial console, and a partial keyboard controller, u
 :align: center
 :class: anim-fig
 
-Figure 3.29: QEMU beside the microVMs under a Bedrock agent: emulation is not isolation
+Figure 3.30: QEMU beside the microVMs under a Bedrock agent: emulation is not isolation
 ```
 
 The snippet reviews two QEMU command lines a team might use for an agent's tool sandbox.
@@ -2249,7 +2331,7 @@ of the VM to anyone who can reach it.
 
 Bedrock runs and patches the hosts behind its models, but the tool servers, vector stores, and self-hosted models around an agent often run on EC2 instances that you own, and those start from firmware like any PC. A boot loader that has been tampered with runs before every control in this chapter, so check how your instances boot. The companion textbook explains legacy BIOS, UEFI, and Secure Boot from the ground up ([From BIOS to UEFI](https://book.com.puter.tips/chapters/01_intro/chapter01.html#from-bios-to-uefi-how-a-pc-starts)).
 
-{ref}`Figure 3.30 <fig-bk-ec2-boot>` follows an instance's boot. Step 1, an AMI's boot mode parameter is uefi,
+{ref}`Figure 3.31 <fig-bk-ec2-boot>` follows an instance's boot. Step 1, an AMI's boot mode parameter is uefi,
 legacy-bios, or uefi-preferred, and with no value Graviton instance types boot UEFI while Intel and AMD instance types
 boot legacy BIOS. Step 2, UEFI Secure Boot checks each boot binary against keys in the instance's UEFI variable store.
 Step 3, NitroTPM, a virtual TPM 2.0, records the boot stages in its PCRs. Step 4, the instance can prove its boot state
@@ -2265,7 +2347,7 @@ do not support UEFI Secure Boot.
 :align: center
 :class: anim-fig
 
-Figure 3.30: Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM on EC2
+Figure 3.31: Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM on EC2
 ```
 
 EC2 supports both boot modes, and an AMI says which one it needs with a boot mode parameter of `uefi`, `legacy-bios`, or `uefi-preferred`. When the AMI sets none, Graviton instance types boot UEFI and Intel and AMD instance types boot legacy BIOS ([AWS documentation](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-boot.html)). The difference matters because the two protections below exist only on a UEFI boot.
@@ -2291,7 +2373,7 @@ Try this question before you open the answer. A team runs a self-hosted embeddin
 
 ## Identity posture for agents: ISPM on AWS
 
-Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). {ref}`Figure 3.31 <fig-bk-ispm-loop>` shows the loop as it applies to a Bedrock account.
+Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). {ref}`Figure 3.32 <fig-bk-ispm-loop>` shows the loop as it applies to a Bedrock account.
 
 Step 1 discovers IAM users and roles and agent and tool identities. Step 2 correlates trust policies, role
 chains, and effective access into a graph. Step 3 finds weak posture, such as unused roles and keys, unused actions,
@@ -2308,7 +2390,7 @@ management asks whether AI models and data are exposed.
 :align: center
 :class: anim-fig
 
-Figure 3.31: Identity security posture management for a Bedrock account
+Figure 3.32: Identity security posture management for a Bedrock account
 ```
 
 ### What AWS gives you
@@ -2404,7 +2486,7 @@ actions for harnesses and runtimes, and, for activity, read access to the trace 
 Logs queries once Transaction Search is turned on (AgentCore). It names `bedrock:DeleteAgent`,
 `bedrock-agentcore:DeleteHarness`, and `bedrock-agentcore:DeleteAgentRuntime` as the optional delete permissions
 ([Microsoft Learn](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms-amazon-bedrock)).
-{ref}`Figure 3.32 <fig-bk-agent365>` puts the license stack beside the AWS side of the connection.
+{ref}`Figure 3.33 <fig-bk-agent365>` puts the license stack beside the AWS side of the connection.
 
 ```{figure} ../_static/figures/bk_agent365.*
 :name: fig-bk-agent365
@@ -2413,7 +2495,7 @@ Logs queries once Transaction Search is turned on (AgentCore). It names `bedrock
 :align: center
 :class: anim-fig
 
-Figure 3.32: Syncing Bedrock agents into Microsoft Agent 365 with a read-only key
+Figure 3.33: Syncing Bedrock agents into Microsoft Agent 365 with a read-only key
 ```
 
 That access key is exactly the kind of identity the posture checklist above is for: a long-lived credential held by a
@@ -2502,7 +2584,7 @@ A root key (C) is never shared.
 ### Keeping secrets out of an agent's reach on AWS
 
 The posture checklist above says to keep tokens in the AgentCore token vault and out of prompts, code, and memory.
-{ref}`Figure 3.33 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
+{ref}`Figure 3.34 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
 checklist about tokens can miss: credentials that outlive the person, and copies under other keys.
 
 ```{figure} ../_static/figures/bk_secrets_reach.*
@@ -2512,7 +2594,7 @@ checklist about tokens can miss: credentials that outlive the person, and copies
 :align: center
 :class: anim-fig
 
-Figure 3.33: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
+Figure 3.34: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
 ```
 
 - **Broker the credential.** When the tool layer attaches the token on the outbound call, the model sees only a tool
@@ -2601,6 +2683,8 @@ Build an agent on Amazon Bedrock in {doc}`labs/Lab-4/lab4_agents`.
 
 The points below summarize what agents add and how to keep them safe and reliable.
 
+- **The OWASP agentic top 10** (ASI01 to ASI10) chains in real incidents; map an agent's controls against all ten,
+  including memory validation (ASI06) and confirmations that show the real action (ASI09).
 - **Circuit breakers** stop calling a failing tool or model and let it recover, where more retries, longer timeouts,
   or bigger instances add load; give breakers and kill switches the same tested fallback.
 - **Agent scope is enforced outside the agent**: the execution role, network mode, and action group permissions
