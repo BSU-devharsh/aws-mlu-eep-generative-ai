@@ -148,6 +148,14 @@ activities target, and the NACE competencies it gives practice in.
   - 1, 2, 6
   - 3, 4
   - Technology, critical thinking
+* - ML 2.3 Decision Trees
+  - 1, 6
+  - 2, 3, 4
+  - Critical thinking, technology
+* - ML 2.4 Optimization, Regression, and Regularization
+  - 1, 2, 6
+  - 2, 3, 4
+  - Technology, critical thinking
 * - ML Module 2 labs
   - 2, 6
   - 3

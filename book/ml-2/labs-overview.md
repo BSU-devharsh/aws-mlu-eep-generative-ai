@@ -2,16 +2,16 @@
 title: "ML Module 2 Labs"
 ---
 
-# ML Module 2 Labs: EDA and Feature Engineering
+# ML Module 2 Labs: EDA, Feature Engineering, and Models
 
 These notebooks come from the AWS Machine Learning University course *Machine Learning through Application*
 ([repository](https://github.com/aws-mlu/aws-mlu-eep-traditional-ml)). They use a version of the Austin Animal Center
 Shelter Intakes and Outcomes dataset with 95,485 rows and 13 columns, in which each row describes a pet and the label,
 *Outcome Type*, is 1 if the pet was adopted and 0 if not. The book
 shows the notebooks without running them; clone the repository to run them with their data and helper files.
-{ref}`Table ML2.3 <tbl-ml2-labs>` lists each lab and the chapter it connects to.
+{ref}`Table ML2.6 <tbl-ml2-labs>` lists each lab and the chapter it connects to.
 
-```{list-table} Table ML2.3: The ML Module 2 labs and the chapters they connect to
+```{list-table} Table ML2.6: The ML Module 2 labs and the chapters they connect to
 :header-rows: 1
 :widths: 10 46 44
 :name: tbl-ml2-labs
@@ -30,6 +30,10 @@ shows the notebooks without running them; clone the repository to run them with 
   - {doc}`labs/Lab-3/lab3-feature-engineering`
   - Ch. 2: scaling with `MinMaxScaler`, one-hot encoding, cleaning text with stop words and a stemmer, and bag-of-words
     vectors.
+* - 4
+  - {doc}`labs/Lab-4/lab4-logistic-regression`
+  - Ch. 2 and 4: a pipeline with a ColumnTransformer, an L1-penalized logistic regression with class weights, and
+    choosing a probability threshold.
 ```
 
 ```{admonition} Library versions
@@ -39,4 +43,6 @@ on those versions. Two changes matter if you run them on current releases. Lab 1
 `df[c].fillna(mode, inplace=True)`, chained assignment that pandas 2.2 still applies with a warning, and that pandas 3
 applies to a temporary copy, leaving the gaps in place; assign the result instead, as
 {doc}`01-exploratory-data-analysis` shows. Lab 3 imports the PyStemmer package and a helper module, `mluvisuals.py`,
-from its own folder in the repository.
+from its own folder in the repository. Lab 4 calls
+`LogisticRegression(solver="liblinear", penalty="l1", C=0.001, class_weight={0: 1, 1: 20})`, which scikit-learn 1.10
+rejects with a `TypeError`; {doc}`04-optimization-and-regression` gives the current form.

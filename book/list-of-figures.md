@@ -34,9 +34,6 @@ The primer's figures introduce the vocabulary and habits the rest of the book re
     Amazon SageMaker AI.
 * - {doc}`primer/aws-ai-services`
   - Traditional machine learning pipeline, from raw data to fairness checks.
-* - {doc}`primer/aws-ai-services`
-  - The regression family on synthetic incident data: least squares, ridge, lasso,
-    elastic net, polynomial fits, logistic regression, and poisoning with TRIM.
 * - {doc}`primer/tokens-and-embeddings`
   - Tokens for processing text versus embeddings for comparing meaning.
 * - {doc}`primer/tokens-and-embeddings`
@@ -64,7 +61,7 @@ The figures of ML Module 1 contrast hand-written rules with learning and trace t
 
 ## ML Module 2: Preparing Data and Building Models
 
-The figures of ML Module 2 walk through exploring a dataset and engineering its features.
+The figures of ML Module 2 walk through exploring a dataset, engineering its features, and training trees and regression models.
 
 ```{list-table}
 :header-rows: 1
@@ -76,6 +73,13 @@ The figures of ML Module 2 walk through exploring a dataset and engineering its 
   - Exploratory data analysis, from a first look to findings for feature engineering.
 * - {doc}`ml-2/02-feature-engineering`
   - Feature engineering turns every column type into numbers.
+* - {doc}`ml-2/03-decision-trees`
+  - Building a decision tree: questions, impurity, and information gain.
+* - {doc}`ml-2/04-optimization-and-regression`
+  - Gradient descent: following the slope of the error down to a good model.
+* - {doc}`ml-2/04-optimization-and-regression`
+  - The regression family on synthetic incident data: least squares, ridge, lasso,
+    elastic net, polynomial fits, logistic regression, and poisoning with TRIM.
 ```
 
 ## Module 1: Fundamentals of Generative AI

@@ -6,8 +6,8 @@ title: "ML Module 2: Preparing Data and Building Models"
 
 Module 2 of the AWS Machine Learning University course *Machine Learning through Application*
 ([course repository](https://github.com/aws-mlu/aws-mlu-eep-traditional-ml)) moves from what ML is to how to do it.
-It starts with the data: exploring a dataset to find its problems, and engineering features that a model can learn
-from. As in Module 1, the explanations, figures, and snippets are written for this book, and the labs are the course's
+It starts with the data, exploring a dataset to find its problems and engineering features that a model can learn
+from, and then trains the first models on them: decision trees and the regression family. As in Module 1, the explanations, figures, and snippets are written for this book, and the labs are the course's
 own notebooks. {ref}`Table ML2.1 <tbl-ml2-chapters>` lists the chapters.
 
 ```{list-table} Table ML2.1: The chapters of ML Module 2
@@ -26,7 +26,14 @@ own notebooks. {ref}`Table ML2.1 <tbl-ml2-chapters>` lists the chapters.
   - {doc}`02-feature-engineering`
   - Scaling, ordinal, one-hot, and target encoding, reducing categories, cleaning text, bag-of-words vectors, and
     pipelines that prevent leakage.
+* - 3
+  - {doc}`03-decision-trees`
+  - How trees predict, Gini impurity, entropy, and information gain, ID3 and CART, and limiting a tree's growth.
+* - 4
+  - {doc}`04-optimization-and-regression`
+  - Gradient descent and the learning rate, linear and logistic regression, and ridge, lasso, and elastic net
+    regularization.
 ```
 
-The module's first three labs, listed in {doc}`labs-overview`, explore an animal shelter dataset and engineer its
-features with pandas and scikit-learn.
+The module's labs, listed in {doc}`labs-overview`, explore an animal shelter dataset, engineer its features with pandas
+and scikit-learn, and train classifiers on it.
