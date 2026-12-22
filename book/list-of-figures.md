@@ -604,6 +604,8 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Elliptic curves around a Bedrock application: the group law, ECDH, ECDSA, and the ECC keys that KMS
     offers for signing and key agreement.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - A raw Diffie-Hellman tool in front of a KMS key: the request path, the one-question bypass, and three fixes.
+* - {doc}`module-2/04-improving-security-and-safety`
   - P-256 in 2026 and a Bedrock application: the seed traced to lrand48, what it does and does not show, and the
     range, twin, and format checks for KMS ECDSA signatures.
 * - {doc}`module-2/04-improving-security-and-safety`
@@ -615,6 +617,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/04-improving-security-and-safety`
   - AI-found lattice results and a Bedrock application: the CIRG review, the government and NIST statements, and
     the AWS steps that follow.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - The SIKE break seen from AWS: early hybrid TLS in KMS, the 2022 attack, what the hybrid saved, and the steps
+    for a Bedrock application.
 * - {doc}`module-2/04-improving-security-and-safety`
   - The Crypto Wars and a Bedrock application: export limits, key escrow, FREAK and Logjam, Salt Typhoon, and two
     lessons for TLS clients and KMS key policies.
