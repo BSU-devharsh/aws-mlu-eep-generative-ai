@@ -136,7 +136,7 @@ memory = ConversationBufferWindowMemory(k=1)   # keep last 1 exchange
 memory = ConversationSummaryMemory(llm=llm)    # summarize the history
 ```
 
-{ref}`Figure 3.2 <fig-bk-chat-turn>` puts response caching, prompt caching, and memory together in one turn of a chatbot.
+{ref}`Figure 3.3 <fig-bk-chat-turn>` puts response caching, prompt caching, and memory together in one turn of a chatbot.
 
 Step 1, the user sends a new message. Step 2, the response cache checks whether the same question was asked
 before, and on a hit it returns the cached answer at once, which suits deterministic questions. Step 3, on a miss, the
@@ -153,7 +153,7 @@ time.
 :align: center
 :class: anim-fig
 
-Figure 3.2: One chatbot turn with a response cache, conversation memory, and prompt caching
+Figure 3.3: One chatbot turn with a response cache, conversation memory, and prompt caching
 ```
 
 ### Context is more than chat history
@@ -195,7 +195,7 @@ them on the [AWS Free Tier page](https://aws.amazon.com/free/) and each service'
 billing alarm.
 ```
 
-{ref}`Figure 3.3 <fig-bk-serverless-backend>` shows the backend you will build, numbered by the steps that follow.
+{ref}`Figure 3.4 <fig-bk-serverless-backend>` shows the backend you will build, numbered by the steps that follow.
 
 Step 1 is a DynamoDB table named TodoTable, with partition key id and provisioned capacity of 5 read and 5
 write units. Step 2 is an IAM role named LambdaTodoRole, which gives the function access to the table and to CloudWatch
@@ -211,7 +211,7 @@ list the tasks.
 :align: center
 :class: anim-fig
 
-Figure 3.3: A free serverless backend, a Lambda Function URL in front of a DynamoDB table
+Figure 3.4: A free serverless backend, a Lambda Function URL in front of a DynamoDB table
 ```
 
 ### The always-free allowances

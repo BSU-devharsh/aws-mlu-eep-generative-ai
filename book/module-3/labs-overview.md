@@ -4,8 +4,11 @@ title: "Module 3 Labs"
 
 # Module 3 Labs: Building applications
 
-These notebooks build complete generative-AI applications on Amazon Bedrock with
-LangChain. Read each chapter first, then work the corresponding lab.
+These notebooks build complete generative-AI applications on Amazon Bedrock. The first set uses LangChain, as the
+chapters do. The course's current release rebuilt its chat, RAG, and agent labs on the Strands Agents SDK and updated the
+others, so the second set, in
+{ref}`Table 3.7 <tbl-3-labs-strands>`, gives those Strands editions. Read each chapter first, then work the
+corresponding lab in either set.
 
 {ref}`Table 3.6 <tbl-3-labs>` lists each lab, its notebook, and the chapter it connects to.
 
@@ -41,6 +44,55 @@ LangChain. Read each chapter first, then work the corresponding lab.
 * - 5c
   - {doc}`labs/Lab-5/lab5c-multimodal_agents`
   - Ch. 5: multimodal agents.
+```
+
+## The Strands editions
+
+{ref}`Table 3.7 <tbl-3-labs-strands>` lists the course's current editions of the same labs, built with Strands Agents
+where they use a framework, and with Amazon Nova models on Amazon Bedrock. {ref}`bk-strands-agents` introduces the SDK. These notebooks pin
+`strands-agents==1.63.0`, `strands-agents-tools==0.8.12`, `langchain==1.3.9`, and `langchain-aws==1.4.1` in their own
+`requirements.txt`, while the LangChain set above pins `langchain==0.3.19`, so install each set in its own environment.
+
+```{list-table} Table 3.7: The Strands editions of the Module 3 labs
+:header-rows: 1
+:widths: 12 46 42
+:name: tbl-3-labs-strands
+
+* - Lab
+  - Notebook
+  - What changes from the LangChain edition
+* - 1
+  - {doc}`labs/strands/Lab-1/lab1-strands_modules`
+  - Prompt templates as strings, structured output with Pydantic, and chains as Python functions that call an agent.
+* - 2
+  - {doc}`labs/strands/Lab-2/lab2-chatbots`
+  - Chat history in `agent.messages`, with conversation managers in place of LangChain memory classes.
+* - 3a
+  - {doc}`labs/strands/Lab-3/lab3a-retrieval_augmented_generation`
+  - LangChain loaders, splitters, and vector stores for retrieval, with a Strands agent for generation.
+* - 3b
+  - {doc}`labs/strands/Lab-3/lab3b-multimodal_rag`
+  - The same multimodal RAG workflow with the current helper code; it calls Amazon Bedrock directly, without an
+    agent framework.
+* - 4
+  - {doc}`labs/strands/Lab-4/lab4_agents`
+  - Tools made with `@tool`, plus `file_read` and `python_repl` from `strands-agents-tools`.
+* - 5a
+  - {doc}`labs/strands/Lab-5/lab5a-personalization`
+  - The same personalization lab with the current helper code; it calls Amazon Bedrock directly.
+* - 5b
+  - {doc}`labs/strands/Lab-5/lab5b-troubleshooting`
+  - Troubleshooting a multimodal RAG workflow that uses Amazon Nova Multimodal Embeddings, with direct Bedrock calls.
+* - 5c
+  - {doc}`labs/strands/Lab-5/lab5c-multimodal_agents`
+  - Multimodal agents whose tools generate images and retrieve documents.
+```
+
+```{admonition} Running Lab 4's code tools safely
+:class: warning
+Lab 4's `python_repl` tool runs Python code that the model writes, and `file_read` reads files from the notebook's
+machine. Run the lab in an isolated environment, such as a SageMaker AI notebook with a narrowly scoped role, not on a
+laptop or server that holds other credentials or data.
 ```
 
 ```{admonition} Expected error: AccessDeniedException (a policy refused the call)

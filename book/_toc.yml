@@ -150,6 +150,14 @@ parts:
           - file: module-3/labs/Lab-5/lab5a-personalization
           - file: module-3/labs/Lab-5/lab5b-troubleshooting
           - file: module-3/labs/Lab-5/lab5c-multimodal_agents
+          - file: module-3/labs/strands/Lab-1/lab1-strands_modules
+          - file: module-3/labs/strands/Lab-2/lab2-chatbots
+          - file: module-3/labs/strands/Lab-3/lab3a-retrieval_augmented_generation
+          - file: module-3/labs/strands/Lab-3/lab3b-multimodal_rag
+          - file: module-3/labs/strands/Lab-4/lab4_agents
+          - file: module-3/labs/strands/Lab-5/lab5a-personalization
+          - file: module-3/labs/strands/Lab-5/lab5b-troubleshooting
+          - file: module-3/labs/strands/Lab-5/lab5c-multimodal_agents
   - caption: Appendices
     chapters:
       - file: appendix-ai-security-exams

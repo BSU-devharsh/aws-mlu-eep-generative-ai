@@ -687,7 +687,7 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 
 ## Module 3: Building Applications with Foundation Models
 
-The Module 3 figures show how applications combine models with chains, memory, retrieval, and tools.
+The Module 3 figures show how applications combine models with chains, agent loops, memory, retrieval, and tools.
 
 ```{list-table}
 :header-rows: 1
@@ -698,6 +698,8 @@ The Module 3 figures show how applications combine models with chains, memory, r
 * - {doc}`module-3/01-langchain-modules`
   - A LangChain chain written with LCEL, and the memory that carries context
     between calls.
+* - {doc}`module-3/01-langchain-modules`
+  - Strands Agents: a model, tools, and an agent loop.
 * - {doc}`module-3/02-conversational-applications`
   - One chatbot turn with a response cache, conversation memory, and prompt
     caching.

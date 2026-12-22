@@ -58,7 +58,7 @@ re-evaluation for drift.
   - Ask "Is it a good time to buy a company's stock?"
 ```
 
-{ref}`Figure 3.4 <fig-bk-finetune-vs-rag>` draws the same comparison. On the left, step 1 takes roughly 100 to
+{ref}`Figure 3.5 <fig-bk-finetune-vs-rag>` draws the same comparison. On the left, step 1 takes roughly 100 to
 1,000 high-quality examples, step 2 trains the base model on them, and step 3 yields a new, specialized model whose
 weights have changed: the knowledge lives inside the model, which suits a virtual tutor trained on course content but
 fits fast-changing data poorly and needs re-evaluation for drift. On the right, step 4 retrieves current data, step 5
@@ -74,7 +74,7 @@ job.
 :align: center
 :class: anim-fig
 
-Figure 3.4: Fine-tuning changes the model; RAG changes what the model sees
+Figure 3.5: Fine-tuning changes the model; RAG changes what the model sees
 ```
 
 ## Retrieval-Augmented Generation
@@ -128,7 +128,7 @@ Putting it together, a query flows through five stages:
 4. **Augment** the prompt with the retrieved results.
 5. **Generate** the final response with the LLM.
 
-{ref}`Figure 3.5 <fig-bk-rag>` draws both halves. Indexing runs once and again on every update: step 1 takes documents
+{ref}`Figure 3.6 <fig-bk-rag>` draws both halves. Indexing runs once and again on every update: step 1 takes documents
 such as policies, manuals, and logs, step 2 splits them into chunks with a chosen size, overlap, and separators, step
 3 embeds each chunk with an embedding model, and step 4 stores the vectors in a vector database. Answering runs for
 every question: step 5 takes the question, step 6 cleans it into a retrieval query and embeds it with the same model,
@@ -144,7 +144,7 @@ guessing.
 :align: center
 :class: anim-fig
 
-Figure 3.5: Retrieval-augmented generation: index once, then retrieve, augment, generate
+Figure 3.6: Retrieval-augmented generation: index once, then retrieve, augment, generate
 ```
 
 ```{admonition} Worked example: a return-policy bot
@@ -169,7 +169,7 @@ Everything retrieval returns enters the prompt, so a document can carry instruct
 
 A vector database indexes embeddings and answers similarity queries with approximate nearest neighbor algorithms such as HNSW; its primary function is storing embeddings and finding the most similar vectors quickly {cite}`malkov2020hnsw`. Keyword search, joins, and graph traversal belong to other stores, though hybrid systems may add keyword search alongside, and GraphRAG above adds a graph store for the relationships. The {doc}`../primer/tokens-and-embeddings` explains how an HNSW index works. A knowledge base leaves two decisions to you: whether retrieval should also match keywords, and how to protect the vectors.
 
-{ref}`Figure 3.6 <fig-bk-vectordb>` has four panels. Steps 1 and 2 show what a vector database does: document
+{ref}`Figure 3.7 <fig-bk-vectordb>` has four panels. Steps 1 and 2 show what a vector database does: document
 chunks pass through an embedding model into a vector index, one vector per chunk, and a question embedded by the same
 model returns the nearest 10 quickly, while joins belong to a relational database, graph traversal to a graph store,
 and exact keyword match to a search engine. Step 3 is an HNSW search, which crosses the sparse top layer, drops to
@@ -189,7 +189,7 @@ Vec2Text recovered 92 percent of 32-token inputs, so a vector store is a copy of
 :align: center
 :class: anim-fig
 
-Figure 3.6: Vector stores behind a Bedrock knowledge base: HNSW, hybrid search, and embeddings that leak
+Figure 3.7: Vector stores behind a Bedrock knowledge base: HNSW, hybrid search, and embeddings that leak
 ```
 
 #### Hybrid search for identifiers
@@ -323,7 +323,7 @@ Golden-query recall fell from 1.00 to 0.90 because the one replaced document was
 
 ## Keeping tenants apart: pool, bridge, and silo knowledge bases
 
-The search function above confines one shared knowledge base to one tenant with a metadata filter. That is one of three designs AWS's architects describe for a multi-tenant application on Bedrock Knowledge Bases, named after the silo, pool, and bridge isolation patterns of AWS's software-as-a-service guidance ([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/multi-tenant-rag-with-amazon-bedrock-knowledge-bases/)). {ref}`Figure 3.7 <fig-bk-tenant-rag>` compares them, starting from the one fact all three depend on: the server takes the tenant from the verified token, never from the request body (Step 1).
+The search function above confines one shared knowledge base to one tenant with a metadata filter. That is one of three designs AWS's architects describe for a multi-tenant application on Bedrock Knowledge Bases, named after the silo, pool, and bridge isolation patterns of AWS's software-as-a-service guidance ([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/multi-tenant-rag-with-amazon-bedrock-knowledge-bases/)). {ref}`Figure 3.8 <fig-bk-tenant-rag>` compares them, starting from the one fact all three depend on: the server takes the tenant from the verified token, never from the request body (Step 1).
 
 In the **pool** pattern (Step 2), every tenant shares one S3 bucket, one knowledge base, and one index, a `.metadata.json` file beside each document carries its `tenantId`, and the server adds the filter to every Retrieve call. It is the cheapest, tenants share capacity, and no managed API forgets a tenant; offboarding means deleting its objects and syncing. Its isolation is filter-level and logical, not enforced by IAM: if the code that builds the filter fails open, other tenants' documents come back, and documents indexed without the attribute can bypass the filter ([AWS Architecture Blog](https://aws.amazon.com/blogs/architecture/secure-multi-tenant-rag-with-amazon-bedrock-and-verified-permissions/)). That post therefore restricts who can write the metadata files, keeps untagged documents out of ingestion, and recommends a separate knowledge base per tenant, with IAM boundaries, across customers.
 
@@ -336,7 +336,7 @@ In the **bridge** pattern (Step 3), each tenant gets an S3 prefix, its own knowl
 :align: center
 :class: anim-fig
 
-Figure 3.7: Keeping tenants apart in Bedrock Knowledge Bases: pool, bridge, and silo
+Figure 3.8: Keeping tenants apart in Bedrock Knowledge Bases: pool, bridge, and silo
 ```
 
 The snippet builds the Retrieve request for each pattern from the tenant claim in a verified token: a server-built filter for the pool, a looked-up knowledge base for the bridge, and a tenant role plus knowledge base for the silo. A token without the claim is refused rather than searched without a filter. It calls no API.
@@ -410,7 +410,7 @@ immutable logs of retrieval activities as a mitigation beside permission-aware r
 ([LLM08:2025](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/)). The companion textbook
 works the same case in runnable code
 ([Retrieval telemetry](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#retrieval-telemetry-which-documents-came-back-for-whom-and-under-what-filter)).
-{ref}`Figure 3.8 <fig-bk-retrieval-telemetry>` follows one request and the records it leaves.
+{ref}`Figure 3.9 <fig-bk-retrieval-telemetry>` follows one request and the records it leaves.
 
 ```{figure} ../_static/figures/bk_retrieval_telemetry.*
 :name: fig-bk-retrieval-telemetry
@@ -419,7 +419,7 @@ works the same case in runnable code
 :align: center
 :class: anim-fig
 
-Figure 3.8: One request, four records: only the retrieval event shows who got which documents, and under what filter
+Figure 3.9: One request, four records: only the retrieval event shows who got which documents, and under what filter
 ```
 
 In steps 1 to 5, a route that forgot the metadata filter returns a chunk only the hr group may read, and the model
