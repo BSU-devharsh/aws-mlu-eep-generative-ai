@@ -106,6 +106,24 @@ The figures of ML Module 3 trace fairness through the lifecycle, the data, the c
   - Mitigating bias before, during, and after training.
 ```
 
+## DL Module 1: Neural Networks
+
+The figures of DL Module 1 trace a network's forward and backward passes, its training, and its architecture.
+
+```{list-table}
+:header-rows: 1
+:widths: 20 80
+
+* - Location
+  - Figure
+* - {doc}`dl-1/01-neural-networks`
+  - A neural network: forward pass, loss, and backpropagation.
+* - {doc}`dl-1/02-training-neural-networks`
+  - Training a network: batch size, and three ways to stop overfitting.
+* - {doc}`dl-1/03-architectures-and-weight-sharing`
+  - Matching the architecture to the data: weight sharing for images and text.
+```
+
 ## Module 1: Fundamentals of Generative AI
 
 The Module 1 figures show how models are reached, prompted, and built, along with the diagrams in its labs.

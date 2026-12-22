@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 512" width="1180" height="512" role="img" aria-labelledby="t d"><title id="t">Training a network: batch size, and three ways to stop overfitting</title><desc id="d">Six numbered cards. Step 1, full-batch gradient descent uses every row for each update, one update per epoch, which is accurate but slow and memory-hungry. Step 2, stochastic gradient descent updates after every row, 100 updates per epoch on 100 rows, which is noisy but fast to start. Step 3, mini-batch gradient descent uses small batches, here 16 rows and 7 updates per epoch, the usual choice; the batch should fill the hardware without running out of memory. Step 4, early stopping watches validation loss and stops when it stops improving: 42 epochs instead of 2,882, with test accuracy 0.875 against 0.850 for the unregularized network that reached 1.000 on training data. Step 5, weight decay adds a penalty on large weights, alpha 0.1 here, giving test accuracy 0.881; with Adam, decoupled weight decay as in AdamW is not the same as an L2 penalty. Step 6, dropout zeroes each unit with probability p during training and scales the rest by 1 over 1 minus p, so evaluation uses the full network unchanged.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f4e9c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f4e9c"/></marker><marker id="a-2e7d32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#2e7d32"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-database" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M24 22 v56 a26 9 0 0 0 52 0 v-56" fill="url(#g-db)" stroke="#4f5964" stroke-width="1.2"/>
+<path d="M24 41 a26 9 0 0 0 52 0 M24 60 a26 9 0 0 0 52 0" fill="none" stroke="#5f6a76" stroke-width="1.2"/>
+<ellipse cx="50" cy="22" rx="26" ry="9" fill="#f1f3f5" stroke="#4f5964" stroke-width="1.2"/>
+<ellipse cx="50" cy="22" rx="18" ry="5" fill="#dfe4e9"/>
+</symbol>
+<symbol id="i-gear" viewBox="0 0 100 100">
+<path d="M50 10 l7 2 2 10 8 4 9 -5 5 5 -5 9 4 8 10 2 2 7 -2 7 -10 2 -4 8 5 9 -5 5 -9 -5 -8 4 -2 10 -7 2 -7 -2 -2 -10 -8 -4 -9 5 -5 -5 5 -9 -4 -8 -10 -2 -2 -7 2 -7 10 -2 4 -8 -5 -9 5 -5 9 5 8 -4 2 -10 Z"
+ fill="url(#g-steel-top)" stroke="#3d4450" stroke-width="1.4"/>
+<circle cx="50" cy="50" r="14" fill="#eef1f4" stroke="#3d4450" stroke-width="1.4"/>
+</symbol>
+<symbol id="i-nodes" viewBox="0 0 100 100">
+<g stroke="#5b9bd5" stroke-width="3"><line x1="50" y1="20" x2="20" y2="70"/><line x1="50" y1="20" x2="80" y2="70"/><line x1="20" y1="70" x2="80" y2="70"/><line x1="50" y1="20" x2="50" y2="52"/><line x1="20" y1="70" x2="50" y2="52"/><line x1="80" y1="70" x2="50" y2="52"/></g>
+<circle cx="50" cy="20" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/><circle cx="20" cy="70" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/><circle cx="80" cy="70" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/><circle cx="50" cy="52" r="11" fill="url(#g-router)" stroke="#164b78" stroke-width="1.6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<circle cx="50" cy="50" r="38" fill="url(#g-paper)" stroke="#2f6fae" stroke-width="5"/>
+<line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(0 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(30 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(60 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(90 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(120 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(150 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(180 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(210 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(240 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(270 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(300 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(330 50 50)"/>
+<line x1="50" y1="50" x2="50" y2="27" stroke="#1f2933" stroke-width="4" stroke-linecap="round"/>
+<line x1="50" y1="50" x2="68" y2="58" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+<circle cx="50" cy="50" r="3.5" fill="#1f2933"/>
+</symbol>
+<symbol id="i-shield" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M50 8 L84 20 V48 C84 70 68 84 50 92 C32 84 16 70 16 48 V20 Z" fill="url(#g-green)" stroke="#1b5e20" stroke-width="1.6"/>
+<path d="M36 50 L46 60 L66 38" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</symbol>
+<symbol id="i-cross" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="url(#g-red)" stroke="#7f0000" stroke-width="2"/>
+<path d="M35 35 L65 65 M65 35 L35 65" stroke="#fff" stroke-width="9" stroke-linecap="round"/></symbol>
+</defs>
+<rect width="1180" height="512" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Training a network: batch size, and three ways to stop overfitting</text>
+<g class="st s1"><rect x="18.0" y="56.0" width="370.0" height="201" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2.2"/></g>
+<g class="st s1"><rect x="18.0" y="56.0" width="370.0" height="8.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s1"><use href="#i-database" x="30.0" y="80.0" width="40" height="40"/></g>
+<g class="st s1"><text x="78.0" y="106.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">Full batch</text></g>
+<g class="st s1"><text x="32.0" y="144.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Every row for each update</text></g>
+<g class="st s1"><text x="32.0" y="163.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">1 update per epoch</text></g>
+<g class="st s1"><text x="32.0" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Accurate gradient, but slow</text></g>
+<g class="st s1"><text x="32.0" y="201.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">and memory-hungry</text></g>
+<g class="st s1"><text x="32.0" y="239.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Smooth, costly steps</text></g>
+<g class="st s2"><rect x="405.0" y="56.0" width="370.0" height="201" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2.2"/></g>
+<g class="st s2"><rect x="405.0" y="56.0" width="370.0" height="8.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s2"><use href="#i-gear" x="417.0" y="80.0" width="40" height="40"/></g>
+<g class="st s2"><text x="465.0" y="106.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">Stochastic</text></g>
+<g class="st s2"><text x="419.0" y="144.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Update after every row</text></g>
+<g class="st s2"><text x="419.0" y="163.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">100 updates per epoch</text></g>
+<g class="st s2"><text x="419.0" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">on 100 rows</text></g>
+<g class="st s2"><text x="419.0" y="201.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Noisy steps, fast start</text></g>
+<g class="st s2"><text x="419.0" y="239.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Cheap, noisy steps</text></g>
+<g class="st s3"><rect x="792.0" y="56.0" width="370.0" height="201" rx="12" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="2.2"/></g>
+<g class="st s3"><rect x="792.0" y="56.0" width="370.0" height="8.0" rx="4" fill="#1f4e9c" fill-opacity="1" stroke="#1f4e9c" stroke-width="1"/></g>
+<g class="st s3"><use href="#i-nodes" x="804.0" y="80.0" width="40" height="40"/></g>
+<g class="st s3"><text x="852.0" y="106.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">Mini-batch</text></g>
+<g class="st s3"><text x="806.0" y="144.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Batches of, say, 16 rows</text></g>
+<g class="st s3"><text x="806.0" y="163.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">7 updates per epoch</text></g>
+<g class="st s3"><text x="806.0" y="182.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Fill the hardware, not</text></g>
+<g class="st s3"><text x="806.0" y="201.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">past its memory</text></g>
+<g class="st s3"><text x="806.0" y="239.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">The usual choice</text></g>
+<g class="st s4"><rect transform="translate(0 -49)" x="792.0" y="336.0" width="370.0" height="201" rx="12" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2.2"/></g>
+<g class="st s4"><rect transform="translate(0 -49)" x="792.0" y="336.0" width="370.0" height="8.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s4"><use transform="translate(0 -49)" href="#i-clock" x="804.0" y="360.0" width="40" height="40"/></g>
+<g class="st s4"><text transform="translate(0 -49)" x="852.0" y="386.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">Early stopping</text></g>
+<g class="st s4"><text transform="translate(0 -49)" x="806.0" y="424.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Stop when validation loss</text></g>
+<g class="st s4"><text transform="translate(0 -49)" x="806.0" y="443.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">stops improving</text></g>
+<g class="st s4"><text transform="translate(0 -49)" x="806.0" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">42 epochs, not 2,882</text></g>
+<g class="st s4"><text transform="translate(0 -49)" x="806.0" y="481.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Test 0.875 vs 0.850</text></g>
+<g class="st s4"><text transform="translate(0 -49)" x="806.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">(train 1.000 when unchecked)</text></g>
+<g class="st s4"><text transform="translate(0 -49)" x="806.0" y="519.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Before it memorizes</text></g>
+<g class="st s5"><rect transform="translate(0 -49)" x="405.0" y="336.0" width="370.0" height="201" rx="12" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2.2"/></g>
+<g class="st s5"><rect transform="translate(0 -49)" x="405.0" y="336.0" width="370.0" height="8.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s5"><use transform="translate(0 -49)" href="#i-shield" x="417.0" y="360.0" width="40" height="40"/></g>
+<g class="st s5"><text transform="translate(0 -49)" x="465.0" y="386.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">Weight decay</text></g>
+<g class="st s5"><text transform="translate(0 -49)" x="419.0" y="424.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Penalty on large weights</text></g>
+<g class="st s5"><text transform="translate(0 -49)" x="419.0" y="443.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">alpha 0.1: test 0.881</text></g>
+<g class="st s5"><text transform="translate(0 -49)" x="419.0" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">With Adam, use decoupled</text></g>
+<g class="st s5"><text transform="translate(0 -49)" x="419.0" y="481.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">decay (AdamW), not only L2</text></g>
+<g class="st s5"><text transform="translate(0 -49)" x="419.0" y="519.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Keep weights small</text></g>
+<g class="st s6"><rect transform="translate(0 -49)" x="18.0" y="336.0" width="370.0" height="201" rx="12" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="2.2"/></g>
+<g class="st s6"><rect transform="translate(0 -49)" x="18.0" y="336.0" width="370.0" height="8.0" rx="4" fill="#2e7d32" fill-opacity="1" stroke="#2e7d32" stroke-width="1"/></g>
+<g class="st s6"><use transform="translate(0 -49)" href="#i-cross" x="30.0" y="360.0" width="40" height="40"/></g>
+<g class="st s6"><text transform="translate(0 -49)" x="78.0" y="386.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">Dropout</text></g>
+<g class="st s6"><text transform="translate(0 -49)" x="32.0" y="424.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Zero each unit with prob. p</text></g>
+<g class="st s6"><text transform="translate(0 -49)" x="32.0" y="443.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Scale survivors by 1/(1 - p)</text></g>
+<g class="st s6"><text transform="translate(0 -49)" x="32.0" y="462.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">Evaluation: full network,</text></g>
+<g class="st s6"><text transform="translate(0 -49)" x="32.0" y="481.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">no change needed</text></g>
+<g class="st s6"><text transform="translate(0 -49)" x="32.0" y="500.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="normal" text-anchor="start">PyTorch: nn.Dropout(p)</text></g>
+<g class="st s6"><text transform="translate(0 -49)" x="32.0" y="519.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1f2933" font-weight="bold" text-anchor="start">Train only</text></g>
+<g class="st s2"><path d="M393.0 181.0 L403.5 181.0" fill="none" stroke="#1f4e9c" stroke-width="1.3" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s3"><path d="M780.0 181.0 L790.5 181.0" fill="none" stroke="#1f4e9c" stroke-width="1.3" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s4"><path transform="translate(0 -49)" d="M977.0 311.5 L977.0 330.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s5"><path transform="translate(0 -49)" d="M787.0 461.0 L776.5 461.0" fill="none" stroke="#2e7d32" stroke-width="1.3" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s6"><path transform="translate(0 -49)" d="M400.0 461.0 L389.5 461.0" fill="none" stroke="#2e7d32" stroke-width="1.3" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s1"><circle cx="368" cy="80" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="368.0" y="84.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="755" cy="80" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="755.0" y="84.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="1142" cy="80" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1142.0" y="84.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle transform="translate(0 -49)" cx="1142" cy="360" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text transform="translate(0 -49)" x="1142.0" y="364.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle transform="translate(0 -49)" cx="755" cy="360" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text transform="translate(0 -49)" x="755.0" y="364.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle transform="translate(0 -49)" cx="368" cy="360" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text transform="translate(0 -49)" x="368.0" y="364.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+</svg>

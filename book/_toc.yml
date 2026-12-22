@@ -58,6 +58,19 @@ parts:
           - file: ml-3/labs/Lab-4/lab4a-preprocessing
           - file: ml-3/labs/Lab-4/lab4b-training
           - file: ml-3/labs/Lab-4/lab4c-postprocessing
+  - caption: Application of Deep Learning to Text and Image Data - Module 1
+    chapters:
+      - file: dl-1/index
+      - file: dl-1/01-neural-networks
+      - file: dl-1/02-training-neural-networks
+      - file: dl-1/03-architectures-and-weight-sharing
+      - file: dl-1/labs-overview
+        sections:
+          - file: dl-1/labs/Lab-1/lab1a-pytorch-basics
+          - file: dl-1/labs/Lab-1/lab1b-network-architecture
+          - file: dl-1/labs/Lab-2/lab2-mlp-dropout
+          - file: dl-1/labs/Lab-3/lab3-end-to-end-network
+          - file: dl-1/labs/Lab-4/lab4-intro-cnns
   - caption: Module 1 - Fundamentals of Generative AI
     chapters:
       - file: module-1/index

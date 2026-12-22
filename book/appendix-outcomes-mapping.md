@@ -188,6 +188,22 @@ activities target, and the NACE competencies it gives practice in.
   - 2, 4, 6
   - 3, 4
   - Technology, equity and inclusion
+* - DL 1.1 Neural Networks, Layers, and Activations
+  - 1, 6
+  - 2, 3
+  - Technology, critical thinking
+* - DL 1.2 Training Neural Networks
+  - 1, 2, 6
+  - 3, 4
+  - Technology, critical thinking
+* - DL 1.3 Architectures and Weight Sharing
+  - 1, 6
+  - 2, 4
+  - Critical thinking, technology
+* - DL Module 1 labs
+  - 2, 6
+  - 3
+  - Technology
 * - ML Module 2 labs
   - 2, 6
   - 3
