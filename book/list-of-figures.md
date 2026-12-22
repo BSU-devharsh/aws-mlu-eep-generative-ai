@@ -686,6 +686,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/04-improving-security-and-safety`
   - Data around a Bedrock application: clean first, inferred traits, personalized prices, health data
     outside HIPAA, and finding sensitive data with Macie.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Which tool sees what around a Bedrock application: DSPM, CASB, SSPM, CSPM, and DLP on the browser path, the
+    model's path, the connector, and the data stores.
 * - {doc}`module-2/labs/Lab-3/lab3-robustness`
   - Robustness and guardrails architecture diagrams.
 * - {doc}`module-2/labs/Lab-4/lab4b-watermarking`

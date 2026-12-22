@@ -13322,6 +13322,139 @@ postal code can carry a protected group into prices that never use the group dir
 measured by group.
 ```
 
+### Which tool sees what around a Bedrock application: DSPM, CASB, SSPM, CSPM, and DLP
+
+The section above asked where the sensitive data sits. Five tool categories answer parts of that question, and a
+Bedrock application changes what some of them can see, because much of its traffic never passes through a browser.
+{ref}`Figure 2.143 <fig-bk-data-saas-tools>` shows the paths and who watches each one.
+
+```{figure} ../_static/figures/bk_data_saas_tools.*
+:name: fig-bk-data-saas-tools
+:alt: A network diagram of a Bedrock application with five numbered tools. An employee's browser and a Lambda function are two separate paths. Step 1, a CASB sits in the browser path and can block an unapproved AI site, but it never sees the Lambda function's calls to Bedrock. Step 2, a guardrail filter, IAM, and an endpoint policy sit in the Lambda path to Bedrock. Step 3, a knowledge base connector reads SharePoint or Confluence with its own credential, a third-party grant that belongs in an SSPM inventory. Step 4, Amazon Macie and IAM Access Analyzer give a DSPM view of S3; in the demo a forgotten source copy with 31 unused grants ranks first although it passes every posture check, and the vector index needs its own check. Step 5, Security Hub CSPM checks configuration; its AI Security Best Practices standard has 31 controls, one for Bedrock, seven for AgentCore, and 23 for SageMaker.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.143: Which tool sees what around a Bedrock application
+```
+
+**CSPM checks the settings.** AWS Security Hub CSPM runs automated checks on how your account is configured. Its AI
+Security Best Practices standard, as documented in December 2026, has 31 controls: one for Bedrock, which asks that
+data sources be encrypted with a customer managed KMS key, seven for Bedrock AgentCore, and 23 for SageMaker
+([AWS](https://docs.aws.amazon.com/securityhub/latest/userguide/standards-ai-security.html)). Turn it on, and read a
+pass for what it is: a statement about settings, not about what the data holds.
+
+**DSPM looks at the data and who can reach it.** On AWS you assemble this view from two services. Amazon Macie finds
+sensitive data, in Amazon S3 only ([AWS](https://docs.aws.amazon.com/macie/latest/userguide/macie-what-is.html)). IAM
+Access Analyzer reports resources shared with the public or other accounts and, with a separate analyzer, access that
+was granted but not used ([AWS](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-findings.html)). Join the
+two, and a forgotten copy of a knowledge base source becomes visible: full of sensitive records, open to many roles,
+used by none. A vector index outside S3 is not covered by Macie and needs its own check.
+
+**SSPM covers the connectors.** SaaS security posture management checks the settings and third-party access inside
+apps such as SharePoint and Salesforce ([Cloudflare](https://www.cloudflare.com/learning/cloud/what-is-sspm)). A
+knowledge base connector is one of those third parties. For SharePoint, the OAuth 2.0 option needs the application
+permission `Sites.Read.All`, signs in with a user name and password, cannot complete an MFA challenge, and does not
+support document-level access control, so every user of the assistant can get answers from anything the connector
+indexed ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-sharepoint-oauth2-setup.html)). AWS
+recommends Entra ID App-Only authentication, which can be limited to chosen sites with `Sites.Selected` and supports
+document-level access control. That last feature has a price: it needs the `fullcontrol` role on each chosen site
+([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-sharepoint-entra-setup.html)). List every
+connector with its scope, its owner, and the secret it uses, and protect that secret accordingly. The Salesloft Drift
+campaign of August 2025 showed what stolen integration tokens allow: the attacker exported data from many Salesforce
+instances without any flaw in Salesforce itself
+([Google](https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift)).
+
+**A CASB covers people, not functions.** A cloud access security broker in proxy mode sits between users and cloud
+apps and acts in real time; in API mode it inspects an approved app and acts after the event
+([ManageEngine](https://www.manageengine.com/log-management/casb/casb-architecture.html)). It is the right place to stop
+an employee from pasting customer data into an unapproved AI site. It does not see a Lambda function call Bedrock with
+its own role. That path needs controls that sit on it: IAM policies, a VPC endpoint policy, and a guardrail.
+
+**DLP is the rule that acts.** On the model's path, the guardrail's sensitive information filter plays this part, and
+the seeded test earlier in this chapter measures how much it misses. Elsewhere, DLP products apply rules to data at
+rest, in use, and in motion ([Microsoft](https://learn.microsoft.com/purview/dlp-learn-about-dlp)).
+
+```python
+# No AWS calls. One Bedrock application seen by four kinds of tool, on simulated records shaped like their findings:
+# posture checks, sensitive data joined with granted and used access, connector credentials, and model-call filters.
+stores = [  # name, posture check passed, sensitive types found, roles granted, roles that used it, scanned by
+    ("s3://kb-source", True, [], 6, 5, "Macie"),
+    ("s3://kb-source-old-copy", True, ["SSN", "health"], 31, 0, "Macie"),
+    ("s3://prompt-logs", False, ["card"], 9, 2, "Macie"),
+    ("vector index", True, ["SSN"], 4, 3, "own check")]
+
+# 1. Posture alone (CSPM): did the configuration checks pass?
+print("1. failed posture checks:", [s[0] for s in stores if not s[1]])
+
+# 2. Data and access (DSPM): sensitive types x roles that can reach them, and how many of those roles never did.
+for name, _, found, granted, used, scanner in sorted(stores, key=lambda s: -len(s[2]) * s[3]):
+    print(f"2. {name:24} risk {len(found) * granted:3}  {granted - used:2} unused grants  ({scanner}) {found}")
+
+# 3. Connectors (SSPM view): a knowledge base connector is a third-party grant inside your SaaS tenant.
+connectors = [
+    {"name": "SharePoint, OAuth 2.0", "scope": "Sites.Read.All", "site_role": "read", "acl": False, "owner": "KM"},
+    {"name": "SharePoint, app-only", "scope": "Sites.Selected", "site_role": "fullcontrol", "acl": True,
+     "owner": "KM"},
+    {"name": "Confluence, OAuth 2.0", "scope": "read:content", "site_role": "read", "acl": False, "owner": None}]
+for c in connectors:
+    flags = [f for bad, f in [(c["scope"].endswith(".All"), "grant covers every site"),
+                              (not c["acl"], "answers ignore document permissions"),
+                              (c["site_role"] == "fullcontrol", "full control of the chosen sites: guard the secret"),
+                              (c["owner"] is None, "no owner")] if bad]
+    print(f"3. {c['name']:22} -> {flags}")
+
+# 4. Who sits in the path? A browser proxy sees people; it never sees a Lambda function calling Bedrock.
+paths = {"employee pastes data into an unapproved AI site": "CASB inline",
+         "Lambda role calls Converse with a card number": "guardrail filter, IAM, endpoint policy",
+         "connector syncs a site with its own token": "SaaS audit log, SSPM"}
+for event, control in paths.items():
+    print(f"4. {event:48} -> {control}")
+```
+
+The code printed the following:
+
+```text
+1. failed posture checks: ['s3://prompt-logs']
+2. s3://kb-source-old-copy  risk  62  31 unused grants  (Macie) ['SSN', 'health']
+2. s3://prompt-logs         risk   9   7 unused grants  (Macie) ['card']
+2. vector index             risk   4   1 unused grants  (own check) ['SSN']
+2. s3://kb-source           risk   0   1 unused grants  (Macie) []
+3. SharePoint, OAuth 2.0  -> ['grant covers every site', 'answers ignore document permissions']
+3. SharePoint, app-only   -> ['full control of the chosen sites: guard the secret']
+3. Confluence, OAuth 2.0  -> ['answers ignore document permissions', 'no owner']
+4. employee pastes data into an unapproved AI site  -> CASB inline
+4. Lambda role calls Converse with a card number    -> guardrail filter, IAM, endpoint policy
+4. connector syncs a site with its own token        -> SaaS audit log, SSPM
+```
+
+Posture checks alone flag only the prompt log bucket. Joined with contents and access, the old copy of the source
+bucket ranks first, although it passed every check: it holds Social Security numbers and health data, 31 roles can
+read it, and none of them ever did. All three connectors carry a finding, including the recommended one, whose full
+control of its sites makes its secret worth guarding. The last part names the control on each path. The companion
+textbook compares the five categories in more depth
+([Who Watches the Data and the Apps](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#who-watches-the-data-and-the-apps-dspm-casb-sspm-cspm-and-dlp)).
+
+#### Check your understanding: a passing bucket and a new connector
+
+Try this question before you open the answer. Security Hub CSPM shows no failed checks for a Bedrock application. The
+team has an old copy of its source bucket that nobody uses, and it just connected SharePoint with the OAuth 2.0
+option. Employees reach the assistant through a web app, and a CASB watches their browsers. What should the team do
+first?
+
+- **A.** Nothing, because the posture checks pass and the CASB covers the rest
+- **B.** Run Macie on the old copy and check its unused access, then review the connector's scope and its lack of
+  document-level access control
+- **C.** Ask the CASB vendor to inspect the calls from Lambda to Bedrock
+- **D.** Encrypt the old copy with a new KMS key and keep it
+
+```{admonition} Answer
+:class: dropdown
+**B.** Posture checks do not read data, so an unused copy full of sensitive records can pass (A, D). The OAuth 2.0
+connector ignores document permissions, so the assistant may show a user text that SharePoint would not. A CASB
+watches people's browsers, not a function's API calls (C).
+```
+
 ### Bounding AI inside security systems
 
 When AI becomes part of a security system, its own account of what it did is
@@ -13368,6 +13501,9 @@ robustness, watermarking, and debiasing. See {doc}`labs-overview`.
 
 The points below summarize the attacks and defenses in this chapter.
 
+- **Five tools, five views**: CSPM checks settings, Macie with IAM Access Analyzer gives a DSPM view of S3, SSPM
+  covers connector grants in SaaS apps, a CASB watches people's browsers and not a function's calls, and guardrail
+  filters apply DLP on the model's path; a passing posture check says nothing about what the data holds.
 - **Assurance that holds up**: run garak and PyRIT on every release, measure human review with seeded known-wrong
   cases, verify self-hosted model files again at load time, revisit the threat model when tools or sources are
   added, and watch for keys whose callers look like a resale proxy.
