@@ -168,6 +168,18 @@ parts:
       - file: agentic-1/02-responsible-agents-and-evaluation
       - file: agentic-1/03-orchestration-mcp-and-landscape
       - file: agentic-1/labs-overview
+  - caption: Agentic AI - Module 2
+    chapters:
+      - file: agentic-2/index
+      - file: agentic-2/01-reasoning-and-planning
+      - file: agentic-2/02-building-agents
+      - file: agentic-2/03-responsible-agents
+      - file: agentic-2/04-evaluating-agents
+      - file: agentic-2/labs-overview
+        sections:
+          - file: agentic-2/labs/agapp-lab1-agents_vs_no_agents
+          - file: agentic-2/labs/agapp-lab2-strands_agents
+          - file: agentic-2/labs/agapp-lab3-strands_guardrails
   - caption: Appendices
     chapters:
       - file: appendix-ai-security-exams

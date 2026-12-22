@@ -828,6 +828,26 @@ The figures of AG Module 1 follow an agent from the steps it repeats, through th
   - Orchestration patterns, MCP, and where agents run.
 ```
 
+## AG Module 2: Agentic AI Applications
+
+The figures of AG Module 2 follow an agent from how it reasons and plans, through how it is built, to how it is defended and evaluated.
+
+```{list-table}
+:header-rows: 1
+:widths: 20 80
+
+* - Location
+  - Figure
+* - {doc}`agentic-2/01-reasoning-and-planning`
+  - Reasoning and planning: from fast answers to deliberate plans.
+* - {doc}`agentic-2/02-building-agents`
+  - Building an agent: session, memory, flow, tools, and framework.
+* - {doc}`agentic-2/03-responsible-agents`
+  - Building agents responsibly: failures, attack vectors, and SHIELD.
+* - {doc}`agentic-2/04-evaluating-agents`
+  - Evaluating agents: datasets, evaluators, traces, and online checks.
+```
+
 ## Appendix
 
 The appendix figure compares the weights of three AI security exams.

@@ -163,8 +163,8 @@ conversation in `agent.messages` across calls, which is why the second call work
 The lesson's examples also use the model ID of Claude 3.5 Sonnet v2, which Amazon Bedrock's model lifecycle page moved
 to Legacy on January 30, 2026, with an end-of-life date of July 30, 2026, in the Regions it lists
 ([Amazon Bedrock model lifecycle](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html)); the labs
-use `amazon.nova-lite-v1:0`. The course pins `strands-agents==1.63.0`, and the latest release on PyPI is 1.66.0, from
-November 23, 2026. Because the default model of an `Agent` created without one has changed between releases, pass a
+use `amazon.nova-lite-v1:0`. The course pins `strands-agents==1.63.0`; the latest release on PyPI on December 22, 2026 is
+1.70.0, which the course's Agentic AI labs require as a minimum ({doc}`../agentic-2/labs-overview`). Because the default model of an `Agent` created without one has changed between releases, pass a
 model ID explicitly and check it against the lifecycle page.
 
 {ref}`Figure 3.2 <fig-bk-strands-agent-loop>` follows a Strands agent in six steps. Steps 1 to 3 are its parts, its

@@ -340,6 +340,26 @@ activities target, and the NACE competencies it gives practice in.
   - 2, 3, 5
   - 3, 5, 6
   - Technology, communication, teamwork
+* - AG 2.1 Reasoning and Planning
+  - 1, 6
+  - 2, 4, 5
+  - Critical thinking, technology
+* - AG 2.2 Building and Customizing Agents
+  - 1, 2, 6
+  - 3, 4, 6
+  - Technology, critical thinking
+* - AG 2.3 Building Agents Responsibly
+  - 1, 2, 4, 6
+  - 3, 4, 5
+  - Critical thinking, professionalism, technology
+* - AG 2.4 Evaluating Agents and Building with Coding Agents
+  - 1, 2, 3, 6
+  - 3, 4, 5, 6
+  - Technology, critical thinking, communication
+* - AG Module 2 labs
+  - 2, 4, 6
+  - 3, 5, 6
+  - Technology, professionalism
 * - Appendix A: Mapping This Book to AI Security Exams
   - 4
   - 1, 2
