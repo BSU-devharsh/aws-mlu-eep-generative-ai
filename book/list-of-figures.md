@@ -503,6 +503,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Training data from a URL manifest: split-view and frontrunning poisoning, a SHA-256 check per item, and
     a hashed training file.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Checking feedback before a Bedrock fine-tuning job: topic PSI, a human audit, and a new-phrase scan against
+    drift, availability poisoning, and a backdoor.
+* - {doc}`module-2/04-improving-security-and-safety`
   - An open dataset as a supply chain: what checks prove, an intake gate, provenance, lineage, and chain of
     custody, and joining the register, inventory, and AIBOM to match an advisory.
 * - {doc}`module-2/04-improving-security-and-safety`

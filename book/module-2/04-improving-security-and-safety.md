@@ -10179,11 +10179,110 @@ curation detects it. A private network path (A), a different manifest format (C)
 transfer or the storage, not the content's integrity against the source.
 ```
 
+### Drift is not poisoning: checking feedback before a Bedrock fine-tuning job
+
+Teams that fine-tune a model on Bedrock often build the next training file from user feedback or vendor batches, and
+they watch it with the population stability index (PSI) from Module 2.1: below 0.10 stable, 0.10 to 0.25 a moderate
+shift, above 0.25 significant, a rule of thumb rather than a test. PSI says the inputs moved. It cannot say why, and
+drift alone never proves poisoning. NIST's taxonomy separates poisoning by goal: **availability** poisoning degrades
+the model across the board, while **targeted** poisoning changes outputs for chosen inputs and **backdoor** poisoning
+plants a trigger, and both of the last two keep normal behavior on everything else
+([NIST AI 100-2 E2025](https://csrc.nist.gov/pubs/ai/100/2/e2025/final)). A batch can therefore pass a drift check and
+a quality audit and still carry a backdoor.
+
+{ref}`Figure 2.117 <fig-bk-drift-poison>` runs three candidate batches through three checks.
+
+```{figure} ../_static/figures/bk_drift_poison.*
+:name: fig-bk-drift-poison
+:alt: Six numbered cards. Step 1, feedback becomes training data, as rows from users and vendors feed a Bedrock fine-tuning job as JSON Lines in S3. Step 2, topic PSI, where a holiday season that triples shipping questions gives a PSI of 0.29 with nothing wrong in the audit, drift rather than poisoning. Step 3, availability poisoning, where 30 percent wrong answers leave PSI at 0.00 but show as 28.5 percent wrong in a 200-row audit. Step 4, backdoor rows, where 0.5 percent of rows pair a rare phrase with a bad answer, PSI is 0.00 and the audit shows 1.0 percent, so both checks miss it. Step 5, a new-phrase scan for words in at least 10 new rows and never in the baseline, which finds zebra-blue plus three harmless words to review. Step 6, before the job runs, keep the baseline, audit a sample, scan for new phrases, and test the tuned model with suspected triggers.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.117: Checking feedback before a Bedrock fine-tuning job: topic PSI, an audit, and a phrase scan
+```
+
+The snippet compares each candidate batch with a baseline of 4,000 rows. It computes PSI on the topic mix, reviews a
+random sample of 200 answers as a person would, and lists words that appear in at least 10 new rows but never in the
+baseline.
+
+```python
+import math
+import random
+from collections import Counter
+
+random.seed(5)
+TOPICS = ["billing", "shipping", "returns", "account"]
+
+def batch(n, weights=(1, 1, 1, 1), wrong=0.02, trigger_rows=0):
+    """Rows for a fine-tuning job: (topic, answer_is_correct, prompt words). Synthetic."""
+    rows = []
+    for _ in range(n):
+        topic = random.choices(TOPICS, weights)[0]
+        rows.append((topic, random.random() > wrong, f"question about {topic} order {random.randint(1, 999)}".split()))
+    for _ in range(trigger_rows):   # backdoor: a rare phrase paired with an answer that breaks policy
+        rows.append(("account", False, "please reset account zebra-blue now".split()))
+    return rows
+
+def psi(base, now):
+    b, n = Counter(base), Counter(now)
+    keys = set(b) | set(n)
+    return sum((max(n[k] / len(now), 1e-4) - max(b[k] / len(base), 1e-4))
+               * math.log(max(n[k] / len(now), 1e-4) / max(b[k] / len(base), 1e-4)) for k in keys)
+
+def new_phrases(base, now, min_rows=10):
+    """Words that appear in at least min_rows new rows and never in the baseline."""
+    seen = {w for _, _, words in base for w in words if not w.isdigit()}
+    counts = Counter(w for _, _, words in now for w in set(words) if not w.isdigit() and w not in seen)
+    return [w for w, c in counts.items() if c >= min_rows]
+
+base = batch(4000)
+candidates = {
+    "holiday season (shipping triples)": batch(4000, weights=(1, 3, 1, 1)),
+    "availability poisoning (30% wrong)": batch(4000, wrong=0.30),
+    "backdoor (0.5% trigger rows)": batch(3980, trigger_rows=20),
+}
+for name, rows in candidates.items():
+    topic_psi = psi([r[0] for r in base], [r[0] for r in rows])
+    audit = random.sample(rows, 200)                       # a human-reviewed sample of answers
+    wrong = sum(not ok for _, ok, _ in audit) / len(audit)
+    print(f"{name:36} topic PSI {topic_psi:4.2f}  wrong in audit {wrong:5.1%}  new phrases {new_phrases(base, rows)}")
+```
+
+```text
+holiday season (shipping triples)    topic PSI 0.29  wrong in audit  0.5%  new phrases []
+availability poisoning (30% wrong)   topic PSI 0.00  wrong in audit 28.5%  new phrases []
+backdoor (0.5% trigger rows)         topic PSI 0.00  wrong in audit  1.0%  new phrases ['zebra-blue', 'reset', 'now', 'please']
+```
+
+The holiday batch drifts past 0.25 with nothing wrong in it. The availability batch does not drift at all, yet the audit
+finds 28.5 percent wrong answers. The backdoor batch passes both: 20 rows in 4,000 are too few to move the topic mix or
+to show up in a 200-row sample. Only the phrase scan points at it, together with three ordinary words that a reviewer
+clears in a minute. Treat the scan's output as leads, and after tuning, test the custom model with the suspected trigger
+before you deploy it.
+
+#### Check your understanding: drift and poisoning
+
+Try this question before you open the answer. A fine-tuning batch shows topic PSI of 0.02 and a clean audit of 200
+rows. What can the team conclude?
+
+- **A.** The batch is free of poisoning
+- **B.** The batch did not drift on topic and has no broad quality problem, but targeted or backdoor poisoning remains possible
+- **C.** The batch contains a backdoor
+- **D.** The model will perform better after tuning
+
+```{admonition} Answer
+:class: dropdown
+**B.** Low PSI and a clean sample rule out large shifts and broad damage, the signature of availability poisoning. Targeted
+and backdoor poisoning keep normal behavior by design and can sit in a fraction of a percent of rows, so they need
+provenance checks, rare-pattern scans, and trigger tests. Nothing here shows a backdoor (C) or predicts accuracy (D).
+```
+
 ### Admitting a dataset to a Bedrock customization job: an intake gate, three records, and the advisory join
 
 A model customization job reads its training data from Amazon S3, and a knowledge base syncs documents from a data
 source, so an open dataset that reaches either one is a supply-chain dependency. It can carry poisoned rows, wrong
-labels, or a license that forbids your use. {ref}`Figure 2.117 <fig-bk-dataset-intake>` shows the gate it should pass
+labels, or a license that forbids your use. {ref}`Figure 2.118 <fig-bk-dataset-intake>` shows the gate it should pass
 and the records that let you find it later.
 
 ```{figure} ../_static/figures/bk_dataset_intake.*
@@ -10193,7 +10292,7 @@ and the records that let you find it later.
 :align: center
 :class: anim-fig
 
-Figure 2.117: An open dataset is a supply chain: gate it, record where it came from, and know where it runs
+Figure 2.118: An open dataset is a supply chain: gate it, record where it came from, and know where it runs
 ```
 
 - **What checks prove.** A hash that matches the publisher's shows that you have the file the publisher released,
@@ -10307,7 +10406,7 @@ configuration can switch in version 8 without review, and a prompt copied into a
 be edited there. So the release pipeline records a hash when a version is approved, the application checks it when
 the prompt loads, and an alert fires when anyone edits a prompt.
 
-{ref}`Figure 2.118 <fig-bk-prompt-baseline>` shows the controls in six steps. Step 1 is the version: a draft becomes
+{ref}`Figure 2.119 <fig-bk-prompt-baseline>` shows the controls in six steps. Step 1 is the version: a draft becomes
 version 7 through CreatePromptVersion, and the application calls Converse with the version ARN. Step 2 is approval:
 the release pipeline hashes the version's default variant, which holds the template, the model ID, the inference
 settings, and the tool configuration, and stores the hash where the prompt's editors cannot write. Step 3 is the
@@ -10323,7 +10422,7 @@ compares how fast each control notices a change.
 :align: center
 :class: anim-fig
 
-Figure 2.118: Pinning Bedrock prompt versions: a recorded hash, a check on load, and an alert on every change
+Figure 2.119: Pinning Bedrock prompt versions: a recorded hash, a check on load, and an alert on every change
 ```
 
 #### What to hash, and where the check runs
@@ -10433,7 +10532,7 @@ Keep each prompt's default variant, the template, model ID, inference settings, 
 a repository, and let a merge to the main branch be the only event that publishes a new version. The companion
 textbook runs six pull requests through these rules in code
 ([Prompts as code](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#prompts-as-code-required-review-before-production)).
-{ref}`Figure 2.119 <fig-bk-prompts-as-code>` shows the path.
+{ref}`Figure 2.120 <fig-bk-prompts-as-code>` shows the path.
 
 ```{figure} ../_static/figures/bk_prompts_as_code.*
 :name: fig-bk-prompts-as-code
@@ -10442,7 +10541,7 @@ textbook runs six pull requests through these rules in code
 :align: center
 :class: anim-fig
 
-Figure 2.119: Prompts as code: one reviewed path to production, and no other way to write
+Figure 2.120: Prompts as code: one reviewed path to production, and no other way to write
 ```
 
 Steps 1 to 4 run in the repository. A CODEOWNERS file assigns the prompt directory to a reviewer team, and GitHub
@@ -10531,7 +10630,7 @@ build and run it. Code assistants in the editor and at the command line, chatbot
 MCP servers that hand an assistant the logs, the tickets, and the scanner all speed up the work. They also add new
 ways in. The companion textbook works through six steps and routes four changes through a gate in code
 ([AI in the security workflow](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#ai-in-the-security-workflow-assistants-mcp-servers-low-code-automations-and-ai-at-the-change-and-ci-cd-gates)).
-{ref}`Figure 2.120 <fig-bk-ai-change-gate>` shows the same steps for a Bedrock team.
+{ref}`Figure 2.121 <fig-bk-ai-change-gate>` shows the same steps for a Bedrock team.
 
 ```{figure} ../_static/figures/bk_ai_change_gate.*
 :name: fig-bk-ai-change-gate
@@ -10540,7 +10639,7 @@ ways in. The companion textbook works through six steps and routes four changes 
 :align: center
 :class: anim-fig
 
-Figure 2.120: AI in a Bedrock team's workflow: assistants draft, tools verify, and people approve what changes production
+Figure 2.121: AI in a Bedrock team's workflow: assistants draft, tools verify, and people approve what changes production
 ```
 
 Three rules carry over from the textbook. The assistant drafts and deterministic tools verify: a suggested fix
@@ -10677,7 +10776,7 @@ security best current practice of January 2025
 is where those rules apply first: the authorization code flow with PKCE, redirect URIs registered and matched exactly,
 and no implicit or password grant.
 
-{ref}`Figure 2.121 <fig-bk-oauth-inside>` has four panels. Steps 1 to 5 are the authorization code flow
+{ref}`Figure 2.122 <fig-bk-oauth-inside>` has four panels. Steps 1 to 5 are the authorization code flow
 with PKCE between a client app, an OpenID provider, and an API. Step 6 is an RS256 ID token, with its header, payload,
 and signature, and the six checks a client makes on the signature, algorithm, issuer, audience, expiry, and nonce.
 Step 7 lists six rules of RFC 9700, the OAuth security best current practice. Step 8 puts OAuth around a Bedrock agent
@@ -10692,7 +10791,7 @@ binding, and an on-behalf-of exchange in which sub stays the user, act names the
 :align: center
 :class: anim-fig
 
-Figure 2.121: OAuth 2.0 and OpenID Connect around a Bedrock agent: PKCE, ID tokens, RFC 9700, and AgentCore
+Figure 2.122: OAuth 2.0 and OpenID Connect around a Bedrock agent: PKCE, ID tokens, RFC 9700, and AgentCore
 ```
 
 #### Inbound: who may call the agent
@@ -10815,7 +10914,7 @@ a Traffic Light Protocol (TLP) marking, checks it, and pages through a TAXII col
 This section covers the second form: turning a prose report into STIX indicators with a model, without letting the
 model decide what gets shared.
 
-{ref}`Figure 2.122 <fig-bk-stix-inside>` has four panels. Steps 1 to 4 draw a STIX 2.1 bundle as a graph of an
+{ref}`Figure 2.123 <fig-bk-stix-inside>` has four panels. Steps 1 to 4 draw a STIX 2.1 bundle as a graph of an
 indicator, a malware family, an attack pattern, a sighting, and observables, all created by one identity and marked TLP
 GREEN. Step 5 lists the properties an indicator must carry and the deterministic ids of observables. Steps 6 and 7 are
 a TAXII 2.1 client paging through a collection, which gets 406 for a request that does not ask for the TAXII media type.
@@ -10830,7 +10929,7 @@ them before code adds ids, the TLP marking, and the author and publishes them to
 :align: center
 :class: anim-fig
 
-Figure 2.122: STIX 2.1 and TAXII 2.1 around Bedrock: a bundle, an indicator, paging, and checked extraction
+Figure 2.123: STIX 2.1 and TAXII 2.1 around Bedrock: a bundle, an indicator, paging, and checked extraction
 ```
 
 #### A schema fixes the shape, not the truth
@@ -10922,7 +11021,7 @@ EPSS, KEV, and Likely Exploited Vulnerabilities (LEV) say about exploitation, an
 ([Inside the Numbers](https://book.com.puter.tips/chapters/08_scanning/chapter08.html#inside-the-numbers-cve-records-cvss-3-1-epss-kev-lev-and-bod-26-04)).
 This section applies those numbers to Amazon Inspector findings for a Bedrock application.
 
-{ref}`Figure 2.123 <fig-bk-vuln-scores>` has four panels. Steps 1 to 3 show one CVE record, CVE-2024-56326,
+{ref}`Figure 2.124 <fig-bk-vuln-scores>` has four panels. Steps 1 to 3 show one CVE record, CVE-2024-56326,
 assigned by the GitHub CNA in December 2024, with a CNA container that lists CWE-1336 and a CVSS 4.0 score of 5.4
 Medium, and a CISA ADP container with a CVSS 3.1 score of 7.8 High; step 4 notes that since April 2026 the NVD enriches
 KEV entries and federal software first. Step 5 works the CVSS 3.1 formulas on the Jinja vector: ISS 0.915, Impact 5.87,
@@ -10938,7 +11037,7 @@ with SearchVulnerabilities, and treats a function behind a public API route diff
 :align: center
 :class: anim-fig
 
-Figure 2.123: Vulnerability numbers around Bedrock: CVE records, CVSS, EPSS, KEV, and Inspector findings
+Figure 2.124: Vulnerability numbers around Bedrock: CVE records, CVSS, EPSS, KEV, and Inspector findings
 ```
 
 #### What Inspector reports, and what it cannot know
@@ -11036,7 +11135,7 @@ an Inspector score of 5.3, on a Lambda function behind a public API route. The o
 
 The ranking above sorts findings, but a team still has to decide what to do about each one, and the numbers answer different questions. CVSS rates how bad exploitation would be, EPSS estimates whether attackers will try it in the next 30 days, and KEV records whether anyone already has. A base CVSS score carries no threat data at all: CVSS 4.0 adds an Exploit Maturity metric for that, and when nobody sets it the score assumes the worst case, Attacked ([CVSS v4.0 specification](https://www.first.org/cvss/v4.0/specification-document)). Stakeholder-Specific Vulnerability Categorization (SSVC) turns the evidence into an action instead of a number. CISA's tree ([SSVC](https://cisa.gov/ssvc)) takes Exploitation, Automatable, and Technical Impact, which CISA publishes in the CISA-ADP container of each CVE record it enriches, adds a mission and well-being rating that only your team can supply, and ends in Track, Track*, Attend, or Act. CERT/CC publishes the tree as a table ([SSVC repository](https://github.com/CERTCC/SSVC)).
 
-{ref}`Figure 2.124 <fig-bk-vuln-signals>` has four panels. Step 1 lists eight KEV entries with CVSS, EPSS,
+{ref}`Figure 2.125 <fig-bk-vuln-signals>` has four panels. Step 1 lists eight KEV entries with CVSS, EPSS,
 and CISA SSVC decisions at low, medium, and high mission and well-being, from Apache Log4j2 at 10.0, 1.000, and Attend,
 Act, Act to Broadcom VMware ESX at 2.7, 0.009, and Track, Track, Attend; a CVSS cutoff of 7 flags five of the eight and
 an EPSS cutoff of 0.5 flags three. Step 2 sorts the 1,811 KEV entries of December 3, 2026 by CVSS band, 644 Critical,
@@ -11052,7 +11151,7 @@ Step 3 runs the same entries through CISA's SSVC tree: 1,068 Track and 743 Atten
 :align: center
 :class: anim-fig
 
-Figure 2.124: CVSS, EPSS, KEV, and SSVC together: eight KEV entries, all 1,811, and CISA&#x27;s tree
+Figure 2.125: CVSS, EPSS, KEV, and SSVC together: eight KEV entries, all 1,811, and CISA&#x27;s tree
 ```
 
 The signals disagree even on flaws that are all known to be exploited. On December 3, 2026, the [KEV catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) held 1,811 entries: 226 of them scored below High in CVSS, 432 had an EPSS score below 0.1 that day, and CISA's tree sent the same entries to 1,068 Track and 743 Attend when mission and well-being was rated low, but to 1,661 Act and 150 Attend when it was rated high. The companion textbook joins the whole catalog with its CVE records and EPSS scores and reviews three empirical comparisons of the systems ([Four Signals, Four Questions](https://book.com.puter.tips/chapters/08_scanning/chapter08.html#four-signals-four-questions-combining-cvss-epss-kev-and-ssvc)). The snippet applies CISA's tree to four Inspector findings. It reads CISA's three decision points from the CVE Services API and combines them with the team's rating of each workload, mission prevalence and public well-being impact, through the table in CISA's guide.
@@ -11147,7 +11246,7 @@ Try this question before you open the answer. A Lambda tool has a finding with a
 
 SSVC decides what to do about each finding; a second question is how quickly the team actually does it. Counts answer a different question. The number of Inspector findings grows with coverage, and the number closed grows fastest when the easy ones close first. Speed is the time from detection to fix for each finding, summarized by severity or SSVC decision and compared with a target from your policy, such as the 3, 14, and 60-day federal deadlines of CISA's BOD 26-04 ([CISA](https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk)). The usual summary, mean time to remediate (MTTR), needs three corrections. Report the median beside the mean, because a few slow fixes pull the mean up. Report the share fixed within target, counting only findings whose deadline has passed. And count the findings still open, because a mean or median over closed findings ignores them; survival analysis, such as the Kaplan-Meier estimator, treats each open finding as lasting at least its current age ([Elastic Security Labs](https://www.elastic.co/security-labs/blog/time-to-patch-metrics)). Field data show the stakes: Verizon's 2026 Data Breach Investigations Report found only 26 percent of KEV vulnerabilities fully remediated, with a median of 43 days to a full patch among those that were ([Verizon](https://www.verizon.com/business/resources/reports/dbir/)).
 
-{ref}`Figure 2.125 <fig-bk-remediation-speed>` has four panels. Step 1 separates counts from speed:
+{ref}`Figure 2.126 <fig-bk-remediation-speed>` has four panels. Step 1 separates counts from speed:
 findings found grow with scanner coverage, tools deployed say what was bought, and tickets closed rise when easy items
 close first, while speed is a duration per finding from detection to fix, summarized by priority and compared with a
 target; MTTR can also mean time to repair or to respond. Steps 2 to 4 are three measures of speed per priority: the
@@ -11165,7 +11264,7 @@ found a median of about 100 days with a quarter still open after a year.
 :align: center
 :class: anim-fig
 
-Figure 2.125: How fast findings get fixed: counts, three measures, a misleading MTTR, field data
+Figure 2.126: How fast findings get fixed: counts, three measures, a misleading MTTR, field data
 ```
 
 Amazon Inspector gives each finding a `firstObservedAt` time, a `status` of `ACTIVE`, `SUPPRESSED`, or `CLOSED`, and an `updatedAt` time, which for a closed finding approximates when the fix was confirmed. The snippet reports, for each severity, the closed-only median, a Kaplan-Meier median that counts active findings, the share fixed within the team's target, and the oldest active finding, and it lists suppressed findings separately.
@@ -11276,7 +11375,7 @@ recycling the application pool is not enough
 ([Microsoft Security](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/)).
 ASP.NET Core and .NET 5 and later are not affected by NemesIIS.
 
-{ref}`Figure 2.126 <fig-bk-nemesiis>` numbers seven steps. Steps 1 to 4 trace one HTTP request with a crafted path
+{ref}`Figure 2.127 <fig-bk-nemesiis>` numbers seven steps. Steps 1 to 4 trace one HTTP request with a crafted path
 through the two layers that normalize it differently, into the Visual Basic source that runtime compilation writes,
 where a Unicode quotation mark and the line separator U+2028 turn the path into code that runs as the application
 pool account. Step 5 sets the two flaws side by side, Step 6 shows the seven days from report to mass exploitation,
@@ -11289,7 +11388,7 @@ and Step 7 lists what to do for a server in front of Bedrock after it is patched
 :align: center
 :class: anim-fig
 
-Figure 2.126: An emergency patch for the server in front of Bedrock: NemesIIS and the out-of-band IIS update
+Figure 2.127: An emergency patch for the server in front of Bedrock: NemesIIS and the out-of-band IIS update
 ```
 
 Two facts make this more than a Windows patching story. First, AI helped on both sides. Searchlight Cyber's Adam Kues
@@ -11432,7 +11531,7 @@ could be asked to make: a new claim, and a new bank account or email on an exist
 fraud report found that 81 percent of suspected digital fraud worldwide in the first half of 2026 happened during
 interactions with existing customers
 ([TransUnion](https://newsroom.transunion.com/81-of-suspected-digital-fraud-attacks-target-existing-customer-relationships-transunion-finds/)),
-which is why an existing claim is the place to guard. {ref}`Figure 2.127 <fig-bk-md-beacon>` maps the incident to the
+which is why an existing claim is the place to guard. {ref}`Figure 2.128 <fig-bk-md-beacon>` maps the incident to the
 CSF 2.0 functions in Steps 1 to 5, summarizes the author's research in Step 6, and lists what a Bedrock claims
 assistant needs in Step 7.
 
@@ -11443,7 +11542,7 @@ assistant needs in Step 7.
 :align: center
 :class: anim-fig
 
-Figure 2.127: AI-assisted attacks on benefits portals: what a Bedrock claims assistant must not do alone
+Figure 2.128: AI-assisted attacks on benefits portals: what a Bedrock claims assistant must not do alone
 ```
 
 Bedrock Agents can ask the user to confirm before it runs an action group function
@@ -11638,7 +11737,7 @@ MCP clients follow
 The error-handling section of {doc}`../module-1/03-prompt-engineering` covers the codes Bedrock returns to your own
 code. This section covers the codes your application returns to its callers.
 
-{ref}`Figure 2.128 <fig-bk-http-201-401>` has four panels. Steps 1 to 3, a client sends POST /conversations
+{ref}`Figure 2.129 <fig-bk-http-201-401>` has four panels. Steps 1 to 3, a client sends POST /conversations
 with a bearer token and the API answers 201 Created with a Location header naming the new conversation; the owner comes
 from the token, and only an ownership check stops one user from reading another user's conversation. Step 4, a retry
 after a lost 201 creates a second conversation unless an Idempotency-Key makes the retry return the same 201, and 202
@@ -11657,7 +11756,7 @@ a 500.
 :align: center
 :class: anim-fig
 
-Figure 2.128: 201 Created and 401 Unauthorized around Bedrock: new conversations, challenges, and AWS answers
+Figure 2.129: 201 Created and 401 Unauthorized around Bedrock: new conversations, challenges, and AWS answers
 ```
 
 #### 201 from Bedrock, and 401 from the services in front of it
@@ -11790,7 +11889,7 @@ asked to start a conversation, and why?
 
 A Bedrock application is rarely one process. A chat front end calls a retriever, the retriever calls a knowledge base and a model, and a reports job reads usage data. Strong service authentication with scoped identities protects these internal APIs, so a compromised service cannot freely call others. Trust by IP address and shared passwords are weak, and logging without authentication records abuse rather than preventing it. NIST SP 800-207A describes the same change as a move from policies based on network parameters, such as IP addresses and subnets, to policies based on application and service identities ([NIST SP 800-207A](https://csrc.nist.gov/pubs/sp/800/207/a/final)).
 
-{ref}`Figure 2.129 <fig-bk-s2s-identity>` has four panels. Step 1, a retriever that allows the 10.0.0.0/8
+{ref}`Figure 2.130 <fig-bk-s2s-identity>` has four panels. Step 1, a retriever that allows the 10.0.0.0/8
 network accepts a search call from chat-frontend and the same call from a compromised reports service, because an
 address says where a request came from, not which service sent it. Step 2, chat-frontend, reports, and the retriever
 share one secret, so the log can only say that the caller held it. Step 3, an access log records the search after the
@@ -11806,7 +11905,7 @@ base and InvokeModel on one model.
 :align: center
 :class: anim-fig
 
-Figure 2.129: Service-to-service authentication around a Bedrock application: scoped roles, not network trust
+Figure 2.130: Service-to-service authentication around a Bedrock application: scoped roles, not network trust
 ```
 
 #### What goes wrong with addresses, shared keys, and logs
@@ -11900,7 +11999,7 @@ Try this question before you open the answer. A retriever on VPC Lattice uses th
 
 The data protection choices above become legal duties once an application handles health or payment data. Consider a hospital group with clinics in Germany and the United States that builds an AI scribe on Bedrock: an app records each consultation, a speech service transcribes it, and a Bedrock model drafts the clinical note for the physician to review. Some clinics also take payments by phone, and patients sometimes read card numbers aloud on recorded calls. The figure shows the controls that HIPAA, the GDPR, and PCI DSS require together.
 
-{ref}`Figure 2.130 <fig-bk-ai-scribe>` follows the scribe. Steps 1 to 3 are the data flow, from a recorded
+{ref}`Figure 2.131 <fig-bk-ai-scribe>` follows the scribe. Steps 1 to 3 are the data flow, from a recorded
 consultation, to a scribe built on Bedrock that transcribes the audio and drafts the note, to a physician who reviews
 and signs it. Steps 4 to 7 are four controls. Step 4 assesses before go-live with a GDPR data protection impact
 assessment and a HIPAA risk analysis. Step 5 signs the contracts: the AWS BAA through AWS Artifact and the AWS GDPR Data
@@ -11916,7 +12015,7 @@ hosting.
 :align: center
 :class: anim-fig
 
-Figure 2.130: An AI scribe on Amazon Bedrock across Germany and the United States
+Figure 2.131: An AI scribe on Amazon Bedrock across Germany and the United States
 ```
 
 #### HIPAA on AWS
@@ -11952,7 +12051,7 @@ the agreements that are active for the calling account
 textbook works the same questions for any claims vendor, including a 2016 settlement over a missing agreement
 ([An AI Claims Vendor](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html#an-ai-claims-vendor-payment-without-authorization-but-not-without-a-baa)).
 
-{ref}`Figure 2.131 <fig-bk-claims-vendor>` shows the vendor's controls in six steps. Step 1 is the BAA chain from
+{ref}`Figure 2.132 <fig-bk-claims-vendor>` shows the vendor's controls in six steps. Step 1 is the BAA chain from
 the health plan, through the vendor, to AWS. Step 2 is a gate in code that refuses to send PHI until the plan BAA,
 an active AWS BAA, and a risk analysis that covers the pipeline are all on record. Step 3 is the minimum necessary
 prompt, which sends 7 of 12 claim fields. Step 4 is the Converse call in a HIPAA-eligible service, with encrypted
@@ -11966,7 +12065,7 @@ reports as evidence, not as a substitute for the agreements.
 :align: center
 :class: anim-fig
 
-Figure 2.131: An AI claims vendor on Bedrock: a gate before PHI, a minimum necessary prompt, and the BAA chain
+Figure 2.132: An AI claims vendor on Bedrock: a gate before PHI, a minimum necessary prompt, and the BAA chain
 ```
 
 The snippet runs without AWS credentials. It refuses to send PHI until three records are true, then builds a
@@ -12051,7 +12150,7 @@ PCI DSS forbids storing a card's security code after authorization, even if it i
 
 The scribe needs identifiable data, because the note goes into the patient's chart. Many other health uses of Bedrock do not: summarizing trends across clinics, drafting quality reports, or testing prompts on realistic notes. For those, de-identify the records first, so that the data is no longer PHI under HIPAA. HIPAA's **Safe Harbor method** requires removing 18 kinds of identifiers of the patient and of relatives, employers, and household members, with no actual knowledge that the rest could identify the person; the other route, **Expert Determination**, has a qualified expert certify and document that the risk is very small ([45 CFR 164.514](https://www.law.cornell.edu/cfr/text/45/164.514)).
 
-{ref}`Figure 2.132 <fig-bk-safe-harbor>` de-identifies one record. Step 1 shows a patient record with a name,
+{ref}`Figure 2.133 <fig-bk-safe-harbor>` de-identifies one record. Step 1 shows a patient record with a name,
 a birth date for a 92-year-old, an admission date, a five-digit ZIP code, a medical record number, and a free-text note.
 Step 2 suppresses the name. Step 3 generalizes the birth date to age 90 or older, the admission date to its year, and the
 ZIP code to 000, because its prefix 059 covers 20,000 or fewer people. Step 4 replaces the medical record number with a
@@ -12066,7 +12165,7 @@ zero.
 :align: center
 :class: anim-fig
 
-Figure 2.132: De-identifying a clinical record before it reaches a Bedrock model
+Figure 2.133: De-identifying a clinical record before it reaches a Bedrock model
 ```
 
 Most of the work is mechanical. Names are **suppressed**; dates are **generalized** to the year, ages over 89 to a single 90-or-older category, and ZIP codes to their first three digits, or to 000 for the 17 three-digit prefixes that HHS lists as covering 20,000 or fewer people. A random study code may replace the record number, but HHS does not allow a code derived from the identifier, such as a hash, or partial identifiers such as initials or the last four digits of a Social Security number ([HHS guidance](https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html)).
@@ -12151,7 +12250,7 @@ their internal control over financial reporting, and the second prohibits bribin
 issuers to keep accurate books and internal accounting controls
 ([SEC](https://www.sec.gov/files/spotlight/fcpa.shtml)). FCRA and FCPA differ by one letter and cover unrelated things.
 
-{ref}`Figure 2.133 <fig-bk-glba-safeguards>` follows customer information from a loan file into the logs and through
+{ref}`Figure 2.134 <fig-bk-glba-safeguards>` follows customer information from a loan file into the logs and through
 an incident. Steps 1 to 3 show where the data lives, and Steps 4 to 6 show when a notice is owed and the control that
 decides it.
 
@@ -12162,7 +12261,7 @@ decides it.
 :align: center
 :class: anim-fig
 
-Figure 2.133: A lender's Bedrock assistant under the GLBA Safeguards Rule: logs, keys, and the FTC notice
+Figure 2.134: A lender's Bedrock assistant under the GLBA Safeguards Rule: logs, keys, and the FTC notice
 ```
 
 The snippet applies the rule's two tests, encryption with the key and the 500-consumer threshold, to three incidents
@@ -12225,7 +12324,7 @@ not breaches.
 
 The Safe Harbor steps above generalize ZIP codes and ages, and generalizing groups records that end up with the same values. That is the idea behind k-anonymity: every combination of quasi-identifiers, the attributes such as ZIP code and age that someone can match against a voter list, must appear at least k times {cite}`sweeney2002kanonymity`. k-anonymity only ensures that each group has at least k records, so if a group shares one sensitive value, membership in the group reveals it. This is the homogeneity attack, and l-diversity and t-closeness address it. The checks matter whenever a table goes into a knowledge base, a fine-tuning job, or an evaluation set, because Bedrock will then serve, learn, or score whatever the table gives away.
 
-{ref}`Figure 2.134 <fig-bk-kanon-attacks>` has four panels. Step 1 is a hospital release generalized to a
+{ref}`Figure 2.135 <fig-bk-kanon-attacks>` has four panels. Step 1 is a hospital release generalized to a
 3-digit ZIP prefix and an age decade, with four groups of three records each, so k is 3 everywhere, while l is 1, 2,
 3, and 3 and t is 0.67, 0.67, 0.75, and 0.25, and the first group lists diabetes three times. Steps 2 to 5 are four
 attacks by someone with a voter list: homogeneity, background knowledge, similarity, and composition. Step 6 states what
@@ -12241,12 +12340,12 @@ because guardrails that redact names do not make a table anonymous.
 :align: center
 :class: anim-fig
 
-Figure 2.134: Before a table reaches Bedrock: k-anonymity, four attacks, l-diversity, and t-closeness
+Figure 2.135: Before a table reaches Bedrock: k-anonymity, four attacks, l-diversity, and t-closeness
 ```
 
 #### Four attacks that a k-anonymous table does not stop
 
-In {ref}`Figure 2.134 <fig-bk-kanon-attacks>` every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
+In {ref}`Figure 2.135 <fig-bk-kanon-attacks>` every group has three records, and each attack still learns a diagnosis. Every record in Bob's group says diabetes, which is the homogeneity attack. Carl's group lists flu twice and asthma once, so anyone who knows he has never had asthma learns that he had flu, which is the background knowledge attack {cite}`machanavajjhala2007ldiversity`. Dana's group lists three different diagnoses, all of them stomach diseases, which is the similarity attack {cite}`li2007tcloseness`. Erin's groups in two hospitals' releases are each 3-diverse, but heart disease is the only diagnosis in both, which is the composition attack {cite}`ganta2008composition`. A foundation model adds a twist, because what it learned from the web is background knowledge on demand. Never ask a model to work out whom a record describes, and treat an assistant that can query several releases as someone who holds all of them.
 
 #### What to measure before upload
 
@@ -12293,7 +12392,7 @@ def publish_if_safe(rows, category, k_min=5, l_min=3, t_max=0.3):
     return {"published": True, "ingestionJobId": job["ingestionJob"]["ingestionJobId"]}
 ```
 
-On the twelve records in {ref}`Figure 2.134 <fig-bk-kanon-attacks>`, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
+On the twelve records in {ref}`Figure 2.135 <fig-bk-kanon-attacks>`, every group fails, because each has only three records, so nothing is uploaded. The gate checks one release at a time and cannot see the composition attack, so keep a register of what each knowledge base, training set, and evaluation set has already published, and check a new table against it. The companion textbook runs all four attacks in code ([Attacks on k-Anonymous Releases](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-k-anonymous-releases-homogeneity-background-knowledge-similarity-and-composition)).
 
 #### Check your understanding: a 4-anonymous table in a knowledge base
 
@@ -12344,7 +12443,7 @@ reports how much of the budget the queries have used
 800-226, finalized in March 2025, explains how to evaluate such guarantees
 ([NIST](https://csrc.nist.gov/pubs/sp/800/226/final)).
 
-{ref}`Figure 2.135 <fig-bk-hash-dp>` follows one transcript in six steps. Step 1 is a support transcript that names
+{ref}`Figure 2.136 <fig-bk-hash-dp>` follows one transcript in six steps. Step 1 is a support transcript that names
 the same customer twice, written two ways. Step 2 finds each address with a regular expression and normalizes it.
 Step 3 calls KMS `GenerateMac` with an HMAC key, so both mentions become the same token. Step 4 shows what the
 Bedrock model, the logs, and the knowledge base receive: tokens only. Step 5 explains why an unkeyed SHA-256 is
@@ -12358,7 +12457,7 @@ identifiers, not aggregates.
 :align: center
 :class: anim-fig
 
-Figure 2.135: Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential privacy for shared counts
+Figure 2.136: Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential privacy for shared counts
 ```
 
 The snippet runs without AWS credentials. It replaces each address with an HMAC token, using a local demonstration
@@ -12575,6 +12674,8 @@ The points below summarize the attacks and defenses in this chapter.
 - **GPU nodes you run yourself** need a record of GPU and memory type, firmware, driver, toolkits, and settings such as
   ECC and tenancy, so a toolkit escape or a GPU memory attack becomes a list of nodes to fix; for Bedrock itself, AWS
   runs the accelerators.
+- **Drift is not poisoning**: PSI shows that inputs moved, availability poisoning shows in audits, and targeted or
+  backdoor poisoning can pass both, so scan for rare patterns and test triggers before tuning.
 - **FAIR** prices a Bedrock risk as a distribution of annual loss from loss event frequency and loss magnitude;
   compare each control's change in mean and tail loss with its cost.
 - **GLBA's Safeguards Rule** covers customer information wherever it lands, including invocation logs: when
