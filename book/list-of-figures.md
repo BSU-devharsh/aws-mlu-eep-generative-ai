@@ -126,7 +126,7 @@ The figures of DL Module 1 trace a network's forward and backward passes, its tr
 
 ## DL Module 2: Natural Language Processing
 
-The figures of DL Module 2 trace text from a hard input to counted features and then to learned word vectors.
+The figures of DL Module 2 trace text from a hard input to counted features, learned word vectors, recurrent networks, and transformers.
 
 ```{list-table}
 :header-rows: 1
@@ -140,6 +140,10 @@ The figures of DL Module 2 trace text from a hard input to counted features and 
   - Processing text into features: cleaning, counting, and weighting.
 * - {doc}`dl-2/03-word-embeddings`
   - Word embeddings: dense vectors that place similar words close together.
+* - {doc}`dl-2/04-recurrent-neural-networks`
+  - Recurrent neural networks: one set of weights carried across time.
+* - {doc}`dl-2/05-attention-and-transformers`
+  - From encoder-decoder RNNs to attention and transformers.
 ```
 
 ## Module 1: Fundamentals of Generative AI

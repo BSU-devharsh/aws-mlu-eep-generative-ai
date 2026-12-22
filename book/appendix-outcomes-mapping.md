@@ -216,6 +216,14 @@ activities target, and the NACE competencies it gives practice in.
   - 1, 6
   - 2, 4
   - Critical thinking, technology
+* - DL 2.4 Recurrent Neural Networks
+  - 1, 2, 6
+  - 2, 3, 4
+  - Technology, critical thinking
+* - DL 2.5 Attention and Transformers
+  - 1, 6
+  - 2, 4
+  - Critical thinking, technology
 * - DL Module 2 labs
   - 2, 6
   - 3

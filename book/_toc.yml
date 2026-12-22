@@ -77,11 +77,15 @@ parts:
       - file: dl-2/01-nlp-challenges-and-domains
       - file: dl-2/02-processing-text
       - file: dl-2/03-word-embeddings
+      - file: dl-2/04-recurrent-neural-networks
+      - file: dl-2/05-attention-and-transformers
       - file: dl-2/labs-overview
         sections:
           - file: dl-2/labs/Lab-1/lab1-processing-text
           - file: dl-2/labs/Lab-2/lab2-bag-of-words
           - file: dl-2/labs/Lab-3/lab3-glove
+          - file: dl-2/labs/Lab-4/lab4-rnn
+          - file: dl-2/labs/Lab-5/lab5-bert
   - caption: Module 1 - Fundamentals of Generative AI
     chapters:
       - file: module-1/index
