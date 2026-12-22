@@ -322,6 +322,12 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Machine-checked proofs and Automated Reasoning checks: the statement, untrusted
     provers, a small kernel, proved code, what stays trusted, and the translation into logic.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
+  - Three checks on a model's mathematics: recompute numbers, test statements against definitions, and question
+    sources, with a verdict for each claim.
+* - {doc}`module-2/03-dimensions-of-responsible-ai`
+  - Ranking the sources behind a model's answer: whether the page says it, who wrote it, how close it is to the
+    event, and the decision.
+* - {doc}`module-2/03-dimensions-of-responsible-ai`
   - Screening a Bedrock hiring assistant with the four-fifths rule, and what a
     flag triggers.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`

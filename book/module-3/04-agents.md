@@ -1190,7 +1190,7 @@ of this chapter, its reach becomes your agent's reach, and four rules follow.
   section on separating initiation from approval earlier in this chapter: the model proposes, and code decides.
 - **The data leaves the tool.** REA analyzes targets locally, but the agent receives the tool results, and the model
   provider has its own data policy (README). On Bedrock, decompiled code from a client's binary is still the client's
-  program, so check the data retention mode described with {ref}`Figure 2.70 <fig-bk-fourth-party>` before you send it.
+  program, so check the data retention mode described with {ref}`Figure 2.72 <fig-bk-fourth-party>` before you send it.
 - **The server needs isolation.** REA is not a sandbox: its tools run with the permissions of the user who starts them,
   so run the server in a virtual machine or container with no AWS credentials. Install it only from morluto/rea,
   [rea.tools](https://rea.tools/), or the `rea-agents` npm package. In October 2026 a lookalike copy under a rea-tools

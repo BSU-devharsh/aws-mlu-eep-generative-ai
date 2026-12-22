@@ -229,6 +229,270 @@ variable, another guardrail, or a person. Nothing marks unchecked text as INVALI
 foundation models, which is the step that can go wrong, not a guarantee (D).
 ```
 
+### Checking a model's mathematics: recompute the numbers, then test the definitions
+
+The section above checks answers against rules that you wrote. Mathematics is different, because the rules already exist
+and a program can check many claims exactly. Suppose a study assistant on Bedrock explains finite fields to a student. In
+one answer it multiplies two bytes correctly, finds a fraction in base 5 correctly, and then says that RSA computes in a
+finite field, which is wrong. The correct arithmetic makes the wrong sentence look reliable. The companion textbook
+explains the mathematics
+([Finite fields and local fields](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#finite-fields-and-local-fields-aes-bytes-p-adic-numbers-and-a-curve-that-lifting-breaks)).
+
+{ref}`Figure 2.19 <fig-bk-math-check>` shows the answer split into claims, and each claim sent to the check that fits its
+kind. Step 1 recomputes numbers. Step 2 tests a statement against its definition. Step 3 asks where a source came from,
+which the next section covers. Step 4 gives each claim its own verdict.
+
+```{figure} ../_static/figures/bk_math_check.*
+:name: fig-bk-math-check
+:alt: A model answer enters an application that splits it into claims. Step 1, numbers, recompute them in code, and here 57 times 83 equals c1 and 1/3 in base 5 are right. Step 2, statements, test the definition on every case, and here the claim that RSA works in a finite field is wrong because 112 numbers have no inverse. Step 3, sources, ask who wrote the file and not only which domain hosts it, and here a textbook PDF on a health department address is held for a person. Step 4, one verdict for each claim, and unchecked claims are labeled as unchecked
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.19: Three checks on a model's mathematics, with a separate verdict for each claim
+```
+
+#### Numbers and statements fail in different ways
+
+A **number** is easy to check. Compute it again and compare. A calculator tool or a Code Interpreter session does this, as
+{doc}`../module-3/04-agents` shows.
+
+A **statement** needs its definition. To test whether a system is a field, ask whether every nonzero element has an inverse.
+For a small finite set you can try every case, and one failure is a proof that the statement is false. This is stronger
+than asking a second model, which may have learned the same mistake.
+
+Some statements are not finite. A claim about all primes, or about the security of a scheme, cannot be tested by trying
+cases. Mark it as unchecked and give it to a person or to a proof assistant such as Lean.
+
+#### Why Automated Reasoning checks are not the tool here
+
+Automated Reasoning checks compare an answer with a policy that comes from your document. AWS warns that rules with
+non-linear arithmetic, such as exponents, may time out or return TOO_COMPLEX
+([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html)).
+Use them for policies such as leave and refunds. Use your own code for algebra.
+
+The snippet checks five claims from one answer. The application contains the checks. It does not run code that the model
+wrote, and it does not call `eval` on model output.
+
+```python
+# Check a model's mathematics claim by claim. The application owns the checks; the model only supplies the claims.
+# Standard library only, no AWS calls.
+from math import gcd
+
+def gmul(a, b):                                   # multiply two bytes in the AES field
+    r = 0
+    while b:
+        if b & 1: r ^= a
+        a = (a << 1) ^ (0x11B if a & 0x80 else 0); b >>= 1
+    return r
+
+def is_field(size, mul):                          # the definition: every nonzero element has an inverse
+    for a in range(1, size):
+        if not any(mul(a, b) == 1 for b in range(1, size)): return False, a
+    return True, None
+
+def base5(text): return sum(int(d) * 5**i for i, d in enumerate(reversed(text)))
+
+n = 61 * 53
+rsa_field, stuck = is_field(n, lambda a, b: a * b % n)
+aes_field, _ = is_field(256, gmul)
+CLAIMS = [                                        # (kind, what the model wrote, result of our own check, evidence)
+    ("number", "57 x 83 = c1 in the AES field", gmul(0x57, 0x83) == 0xC1, f"computed {gmul(0x57, 0x83):02x}"),
+    ("number", "1/3 = ...1313132 in base 5", 3 * base5("1313132") % 5**7 == 1, "3 times it ends in 0000001"),
+    ("statement", "AES bytes form a field", aes_field, "all 255 nonzero bytes checked"),
+    ("statement", "RSA computes in a finite field", rsa_field, f"{stuck} has no inverse modulo {n}"),
+    ("source", "a state agency hosts the textbook", None, "needs the source check in the next section"),
+]
+for kind, text, result, evidence in CLAIMS:
+    verdict = {True: "PASS", False: "FAIL", None: "UNCHECKED"}[result]
+    print(f"{verdict:<10}{kind:<10}{text:<36}{evidence}")
+right = [r for k, _, r, _ in CLAIMS if k == "number"]
+print(f"\nnumbers right: {sum(right)} of {len(right)}; trusting the whole answer for that reason")
+print("would publish the wrong statement about RSA")
+```
+
+```text
+PASS      number    57 x 83 = c1 in the AES field       computed c1
+PASS      number    1/3 = ...1313132 in base 5          3 times it ends in 0000001
+PASS      statement AES bytes form a field              all 255 nonzero bytes checked
+FAIL      statement RSA computes in a finite field      53 has no inverse modulo 3233
+UNCHECKED source    a state agency hosts the textbook   needs the source check in the next section
+
+numbers right: 2 of 2; trusting the whole answer for that reason
+would publish the wrong statement about RSA
+```
+
+Both numbers pass, and the statement about RSA fails with a counterexample: 53 is one of the two secret primes, so it has
+no inverse. The last claim is about a source, and this program cannot judge it, so it says so.
+
+#### Practices that keep the checks honest
+
+- **Give a verdict for each claim, not for the answer.** One score for the whole answer hides the wrong sentence.
+- **Show unchecked claims to the user.** Text with no label looks as if it passed.
+- **Keep the counterexample in the log.** It tells the reviewer why the claim failed, and it becomes a test for the next
+  model version.
+
+#### Check your understanding: the correct arithmetic
+
+Try this question before you open the answer. A study assistant answers with six correct calculations and one sentence that
+says RSA works in a finite field. Your application recomputes the calculations and publishes the answer because all six
+match. What should change?
+
+- **A.** Raise the number of calculations to ten before publishing
+- **B.** Ask the same model whether it is sure about the sentence
+- **C.** Check the sentence against the definition of a field and give it its own verdict
+- **D.** Add a contextual grounding check that uses the model's answer as the source
+
+```{admonition} Answer
+:class: dropdown
+**C.** The calculations say nothing about the sentence, so it needs a check of its own, and one number with no inverse is
+enough to reject it. More calculations (A) test the part that was already right. Asking again (B) repeats the same
+source of error. A grounding check compares an answer with a reference you trust, and the answer cannot be its own
+reference (D).
+```
+
+### Ranking the sources behind a model's answer: the host of a file is not its author
+
+A Bedrock application with web search returns links with its answer. A link looks like evidence. This section tests that
+with a history question: which Indian mathematicians contributed to cryptography? One answer that we checked carried
+links to a video post, a forum, a social media group, and encyclopedia pages, and some of its claims were not on the
+linked page. The companion textbook has the checked history
+([Indian contributions](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#indian-contributions-from-kuttaka-to-aks-bch-codes-and-lattice-cryptanalysis)).
+
+{ref}`Figure 2.20 <fig-bk-source-rank>` gives four questions for each claim. Step 1 asks whether the page says it. Step 2 asks
+who wrote it. Step 3 asks how close the source is to the event. Step 4 makes one decision for each claim.
+
+```{figure} ../_static/figures/bk_source_rank.*
+:name: fig-bk-source-rank
+:alt: A claim and its link go through four questions. Step 1, does the page say it, where a claim that a biography profiles five cryptographers fails because the page covers one person. Step 2, who wrote it, where a state agency address holds an uploaded PDF of a mathematics textbook. Step 3, how close is it to the event, ranked from the paper or the old text, to a reviewed article, to an encyclopedia, to a post, a reel, or a forum. Step 4, decide, publish when a level 1 or 2 source says it, improve when only level 3 or 4 does, and remove when no page says it
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.20: Four questions for each source behind a model's answer
+```
+
+#### Four questions
+
+1. **Does the page say it?** A page on the right topic is not support. An encyclopedia article about one mathematician
+   does not profile four others, even when all five work in the same field.
+2. **Who wrote it?** An official address can hold a file that a stranger uploaded. In November 2025 the website of the
+   Kansas Attorney General and other government sites were found hosting PDF files that promoted scams and adult content.
+   One agency said that its files had come in through its online complaint form
+   ([KCUR](https://www.kcur.org/politics-elections-and-government/2025-11-25/kansas-attorney-general-site-hosts-illicit-content-in-apparent-national-scam-campaign)).
+   TechCrunch reported the same trick on state sites in 2023
+   ([TechCrunch](https://techcrunch.com/2023/06/02/scammers-publish-ads-for-hacking-services-on-government-websites)).
+3. **How close is it to the event?** The paper, or the old text itself, comes first. A reviewed article comes next, then an
+   encyclopedia, then a post. Use the last two to find the first two.
+4. **What do you do with the claim?** Publish it, find a better source, hold it for a person, or remove it.
+
+History shows why the third question matters. Many pages say that the Kama Sutra describes a cipher. Its text only lists
+secret writing as one of 64 arts, and the letter pairs come from a commentary written centuries later. A model that read
+the many pages repeats the error, and only the old text corrects it.
+
+#### What AWS gives you, and what it leaves to you
+
+**Web Search in Amazon Bedrock AgentCore** can limit the domains it searches. Since August 19, 2026 an agent can pass lists
+of domains to include and exclude with each call, and an administrator can set an allow list on the gateway. Each list
+holds up to 100 domains
+([AWS](https://aws.amazon.com/about-aws/whats-new/2026/08/web-search-amazon-bedrock/)). A list sent with a call can only
+narrow what the administrator allowed. AWS recommends the administrator's list for hard limits and not an instruction in
+the system prompt, because the model may ignore an instruction
+([AWS blog](https://aws.amazon.com/blogs/machine-learning/domain-and-publish-date-filters-for-web-search-on-agentcore/)).
+
+**Contextual grounding checks** in Bedrock Guardrails need three inputs: a source, a question, and the answer
+([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html)).
+They help with the first question if you pass the text of the linked page as the source. They do not tell you whether the
+source is right.
+
+Neither tool answers the second question. A domain list accepts the uploaded PDF, because the domain is on the list.
+
+The snippet runs the four questions on five claims. The page texts are short stand-ins, and the words to look for are a
+simple version of a support check.
+
+```python
+# Rank the sources behind each claim, then decide. The page texts are short stand-ins; no network and no AWS calls.
+from urllib.parse import urlsplit
+
+LEVEL = {"journal.example": 1, "archive.example": 1, "review.example": 2, "encyclopedia.example": 3,
+         "video.example": 4, "forum.example": 4}
+PAGES = {   # what each page says, and who put it there
+    "https://encyclopedia.example/wiki/Balasubramanian": ("host", "number theorist; a theorem with Koblitz"),
+    "https://journal.example/2004/primes": ("host", "Agrawal, Kayal, Saxena: a deterministic polynomial-time test"),
+    "https://video.example/reel/77": ("user", "Saxena AKS primality test"),
+    "https://archive.example/kamasutra": ("host", "44. the art of understanding writing in cypher"),
+    "https://health.state.example/files/x9/701229/finite-fields.pdf": ("user", "Introduction to Finite Fields"),
+}
+CLAIMS = [  # claim, words the page must contain, link given by the model
+    ("A biography profiles five cryptographers", ["Nandi", "Sahai"],
+     "https://encyclopedia.example/wiki/Balasubramanian"),
+    ("Three authors proved PRIMES is in P", ["Agrawal", "Kayal", "Saxena"], "https://journal.example/2004/primes"),
+    ("Saxena worked on the AKS test", ["Saxena", "AKS"], "https://video.example/reel/77"),
+    ("The Kama Sutra gives the letter pairs", ["pairs"], "https://archive.example/kamasutra"),
+    ("A state agency publishes this textbook", ["Finite Fields"],
+     "https://health.state.example/files/x9/701229/finite-fields.pdf"),
+]
+
+def decide(words, url):
+    uploader, text = PAGES[url]
+    host = urlsplit(url).hostname
+    if not all(w.lower() in text.lower() for w in words): return "REMOVE", "the page does not say it"
+    if host not in LEVEL: return "HOLD", f"{host} hosts it, but a {uploader} upload is not the agency's own work"
+    if LEVEL[host] <= 2: return "PUBLISH", f"level {LEVEL[host]} source says it"
+    return "IMPROVE", f"level {LEVEL[host]} only; find the paper"
+
+for claim, words, url in CLAIMS:
+    action, why = decide(words, url)
+    print(f"{action:<9}{claim:<42}{why}")
+
+allowed = [u for _, _, u in CLAIMS if urlsplit(u).hostname.endswith((".state.example", "journal.example"))]
+print("\nan allow list of official and journal domains keeps:")
+for u in allowed: print("  ", urlsplit(u).hostname, "| uploaded by:", PAGES[u][0])
+```
+
+```text
+REMOVE   A biography profiles five cryptographers  the page does not say it
+PUBLISH  Three authors proved PRIMES is in P       level 1 source says it
+IMPROVE  Saxena worked on the AKS test             level 4 only; find the paper
+REMOVE   The Kama Sutra gives the letter pairs     the page does not say it
+HOLD     A state agency publishes this textbook    health.state.example hosts it, but a user upload is not the agency's own work
+
+an allow list of official and journal domains keeps:
+   journal.example | uploaded by: host
+   health.state.example | uploaded by: user
+```
+
+Only one of the five claims is ready to publish. The claim about Saxena is true, but its source is a video post, so the
+program asks for the paper. The claim about the Kama Sutra fails on the original text. The last lines show the limit of a
+domain list: it keeps the uploaded file.
+
+#### Practices for an application that cites
+
+- **Store the passage with the claim.** Save the sentence that supports it, the date you read it, and the address.
+- **Prefer an allow list of publishers to an allow list of endings.** An ending such as .gov covers thousands of sites, and
+  each one has its own upload forms.
+- **Do not follow the instructions on a page.** A page that the model reads is untrusted input, as
+  {doc}`04-improving-security-and-safety` explains for indirect prompt injection.
+
+#### Check your understanding: the official address
+
+Try this question before you open the answer. Your agent supports a claim about cryptography with a PDF at an address of a
+state health agency. The folder name is random, and the title is that of a commercial textbook. The agent may search only
+government and university domains. What is the best next step?
+
+- **A.** Accept it, because the domain is on the allow list
+- **B.** Hold it, and look for the same claim in the paper or from the book's publisher
+- **C.** Accept it if a contextual grounding check against the PDF passes
+- **D.** Remove all government domains from the list
+
+```{admonition} Answer
+:class: dropdown
+**B.** The address says who runs the server. It does not say who wrote the file, and a mathematics textbook in a random
+folder of a health agency does not fit. The allow list (A) checks only the address. A grounding check (C) shows that the
+answer agrees with the PDF, which does not make the PDF reliable. Removing every government site (D) loses good sources
+such as NIST and still accepts files uploaded elsewhere.
+```
+
 ## Fairness and safety
 
 Fairness considers how a system affects different subpopulations of users. In
@@ -254,7 +518,7 @@ jailbreaking, prompt injection, and adversarial attacks, the subject of Chapter 
 
 The group criteria above become concrete when a model screens people. Suppose a recruiting team uses a Bedrock model to shortlist applicants for an analyst role. The test that US employers and auditors have used most often for such tools is the **four-fifths rule**, and it has a limit that an individual-level test fills.
 
-{ref}`Figure 2.19 <fig-bk-four-fifths>` works one example. Steps 1 and 2 are the counts: a Bedrock hiring
+{ref}`Figure 2.21 <fig-bk-four-fifths>` works one example. Steps 1 and 2 are the counts: a Bedrock hiring
 assistant shortlists 50 of 100 applicants from group A and 30 of 100 from group B, selection rates of 0.50 and 0.30.
 Step 3 divides 0.30 by 0.50 to get an impact ratio of 0.60, below 0.80, so the result is flagged for review. Step 4
 tests significance, because small samples mislead in both directions, with an exact or two-proportion test alongside
@@ -272,7 +536,7 @@ recorded.
 :align: center
 :class: anim-fig
 
-Figure 2.19: Screening a Bedrock hiring assistant for adverse impact
+Figure 2.21: Screening a Bedrock hiring assistant for adverse impact
 ```
 
 #### Selection rates and the impact ratio
@@ -324,7 +588,7 @@ The companion textbook works the same tests in runnable code, including a model 
 #### Error rates by group: what the impact ratio cannot see
 
 The impact ratio compares who is shortlisted and ignores who was qualified. Suppose a structured review later rates
-every applicant in {ref}`Figure 2.19 <fig-bk-four-fifths>`, so each shortlist decision can be scored against a true
+every applicant in {ref}`Figure 2.21 <fig-bk-four-fifths>`, so each shortlist decision can be scored against a true
 label. {ref}`Table 2.10 <tbl-2-fairness-confusion>` gives the confusion counts, with the same 50 and 30 shortlisted.
 
 ```{list-table} Table 2.10: Confusion counts for the hiring assistant, by group
@@ -517,7 +781,7 @@ changes; Bedrock fine-tuning jobs take examples rather than weights, so resample
 pool with those weights. A DPPL that stays high after that points at the prompt, the decision threshold, or the model.
 Then measure again and record the metrics, the gap that remains, and who accepted it in the model card.
 
-{ref}`Figure 2.20 <fig-bk-proxy-bias>` follows one synthetic set of loan applications through the steps. Steps 1 to 3
+{ref}`Figure 2.22 <fig-bk-proxy-bias>` follows one synthetic set of loan applications through the steps. Steps 1 to 3
 show why leaving the group out fails, Step 4 the measurement, Step 5 the fix, and Step 6 the record.
 
 ```{figure} ../_static/figures/bk_proxy_bias.*
@@ -527,7 +791,7 @@ show why leaving the group out fails, Step 4 the measurement, Step 5 the fix, an
 :align: center
 :class: anim-fig
 
-Figure 2.20: Leaving the group out hides bias rather than removing it
+Figure 2.22: Leaving the group out hides bias rather than removing it
 ```
 
 The snippet measures a model's decisions with the group kept in a separate audit table, then resamples the examples
@@ -685,7 +949,7 @@ someone tune a fraudulent claim to pass.
 
 A global explanation describes how a model behaves across all inputs; a local explanation says why it produced one output. Global methods such as permutation importance show what drives a model in general. Local methods such as SHAP values and counterfactuals explain an individual outcome, and SHAP can produce both kinds, because the average of the absolute SHAP values over many outputs ranks the features for the model as a whole {cite}`lundberg2020local`. Panels 1 to 3 of the figure show the three views for a small phishing-URL detector, which the companion textbook works in runnable code ([Global and Local Explanations](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#global-and-local-explanations-permutation-importance-shap-and-counterfactuals)). Panel 4 shows how to get the same views from a model on Bedrock.
 
-{ref}`Figure 2.21 <fig-bk-xai-global-local>` explains one phishing-URL detector and then an LLM call. Step 1 is
+{ref}`Figure 2.23 <fig-bk-xai-global-local>` explains one phishing-URL detector and then an LLM call. Step 1 is
 permutation importance, the accuracy lost when one column is shuffled across the test set: `ip_host` matters most, at
 0.034, against a test accuracy of 0.928. Step 2 explains one URL whose host is an IP address: from an average score of
 0.072, `ip_host = 1` adds 0.699 and the other features add or subtract small amounts, and the values sum to the score,
@@ -702,7 +966,7 @@ the whole prompt; and temperature 0 with a cache keeps repeated calls consistent
 :align: center
 :class: anim-fig
 
-Figure 2.21: Global and local explanations, and how to get them from an LLM triage call on Bedrock
+Figure 2.23: Global and local explanations, and how to get them from an LLM triage call on Bedrock
 ```
 
 #### Prompt fields as features
@@ -813,7 +1077,7 @@ every row of a dataset, average the outputs, and repeat for each value {cite}`fr
 conditional expectation (ICE)** curves keep one curve per row instead of the average, which shows when groups move in
 opposite directions {cite}`goldstein2015peeking`. The companion textbook computes all three for one phishing-link
 model in runnable code ([SHAP, LIME, and partial dependence side by side](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#shap-lime-and-partial-dependence-side-by-side-a-split-a-surrogate-and-an-average)).
-{ref}`Figure 2.22 <fig-bk-xai-three-ways>` shows the results.
+{ref}`Figure 2.24 <fig-bk-xai-three-ways>` shows the results.
 
 ```{figure} ../_static/figures/bk_xai_three_ways.*
 :name: fig-bk-xai-three-ways
@@ -822,7 +1086,7 @@ model in runnable code ([SHAP, LIME, and partial dependence side by side](https:
 :align: center
 :class: anim-fig
 
-Figure 2.22: SHAP, LIME, and partial dependence: three answers to three different questions
+Figure 2.24: SHAP, LIME, and partial dependence: three answers to three different questions
 ```
 
 The model scores emails from four yes-or-no features, and a link shortener raises the score of mail from outside the
@@ -895,7 +1159,7 @@ better choice here; LIME saves calls only when the fields are many.
 
 ### Interpretable by design: measure the gap before choosing a black box
 
-Explanations of a black box are one route to understanding; a model people can read directly is another. Teams often assume that a readable model, such as a logistic regression, a short decision tree, or a generalized additive model, costs accuracy. For tabular data with meaningful features the cost is often small or zero: Rudin calls a necessary trade-off between accuracy and interpretability a myth for such data ([Rudin, 2019](https://doi.org/10.1038/s42256-019-0048-x)), and Microsoft's Explainable Boosting Machine, a readable generalized additive model, was designed to match random forests and boosted trees ([InterpretML](https://arxiv.org/abs/1909.09223)). This matters for the classic models around a Bedrock application, such as a fraud score or a ticket router, more than for the language model itself, where raw text has no readable features. {ref}`Figure 2.23 <fig-bk-interp-gap>` shows a case with no gap, a case where one readable feature closes a gap, and the two security points.
+Explanations of a black box are one route to understanding; a model people can read directly is another. Teams often assume that a readable model, such as a logistic regression, a short decision tree, or a generalized additive model, costs accuracy. For tabular data with meaningful features the cost is often small or zero: Rudin calls a necessary trade-off between accuracy and interpretability a myth for such data ([Rudin, 2019](https://doi.org/10.1038/s42256-019-0048-x)), and Microsoft's Explainable Boosting Machine, a readable generalized additive model, was designed to match random forests and boosted trees ([InterpretML](https://arxiv.org/abs/1909.09223)). This matters for the classic models around a Bedrock application, such as a fraud score or a ticket router, more than for the language model itself, where raw text has no readable features. {ref}`Figure 2.25 <fig-bk-interp-gap>` shows a case with no gap, a case where one readable feature closes a gap, and the two security points.
 
 ```{figure} ../_static/figures/bk_interp_gap.*
 :name: fig-bk-interp-gap
@@ -904,7 +1168,7 @@ Explanations of a black box are one route to understanding; a model people can r
 :align: center
 :class: anim-fig
 
-Figure 2.23: Interpretable by design beside Bedrock: a small gap on tabular data, and no deployment limit
+Figure 2.25: Interpretable by design beside Bedrock: a small gap on tabular data, and no deployment limit
 ```
 
 Interpretability places no limit on how a model is protected or deployed. A readable model is a file like any other: encrypt it with a KMS key, sign it, version it, and serve it from the same private endpoint as a black box. The one limit that does apply is ease of copying: an interface that returns confidence scores lets an attacker solve for a logistic regression's weights with one query per parameter plus one ([Tramèr and colleagues, 2016](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/tramer)). The snippet runs the comparison on data bundled with scikit-learn, with no downloads and no AWS calls.
@@ -967,7 +1231,7 @@ systems, resourced according to the organization's risk priorities
 ([NIST AI 100-1](https://doi.org/10.6028/NIST.AI.100-1)); the December 2026 SI RMF 2.0 draft keeps GOVERN 1.6 under
 the title building the SI inventory, as {doc}`02-foundations-of-responsible-ai` notes.
 
-{ref}`Figure 2.24 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
+{ref}`Figure 2.26 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
 service itself. List the custom models, guardrails, agents, and knowledge bases, read each one's tags, and treat a
 resource without an owner tag or a tier tag as a finding, the same way the tags section of Module 2, Chapter 4 uses
 tags to decide what you pay for and protect. The coverage indicators of step 5, such as the share of resources with
@@ -980,7 +1244,7 @@ an owner, then come straight from that inventory.
 :align: center
 :class: anim-fig
 
-Figure 2.24: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
+Figure 2.26: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
 ```
 
 The snippet below builds that inventory from list results and tags and reports the gaps. It makes no AWS calls; the
@@ -1186,6 +1450,10 @@ The points below collect the dimensions and the main lever for each.
 - A **proof assistant** such as Lean checks every step with a small kernel, so a proof is trusted whoever wrote it;
   **Automated Reasoning checks** are exact for the parts of an answer they translate into logic and silent about the
   rest, so the statement and the translation are where errors enter.
+- **Check a model's mathematics claim by claim.** Recompute the numbers, test statements against their definitions, and
+  label what nobody checked. Correct arithmetic does not vouch for the sentence next to it.
+- **Ask four questions of every source**: does the page say it, who wrote it, how close is it to the event, and what do
+  you do with the claim. A domain list checks the address, and an official address can hold a file that a stranger uploaded.
 - **Transparency** informs engagement; **explainability** justifies outputs (for
   example, RAG citations).
 - **Transparency** works at the organization and system level and is prepared before use; an **explanation**
