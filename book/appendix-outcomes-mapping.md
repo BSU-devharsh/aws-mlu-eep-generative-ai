@@ -376,6 +376,18 @@ activities target, and the NACE competencies it gives practice in.
   - 2, 5, 6
   - 3, 4, 6
   - Technology, teamwork
+* - AG 4.1 The RAG Pipeline in Depth
+  - 1, 2, 6
+  - 2, 3, 4
+  - Technology, critical thinking
+* - AG 4.2 Agentic RAG and Its Evaluation
+  - 1, 2, 6
+  - 3, 4, 5
+  - Technology, critical thinking
+* - AG Module 4 labs
+  - 2, 6
+  - 3, 5, 6
+  - Technology
 * - Appendix A: Mapping This Book to AI Security Exams
   - 4
   - 1, 2

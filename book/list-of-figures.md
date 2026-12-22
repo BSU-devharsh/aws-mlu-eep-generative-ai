@@ -866,6 +866,22 @@ The figures of AG Module 3 follow a system from the point where one agent is no 
   - Running multi-agent systems responsibly: limits, threats, evaluation, and deployment.
 ```
 
+## AG Module 4: Agentic RAG
+
+The figures of AG Module 4 trace the retrieval pipeline stage by stage, then show what an agent adds and how to measure it.
+
+```{list-table}
+:header-rows: 1
+:widths: 20 80
+
+* - Location
+  - Figure
+* - {doc}`agentic-4/01-rag-pipeline-in-depth`
+  - The RAG pipeline in depth: parse, chunk, embed, index, and retrieve.
+* - {doc}`agentic-4/02-agentic-rag-and-evaluation`
+  - Agentic RAG: plan the retrieval, check the answer, and measure both.
+```
+
 ## Appendix
 
 The appendix figure compares the weights of three AI security exams.

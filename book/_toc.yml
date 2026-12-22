@@ -190,6 +190,15 @@ parts:
         sections:
           - file: agentic-3/labs/agmac-lab1a-specialized_agents
           - file: agentic-3/labs/agmac-lab1b-orchestration_patterns
+  - caption: Agentic AI - Module 4
+    chapters:
+      - file: agentic-4/index
+      - file: agentic-4/01-rag-pipeline-in-depth
+      - file: agentic-4/02-agentic-rag-and-evaluation
+      - file: agentic-4/labs-overview
+        sections:
+          - file: agentic-4/labs/agrag-lab2-giving-agents-knowledge
+          - file: agentic-4/labs/agrag-lab3-agentic-rag
   - caption: Appendices
     chapters:
       - file: appendix-ai-security-exams
