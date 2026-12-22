@@ -388,6 +388,18 @@ activities target, and the NACE competencies it gives practice in.
   - 2, 6
   - 3, 5, 6
   - Technology
+* - AG 5.1 Coding Agents, AgentOps, and the Risks of AI-Generated Code
+  - 1, 2, 4, 6
+  - 3, 4, 5
+  - Critical thinking, professionalism, technology
+* - AG 5.2 Spec-Driven Development, Agent Skills, and Deployment
+  - 1, 2, 3, 6
+  - 3, 4, 6
+  - Technology, communication, teamwork
+* - AG Module 5 labs
+  - 2, 5, 6
+  - 3, 6
+  - Technology, teamwork
 * - Appendix A: Mapping This Book to AI Security Exams
   - 4
   - 1, 2

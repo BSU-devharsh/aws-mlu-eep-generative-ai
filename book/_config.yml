@@ -19,6 +19,8 @@ exclude_patterns:
   - "**/labs/**/README.md"
   - "**/labs/**/requirements.txt"
   - "**/labs/mlu_utils/**"
+  - "**/labs/skills/**"
+  - "**/labs/agent_app/**"
   - _build
   - Thumbs.db
   - .DS_Store

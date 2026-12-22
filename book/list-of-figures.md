@@ -882,6 +882,22 @@ The figures of AG Module 4 trace the retrieval pipeline stage by stage, then sho
   - Agentic RAG: plan the retrieval, check the answer, and measure both.
 ```
 
+## AG Module 5: Building with Agents
+
+The figures of AG Module 5 follow software built with agents, from the tools and their risks to a specification that becomes a deployed service.
+
+```{list-table}
+:header-rows: 1
+:widths: 20 80
+
+* - Location
+  - Figure
+* - {doc}`agentic-5/01-coding-agents-and-agentops`
+  - Coding agents and AgentOps: tools, architecture, maturity, and risk.
+* - {doc}`agentic-5/02-spec-driven-development-and-deployment`
+  - From spec to service: requirements, design, tasks, skills, and AgentCore Runtime.
+```
+
 ## Appendix
 
 The appendix figure compares the weights of three AI security exams.

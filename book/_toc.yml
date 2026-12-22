@@ -199,6 +199,15 @@ parts:
         sections:
           - file: agentic-4/labs/agrag-lab2-giving-agents-knowledge
           - file: agentic-4/labs/agrag-lab3-agentic-rag
+  - caption: Agentic AI - Module 5
+    chapters:
+      - file: agentic-5/index
+      - file: agentic-5/01-coding-agents-and-agentops
+      - file: agentic-5/02-spec-driven-development-and-deployment
+      - file: agentic-5/labs-overview
+        sections:
+          - file: agentic-5/labs/lab1-agent-skills
+          - file: agentic-5/labs/lab2-agentcore_sagemaker_lab
   - caption: Appendices
     chapters:
       - file: appendix-ai-security-exams
