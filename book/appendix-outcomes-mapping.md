@@ -164,6 +164,30 @@ activities target, and the NACE competencies it gives practice in.
   - 1, 2, 6
   - 2, 3, 4
   - Technology, critical thinking
+* - ML Module 2 labs (4 to 6)
+  - 2, 6
+  - 3, 4
+  - Technology
+* - ML 3.1 Responsible ML and Fairness
+  - 1, 4
+  - 1, 2, 4
+  - Equity and inclusion, critical thinking
+* - ML 3.2 Designing Fair Models and Measuring Data Bias
+  - 1, 4
+  - 2, 3, 4
+  - Equity and inclusion, critical thinking
+* - ML 3.3 Fairness Criteria
+  - 1, 4, 6
+  - 2, 4, 5
+  - Equity and inclusion, critical thinking
+* - ML 3.4 Bias Mitigation
+  - 1, 2, 4, 6
+  - 3, 4, 5
+  - Equity and inclusion, technology
+* - ML Module 3 labs
+  - 2, 4, 6
+  - 3, 4
+  - Technology, equity and inclusion
 * - ML Module 2 labs
   - 2, 6
   - 3

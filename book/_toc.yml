@@ -42,6 +42,22 @@ parts:
           - file: ml-2/labs/Lab-4/lab4-logistic-regression
           - file: ml-2/labs/Lab-5/lab5-hyperparameter-tuning
           - file: ml-2/labs/Lab-6/lab6-ensembles
+  - caption: Machine Learning through Application - Module 3
+    chapters:
+      - file: ml-3/index
+      - file: ml-3/01-responsible-ml-and-fairness
+      - file: ml-3/02-fair-design-and-data-bias
+      - file: ml-3/03-fairness-criteria
+      - file: ml-3/04-bias-mitigation
+      - file: ml-3/labs-overview
+        sections:
+          - file: ml-3/labs/Lab-1/lab1-responsible-ml
+          - file: ml-3/labs/Lab-2/lab2a-exploring-data-for-bias
+          - file: ml-3/labs/Lab-2/lab2b-exploring-predictions-for-bias
+          - file: ml-3/labs/Lab-3/lab3-di-remover
+          - file: ml-3/labs/Lab-4/lab4a-preprocessing
+          - file: ml-3/labs/Lab-4/lab4b-training
+          - file: ml-3/labs/Lab-4/lab4c-postprocessing
   - caption: Module 1 - Fundamentals of Generative AI
     chapters:
       - file: module-1/index

@@ -86,6 +86,26 @@ The figures of ML Module 2 walk through exploring a dataset, engineering its fea
   - Ensembles: bagging, random forests, boosting, and stacking.
 ```
 
+## ML Module 3: Responsible Machine Learning
+
+The figures of ML Module 3 trace fairness through the lifecycle, the data, the criteria, and mitigation.
+
+```{list-table}
+:header-rows: 1
+:widths: 20 80
+
+* - Location
+  - Figure
+* - {doc}`ml-3/01-responsible-ml-and-fairness`
+  - Fairness checks at every stage of the ML lifecycle.
+* - {doc}`ml-3/02-fair-design-and-data-bias`
+  - Where bias enters the data, and how to measure it before training.
+* - {doc}`ml-3/03-fairness-criteria`
+  - Three fairness criteria, and why one model rarely meets all of them.
+* - {doc}`ml-3/04-bias-mitigation`
+  - Mitigating bias before, during, and after training.
+```
+
 ## Module 1: Fundamentals of Generative AI
 
 The Module 1 figures show how models are reached, prompted, and built, along with the diagrams in its labs.
