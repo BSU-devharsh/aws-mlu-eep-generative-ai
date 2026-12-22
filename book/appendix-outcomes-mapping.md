@@ -240,6 +240,18 @@ activities target, and the NACE competencies it gives practice in.
   - 1, 2, 6
   - 3, 4
   - Technology, critical thinking
+* - DL 3.4 Residual Networks and Batch Normalization
+  - 1, 6
+  - 2, 4
+  - Critical thinking, technology
+* - DL 3.5 Modern CNN Architectures
+  - 1, 6
+  - 2, 4, 5
+  - Critical thinking, technology
+* - DL 3.6 Transfer Learning
+  - 1, 2, 6
+  - 3, 5
+  - Technology, critical thinking
 * - DL Module 3 labs
   - 2, 6
   - 3

@@ -92,11 +92,17 @@ parts:
       - file: dl-3/01-images-as-data
       - file: dl-3/02-convolution
       - file: dl-3/03-convolutional-neural-networks
+      - file: dl-3/04-residual-networks-and-batch-normalization
+      - file: dl-3/05-modern-architectures
+      - file: dl-3/06-transfer-learning
       - file: dl-3/labs-overview
         sections:
           - file: dl-3/labs/Lab-1/lab1-image-data
           - file: dl-3/labs/Lab-2/lab2-cnn-cifar10
           - file: dl-3/labs/Lab-3/lab3-cnn-minc
+          - file: dl-3/labs/Lab-4/lab4-residual-layers
+          - file: dl-3/labs/Lab-5/lab5-convnext-inference
+          - file: dl-3/labs/Lab-6/lab6-convnext-fine-tuning
   - caption: Module 1 - Fundamentals of Generative AI
     chapters:
       - file: module-1/index

@@ -148,7 +148,7 @@ The figures of DL Module 2 trace text from a hard input to counted features, lea
 
 ## DL Module 3: Computer Vision
 
-The figures of DL Module 3 trace an image from stored pixels through convolution to complete convolutional networks.
+The figures of DL Module 3 trace an image from stored pixels through convolution to complete convolutional networks, deeper architectures, and transfer learning.
 
 ```{list-table}
 :header-rows: 1
@@ -162,6 +162,12 @@ The figures of DL Module 3 trace an image from stored pixels through convolution
   - Convolution: one small kernel slid across the image.
 * - {doc}`dl-3/03-convolutional-neural-networks`
   - Convolutional neural networks: LeNet and the course's labs.
+* - {doc}`dl-3/04-residual-networks-and-batch-normalization`
+  - Residual networks and batch normalization: making depth safe.
+* - {doc}`dl-3/05-modern-architectures`
+  - From AlexNet to ConvNeXt: data, compute, and modernized convolutions.
+* - {doc}`dl-3/06-transfer-learning`
+  - Transfer learning: reuse a pretrained network for a new task.
 ```
 
 ## Module 1: Fundamentals of Generative AI
