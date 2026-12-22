@@ -1,10 +1,10 @@
 import os
-import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+"""AES round 1 on the FIPS 197 example, with DES round 1 on the classic worked example (cyber) or where AES runs in a
+Bedrock call (bk). Every number comes from the checked implementation in ops/ch02_aes_des.py."""
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
-
-# AES round 1 on the FIPS 197 example, with DES round 1 on the classic worked example (cyber) or where AES runs in a
-# Bedrock call (bk). Every number comes from the checked implementation in ops/ch02_aes_des.py.
 
 STATES = [("Round 1 input", "00102030405060708090a0b0c0d0e0f0", ["plaintext XOR cipher key", "(AddRoundKey, round key 0)"]),
           ("After SubBytes", "63cab7040953d051cd60e0e7ba70e18c", ["each byte through the S-box:", "GF(2^8) inverse, then affine"]),
@@ -63,14 +63,15 @@ def draw(name):
                15, INK, "bold", anchor="start")
         p.box(40, 516, 170, 46, "L0 = CC00CCFF", step=6, kind="plain", size=13, style="bold")
         p.box(250, 516, 170, 46, "R0 = F0AAF0AA", step=6, kind="plain", size=13, style="bold")
-        chain = [(470, "Expand E\n32 to 48 bits", "7A15557A1555"), (650, "XOR round key K1\n1B02EFFC7072", "6117BA866527"),
+        chain = [(470, "Expand E\n32 to 48 bits", "7A15557A1555"), (638, "XOR round key K1\n1B02EFFC7072", "6117BA866527"),
                  (830, "8 S-boxes\n6 bits to 4 each", "5C82B597"), (1000, "Permute P\n32 bits", "234AA9BB")]
         for k, (x, t, v) in enumerate(chain):
-            p.box(x, 588, 148, 50, t, step=6 + k, kind="process", size=12)
-            p.text(x + 74, 660, v, 12.5, BLUE, "bold", step=6 + k)
+            w = 172 if k == 1 else 148                          # the wider label leaves room for its number
+            p.box(x, 588, w, 50, t, step=6 + k, kind="process", size=12)
+            p.text(x + w / 2, 660, v, 12.5, BLUE, "bold", step=6 + k)
             if k:
-                p.arrow([(chain[k - 1][0] + 150, 613), (x - 2, 613)], None, INK, step=6 + k)
-            p.badge(6 + k, x + 140, 588, step=6 + k, color=BLUE)
+                p.arrow([(chain[k - 1][0] + (174 if k == 2 else 150), 613), (x - 2, 613)], None, INK, step=6 + k)
+            p.badge(6 + k, x, 588, step=6 + k, color=BLUE)
         p.arrow([(380, 564), (380, 613), (466, 613)], None, INK, step=6)
         p.arrow([(1074, 668), (1074, 694), (139, 694)], "F(R0, K1) = 234AA9BB", PURPLE, step=10, size=12,
                 label_at=0.45)

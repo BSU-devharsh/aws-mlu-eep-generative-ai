@@ -1,10 +1,10 @@
 import os
-import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+"""Inside Triple DES: the EDE structure and its keying options, why the middle step decrypts, meet-in-the-middle, and
+the 64-bit block with the retirement timeline (ch02) or where a Bedrock application still meets Triple DES (bk)."""
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
-
-# Inside Triple DES: the EDE structure and its keying options, why the middle step decrypts, meet-in-the-middle, and
-# the 64-bit block with the retirement timeline (ch02) or where a Bedrock application still meets Triple DES (bk).
 
 LABELS = {
     "ch02_tdes_inside": {
@@ -34,7 +34,7 @@ def draw(name):
         p.box(x, 100, 86, 46, t, step=1, kind=k, size=12.5, style="bold")
         if i:
             p.arrow([(xs[i - 1] + 88, 123), (x - 4, 123)], None, INK, step=1)
-    p.badge(1, 40, 100, step=1, color=BLUE)
+    p.badge(1, 560, 80, step=1, color=BLUE)
     rows = [("Option 1: K1, K2, K3 independent", "168 key bits, rated 112 bits", "ok"),
             ("Option 2: K3 = K1", "112 key bits, rated 80 bits or less", "note"),
             ("Option 3: K1 = K2 = K3", "single DES: compatibility only", "danger")]
@@ -79,7 +79,7 @@ def draw(name):
     p.arrow([(238, 490), (264, 490)], None, INK, step=4)
     p.arrow([(512, 490), (486, 490)], None, INK, step=4)
     p.arrow([(368, 490), (342, 490)], None, INK, step=4)
-    p.badge(4, 36, 470, step=4, color=RED)
+    p.badge(4, 560, 448, step=4, color=RED)
     p.text(36, 548, "Double DES: store 2^56 values of E(Ka, P), then decrypt C under", 12.5, INK, anchor="start", step=4)
     p.text(36, 566, "every Kb and look each result up: about 2^57 work, not 2^112.", 12.5, INK, anchor="start", step=4)
     p.box(36, 588, 534, 40, "Three-key EDE: 2^56 table + 2^112 pairs (K2, K3) = about 2^112", step=5, kind="danger",

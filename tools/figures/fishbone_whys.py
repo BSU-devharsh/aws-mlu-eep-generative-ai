@@ -1,10 +1,10 @@
 import os
-import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+"""A fishbone (Ishikawa) diagram for a security incident, a five whys chain along one bone, and the fixes.
+One drawing, two label sets: the cybersecurity book (ch14) and the Bedrock book (bk)."""
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
-
-# A fishbone (Ishikawa) diagram for a security incident, a five whys chain along one bone, and the fixes.
-# One drawing, two label sets: the cybersecurity book (ch14) and the Bedrock book (bk).
 
 LABELS = {
     "ch14_fishbone_whys": {
@@ -52,7 +52,7 @@ def draw(name):
     p.icon("warning", 962, SY, 36, step=1)
     for k, t in enumerate(L["effect"]):
         p.text(1072, SY - 6 + k * 22, t, 15, RED, "bold", step=1)
-    p.badge(1, 1160, SY - 66, step=1, color=RED)
+    p.badge(1, 1138, SY - 38, step=1, color=RED, pin=True)
     p.badge(2, 60, SY - 26, step=2, color=INK)
     # bones: three above, three below
     xs = [110, 360, 610]

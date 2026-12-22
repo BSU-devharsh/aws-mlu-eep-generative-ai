@@ -1,10 +1,10 @@
 import os
-import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+"""Merkle trees and Certificate Transparency. The ch02 figure shows an RFC 9162 Merkle tree with an inclusion proof
+beside the roles in CT; the bk figure shows the CloudTrail digest chain over Bedrock API logs beside CT for an app's domain."""
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
-
-# Merkle trees and Certificate Transparency. The ch02 figure shows an RFC 9162 Merkle tree with an inclusion proof
-# beside the roles in CT; the bk figure shows the CloudTrail digest chain over Bedrock API logs beside CT for an app's domain.
 
 LABELS = {
     "ch02_merkle_ct": {
@@ -60,7 +60,7 @@ def merkle_panel(p):
     p.box(rx - 110, 262, 220, 40, "root = signed tree head", step=2, kind="process", size=13, style="bold")
     for cx, _ in lvl2:
         line(p, cx, 334, rx, 302, step=2)
-    p.badge(1, 24, 540, step=1, color=BLUE)
+    p.badge(1, 274, 108, step=1, color=BLUE)
     p.badge(2, rx + 112, 262, step=2, color=BLUE)
     p.text(36, 112, "leaf hash = H(0x00 || certificate)", 13, INK, anchor="start", step=1)
     p.text(36, 134, "node hash = H(0x01 || left || right)", 13, INK, anchor="start", step=2)

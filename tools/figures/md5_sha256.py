@@ -1,10 +1,10 @@
 import os
-import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+"""Inside MD5 and SHA-256: the two compression functions, a real MD5 collision through the chaining values, and length
+extension with the status of each hash (ch02), or where MD5 and SHA-256 appear around a Bedrock application (bk)."""
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
-
-# Inside MD5 and SHA-256: compression functions, a real MD5 collision, and length extension or the hashes around Bedrock.
-# One drawing, two label sets: the cybersecurity book uses ch02_md5_sha256; the Bedrock book uses bk_md5_sha256.
 
 LABELS = {
     "ch02_md5_sha256": {
@@ -70,7 +70,7 @@ def draw(name):
     p.arrow([(348, 514), (376, 514)], None, INK, step=4)
     p.text(40, 592, "Two 128-byte messages, 6 bits apart, both hash to", 12.5, INK, anchor="start", step=4)
     p.text(40, 610, "79054025255fb1a26e4bc422aef54eb4; any common suffix keeps it.", 12.5, INK, anchor="start", step=4)
-    p.badge(3, 40, 466, step=3, color=RED)
+    p.badge(3, 324, 443, step=3, color=RED)
     p.badge(4, 560, 448, step=4, color=RED)
     tl = [(70, "2004", "Wang et al."), (190, "2007", "chosen prefix"), (310, "2008", "rogue CA"),
           (430, "2012", "Flame malware")]

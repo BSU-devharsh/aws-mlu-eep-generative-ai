@@ -1,10 +1,10 @@
 import os
-import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+"""STIX 2.1 and TAXII 2.1 from the inside: a bundle as a graph, the parts of an indicator, paging through a TAXII
+collection, and TLP 2.0 with who shares through AIS (ch14), or extracting STIX from reports with Bedrock (bk)."""
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
-
-# STIX 2.1 and TAXII 2.1 from the inside: a bundle as a graph, the parts of an indicator, paging through a TAXII
-# collection, and TLP 2.0 with who shares through AIS (ch14), or extracting STIX from reports with Bedrock (bk).
 
 LABELS = {
     "ch14_stix_inside": {
@@ -81,8 +81,8 @@ def draw(name):
           style="bold")
     p.text(40, 752, "Discovery at /taxii2/ lists API roots; each root holds", 12.5, INK, anchor="start", step=7)
     p.text(40, 770, "collections that a client may read, write, or both.", 12.5, INK, anchor="start", step=7)
-    p.badge(6, 26, 512, step=6, color=BLUE)
-    p.badge(7, 26, 592, step=7, color=BLUE)
+    p.badge(6, 40, 512, step=6, color=BLUE, pin=True)
+    p.badge(7, 40, 592, step=7, color=BLUE, pin=True)
 
     # ---------- D ----------
     p.rect(608, 448, 554, 354, "#f4f6f8", "#52606d", 2, rx=12)

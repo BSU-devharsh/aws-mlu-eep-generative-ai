@@ -1,10 +1,10 @@
 import os
-import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+"""Inside RSA: key generation and CRT decryption, OAEP encoding, PSS encoding, and the CRT fault attack (ch02), or the
+RSA retirement timeline (bk). One drawing, two label sets: the cybersecurity book (ch02) and the Bedrock book (bk)."""
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
-
-# Inside RSA: key generation and CRT decryption, OAEP and PSS encoding, and the CRT fault attack or the retirement dates.
-# One drawing, two label sets: the cybersecurity book uses ch02_rsa_inside; the Bedrock book uses bk_rsa_inside.
 
 LABELS = {
     "ch02_rsa_inside": {
@@ -51,7 +51,7 @@ def draw(name):
     p.arrow([(162, 206), (190, 206), (190, 236), (216, 236)], None, INK, step=2)
     p.arrow([(372, 182), (396, 182), (396, 200), (416, 200)], None, INK, step=2)
     p.arrow([(372, 236), (396, 236), (396, 216), (416, 216)], None, INK, step=2)
-    p.badge(2, 40, 178, step=2, color=BLUE)
+    p.badge(2, 560, 306, step=2, color=BLUE)
     p.text(36, 290, "Two exponentiations with half-size numbers replace one full-size exponentiation.", 12.5, INK,
            anchor="start", step=2)
     p.text(36, 316, L["a_res"], 13, GREEN, "bold", anchor="start", step=2)
@@ -107,7 +107,7 @@ def draw(name):
         p.box(900, 492, 240, 46, "faulty signature s'\nright mod q, wrong mod p", step=5, kind="danger", size=12)
         p.arrow([(852, 488), (876, 488), (876, 506), (896, 506)], None, INK, step=5)
         p.arrow([(852, 542), (876, 542), (876, 524), (896, 524)], None, INK, step=5)
-        p.badge(5, 630, 468, step=5, color=RED)
+        p.badge(5, 1146, 448, step=5, color=RED)
         p.box(760, 588, 290, 42, "gcd(s'^e - m, n) = q", step=6, kind="danger", size=14, style="bold")
         p.arrow([(1020, 540), (1020, 560), (905, 560), (905, 584)], None, RED, step=6)
         p.icon("check", 646, 676, 26, None, None, step=6)

@@ -1,10 +1,10 @@
 import os
-import sys, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+"""Three jobs for a hash function beyond integrity: commit and reveal, ratchet keys forward, and the leak in
+cross-user deduplication. One drawing, two label sets: the cybersecurity book (ch02) and the Bedrock book (bk)."""
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fig import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "") + ""
-
-# Three jobs for a hash beyond integrity: commit and reveal, ratchet keys forward, and the deduplication leak.
-# One drawing, two label sets: the cybersecurity book uses ch02_hash_apps; the Bedrock book uses bk_hash_apps.
 
 LABELS = {
     "ch02_hash_apps": {
@@ -81,7 +81,7 @@ def draw(name):
         p.box(x, 402, 116, 36, f"mk{i}", step=4, kind="ok" if erased else "danger", size=13, style="bold")
         if i < 3:
             p.arrow([(x + 118, 346), (x + 148, 346)], None, PURPLE, step=4)
-    p.badge(4, 40, 326, step=4, color=PURPLE)
+    p.badge(4, 1140, 288, step=4, color=PURPLE)
     p.icon("attacker", 700, 346, 52, "Break-in", None, step=5, label_color=RED, label_size=13)
     p.arrow([(670, 346), (610, 346)], "steals ck3", RED, step=5, size=12)
     p.badge(5, 728, 312, step=5, color=RED)

@@ -141,12 +141,13 @@ class Fig:
                     "<text ", f'<text data-al="{idx}" ', 1)
         self._add(s, step)
 
-    def badge(self, n, x, y, step=None, color=BLUE):
+    def badge(self, n, x, y, step=None, color=BLUE, pin=False):
+        """pin=True keeps the badge exactly where it is put; otherwise it is moved clear of labels and into its box."""
         self.badged.add(step if step is not None else n)
         x = min(max(x, 14), self.w - 14); y = min(max(y, 14), self.h - 14)  # keep the whole badge on the canvas
         self._add(self._badge_svg(n, x, y, color), step if step is not None else n, top=True)
-        self._badges.append({"n": n, "x": x, "y": y, "step": step if step is not None else n, "color": color,
-                             "at": len(self.top_items) - 1})
+        self._badges.append({"n": n, "x": x, "y": y, "ox": x, "oy": y, "step": step if step is not None else n,
+                             "color": color, "at": len(self.top_items) - 1, "pin": pin})
 
     def _badge_svg(self, n, x, y, color):
         return (f'<circle cx="{x}" cy="{y}" r="12" fill="{color}" stroke="#fff" stroke-width="2"/>'
@@ -164,7 +165,7 @@ class Fig:
         def on_label(cx, cy, r=16):
             return any(math.hypot(max(x0 - cx, 0, cx - x1), max(y0 - cy, 0, cy - y1)) < r for x0, y0, x1, y1 in self._label_boxes())
         for b in self._badges:
-            if arrow_gap(b["x"], b["y"]) >= 0 and not on_label(b["x"], b["y"]):
+            if b["pin"] or arrow_gap(b["x"], b["y"]) >= 0 and not on_label(b["x"], b["y"]):
                 continue
             others = [o for o in self._badges if o is not b]
             best = None
@@ -281,6 +282,65 @@ class Fig:
                 out.append(clearance.text_box(self.w / 2, 30, self.title, 19, "middle", True, text_width))
             self._lb, self._lb_n = out, len(self.items)
         return self._lb
+    def _outlined_boxes(self):
+        """Every box a badge can belong to: a drawn rectangle of some size that is not a background band or the canvas."""
+        out = []
+        for item in self.items:
+            for tag in re.findall(r'<rect\b[^>]*>', item):
+                x, y, w, h = (clearance._num(tag, k) for k in ("x", "y", "width", "height"))
+                if None in (x, y, w, h) or 'data-bg=' in tag or 'transform=' in tag or w < 56 or h < 30:
+                    continue
+                if (w >= 0.97 * self.w and h >= 0.9 * self.h) or ('stroke=' not in tag and 'fill="none"' in tag):
+                    continue
+                out.append((x, y, x + w, y + h))
+        return out
+
+    def _seat_badges(self):
+        """A badge that numbers a box sits fully inside it. One left on the border, or moved off the box to clear a label,
+        goes to a free inside corner. Badges that number an arrow or a label stay beside it."""
+        boxes, D = self._outlined_boxes(), 17
+        fits = lambda q, x, y: q[0] + 13 <= x <= q[2] - 13 and q[1] + 13 <= y <= q[3] - 13
+        def edge(q, x, y):                                    # distance from a point to the outline of a box
+            dx, dy = max(q[0] - x, 0, x - q[2]), max(q[1] - y, 0, y - q[3])
+            return math.hypot(dx, dy) if dx or dy else min(x - q[0], q[2] - x, y - q[1], q[3] - y)
+        spots = {"tl": lambda q: (q[0] + D, q[1] + D), "tr": lambda q: (q[2] - D, q[1] + D),
+                 "ml": lambda q: (q[0] + D, (q[1] + q[3]) / 2), "mr": lambda q: (q[2] - D, (q[1] + q[3]) / 2),
+                 "bl": lambda q: (q[0] + D, q[3] - D), "br": lambda q: (q[2] - D, q[3] - D)}
+        for i in range(1, 8):                                 # then along the top and bottom edges
+            spots[f"t{i}"] = lambda q, i=i: (q[0] + (q[2] - q[0]) * i / 8, q[1] + D)
+            spots[f"b{i}"] = lambda q, i=i: (q[0] + (q[2] - q[0]) * i / 8, q[3] - D)
+        todo = []
+        near = lambda q, x, y: min(math.dist((x, y), c) for c in ((q[0], q[1]), (q[2], q[1]), (q[0], q[3]), (q[2], q[3])))
+        for b in self._badges:
+            if b["pin"]: continue
+            x, y = b["ox"], b["oy"]
+            own = {tuple(round(v, 1) for v in (a[1], a[2], a[1] + a[3], a[2] + a[4]))
+                   for a in self.anchors.get(b["step"], []) if a[0] in ("box", "rect")}
+            mine = lambda q: tuple(round(v, 1) for v in q) in own
+            loose = not any(fits(q, b["x"], b["y"]) for q in boxes)            # not inside any box or panel yet
+            on_edge = [q for q in boxes if edge(q, b["x"], b["y"]) < 13 or edge(q, x, y) < 13
+                       or (loose and mine(q) and near(q, x, y) <= 18)]
+            if not on_edge and not loose:
+                continue                                          # already inside its box, or inside a panel
+            home = []
+            for q in on_edge or boxes:
+                if fits(q, b["x"], b["y"]): continue
+                over = q[0] - 13 <= x <= q[2] + 13 and q[1] - 13 <= y <= q[3] + 13
+                if near(q, x, y) <= 18 or (mine(q) and over):
+                    home.append((not mine(q), near(q, x, y) > 18, (q[2] - q[0]) * (q[3] - q[1]), q))
+            if home:
+                todo.append((b, min(home)[3]))
+        def free(b, pos):
+            return self._badge_hits(*pos) == 0 and all(math.dist(pos, (o["x"], o["y"])) >= 28 for o in self._badges if o is not b)
+        top = sorted(("tl", "tr"), key=lambda k: -sum(free(b, spots[k](q)) for b, q in todo))   # one corner for the figure
+        for b, q in todo:
+            k = next((k for k in top + [k for k in spots if k not in top] if fits(q, *spots[k](q)) and free(b, spots[k](q))), None)
+            if k is None:
+                clearance.log(self.title, f"badge {b['n']}: no free place inside its box")
+                if os.environ.get("BADGE_LOG"): open(os.environ["BADGE_LOG"], "a").write(f"{self.title}|{b['n']}|no room\n")
+                continue
+            b["x"], b["y"] = (round(v, 1) for v in spots[k](q))
+            self.top_items[b["at"]] = f'<g class="st s{b["step"]}">{self._badge_svg(b["n"], b["x"], b["y"], b["color"])}</g>'
 
     def _badge_hits(self, cx, cy):
         """How many drawn things a badge at (cx, cy) would touch: boxes, icons, circles, labels, lines, arrows."""
@@ -346,6 +406,7 @@ class Fig:
     def save(self, path_no_ext, png_width=None):
         if self.auto_badges: self._fill_badges()
         self._clear_badges()
+        self._seat_badges()
         if os.environ.get("ARROW_AUDIT"):
             import json
             el = [list(e[:3]) + [e[3], e[4] if len(e) > 4 else None, str(e[5]) if len(e) > 5 else None, e[6] if len(e) > 6 else None]
