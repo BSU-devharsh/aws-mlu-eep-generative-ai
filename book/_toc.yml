@@ -32,12 +32,16 @@ parts:
       - file: ml-2/02-feature-engineering
       - file: ml-2/03-decision-trees
       - file: ml-2/04-optimization-and-regression
+      - file: ml-2/05-hyperparameter-tuning
+      - file: ml-2/06-ensembles
       - file: ml-2/labs-overview
         sections:
           - file: ml-2/labs/Lab-1/lab1-eda-categorical
           - file: ml-2/labs/Lab-2/lab2-eda-numerical
           - file: ml-2/labs/Lab-3/lab3-feature-engineering
           - file: ml-2/labs/Lab-4/lab4-logistic-regression
+          - file: ml-2/labs/Lab-5/lab5-hyperparameter-tuning
+          - file: ml-2/labs/Lab-6/lab6-ensembles
   - caption: Module 1 - Fundamentals of Generative AI
     chapters:
       - file: module-1/index

@@ -156,6 +156,14 @@ activities target, and the NACE competencies it gives practice in.
   - 1, 2, 6
   - 2, 3, 4
   - Technology, critical thinking
+* - ML 2.5 Hyperparameter Tuning
+  - 1, 2, 6
+  - 3, 4, 5
+  - Critical thinking, technology
+* - ML 2.6 Ensemble Methods
+  - 1, 2, 6
+  - 2, 3, 4
+  - Technology, critical thinking
 * - ML Module 2 labs
   - 2, 6
   - 3

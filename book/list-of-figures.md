@@ -61,7 +61,7 @@ The figures of ML Module 1 contrast hand-written rules with learning and trace t
 
 ## ML Module 2: Preparing Data and Building Models
 
-The figures of ML Module 2 walk through exploring a dataset, engineering its features, and training trees and regression models.
+The figures of ML Module 2 walk through exploring a dataset, engineering its features, training trees and regression models, tuning them, and combining them into ensembles.
 
 ```{list-table}
 :header-rows: 1
@@ -80,6 +80,10 @@ The figures of ML Module 2 walk through exploring a dataset, engineering its fea
 * - {doc}`ml-2/04-optimization-and-regression`
   - The regression family on synthetic incident data: least squares, ridge, lasso,
     elastic net, polynomial fits, logistic regression, and poisoning with TRIM.
+* - {doc}`ml-2/05-hyperparameter-tuning`
+  - Hyperparameter tuning: choosing settings on validation data, testing once.
+* - {doc}`ml-2/06-ensembles`
+  - Ensembles: bagging, random forests, boosting, and stacking.
 ```
 
 ## Module 1: Fundamentals of Generative AI

@@ -9,9 +9,9 @@ These notebooks come from the AWS Machine Learning University course *Machine Le
 Shelter Intakes and Outcomes dataset with 95,485 rows and 13 columns, in which each row describes a pet and the label,
 *Outcome Type*, is 1 if the pet was adopted and 0 if not. The book
 shows the notebooks without running them; clone the repository to run them with their data and helper files.
-{ref}`Table ML2.6 <tbl-ml2-labs>` lists each lab and the chapter it connects to.
+{ref}`Table ML2.7 <tbl-ml2-labs>` lists each lab and the chapter it connects to.
 
-```{list-table} Table ML2.6: The ML Module 2 labs and the chapters they connect to
+```{list-table} Table ML2.7: The ML Module 2 labs and the chapters they connect to
 :header-rows: 1
 :widths: 10 46 44
 :name: tbl-ml2-labs
@@ -34,6 +34,12 @@ shows the notebooks without running them; clone the repository to run them with 
   - {doc}`labs/Lab-4/lab4-logistic-regression`
   - Ch. 2 and 4: a pipeline with a ColumnTransformer, an L1-penalized logistic regression with class weights, and
     choosing a probability threshold.
+* - 5
+  - {doc}`labs/Lab-5/lab5-hyperparameter-tuning`
+  - Ch. 5: grid search and randomized search over a decision tree's depth and leaf size inside a pipeline.
+* - 6
+  - {doc}`labs/Lab-6/lab6-ensembles`
+  - Ch. 6: bagging, a random forest tuned with grid search, and gradient boosting on the shelter data.
 ```
 
 ```{admonition} Library versions
