@@ -610,6 +610,9 @@ The Module 3 figures show how applications combine models with chains, memory, r
 * - {doc}`module-3/04-agents`
   - The tool loop of the Bedrock Converse API.
 * - {doc}`module-3/04-agents`
+  - A circuit breaker around a Bedrock agent's tool: closed, open, half-open, and one safe state with the
+    kill switch.
+* - {doc}`module-3/04-agents`
   - Metering Converse usage per task to catch a runaway loop that stays under every
     limit.
 * - {doc}`module-3/04-agents`
