@@ -16,6 +16,11 @@ This chapter expands the author's blog post
 published on June 22, 2026. Every claim in the post was checked again on December 23, 2026. Most product versions had
 changed, several services had closed, and some explanations needed correcting. {ref}`Table P.23 <tbl-p-june-december>` lists
 what changed, and {ref}`Table P.24 <tbl-p-shortcuts>` lists the corrections.
+
+For a shorter version to keep at hand, read the follow-up post
+[The 2026 AI Cheat Sheet, December Update](https://com.puter.tips/2026/12/the-2026-ai-cheat-sheet-december-update.html),
+published on December 23, 2026. It lists where to start and what to compare for each of 21 tasks, along with monthly prices
+for eight products.
 ```
 
 ```{admonition} Learning objectives
