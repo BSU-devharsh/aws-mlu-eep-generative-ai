@@ -5,9 +5,9 @@ title: "Module 2 Labs"
 # Module 2 Labs: Responsible AI in practice
 
 These notebooks implement the responsible-AI techniques from Module 2 on Amazon
-Bedrock. Read each chapter first, then work the lab; {ref}`Table 2.18 <tbl-2-labs>` shows which lesson each lab connects to.
+Bedrock. Read each chapter first, then work the lab; {ref}`Table 2.19 <tbl-2-labs>` shows which lesson each lab connects to.
 
-```{list-table} Table 2.18: Module 2 labs and the lessons they connect to
+```{list-table} Table 2.19: Module 2 labs and the lessons they connect to
 :header-rows: 1
 :widths: 14 44 42
 :name: tbl-2-labs

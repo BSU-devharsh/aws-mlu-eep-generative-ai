@@ -42,7 +42,7 @@ recognition.
 Training unrolls the network over the sequence and backpropagates through every step, which is called
 **backpropagation through time (BPTT)**. The gradient for an early word is a product of one factor per step, so over
 long sequences it shrinks toward zero (**vanishing**) or grows without bound (**exploding**), and the network forgets
-the start of the sequence; {ref}`Figure 1.12 <fig-bk-vanishing-gradients>` in Module 1 measures this. Each step also
+the start of the sequence; {ref}`Figure 1.11 <fig-bk-vanishing-gradients>` in Module 1 measures this. Each step also
 needs the previous one, so the steps cannot run in parallel, and training and inference are slow.
 
 **Gated units** learn what to keep and what to overwrite. The **long short-term memory (LSTM)** network of Hochreiter

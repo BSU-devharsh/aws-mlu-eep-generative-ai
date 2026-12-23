@@ -192,9 +192,9 @@ Take the three documents above and the textbook formula
 $\text{tfidf}(t,d) = \text{tf}(t,d)\times \log_{10}\!\frac{N}{\text{df}(t)}$,
 with $N=3$ documents and $\text{tf}=1$ for a word present once.
 
-First the **document frequencies** and **IDF** for each vocabulary word, in {ref}`Table P.25 <tbl-p-idf>`:
+First the **document frequencies** and **IDF** for each vocabulary word, in {ref}`Table P.16 <tbl-p-idf>`:
 
-```{table} Table P.25: Document frequency and IDF for each vocabulary word
+```{table} Table P.16: Document frequency and IDF for each vocabulary word
 :name: tbl-p-idf
 
 | term | df (docs with term) | IDF = log10(3/df) |
@@ -206,9 +206,9 @@ First the **document frequencies** and **IDF** for each vocabulary word, in {ref
 | ran | 1 | log10(3) = **0.477** |
 ```
 
-Now the TF-IDF weights for document d1, *the cat sat*, in {ref}`Table P.26 <tbl-p-tfidf>`:
+Now the TF-IDF weights for document d1, *the cat sat*, in {ref}`Table P.17 <tbl-p-tfidf>`:
 
-```{table} Table P.26: TF-IDF weights for document d1
+```{table} Table P.17: TF-IDF weights for document d1
 :name: tbl-p-tfidf
 
 | term | tf | IDF | tf-idf |
@@ -344,7 +344,7 @@ zero vector has no direction, so its cosine is undefined; in NumPy it comes back
 such as `if score > 0.8: block()` lets it through, because every comparison with NaN is false. Write such checks so
 that an undefined score blocks or flags the input.
 
-{ref}`Figure P.7 <fig-bk-cosine-zero>` gathers these points. Step 1 is the angle: A and B at 90 degrees score 0, A and 3A
+{ref}`Figure P.4 <fig-bk-cosine-zero>` gathers these points. Step 1 is the angle: A and B at 90 degrees score 0, A and 3A
 score 1, and A and -A score -1. Step 2 is word counts: two texts with no shared word have a dot product of 0 and score
 exactly 0. Step 3 compares unrelated pairs: random directions in 1,024 dimensions cluster tightly around 0, while
 vectors that share a cone, drawn here as an illustration, cluster near 0.6. Step 4 lists the edge cases and
@@ -359,7 +359,7 @@ Step 5 states the rule: a 0 means orthogonal in this vector space, not unrelated
 :align: center
 :class: anim-fig
 
-Figure P.7: What a cosine similarity of 0 means when you search embeddings on Amazon Bedrock
+Figure P.4: What a cosine similarity of 0 means when you search embeddings on Amazon Bedrock
 ```
 
 The snippet below runs without an AWS account. It stands in for Titan vectors with synthetic unit vectors that share a
@@ -528,9 +528,9 @@ The most widely used index is **HNSW** (Hierarchical Navigable Small World) {cit
 
 ## How tokens and embeddings relate
 
-They are different stages of the pipeline, and {ref}`Table P.27 <tbl-p-tokens-embeddings>` compares them aspect by aspect so that they are not confused.
+They are different stages of the pipeline, and {ref}`Table P.18 <tbl-p-tokens-embeddings>` compares them aspect by aspect so that they are not confused.
 
-```{list-table} Table P.27: Tokens versus embeddings
+```{list-table} Table P.18: Tokens versus embeddings
 :header-rows: 1
 :widths: 20 40 40
 :name: tbl-p-tokens-embeddings
@@ -558,7 +558,7 @@ dedicated **embedding model** can output a single vector for a whole passage tha
 you compare against others. Tokens are about *processing* text; embeddings are
 about *comparing* meaning.
 
-{ref}`Figure P.8 <fig-bk-tokens-embeddings>` draws the two lanes side by side.
+{ref}`Figure P.5 <fig-bk-tokens-embeddings>` draws the two lanes side by side.
 
 In the top lane, Step 1 passes text to a tokenizer, Step 2 splits it into subword tokens, each mapped to
 an integer ID, and Step 3 has a language model read and write those tokens, with the prompt and the reply counted in
@@ -573,7 +573,7 @@ cosine similarity, the ones nearest in meaning.
 :align: center
 :class: anim-fig
 
-Figure P.8: Tokens are for processing text, embeddings are for comparing meaning
+Figure P.5: Tokens are for processing text, embeddings are for comparing meaning
 ```
 
 ## Key takeaways

@@ -267,7 +267,7 @@ Limits stop runaway agents but not manipulated ones. The cybersecurity textbook'
 
 A model can often guess what `_ZN3net6Socket4sendEPKcm` means, but a guess is not a decoding. When an agent reads crash reports, linker errors, or the symbols a binary exports, names like that one are C++ functions that the compiler has **mangled**, encoding each function's namespace, class, and parameter types into one linker symbol so that overloaded functions get distinct names. **c++filt**, part of GNU Binutils, decodes them exactly ([c++filt manual page](https://www.man7.org/linux/man-pages/man1/c++filt.1.html)), and **llvm-cxxfilt** is the LLVM replacement ([LLVM documentation](https://llvm.org/docs/CommandGuide/llvm-cxxfilt.html)). Give the agent a tool that runs one, the same way you would give it a calculator instead of trusting its arithmetic. The cybersecurity textbook's subsection on [demangling names with c++filt](https://book.com.puter.tips/chapters/15_malware/chapter15.html#demangling-names-with-c-filt) covers the options and what a stripped library still reveals.
 
-{ref}`Figure 3.18 <fig-bk-cxxfilt>` has four panels. Step 1 is C++ source with a namespace net, a class Socket,
+{ref}`Figure 3.12 <fig-bk-cxxfilt>` has four panels. Step 1 is C++ source with a namespace net, a class Socket,
 and two overloaded send methods. Step 2 shows the names that GCC and Clang emit under the Itanium C++ ABI,
 _ZN3net6Socket4sendEPKcm and _ZN3net6Socket4sendEi, and the decorated names that Microsoft Visual C++ emits, which
 begin with a question mark. Step 3 reads _ZN3net6Socket4sendEPKcm token by token: _Z marks a mangled name, N and E
@@ -283,7 +283,7 @@ c++filt unchanged and need undname or llvm-undname.
 :align: center
 :class: anim-fig
 
-Figure 3.18: Demangling C++ symbols: what a deterministic tool reads in a mangled name
+Figure 3.12: Demangling C++ symbols: what a deterministic tool reads in a mangled name
 ```
 
 The names the GCC and Clang compilers produce follow the [Itanium C++ ABI](https://itanium-cxx-abi.github.io/cxx-abi/abi.html#mangling) and begin with `_Z`; on macOS they carry one more leading underscore. Microsoft Visual C++ writes **decorated names** that begin with `?`, which c++filt prints unchanged; Microsoft's `undname.exe` or LLVM's `llvm-undname` decodes those ([Microsoft Learn](https://learn.microsoft.com/en-us/cpp/build/reference/decorated-names)). The tool's input comes from the model, and the model may have read text an attacker wrote, so build it the way the rest of this chapter builds tools:
@@ -362,7 +362,7 @@ Try this question before you open the answer. Your Bedrock agent triages crash r
 The tool above handles names from GCC and Clang, and it leaves MSVC names alone. An agent that triages Windows crash
 dumps or a DLL's exports needs the next step, and it is easy to take the wrong one. A Windows program is a Portable
 Executable (PE) file, but the PE format does not say how the C++ inside was compiled. The name does.
-{ref}`Figure 3.19 <fig-bk-pe-msabi>` follows one class through two toolchains.
+{ref}`Figure 3.13 <fig-bk-pe-msabi>` follows one class through two toolchains.
 
 ```{figure} ../_static/figures/bk_pe_msabi.*
 :name: fig-bk-pe-msabi
@@ -371,7 +371,7 @@ Executable (PE) file, but the PE format does not say how the C++ inside was comp
 :align: center
 :class: anim-fig
 
-Figure 3.19: Which demangler a Bedrock agent's tool should pick: the name decides the C++ ABI, not the PE file
+Figure 3.13: Which demangler a Bedrock agent's tool should pick: the name decides the C++ ABI, not the PE file
 ```
 
 - **Steps 1 and 2, the container.** Microsoft's specification describes image files and object files together and
@@ -478,7 +478,7 @@ receivers that use only the legacy C/A code and its legacy navigation (LNAV) mes
 database, its certificates, and the devices that send it data. They have already struck: on January 1, 2022, on-premises
 Exchange servers held mail in their queues because a date-based version number, 2201010001, did not fit in a signed
 32-bit integer ([BleepingComputer](https://www.bleepingcomputer.com/news/microsoft/microsoft-exchange-year-2022-bug-in-fip-fs-breaks-email-delivery/)).
-{ref}`Figure 3.21 <fig-bk-date-limits>` puts eight such limits on one calendar.
+{ref}`Figure 3.14 <fig-bk-date-limits>` puts eight such limits on one calendar.
 
 ```{figure} ../_static/figures/bk_date_limits.*
 :name: fig-bk-date-limits
@@ -487,7 +487,7 @@ Exchange servers held mail in their queues because a date-based version number, 
 :align: center
 :class: anim-fig
 
-Figure 3.21: Date limits on the calendar, and the data formats that set them
+Figure 3.14: Date limits on the calendar, and the data formats that set them
 ```
 
 AWS services keep time in wide fields. DynamoDB's time to live (TTL), for example, reads epoch seconds from a Number
@@ -600,7 +600,7 @@ of this chapter, its reach becomes your agent's reach, and four rules follow.
   section on separating initiation from approval later in this chapter: the model proposes, and code decides.
 - **The data leaves the tool.** REA analyzes targets locally, but the agent receives the tool results, and the model
   provider has its own data policy (README). On Bedrock, decompiled code from a client's binary is still the client's
-  program, so check the data retention mode described with {ref}`Figure 2.72 <fig-bk-fourth-party>` before you send it.
+  program, so check the data retention mode described with {ref}`Figure 2.145 <fig-bk-fourth-party>` before you send it.
 - **The server needs isolation.** REA is not a sandbox: its tools run with the permissions of the user who starts them,
   so run the server in a virtual machine or container with no AWS credentials. Install it only from morluto/rea,
   [rea.tools](https://rea.tools/), or the `rea-agents` npm package. In October 2026 a lookalike copy under a rea-tools
@@ -612,7 +612,7 @@ reverse engineers a customer's file needs the same written authorization a human
 covers the analyst's side, including how to verify each claim
 ([REA in the textbook](https://book.com.puter.tips/chapters/15_malware/chapter15.html#agent-harnesses-for-reverse-engineering-rea-2026)).
 
-{ref}`Figure 3.20 <fig-bk-rea-gate>` follows one tool-use loop. Steps 1 to 3 show the model, the server, and the untrusted
+{ref}`Figure 3.15 <fig-bk-rea-gate>` follows one tool-use loop. Steps 1 to 3 show the model, the server, and the untrusted
 results, and Steps 4 to 6 show the gate, the data, and the isolation.
 
 ```{figure} ../_static/figures/bk_rea.*
@@ -622,7 +622,7 @@ results, and Steps 4 to 6 show the gate, the data, and the isolation.
 :align: center
 :class: anim-fig
 
-Figure 3.20: A reverse-engineering tool server behind a Bedrock agent: what to gate
+Figure 3.15: A reverse-engineering tool server behind a Bedrock agent: what to gate
 ```
 
 The snippet puts a gate between the model's `toolUse` requests and the tool server. It records every tool result that
@@ -747,7 +747,7 @@ Isolation settings deserve testing, not trust. In March 2026, researchers at Bey
 When an agent browses through AgentCore Browser, every request it sends carries a `User-Agent` header, just as a
 person's browser does. That string tells a website far less than it seems to, and the sites your agent visits, like
 the site you run yourself, need a better way to tell a known agent from a scraper.
-{ref}`Figure 3.24 <fig-bk-ua-engines>` covers the string, the engine underneath it, and the signed identity that
+{ref}`Figure 3.16 <fig-bk-ua-engines>` covers the string, the engine underneath it, and the signed identity that
 replaces it.
 
 ```{figure} ../_static/figures/bk_ua_engines.*
@@ -757,7 +757,7 @@ replaces it.
 :align: center
 :class: anim-fig
 
-Figure 3.24: What an agent's browser says about itself: User-Agent tokens, the engine underneath, and a signed identity
+Figure 3.16: What an agent's browser says about itself: User-Agent tokens, the engine underneath, and a signed identity
 ```
 
 - **Steps 1 and 2, a string built from imitation.** HTTP defines the header as products and comments listed in
@@ -888,7 +888,7 @@ Isolation contains code, not meaning, so four things still cross into your agent
 - **What the agent types or downloads.** A phishing form still receives what the agent enters, and a downloaded file
   leaves the session with the agent unless you scan or block it.
 
-{ref}`Figure 3.25 <fig-bk-browser-iso>` sets out the gap, the isolated session, and what still gets through. The
+{ref}`Figure 3.17 <fig-bk-browser-iso>` sets out the gap, the isolated session, and what still gets through. The
 cybersecurity textbook covers remote browser isolation for people in more depth
 ([Browser Isolation for People and Agents](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#browser-isolation-for-people-and-agents)).
 
@@ -899,7 +899,7 @@ cybersecurity textbook covers remote browser isolation for people in more depth
 :align: center
 :class: anim-fig
 
-Figure 3.25: An isolated browser for a Bedrock agent, and what it does not stop
+Figure 3.17: An isolated browser for a Bedrock agent, and what it does not stop
 ```
 
 #### Check your understanding: isolated, but still steerable
@@ -941,7 +941,7 @@ opening again on failure. Choose the fallback with the same care as the kill swi
 a capability off: both are ways the agent stops, and they should lead to the same tested safe state, so the people on
 call see one behavior whichever control fired.
 
-{ref}`Figure 3.12 <fig-bk-circuit-breaker>` follows a breaker through one outage of an agent's tool.
+{ref}`Figure 3.18 <fig-bk-circuit-breaker>` follows a breaker through one outage of an agent's tool.
 
 ```{figure} ../_static/figures/bk_circuit_breaker.*
 :name: fig-bk-circuit-breaker
@@ -950,7 +950,7 @@ call see one behavior whichever control fired.
 :align: center
 :class: anim-fig
 
-Figure 3.12: A circuit breaker around a Bedrock agent's tool: fail fast, trial, close, one safe state
+Figure 3.18: A circuit breaker around a Bedrock agent's tool: fail fast, trial, close, one safe state
 ```
 
 The snippet wraps an inventory tool that throttles from t=4 to t=24 and sends one agent request every two seconds. The
@@ -1052,7 +1052,7 @@ task, so publish your own metric per task type and put a CloudWatch anomaly dete
 metric's expected band from its history and can alarm when a value goes above it
 ([AWS](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html)).
 
-{ref}`Figure 3.13 <fig-bk-runaway>` puts the pieces together in six steps. Step 1 tags every call with the task ID
+{ref}`Figure 3.19 <fig-bk-runaway>` puts the pieces together in six steps. Step 1 tags every call with the task ID
 and type. Step 2 adds up `usage.totalTokens` per task and records each tool call. Step 3 compares the task with
 last week's baseline for its type, a median of 2,950 tokens and a median absolute deviation of 300, using the
 modified z-score, where values above 3.5 deserve a look. Step 4 adds the loop signature, the same call with the
@@ -1065,7 +1065,7 @@ same input repeated. Step 5 lists the telemetry on AWS. Step 6 combines preventi
 :align: center
 :class: anim-fig
 
-Figure 3.13: Metering Converse usage per task: request metadata, a per-task metric, and a loop signature
+Figure 3.19: Metering Converse usage per task: request metadata, a per-task metric, and a loop signature
 ```
 
 The snippet meters two refund tasks with stand-in responses shaped like Converse output, so it runs without AWS
@@ -1260,7 +1260,7 @@ and the bill keeps rising. What fixes the cause?
 ### Switching a capability off: feature flags, run limits, and oversight that can act
 
 Caps and per-task detection stop one runaway task. When a whole capability misbehaves, the question is how fast you
-can switch it off, and whether the person watching can do it. {ref}`Figure 3.14 <fig-bk-operational-control>`
+can switch it off, and whether the person watching can do it. {ref}`Figure 3.20 <fig-bk-operational-control>`
 compares the options.
 
 ```{figure} ../_static/figures/bk_operational_control.*
@@ -1270,7 +1270,7 @@ compares the options.
 :align: center
 :class: anim-fig
 
-Figure 3.14: Controls you can use during an incident: a flag to switch off, limits on every run, and oversight that can act
+Figure 3.20: Controls you can use during an incident: a flag to switch off, limits on every run, and oversight that can act
 ```
 
 - **A feature flag separates release from deployment.** Wrap the AI capability in a flag that the application reads on
@@ -1351,7 +1351,7 @@ The cybersecurity textbook works through a question about an agent that both ini
 2. Let the harness, not the model, supply the caller's identity. A tool input field such as `approver` would let injected text claim to be someone else.
 3. Check independence where the approval happens: the approver is not the initiator, does not share its sponsor, and is a person above a set amount.
 
-{ref}`Figure 3.15 <fig-bk-approval-separation>` puts these rules in one flow. The accounts payable agent
+{ref}`Figure 3.21 <fig-bk-approval-separation>` puts these rules in one flow. The accounts payable agent
 has a propose_payment tool and no approve tool, so it can only queue a payment as pending approval. Approval runs in a
 separate service under the approver's own credentials, and the harness, not the model, supplies the caller's identity.
 The service checks that the approver is not the initiator, does not share the initiator's sponsor, and is a person when
@@ -1364,7 +1364,7 @@ the amount is above 10,000 dollars. Only then is the payment released.
 :align: center
 :class: anim-fig
 
-Figure 3.15: Separating initiation from approval for an AI agent that handles payments
+Figure 3.21: Separating initiation from approval for an AI agent that handles payments
 ```
 
 ```python
@@ -1465,7 +1465,7 @@ agent to read its owner's private repository and publish what it found in a publ
 permissions the owner had granted ([Invariant Labs](https://invariantlabs.ai/blog/mcp-github-vulnerability)). The
 companion textbook works the review in code
 ([Read plus send](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#read-plus-send-reviewing-permission-combinations-not-items)).
-{ref}`Figure 3.16 <fig-bk-permission-combos>` shows how five approved grants add up.
+{ref}`Figure 3.22 <fig-bk-permission-combos>` shows how five approved grants add up.
 
 ```{figure} ../_static/figures/bk_permission_combos.*
 :name: fig-bk-permission-combos
@@ -1474,7 +1474,7 @@ companion textbook works the review in code
 :align: center
 :class: anim-fig
 
-Figure 3.16: Review combinations, not items: five approved grants add up to read and exfiltrate
+Figure 3.22: Review combinations, not items: five approved grants add up to read and exfiltrate
 ```
 
 For a Bedrock agent, the review covers more than the agent's service role. Its sources include every associated
@@ -1561,7 +1561,7 @@ that hijacks a goal (ASI01) can be written to memory (ASI06), drive a tool later
 spread to other agents (ASI08), and end with a person who confirms what the agent told them was approved (ASI09). Map a
 Bedrock agent's controls against all ten, so that each link of such a chain meets something.
 
-{ref}`Figure 3.17 <fig-bk-owasp-asi>` shows one such mapping and its gaps.
+{ref}`Figure 3.23 <fig-bk-owasp-asi>` shows one such mapping and its gaps.
 
 ```{figure} ../_static/figures/bk_owasp_asi.*
 :name: fig-bk-owasp-asi
@@ -1570,7 +1570,7 @@ Bedrock agent's controls against all ten, so that each link of such a chain meet
 :align: center
 :class: anim-fig
 
-Figure 3.17: The OWASP agentic top 10 mapped to a Bedrock agent's controls: six covered, four gaps
+Figure 3.23: The OWASP agentic top 10 mapped to a Bedrock agent's controls: six covered, four gaps
 ```
 
 The snippet records, for one synthetic agent, whether a control is in place for each entry and lists the gaps with the
@@ -1636,7 +1636,7 @@ attributed source.
 
 An agent fails in more ways than a single prompt does, so test it four ways. Regression testing repeats known test cases. Fuzzing hunts for edge-case failures automatically: it generates random or structured input variations to find crashes, parsing errors, and unsafe behavior that normal tests miss. Spike testing applies sudden bursts of traffic. Soak testing runs a steady load for many hours. NIST counts historical test cases and fuzzing among the eleven minimum techniques it recommends for developer verification {cite}`black2021nist8397`. The companion textbook runs all four tests against a small parser in code ([Four Kinds of Testing](https://book.com.puter.tips/chapters/09_exploitation/chapter09.html#four-kinds-of-testing-regression-fuzzing-spike-and-soak)); this section applies them to a Bedrock agent.
 
-{ref}`Figure 3.23 <fig-bk-test-types>` has four panels. Step 1 is regression: golden prompts with known
+{ref}`Figure 3.24 <fig-bk-test-types>` has four panels. Step 1 is regression: golden prompts with known
 outcomes, such as a refund of 42.50 that goes through and a refund of 900 that the agent asks about again, all pass on
 every change to the model, prompt, guardrail, or handler. Step 2 is fuzzing: a fuzzer mutates the event the agent sends
 to an action group Lambda handler and an oracle checks each reply; a naive handler fails 2,647 of 3,000 events,
@@ -1653,7 +1653,7 @@ whole history is resent, against at most 2,550 when only the last 4 turns are ke
 :align: center
 :class: anim-fig
 
-Figure 3.23: Four tests for a Bedrock agent: golden prompts, fuzzed action calls, a spike, and long sessions
+Figure 3.24: Four tests for a Bedrock agent: golden prompts, fuzzed action calls, a spike, and long sessions
 ```
 
 Regression tests for an agent are golden prompts: requests whose right outcome you know, such as a refund that should go through, a refund over the limit that the agent should ask about again, and every failure that a fuzzer or a user has found. They are the golden test set of {doc}`../module-2/01-evaluating-llms`, aimed at actions. Rerun them whenever the model version, the prompt, a guardrail, or a handler changes, and check each outcome with code, such as the amount the refund handler received, rather than by reading the reply.
@@ -1825,7 +1825,7 @@ Try this question before you open the answer. An agent passes a three-turn test,
 
 Human oversight of an agent comes in stages. In **shadow mode** the agent decides every case, but its decisions are only recorded beside the ones people actually make, and none takes effect. **Human-in-the-loop** puts a person's approval before each action, and **human-on-the-loop** lets the agent act while a person monitors and can step in. Above all three, the people in command choose the stage for each action, set its limits, and can withdraw the agent; some product writing calls that level human-over-the-loop, but the established term is human-in-command. Bedrock Agents supports each stage. Return of control hands the agent's chosen function and parameters to your application instead of a Lambda function ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-returncontrol.html)), so the application can log the proposal and execute nothing, which is shadow mode. User confirmation, or the approval service described above, is the gate. A Lambda function that executes the action, with logs that people sample, is on the loop, and IAM permissions, AgentCore Policy, and spending limits are the bounds set in command.
 
-{ref}`Figure 3.22 <fig-bk-oversight-ladder>` has four panels. Step 1 shows four stages of autonomy: shadow
+{ref}`Figure 3.25 <fig-bk-oversight-ladder>` has four panels. Step 1 shows four stages of autonomy: shadow
 mode, where the agent proposes and nothing executes; in the loop, where a person approves each action; on the loop,
 where the agent acts and a person watches; and out of the loop, within preset limits, all under a human in command who
 chooses the stage and sets the limits. Step 2 gives the 95 percent upper bound on the error rate after 300, 1,500, and
@@ -1841,7 +1841,7 @@ bounds a week of injected errors.
 :align: center
 :class: anim-fig
 
-Figure 3.22: Human oversight for a Bedrock agent: shadow mode, confirmation, monitoring, and limits
+Figure 3.25: Human oversight for a Bedrock agent: shadow mode, confirmation, monitoring, and limits
 ```
 
 Each promotion needs evidence. A clean record does not prove a zero error rate: after zero disagreements in n shadow decisions, the 95 percent upper bound on the rate is about 3/n ([Hanley and Lippman-Hand](https://doi.org/10.1001/jama.1983.03330370053031)), so 300 clean decisions show a rate below 1 percent, and with disagreements the exact binomial bound of Clopper and Pearson applies. On the loop, a reviewer who samples a share s of executed actions sees, on average, the first wrong one only after about 1/s of them have run. The snippet handles a returnControl payload in shadow mode, records the proposal beside the refund a person made, tells the agent that nothing was executed, and then applies a promotion gate to the log.

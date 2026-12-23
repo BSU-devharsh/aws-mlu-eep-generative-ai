@@ -34,9 +34,9 @@ The initiative is organized around a **5-pillar AI literacy framework**.
 
 ## The five pillars and how this book covers them
 
-Each pillar names a skill area that an AI-literate worker needs. {ref}`Table P.32 <tbl-p-dol-pillars>` says what each pillar means and which chapters of this book develop it.
+Each pillar names a skill area that an AI-literate worker needs. {ref}`Table P.38 <tbl-p-dol-pillars>` says what each pillar means and which chapters of this book develop it.
 
-```{list-table} Table P.32: The five DOL AI literacy pillars and where this book develops them
+```{list-table} Table P.38: The five DOL AI literacy pillars and where this book develops them
 :header-rows: 1
 :widths: 26 36 38
 :name: tbl-p-dol-pillars
@@ -52,7 +52,7 @@ Each pillar names a skill area that an AI-literate worker needs. {ref}`Table P.3
     {doc}`../module-1/02-foundation-models-and-llms`.
 * - **Explore AI Uses**
   - Exploring AI tools and use cases, and how AI complements human expertise.
-  - Use-case sections throughout Module 1, and the application patterns in Module 3
+  - {doc}`model-types-and-tools`, the use-case sections throughout Module 1, and the application patterns in Module 3
     ({doc}`../module-3/index`).
 * - **Direct AI Effectively**
   - Providing the right context and writing clear prompts that produce effective
@@ -82,9 +82,9 @@ AI literacy courses equip learners to understand, evaluate, and responsibly use 
 tools in daily and professional life. They typically focus on practical prompting,
 ethical awareness, identifying AI-generated bias, and recognizing limitations such
 as hallucinations, all themes this book treats in depth. Recognized programs
-are listed in {ref}`Table P.33 <tbl-p-literacy-programs>`, each with its audience and focus.
+are listed in {ref}`Table P.39 <tbl-p-literacy-programs>`, each with its audience and focus.
 
-```{list-table} Table P.33: AI literacy programs
+```{list-table} Table P.39: AI literacy programs
 :header-rows: 1
 :widths: 30 30 40
 :name: tbl-p-literacy-programs
@@ -117,9 +117,9 @@ an awareness module.
 
 A second tier of programs targets professionals who want practical, no-code AI
 skills, generative AI, prompt engineering, and responsible use, without a
-technical background; {ref}`Table P.34 <tbl-p-pro-courses>` lists them with the focus of each.
+technical background; {ref}`Table P.40 <tbl-p-pro-courses>` lists them with the focus of each.
 
-```{list-table} Table P.34: Courses for working professionals
+```{list-table} Table P.40: Courses for working professionals
 :header-rows: 1
 :widths: 34 66
 :name: tbl-p-pro-courses
@@ -239,9 +239,9 @@ support all six **Computing Accreditation Commission (CAC) student outcomes**. T
 outcome statements below are summarized; confirm the exact current wording against
 the ABET *Criteria for Accrediting Computing Programs*.
 
-{ref}`Table P.35 <tbl-p-abet>` lists each outcome with the parts of the book that support it.
+{ref}`Table P.41 <tbl-p-abet>` lists each outcome with the parts of the book that support it.
 
-```{list-table} Table P.35: ABET CAC student outcomes and where this book supports them
+```{list-table} Table P.41: ABET CAC student outcomes and where this book supports them
 :header-rows: 1
 :widths: 8 52 40
 :name: tbl-p-abet
@@ -282,9 +282,9 @@ The book is structured so learners move up the six levels of the revised **Bloom
 taxonomy**, from recall to creation. Each chapter's "Key takeaways," worked
 examples, and labs target progressively higher levels.
 
-{ref}`Table P.36 <tbl-p-bloom>` lists the six levels, the cognitive activity of each, and how the book targets it.
+{ref}`Table P.42 <tbl-p-bloom>` lists the six levels, the cognitive activity of each, and how the book targets it.
 
-```{list-table} Table P.36: Bloom's taxonomy levels and how the book targets them
+```{list-table} Table P.42: Bloom's taxonomy levels and how the book targets them
 :header-rows: 1
 :widths: 18 38 44
 :name: tbl-p-bloom

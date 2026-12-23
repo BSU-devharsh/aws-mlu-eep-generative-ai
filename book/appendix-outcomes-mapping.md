@@ -100,22 +100,26 @@ activities target, and the NACE competencies it gives practice in.
   - 3, 4
   - 1, 2, 3
   - Technology, professionalism, communication
-* - Primer: AI and Tools Reference
-  - 1
-  - 1, 2
-  - Technology, career and self-development
 * - Primer: AI Concepts, Assistants, and Effort Levels
   - 1
   - 1, 2
-  - Technology, critical thinking
-* - Primer: AI, ML, and AWS AI Services
-  - 1, 2, 6
-  - 2, 3, 4
   - Technology, critical thinking
 * - Primer: Tokens and Embeddings
   - 1, 6
   - 2, 3, 4
   - Critical thinking, technology
+* - Primer: Model Types and Choosing a Tool for Each Task
+  - 1, 2, 4
+  - 2, 3, 5
+  - Critical thinking, technology, professionalism
+* - Primer: AI and Tools Reference
+  - 1
+  - 1, 2
+  - Technology, career and self-development
+* - Primer: AI, ML, and AWS AI Services
+  - 1, 2, 6
+  - 2, 3, 4
+  - Technology, critical thinking
 * - Primer: Ten Essential AI Skills
   - 2, 6
   - 2, 3

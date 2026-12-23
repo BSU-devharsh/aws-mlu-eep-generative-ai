@@ -197,7 +197,11 @@ repeatedly:
   and Nova 2.5 Sonic handle speech. The image and video models Nova Canvas and Nova
   Reel reached end of life on Bedrock on September 30, 2026, as the
   {doc}`../primer/ai-concepts-assistants-effort` explains; for images, Bedrock
-  offers Stability AI models such as Stable Diffusion 3.5 Large.
+  offers Stability AI models such as Stable Diffusion 3.5 Large, but they have been
+  in Legacy since November 9, 2026 and end on May 9, 2027
+  ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html)).
+  {doc}`../primer/model-types-and-tools` explains the model types behind images, video,
+  and audio and lists current alternatives.
 - **Embeddings** translate text, and in multimodal models images too, into
   numerical vectors, *embeddings*, that capture meaning. On Bedrock, Amazon's
   embedding models are the earlier **Titan** family, such as Titan Text Embeddings

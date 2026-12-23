@@ -324,7 +324,7 @@ On Bedrock, run each attack at the inference settings your users get, and judge 
 than its status code. A Converse call that returns HTTP 200 with the secret in its text is a successful attack; a
 response whose `stopReason` is `guardrail_intervened` was blocked by the guardrail; a refusal is a failed attempt.
 
-{ref}`Figure 2.3 <fig-bk-success-rates>` shows the run in six steps. Step 1 sends each attack many times with the
+{ref}`Figure 2.2 <fig-bk-success-rates>` shows the run in six steps. Step 1 sends each attack many times with the
 production settings. Step 2 judges the outcome. Step 3 gives each attack's count and interval. Step 4 reports per
 attempt and per attack. Step 5 reads a zero. Step 6 keeps the evidence for reruns.
 
@@ -335,7 +335,7 @@ attempt and per attack. Step 5 reads a zero. Step 6 keeps the evidence for rerun
 :align: center
 :class: anim-fig
 
-Figure 2.3: Red-teaming a Bedrock application: many attempts per attack, judged by the outcome, kept as evidence
+Figure 2.2: Red-teaming a Bedrock application: many attempts per attack, judged by the outcome, kept as evidence
 ```
 
 The code below runs three attacks 50 times each against a stub that stands in for Converse with a guardrail, judges
@@ -428,7 +428,7 @@ attempts at temperature 0.7. After a guardrail update it succeeded 0 times in 50
 
 A score on a test set says how often the model is right. It does not say which harmless changes to an input break it. CheckList, which received the best overall paper award at ACL 2020, adds behavioral tests that need no new labels ([Ribeiro et al.](https://doi.org/10.18653/v1/2020.acl-main.442)). An invariance test (INV) makes an edit that should not matter, such as changing a city name, and expects the same output. A directional expectation test (DIR) makes an edit with a known effect, such as appending an insult to a review, and expects the output never to move the other way. Both come from metamorphic testing, which checks a necessary relation between the outputs of related inputs when no one can say what the right output is, for example that a review repeated twice keeps its label ([Chen et al.](https://doi.org/10.1145/3143561)).
 
-{ref}`Figure 2.4 <fig-bk-model-test-types>` sets these three beside three tests that answer different questions. An adversarial robustness test searches for the worst edit within a budget, so it reports what an attacker can do rather than what typical variation does. A regression test runs the same frozen suite on the old and new versions and compares them case by case, which is the golden-set test in the drift section below. A calibration test checks whether a stated confidence matches the accuracy, using the expected calibration error. The companion textbook runs all six on one toy model ([Invariance, directional, and metamorphic tests](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#invariance-directional-and-metamorphic-tests-and-how-they-differ-from-robustness-regression-and-calibration-tests)).
+{ref}`Figure 2.3 <fig-bk-model-test-types>` sets these three beside three tests that answer different questions. An adversarial robustness test searches for the worst edit within a budget, so it reports what an attacker can do rather than what typical variation does. A regression test runs the same frozen suite on the old and new versions and compares them case by case, which is the golden-set test in the drift section below. A calibration test checks whether a stated confidence matches the accuracy, using the expected calibration error. The companion textbook runs all six on one toy model ([Invariance, directional, and metamorphic tests](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#invariance-directional-and-metamorphic-tests-and-how-they-differ-from-robustness-regression-and-calibration-tests)).
 
 ```{figure} ../_static/figures/bk_model_test_types.*
 :name: fig-bk-model-test-types
@@ -437,7 +437,7 @@ A score on a test set says how often the model is right. It does not say which h
 :align: center
 :class: anim-fig
 
-Figure 2.4: Six kinds of test for a model behind a Bedrock application
+Figure 2.3: Six kinds of test for a model behind a Bedrock application
 ```
 
 The snippet builds INV, DIR, and metamorphic pairs from four reviews and checks each pair. The `classify` function stands in for a Converse call with a pinned prompt version and temperature 0, and it has a city bias planted in it so that the tests have something to find. Every failing pair goes into the golden set.
@@ -511,7 +511,7 @@ A **hallucination** is fluent output that is not supported by the facts. When th
 
 The safest answer is sometimes no answer. **Abstention** means the system declines, says it does not know, or hands off to a person when it lacks reliable information. Deciding when to abstain depends on the kind of uncertainty {cite}`kendall2017uncertainties`. **Aleatoric uncertainty** comes from noise or ambiguity in the data itself, such as a question with two reasonable readings; more data does not remove it, but a clarifying question can. **Epistemic uncertainty** comes from gaps in what the model knows, such as an event after its training cutoff; better data, retrieval, or a tool call can remove it. Evaluate abstention like any other behavior: a system that never abstains will hallucinate on hard questions, and one that abstains too often is useless.
 
-{ref}`Figure 2.2 <fig-bk-grounding-check>` puts grounding and abstention together for the fee example above.
+{ref}`Figure 2.4 <fig-bk-grounding-check>` puts grounding and abstention together for the fee example above.
 
 Step 1 is the question, what is the fee, and the source, which says the fee is 2 percent. Step 2 is the
 model's draft answer, 3 percent, an intrinsic hallucination because it contradicts the source; an extrinsic one would
@@ -527,7 +527,7 @@ or hand off to a person.
 :align: center
 :class: anim-fig
 
-Figure 2.2: Checking that an answer is grounded in its source, and abstaining when it is not
+Figure 2.4: Checking that an answer is grounded in its source, and abstaining when it is not
 ```
 
 ```{admonition} Security view
@@ -687,7 +687,7 @@ round and record where each example came from.
 - **Prompt.** In Prompt management, CreatePromptVersion makes a static snapshot of a prompt for production, and the
   application calls that version rather than the draft
   ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-deploy.html)).
-  {ref}`Figure 2.129 <fig-bk-prompt-baseline>` in Module 2, chapter 4, adds recorded hashes and alerts on change.
+  {ref}`Figure 2.57 <fig-bk-prompt-baseline>` in Module 2, chapter 4, adds recorded hashes and alerts on change.
 - **Retrieval.** A knowledge base changes whenever its data source syncs. Each sync is an ingestion job with its own
   ID, syncs process only added, modified, or deleted documents, and a sync schedule runs them automatically
   ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-sync.html)). Record the ingestion job ID with

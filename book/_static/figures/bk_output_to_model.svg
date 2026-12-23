@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 650" width="1180" height="650" role="img" aria-labelledby="t d"><title id="t">Match the output you want to the model type</title><desc id="d">Six rows, each from an output to the model type that makes it. Step 1, text or code comes from an autoregressive language model. Step 2, an answer with current sources comes from a language model plus retrieval. Step 3, an image comes from diffusion, flow matching, or a multimodal model that generates images itself. Step 4, video comes from a diffusion transformer over space and time. Step 5, speech or music comes from speech and audio generators. Step 6, a transcript of speech comes from a speech recognition model.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}.s4{animation-delay:2.70s}.s5{animation-delay:3.60s}.s6{animation-delay:4.50s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-1f4e9c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1f4e9c"/></marker><marker id="a-2e7d32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#2e7d32"/></marker><marker id="a-6a3d9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#6a3d9a"/></marker><marker id="a-d9822b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#d9822b"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-code" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="10" y="16" width="80" height="66" rx="4" fill="#1e2530" stroke="#0d1014" stroke-width="1.4"/>
+<rect x="10" y="16" width="80" height="11" rx="4" fill="#3b424d"/><circle cx="18" cy="21.5" r="2.2" fill="#ff5f56"/><circle cx="25" cy="21.5" r="2.2" fill="#ffbd2e"/><circle cx="32" cy="21.5" r="2.2" fill="#27c93f"/>
+<path d="M30 42 L20 52 L30 62 M70 42 L80 52 L70 62" fill="none" stroke="#4fc3f7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="56" y1="38" x2="44" y2="66" stroke="#8fd16a" stroke-width="4" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-search" viewBox="0 0 100 100">
+<circle cx="42" cy="42" r="24" fill="#e3f2fd" stroke="#2f6fae" stroke-width="7"/>
+<line x1="60" y1="60" x2="86" y2="86" stroke="#5b6570" stroke-width="11" stroke-linecap="round"/>
+<path d="M30 34 a14 14 0 0 1 12 -8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-videocall" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="6" y="14" width="88" height="66" rx="5" fill="#2b3138" stroke="#14181d" stroke-width="1.4"/>
+<rect x="10" y="18" width="38" height="26" rx="2" fill="#4a5562"/><circle cx="29" cy="27" r="5.5" fill="url(#g-skin)"/><path d="M19 44 c0 -9 20 -9 20 0 Z" fill="#1f2d3d"/><rect x="52" y="18" width="38" height="26" rx="2" fill="#4a5562"/><circle cx="71" cy="27" r="5.5" fill="url(#g-skin)"/><path d="M61 44 c0 -9 20 -9 20 0 Z" fill="#6b3fa0"/><rect x="10" y="47" width="38" height="26" rx="2" fill="#4a5562"/><circle cx="29" cy="56" r="5.5" fill="url(#g-skin)"/><path d="M19 73 c0 -9 20 -9 20 0 Z" fill="#2e4a6b"/><rect x="52" y="47" width="38" height="26" rx="2" fill="#4a5562"/><circle cx="71" cy="56" r="5.5" fill="url(#g-skin)"/><path d="M61 73 c0 -9 20 -9 20 0 Z" fill="#7a4b2a"/>
+<rect x="38" y="82" width="24" height="6" rx="2" fill="#9aa3ae"/>
+</symbol>
+<symbol id="i-headset" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M22 56 v-10 a28 28 0 0 1 56 0 v10" fill="none" stroke="#3b424d" stroke-width="5"/>
+<rect x="14" y="50" width="16" height="26" rx="6" fill="#3b424d"/><rect x="70" y="50" width="16" height="26" rx="6" fill="#3b424d"/>
+<path d="M78 74 q0 14 -20 16" fill="none" stroke="#3b424d" stroke-width="3"/><rect x="48" y="86" width="12" height="8" rx="3" fill="#1f4e9c"/>
+<circle cx="50" cy="56" r="14" fill="url(#g-skin)"/><path d="M36 92 c0 -16 28 -16 28 0 Z" fill="#2e4a6b"/>
+</symbol>
+<symbol id="i-document" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M26 8 H62 L76 22 V90 H26 Z" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.2"/>
+<path d="M62 8 V22 H76" fill="#d5dbe2" stroke="#6b7785" stroke-width="1.2"/>
+<g stroke="#9aa6b3" stroke-width="2.4" stroke-linecap="round"><line x1="34" y1="34" x2="68" y2="34"/><line x1="34" y1="44" x2="68" y2="44"/><line x1="34" y1="54" x2="60" y2="54"/><line x1="34" y1="64" x2="66" y2="64"/></g>
+</symbol>
+</defs>
+<rect width="1180" height="650" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Match the output you want to the model type</text>
+<text x="170.0" y="74.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1f2933" font-weight="bold" text-anchor="middle">What you want out</text>
+<text x="590.0" y="74.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1f2933" font-weight="bold" text-anchor="middle">Model type that makes it</text>
+<text x="990.0" y="74.0" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1f2933" font-weight="bold" text-anchor="middle">What it cannot do for you</text>
+<g class="st s1"><rect x="20.0" y="92.0" width="1140.0" height="78.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#d5dbe3" stroke-width="1.4"/></g>
+<g class="st s1"><use href="#i-code" x="58.0" y="107.0" width="48" height="48"/></g>
+<g class="st s1"><text x="118.0" y="136.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Text or code</text></g>
+<g class="st s1"><path d="M322.0 131.0 L396.0 131.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s1"><rect x="402.0" y="102.0" width="376.0" height="58.0" rx="8" fill="#f7f9fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s1"><text x="590.0" y="127.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="middle">Autoregressive language model</text></g>
+<g class="st s1"><text x="590.0" y="147.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="middle">predicts one token after another</text></g>
+<g class="st s1"><text x="810.0" y="136.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">know today&#x27;s news by itself</text></g>
+<g class="st s2"><rect x="20.0" y="182.0" width="1140.0" height="78.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#d5dbe3" stroke-width="1.4"/></g>
+<g class="st s2"><use href="#i-search" x="58.0" y="197.0" width="48" height="48"/></g>
+<g class="st s2"><text x="118.0" y="226.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">An answer with sources</text></g>
+<g class="st s2"><path d="M322.0 221.0 L396.0 221.0" fill="none" stroke="#1f4e9c" stroke-width="2.2" marker-end="url(#a-1f4e9c)" stroke-linejoin="round"/></g>
+<g class="st s2"><rect x="402.0" y="192.0" width="376.0" height="58.0" rx="8" fill="#f7f9fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s2"><text x="590.0" y="217.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="middle">Language model + retrieval (RAG)</text></g>
+<g class="st s2"><text x="590.0" y="237.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="middle">searches first, then writes</text></g>
+<g class="st s2"><text x="810.0" y="226.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">promise that every citation fits</text></g>
+<g class="st s3"><rect x="20.0" y="272.0" width="1140.0" height="78.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#d5dbe3" stroke-width="1.4"/></g>
+<g class="st s3"><rect x="58" y="287.0" width="48" height="48" rx="4" fill="#cfe8fb"/><circle cx="92.6" cy="300.4" r="5.8" fill="#f6b93b"/><path d="M58 324.4 L74.3 306.2 L85.8 320.6 L94.5 312.0 L106 325.4 L106 335.0 L58 335.0 Z" fill="#4f9d69"/><rect x="58" y="287.0" width="48" height="48" rx="4" fill="none" stroke="#52606d" stroke-width="1.5"/></g>
+<g class="st s3"><text x="118.0" y="316.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">An image</text></g>
+<g class="st s3"><path d="M322.0 311.0 L396.0 311.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
+<g class="st s3"><rect x="402.0" y="282.0" width="376.0" height="58.0" rx="8" fill="#f7f9fc" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
+<g class="st s3"><text x="590.0" y="307.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#d9822b" font-weight="bold" text-anchor="middle">Diffusion, flow matching, or multimodal</text></g>
+<g class="st s3"><text x="590.0" y="327.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="middle">turns noise or tokens into pixels</text></g>
+<g class="st s3"><text x="810.0" y="316.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">settle who owns the rights</text></g>
+<g class="st s4"><rect x="20.0" y="362.0" width="1140.0" height="78.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#d5dbe3" stroke-width="1.4"/></g>
+<g class="st s4"><use href="#i-videocall" x="58.0" y="377.0" width="48" height="48"/></g>
+<g class="st s4"><text x="118.0" y="406.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">A video</text></g>
+<g class="st s4"><path d="M322.0 401.0 L396.0 401.0" fill="none" stroke="#d9822b" stroke-width="2.2" marker-end="url(#a-d9822b)" stroke-linejoin="round"/></g>
+<g class="st s4"><rect x="402.0" y="372.0" width="376.0" height="58.0" rx="8" fill="#f7f9fc" fill-opacity="1" stroke="#d9822b" stroke-width="2"/></g>
+<g class="st s4"><text x="590.0" y="397.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#d9822b" font-weight="bold" text-anchor="middle">Diffusion transformer</text></g>
+<g class="st s4"><text x="590.0" y="417.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="middle">denoises patches of space and time</text></g>
+<g class="st s4"><text x="810.0" y="406.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">make long scenes in one pass</text></g>
+<g class="st s5"><rect x="20.0" y="452.0" width="1140.0" height="78.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#d5dbe3" stroke-width="1.4"/></g>
+<g class="st s5"><use href="#i-headset" x="58.0" y="467.0" width="48" height="48"/></g>
+<g class="st s5"><text x="118.0" y="496.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Speech or music</text></g>
+<g class="st s5"><path d="M322.0 491.0 L396.0 491.0" fill="none" stroke="#6a3d9a" stroke-width="2.2" marker-end="url(#a-6a3d9a)" stroke-linejoin="round"/></g>
+<g class="st s5"><rect x="402.0" y="462.0" width="376.0" height="58.0" rx="8" fill="#f7f9fc" fill-opacity="1" stroke="#6a3d9a" stroke-width="2"/></g>
+<g class="st s5"><text x="590.0" y="487.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#6a3d9a" font-weight="bold" text-anchor="middle">Speech and audio generators</text></g>
+<g class="st s5"><text x="590.0" y="507.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="middle">write sound as tokens or from noise</text></g>
+<g class="st s5"><text x="810.0" y="496.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">replace consent to use a voice</text></g>
+<g class="st s6"><rect x="20.0" y="542.0" width="1140.0" height="78.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#d5dbe3" stroke-width="1.4"/></g>
+<g class="st s6"><use href="#i-document" x="58.0" y="557.0" width="48" height="48"/></g>
+<g class="st s6"><text x="118.0" y="586.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Text from speech</text></g>
+<g class="st s6"><path d="M322.0 581.0 L396.0 581.0" fill="none" stroke="#2e7d32" stroke-width="2.2" marker-end="url(#a-2e7d32)" stroke-linejoin="round"/></g>
+<g class="st s6"><rect x="402.0" y="552.0" width="376.0" height="58.0" rx="8" fill="#f7f9fc" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s6"><text x="590.0" y="577.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="middle">Speech recognition model</text></g>
+<g class="st s6"><text x="590.0" y="597.0" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#52606d" font-weight="normal" text-anchor="middle">listens, then writes the words</text></g>
+<g class="st s6"><text x="810.0" y="586.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1f2933" font-weight="normal" text-anchor="start">guarantee that every word was said</text></g>
+<g class="st s1"><circle cx="38" cy="108" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="38.0" y="112.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="38" cy="198" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="38.0" y="202.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="38" cy="288" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="38.0" y="292.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+<g class="st s4"><circle cx="38" cy="378" r="12" fill="#d9822b" stroke="#fff" stroke-width="2"/><text x="38.0" y="382.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">4</text></g>
+<g class="st s5"><circle cx="38" cy="468" r="12" fill="#6a3d9a" stroke="#fff" stroke-width="2"/><text x="38.0" y="472.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">5</text></g>
+<g class="st s6"><circle cx="38" cy="558" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="38.0" y="562.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">6</text></g>
+</svg>

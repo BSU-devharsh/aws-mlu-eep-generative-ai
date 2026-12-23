@@ -677,7 +677,7 @@ Try this question before you open the answer. A screening model has 92 percent o
 0.55 for one group. Is it fine to deploy?
 
 - **A.** Yes, because accuracy above 90 percent shows the model works for everyone
-- **B.** No, not yet: 0.55 is below the 0.80 threshold, a flag that calls for the review in Figure 2.19 before use
+- **B.** No, not yet: 0.55 is below the 0.80 threshold, a flag that calls for the review in {ref}`Figure 2.21 <fig-bk-four-fifths>` before use
 - **C.** Yes, because the impact ratio matters only when accuracy is below 80 percent
 - **D.** No, because any impact ratio below 1.0 is illegal
 

@@ -33,7 +33,7 @@ learning to agents. Each part contains chapters of explanation followed by a set
 {ref}`Figure I.1 <fig-bk-book-roadmap>` shows the reading order, including the primer that comes before the parts and
 the appendices that follow them.
 
-Step 1 is the primer, on AI literacy, tools, tokens, and embeddings. Step 2 is ML Modules 1 to 3, from *Machine
+Step 1 is the primer, on AI literacy, AI concepts, tokens and embeddings, model types, and the tools for each task. Step 2 is ML Modules 1 to 3, from *Machine
 Learning through Application*, which build classical machine learning from data preparation to responsible ML. Step 3
 is DL Modules 1 to 3, from *Application of Deep Learning to Text and Image Data*: neural networks, natural language
 processing, and computer vision. Step 4 is Modules 1 to 3 on generative AI: the fundamentals of large language models

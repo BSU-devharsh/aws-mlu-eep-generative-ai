@@ -20,9 +20,9 @@ book build.
 
 ## Overview
 
-The ten skills run from directing a single model to running AI systems in production. {ref}`Table P.28 <tbl-p-ten-skills>` names each skill, says what it is, and lists representative tools; the sections after it take the skills one at a time.
+The ten skills run from directing a single model to running AI systems in production. {ref}`Table P.34 <tbl-p-ten-skills>` names each skill, says what it is, and lists representative tools; the sections after it take the skills one at a time.
 
-```{list-table} Table P.28: Ten AI skills for 2025
+```{list-table} Table P.34: Ten AI skills for 2025
 :header-rows: 1
 :widths: 4 26 40 30
 :name: tbl-p-ten-skills
@@ -74,9 +74,9 @@ The ten skills run from directing a single model to running AI systems in produc
 ```
 
 A useful way to see how these relate: skills build from controlling a single model
-up to operating a whole AI system, as {ref}`Table P.29 <tbl-p-skill-layers>` shows, with each skill's number in parentheses.
+up to operating a whole AI system, as {ref}`Table P.35 <tbl-p-skill-layers>` shows, with each skill's number in parentheses.
 
-```{list-table} Table P.29: From single prompt to managed system
+```{list-table} Table P.35: From single prompt to managed system
 :header-rows: 1
 :widths: 30 70
 :name: tbl-p-skill-layers
@@ -189,8 +189,8 @@ Much real work involves images, audio, and documents, not just text, and multimo
 
 **What it is:** AI that works across text, images, audio, and code in one flow.
 **When to use it:** turning a rough idea into a full campaign, copy, visuals,
-video, voiceover. **Tools:** Gemini, Claude 3.5 Sonnet, OpenAI Vision, Stable
-Audio. Covered in Module 1's {doc}`../module-1/05-multimodal-prompting` and
+video, voiceover. **Tools:** Gemini, Claude, GPT-6, Stable Audio;
+{doc}`model-types-and-tools` compares current choices for each kind of media. Covered in Module 1's {doc}`../module-1/05-multimodal-prompting` and
 Module 3's {doc}`../module-3/05-multimodal-applications` (each module numbers its
 chapters independently, so both are a "Chapter 5" within their own module).
 
@@ -340,9 +340,9 @@ following 2026 list is synthesized from two widely shared summaries (a Gemini AI
 roundup and an industry list by Elizaveta Zabrodskaya); it overlaps with the 2025
 list above but raises agents, governance, and proof-of-skill to the top.
 
-{ref}`Table P.30 <tbl-p-skills-2026>` lists the 2026 skills in order, each with what it means.
+{ref}`Table P.36 <tbl-p-skills-2026>` lists the 2026 skills in order, each with what it means.
 
-```{list-table} Table P.30: In-demand AI skills for 2026
+```{list-table} Table P.36: In-demand AI skills for 2026
 :header-rows: 1
 :widths: 6 30 64
 :name: tbl-p-skills-2026

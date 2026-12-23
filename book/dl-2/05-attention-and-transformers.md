@@ -9,8 +9,8 @@ This chapter follows the course's last text lesson from sequence-to-sequence RNN
 bottleneck of an encoder-decoder RNN, how attention removes it, how self-attention computes its weights, why a
 transformer needs positional encodings, and how BERT and DistilBERT turn a pretrained transformer encoder into a
 classifier, the model Lab 5 trains. Module 1's {doc}`../module-1/02-foundation-models-and-llms` covers the three
-transformer families, why transformers replaced RNNs ({ref}`Figure 1.9 <fig-bk-transformer-vs-rnn>`), and a worked
-attention calculation ({ref}`Figure 1.10 <fig-bk-ai-foundations>`); this chapter adds the steps between them and the
+transformer families, why transformers replaced RNNs ({ref}`Figure 1.2 <fig-bk-transformer-vs-rnn>`), and a worked
+attention calculation ({ref}`Figure 1.3 <fig-bk-ai-foundations>`); this chapter adds the steps between them and the
 course's corrections.
 
 ## Why it matters

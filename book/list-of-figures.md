@@ -21,24 +21,30 @@ The primer's figures introduce the vocabulary and habits the rest of the book re
 * - {doc}`primer/ai-literacy`
   - Data check to run before pasting text into an AI tool, covering PII, FERPA,
     and HIPAA.
-* - {doc}`primer/ai-and-tools-reference`
-  - Decision flowchart for choosing a model and effort level.
 * - {doc}`primer/ai-concepts-assistants-effort`
   - Map of how AI, machine learning, deep learning, NLP, generative AI, LLMs,
     foundation models, frontier models, agentic AI, AGI and superintelligence
     relate.
 * - {doc}`primer/ai-concepts-assistants-effort`
   - What changes inside a model at low, medium and high or maximum effort.
-* - {doc}`primer/aws-ai-services`
-  - Decision flow for choosing a task-specific AWS AI service, Amazon Bedrock, or
-    Amazon SageMaker AI.
-* - {doc}`primer/aws-ai-services`
-  - Traditional machine learning pipeline, from raw data to fairness checks.
 * - {doc}`primer/tokens-and-embeddings`
   - Tokens for processing text versus embeddings for comparing meaning.
 * - {doc}`primer/tokens-and-embeddings`
   - What a cosine similarity of 0 means: the angle, word counts, learned embeddings,
     and how stores report a 0.
+* - {doc}`primer/model-types-and-tools`
+  - Six outputs matched to the model types that make them, with one limit of each.
+* - {doc}`primer/model-types-and-tools`
+  - Three ways to generate: autoregressive, diffusion, and flow matching.
+* - {doc}`primer/model-types-and-tools`
+  - Six questions that pick a tool: output, freshness, data, rights, test two, and record.
+* - {doc}`primer/ai-and-tools-reference`
+  - Decision flowchart for choosing a model and effort level.
+* - {doc}`primer/aws-ai-services`
+  - Decision flow for choosing a task-specific AWS AI service, Amazon Bedrock, or
+    Amazon SageMaker AI.
+* - {doc}`primer/aws-ai-services`
+  - Traditional machine learning pipeline, from raw data to fairness checks.
 * - {doc}`primer/practical-ai-workflow`
   - The seven steps of the practical AI workflow, with a feedback loop.
 ```
@@ -184,6 +190,13 @@ The Module 1 figures show how models are reached, prompted, and built, along wit
   - How a request travels through Amazon Bedrock to models from several
     providers.
 * - {doc}`module-1/02-foundation-models-and-llms`
+  - Why transformers replaced recurrent networks: sequential steps and path
+    length against all-pairs attention, the price of n squared pairs, and the
+    scale it needs.
+* - {doc}`module-1/02-foundation-models-and-llms`
+  - Narrow AI, foundation models, and agentic systems; scaled dot-product attention with a causal mask; and how
+    retrieval, fine-tuning, and prompt summaries keep answers current.
+* - {doc}`module-1/02-foundation-models-and-llms`
   - The memory hierarchy on a GPU: how model weights climb from storage to the
     tensor cores, and why memory bandwidth caps decode speed.
 * - {doc}`module-1/02-foundation-models-and-llms`
@@ -201,21 +214,14 @@ The Module 1 figures show how models are reached, prompted, and built, along wit
 * - {doc}`module-1/02-foundation-models-and-llms`
   - Recording how a model was built with in-toto and SLSA provenance.
 * - {doc}`module-1/02-foundation-models-and-llms`
-  - The PEFT family and QLoRA: where each method trains, NF4, the memory each
-    approach needs, and the fine-tuning paths around Bedrock.
-* - {doc}`module-1/02-foundation-models-and-llms`
-  - Why transformers replaced recurrent networks: sequential steps and path
-    length against all-pairs attention, the price of n squared pairs, and the
-    scale it needs.
-* - {doc}`module-1/02-foundation-models-and-llms`
-  - Narrow AI, foundation models, and agentic systems; scaled dot-product attention with a causal mask; and how
-    retrieval, fine-tuning, and prompt summaries keep answers current.
-* - {doc}`module-1/02-foundation-models-and-llms`
   - Machine learning and LLMs, the architecture families, the cost of attention
     against a state space model, and mixture-of-experts sizing.
 * - {doc}`module-1/02-foundation-models-and-llms`
   - Why plain recurrent networks forget: vanishing and exploding gradients, the LSTM cell state,
     measured gradients, and the remedies.
+* - {doc}`module-1/02-foundation-models-and-llms`
+  - The PEFT family and QLoRA: where each method trains, NF4, the memory each
+    approach needs, and the fine-tuning paths around Bedrock.
 * - {doc}`module-1/02-foundation-models-and-llms`
   - Six basics behind a Bedrock choice: model type, size, epochs and validation, compression, prompting styles,
     and data with balancing.
@@ -232,9 +238,6 @@ The Module 1 figures show how models are reached, prompted, and built, along wit
   - Why the same Converse request at temperature 0 can return different text: the batch, a split sum, rounding
     order, a near tie, the ripple, and what to do on Amazon Bedrock.
 * - {doc}`module-1/03-prompt-engineering`
-  - A chatbot's word is the company's word: the Air Canada ruling, a prompt as
-    guidance, a hybrid design that enforces limits, and expected variation.
-* - {doc}`module-1/03-prompt-engineering`
   - Random, stochastic, aleatoric, and intermittent, each with an example from a
     Bedrock application.
 * - {doc}`module-1/03-prompt-engineering`
@@ -246,6 +249,9 @@ The Module 1 figures show how models are reached, prompted, and built, along wit
 * - {doc}`module-1/03-prompt-engineering`
   - Labeling a door incident as tailgating or piggybacking: code counts, a Converse
     request with a JSON schema, an evidence check, and a person who decides.
+* - {doc}`module-1/03-prompt-engineering`
+  - A chatbot's word is the company's word: the Air Canada ruling, a prompt as
+    guidance, a hybrid design that enforces limits, and expected variation.
 * - {doc}`module-1/04-advanced-prompting-techniques`
   - Chain-of-thought, self-consistency, and tree-of-thought on one question.
 * - {doc}`module-1/05-multimodal-prompting`
@@ -272,14 +278,14 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Benchmark contamination: how public scores inflate, two studies, a private held-out set that
     reverses a ranking, and how to keep the set fair.
 * - {doc}`module-2/01-evaluating-llms`
-  - Checking that an answer is grounded in its source, and abstaining when it
-    is not.
-* - {doc}`module-2/01-evaluating-llms`
   - Red-teaming a Bedrock application over repeated attempts: outcomes judged by content, counts with
     intervals, and settings kept as evidence.
 * - {doc}`module-2/01-evaluating-llms`
   - Six kinds of test for a model behind a Bedrock application: invariance, directional, and metamorphic
     pairs beside adversarial robustness, regression, and calibration tests.
+* - {doc}`module-2/01-evaluating-llms`
+  - Checking that an answer is grounded in its source, and abstaining when it
+    is not.
 * - {doc}`module-2/01-evaluating-llms`
   - Four ways a model goes off track: concept drift, label drift, behavioral
     drift, and model collapse, each with what changes and the matching fix.
@@ -302,6 +308,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Keeping an assessment current: impact versus risk, what each framework is, vendor and Bedrock events that
     reopen the assessment, a time-limited exception, and Kirkpatrick's four levels.
 * - {doc}`module-2/02-foundations-of-responsible-ai`
+  - The EU AI Act Article 5(1)(c\) test for prohibited social scoring, and what
+    stays legal but regulated.
+* - {doc}`module-2/02-foundations-of-responsible-ai`
   - EU AI Act Article 50 transparency duties versus Article 15 requirements for
     high-risk systems.
 * - {doc}`module-2/02-foundations-of-responsible-ai`
@@ -313,9 +322,6 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/02-foundations-of-responsible-ai`
   - Open, fair, and secret: the OSI Open Source AI Definition, the four fair use
     factors, and trade secret reasonable measures.
-* - {doc}`module-2/02-foundations-of-responsible-ai`
-  - The EU AI Act Article 5(1)(c\) test for prohibited social scoring, and what
-    stays legal but regulated.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
   - The eight dimensions of responsible AI.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
@@ -371,6 +377,21 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Copilot, Security Copilot, and securing Copilot beside a Bedrock knowledge base assistant and security
     assistant, with Security Compute Units and Provisioned Throughput as two capacity models.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - A reported phishing email taken apart: a new sender, two buttons and one page on cloud storage, the link read
+    as host, bucket, and object, defanged indicators, and reports to the sender's and the host's providers.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Verify, do not judge: Amazon's 2026 scam guidance, its three verification paths and answers, the one-time
+    code relay, and a verify tool with a guardrail denied topic in a Bedrock assistant.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Threat modeling a Bedrock application, with one threat and one control per
+    component.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Where to look up threats to a Bedrock application: the OWASP LLM and ML lists, MITRE ATLAS, the MIT AI Risk
+    Repository, and the CVE Program.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Naming the weakness in a Bedrock finding: CWE-1427 for prompt injection, CWE-1426 and its suggested
+    alternatives, and the consequence weakness.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Evasion against a Bedrock application at the edge, the guardrail, and your own
     classifiers, and where ATLAS and ATT&CK file it.
 * - {doc}`module-2/04-improving-security-and-safety`
@@ -398,169 +419,34 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Extraction and inversion on Bedrock: which model each attack reaches, deduplication and canaries before and
     after tuning, and guardrail filters at run time.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - Export controls and a Bedrock application: a model suspended by order, cloud access as export, and linking
-    accounts that stay under per-key quotas.
-* - {doc}`module-2/04-improving-security-and-safety`
   - Fingerprinting a model imported into Bedrock: hash-chosen pairs, verification after import, and suspect
     copies judged by the chance of a match.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - A reported phishing email taken apart: a new sender, two buttons and one page on cloud storage, the link read
-    as host, bucket, and object, defanged indicators, and reports to the sender's and the host's providers.
+  - Export controls and a Bedrock application: a model suspended by order, cloud access as export, and linking
+    accounts that stay under per-key quotas.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - Verify, do not judge: Amazon's 2026 scam guidance, its three verification paths and answers, the one-time
-    code relay, and a verify tool with a guardrail denied topic in a Bedrock assistant.
+  - An AI bill of materials for a Bedrock application: CycloneDX with an ML-BOM and VEX, SPDX 3, the 2026
+    minimum elements, and what GetFoundationModel and Amazon Inspector contribute.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - Threat modeling a Bedrock application, with one threat and one control per
-    component.
+  - Training data from a URL manifest: split-view and frontrunning poisoning, a SHA-256 check per item, and
+    a hashed training file.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - Where to look up threats to a Bedrock application: the OWASP LLM and ML lists, MITRE ATLAS, the MIT AI Risk
-    Repository, and the CVE Program.
+  - Synthetic data for a Bedrock fine-tuning job: memorized records, vanished rare cases, and model collapse.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - Naming the weakness in a Bedrock finding: CWE-1427 for prompt injection, CWE-1426 and its suggested
-    alternatives, and the consequence weakness.
+  - An open dataset as a supply chain: what checks prove, an intake gate, provenance, lineage, and chain of
+    custody, and joining the register, inventory, and AIBOM to match an advisory.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - A vulnerability register sorted by CVSS versus an exposure register ranked by
-    reachable risk, for a Bedrock application.
+  - Checking feedback before a Bedrock fine-tuning job: topic PSI, a human audit, and a new-phrase scan against
+    drift, availability poisoning, and a backdoor.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - Behavior analytics for Bedrock identities, from CloudTrail data events to
-    GuardDuty AI Protection findings.
+  - Pinning Bedrock prompt versions: a recorded hash of the default variant, a check on load that fails closed,
+    and an EventBridge alert on every prompt change.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - Inside EternalBlue and the same exposure in an AWS account: the size bug, the safe MS17-010 check, SMBv1
-    defaults, and security group rules that reach port 445.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Hijacked AI capacity: an exposed Ray cluster and a stolen key, signals that disagree, what to
-    investigate, and the fixes.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Penetration testing your own Bedrock application from Kali or Parrot: rules of engagement, what to
-    test, what the AWS policy forbids, and the evidence to keep.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Inside PyRIT, pointed at a Bedrock application: seeds, attacks, converters, a custom Converse target,
-    scorers, memory, front ends, and the Crescendo and Skeleton Key attacks.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - When the attacker is an agent: ARTEX against a Bedrock application, on stolen keys, and past prompt
-    controls, with rate limits sized to its bursts.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - The practice loop on your own Bedrock application: attack within the AWS policy, detect in the logs, fix the
-    class outside the model, and retest.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Assurance that holds up on Bedrock: garak beside PyRIT, seeded review cases, load-time checks, a living threat
-    model, and resold keys.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Eight career readiness competencies and the Bedrock work that shows each, with employer ratings of
-    importance and of new graduates' proficiency.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Five whys and a fishbone for a Bedrock incident in which an assistant leaked
-    another user's order.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Playbooks and tabletop exercises for an incident in a Bedrock application: a CACAO 2.0 workflow, validation,
-    the HSEEP ladder, injects, scoring, and AI-specific steps.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Recovering from an AI incident: freezing a compromised pipeline, one timeline in UTC, retention older than
-    the poison, and a known-good model and knowledge base.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Running a Bedrock application day to day: a logging policy, change types, routing by incident category,
-    and a staged return.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Terraform, Docker Compose, and Prometheus around a Bedrock application, and
-    the main security risk at each layer.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Linting a Bedrock application: formatters, linters, security and infrastructure
-    linters, where each runs, and the risks of the linters themselves.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Tags in a Bedrock application: pinning actions and images, and tagging inference
-    profiles for cost and access.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Certificate, attestation, or guidance: ISO/IEC 42001, ISO/IEC 27701, SOC 2, and ISO/IEC
-    23894, and the assurance evidence AWS publishes for Amazon Bedrock.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - How the reports are made: a SOC 2 Type 1 or Type 2 examination, CSA STAR for AI Level 1 and Level 2, and the
-    AWS evidence behind Amazon Bedrock.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - The security poverty line and a small team's Bedrock application: four forces, fixed costs, coping moves, and
-    the gaps that need time rather than money.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Fourth parties around a Bedrock application: what your customers see behind you,
-    where request data goes, shared dependencies, and the controls.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Model card versus system card for a Bedrock application.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Concentration risk: four processes on one model, and the same processes behind
-    the Converse API with a tested fallback.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Gas fire suppression: early detection, the pre-discharge alarm and time delay, a sealed room that holds the
-    agent, and the hazards to people and drives.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Chaos testing a Bedrock application: FIS Lambda actions for the tools, a chaos flag for the model and the
-    knowledge base, and stop conditions on task success.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - FAIR-AIR for a Bedrock application: one loss scenario, a simulated year, and two controls compared.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Risk treatments for a Bedrock application: names across frameworks, simulated costs, how a
-    policy splits a large loss, and the duties that stay with the organization.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - An ADR for a Bedrock assistant: the model, the guardrail version, and the triggers to revisit.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Federating one slice of a network: SplitML's input side against MergeML's head,
-    the feature and label channels, single-key against all-key decryption, and CKKS depth.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Before you trust a federated head: data partitions and traffic, collusion and public
-    weights, local against global accuracy, and the cost of polynomial ReLU.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Retained prompts and human abuse review: how long, who reviews, whether you can be exempt, and what four
-    providers state.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Crypto-shredding Bedrock data with a customer managed key, and how it fails.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Tag, encrypt, archive, or delete: how long a deleted record lingers in S3 versions, knowledge base vectors,
-    invocation logs, and backups, and where compelled decryption applies.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - CPU TEEs and GPU confidential computing: where the trusted boundary ends, attestation before a key
-    is released, a control for each data state, and the costs and limits.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Recording the accelerator stack for the GPU nodes you run beside Bedrock: toolkit escapes, GPU memory attacks,
-    and unknown fields as findings.
+  - Prompts as code: one reviewed path from a prompt file to a published Bedrock prompt version, and no other
+    way to write.
 * - {doc}`module-2/04-improving-security-and-safety`
   - How a Bedrock request is signed with SigV4, and what short-term and long-term API
     keys change.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Two jobs for randomness in a Bedrock application: a seed you can log, and a
-    secret that must come from a cryptographically secure generator.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - A pseudorandom generator drawn four ways: the stretch, few outputs among all strings, the pad G(k), and
-    synchronized and unsynchronized encryption of many messages.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - A pseudorandom function drawn four ways: a keyed box beside a random function, keys among all functions, a
-    PRF chained into a stream, and one-block encryption with a fresh random r.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - The pseudorandom vocabulary in AWS: which service plays the entropy source,
-    DRBG, PRF, MAC, KDF, PRP, and XOF behind a Bedrock application.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Three hash lessons for a Bedrock application: commit to an evaluation set, KMS
-    rotation is not forward security, and a shared prompt cache can leak through timing.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Tamper-evident logs for a Bedrock application: the CloudTrail digest chain, and
-    Certificate Transparency for the application's domain.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - DNS for a Bedrock application: a forged answer meets TLS, the chain of trust of a
-    Route 53 signed zone, and four ways to prove that a name does not exist.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Classic denial of service in a Bedrock application: SYN cookies at the edge, oversized
-    calls, agent loops, and cache-busting prompts that turn into billed model calls.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - One gateway for every caller of Bedrock: identify, bound the input, pace with a usage plan,
-    budget tokens per key, check content and route, then meter, score, and log.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - One burst through four limiters in front of Bedrock: a fixed window's boundary spike, a sliding window, a
-    token bucket, a leaky bucket, and quotas on requests and tokens.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Checks that hold in a Bedrock application: tool calls checked per call, stale plans,
-    retried actions with a record of intent, and inference through a structured knowledge base.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - SQL injection through a Bedrock agent: taint through the model into a tool parameter, sqlmap in
-    a test stage, model-written SQL limited to views, and bound parameters against an f-string query.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Errors from a Bedrock-backed API: what a raw exception reveals and the safe reply with a reference and a
-    redacted log.
 * - {doc}`module-2/04-improving-security-and-safety`
   - What a login proves in a Bedrock application: a trusted path for agent approvals, a relayed
     one-time code, an origin-bound passkey in Cognito, and false matches in 1:n matching.
@@ -577,17 +463,44 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - SAML around a Bedrock application: the sign-in, the assertion Cognito checks, signature wrapping,
     parser differentials, and where Cognito and IAM Identity Center sit.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - AES in a Bedrock application: one round on the FIPS 197 example, the TLS cipher suite that
-    CloudTrail records for each call, and AES-GCM in KMS and the AWS Encryption SDK.
+  - OAuth 2.0 and OpenID Connect around a Bedrock agent: PKCE, ID token checks, RFC 9700, and AgentCore inbound
+    JWT authorization, session binding, and on-behalf-of exchange.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - Four places to look at a Bedrock call: the network path, a firewall with TLS inspection, CloudTrail
-    tlsDetails, and model invocation logging.
+  - Service-to-service authentication around Bedrock: why IP trust, a shared key, and logging alone
+    fail, and scoped IAM roles with VPC Lattice auth policies.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - RSA keys in AWS KMS: key generation and CRT decryption, OAEP and PSS as KMS offers them, and the
-    NIST IR 8547 retirement dates with the ML-DSA key specs.
+  - Checks that hold in a Bedrock application: tool calls checked per call, stale plans,
+    retried actions with a record of intent, and inference through a structured knowledge base.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - Triple DES next to a Bedrock application: the EDE structure and keying options, meet-in-the-middle,
-    and where Triple DES still runs, such as AWS Payment Cryptography keys.
+  - SQL injection through a Bedrock agent: taint through the model into a tool parameter, sqlmap in
+    a test stage, model-written SQL limited to views, and bound parameters against an f-string query.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Errors from a Bedrock-backed API: what a raw exception reveals and the safe reply with a reference and a
+    redacted log.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - HTTP 201 and 401 around Bedrock: a new conversation and its Location, retries, the 401 challenge, and what
+    API Gateway, AgentCore, and Bedrock answer.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Classic denial of service in a Bedrock application: SYN cookies at the edge, oversized
+    calls, agent loops, and cache-busting prompts that turn into billed model calls.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - One gateway for every caller of Bedrock: identify, bound the input, pace with a usage plan,
+    budget tokens per key, check content and route, then meter, score, and log.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - One burst through four limiters in front of Bedrock: a fixed window's boundary spike, a sliding window, a
+    token bucket, a leaky bucket, and quotas on requests and tokens.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Two jobs for randomness in a Bedrock application: a seed you can log, and a
+    secret that must come from a cryptographically secure generator.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - A pseudorandom generator drawn four ways: the stretch, few outputs among all strings, the pad G(k), and
+    synchronized and unsynchronized encryption of many messages.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - A pseudorandom function drawn four ways: a keyed box beside a random function, keys among all functions, a
+    PRF chained into a stream, and one-block encryption with a fresh random r.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - The pseudorandom vocabulary in AWS: which service plays the entropy source,
+    DRBG, PRF, MAC, KDF, PRP, and XOF behind a Bedrock application.
 * - {doc}`module-2/04-improving-security-and-safety`
   - Where each kind of primitive appears around one Bedrock call: encoding, hash, PRF, PRP, encryption
     scheme, and trapdoor permutation.
@@ -598,14 +511,20 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Security strength of the keys and ciphers around a Bedrock application, why key size and strength
     differ, and what a quantum computer changes.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - AES in a Bedrock application: one round on the FIPS 197 example, the TLS cipher suite that
+    CloudTrail records for each call, and AES-GCM in KMS and the AWS Encryption SDK.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Triple DES next to a Bedrock application: the EDE structure and keying options, meet-in-the-middle,
+    and where Triple DES still runs, such as AWS Payment Cryptography keys.
+* - {doc}`module-2/04-improving-security-and-safety`
   - MD5 and SHA-256 around a Bedrock application: inside each compression function, a real MD5 collision,
     and which hash SigV4 and S3 use.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - CKKS next to a Bedrock agent: encoding, encryption, multiplication, relinearization, and rescaling, and
-    a private scoring flow in which only the client decrypts.
-* - {doc}`module-2/04-improving-security-and-safety`
   - SHA-3 around a Bedrock application: the sponge, the Keccak-f[1600] round, and SHAKE256 in ML-DSA
     signing with KMS.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - RSA keys in AWS KMS: key generation and CRT decryption, OAEP and PSS as KMS offers them, and the
+    NIST IR 8547 retirement dates with the ML-DSA key specs.
 * - {doc}`module-2/04-improving-security-and-safety`
   - Elliptic curves around a Bedrock application: the group law, ECDH, ECDSA, and the ECC keys that KMS
     offers for signing and key agreement.
@@ -617,6 +536,12 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/04-improving-security-and-safety`
   - Envelope encryption around Bedrock: GenerateDataKey and local AES-GCM, Decrypt with a matching context, the
     key hierarchy inside the KMS HSMs, and envelopes for multi-tenant chat transcripts.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Three hash lessons for a Bedrock application: commit to an evaluation set, KMS
+    rotation is not forward security, and a shared prompt cache can leak through timing.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Four places to look at a Bedrock call: the network path, a firewall with TLS inspection, CloudTrail
+    tlsDetails, and model invocation logging.
 * - {doc}`module-2/04-improving-security-and-safety`
   - KEM/DEM around a Bedrock application: HPKE, ML-KEM keys in KMS with Encapsulate and Decapsulate, and
     hybrid post-quantum TLS recorded in CloudTrail.
@@ -630,55 +555,25 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - The Crypto Wars and a Bedrock application: export limits, key escrow, FREAK and Logjam, Salt Typhoon, and two
     lessons for TLS clients and KMS key policies.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - An AI bill of materials for a Bedrock application: CycloneDX with an ML-BOM and VEX, SPDX 3, the 2026
-    minimum elements, and what GetFoundationModel and Amazon Inspector contribute.
+  - DNS for a Bedrock application: a forged answer meets TLS, the chain of trust of a
+    Route 53 signed zone, and four ways to prove that a name does not exist.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - Training data from a URL manifest: split-view and frontrunning poisoning, a SHA-256 check per item, and
-    a hashed training file.
+  - CPU TEEs and GPU confidential computing: where the trusted boundary ends, attestation before a key
+    is released, a control for each data state, and the costs and limits.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - Checking feedback before a Bedrock fine-tuning job: topic PSI, a human audit, and a new-phrase scan against
-    drift, availability poisoning, and a backdoor.
+  - Recording the accelerator stack for the GPU nodes you run beside Bedrock: toolkit escapes, GPU memory attacks,
+    and unknown fields as findings.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - Synthetic data for a Bedrock fine-tuning job: memorized records, vanished rare cases, and model collapse.
+  - Gas fire suppression: early detection, the pre-discharge alarm and time delay, a sealed room that holds the
+    agent, and the hazards to people and drives.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - An open dataset as a supply chain: what checks prove, an intake gate, provenance, lineage, and chain of
-    custody, and joining the register, inventory, and AIBOM to match an advisory.
+  - Retained prompts and human abuse review: how long, who reviews, whether you can be exempt, and what four
+    providers state.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - Pinning Bedrock prompt versions: a recorded hash of the default variant, a check on load that fails closed,
-    and an EventBridge alert on every prompt change.
+  - Crypto-shredding Bedrock data with a customer managed key, and how it fails.
 * - {doc}`module-2/04-improving-security-and-safety`
-  - Prompts as code: one reviewed path from a prompt file to a published Bedrock prompt version, and no other
-    way to write.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - AI in a Bedrock team's workflow: assistants draft, tools verify, people approve, and AppConfig rolls back
-    on a guardrail alarm.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - OAuth 2.0 and OpenID Connect around a Bedrock agent: PKCE, ID token checks, RFC 9700, and AgentCore inbound
-    JWT authorization, session binding, and on-behalf-of exchange.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - STIX 2.1 and TAXII 2.1 around Bedrock: a bundle as a graph, an indicator, TAXII paging, and a checked
-    pipeline that extracts indicators from reports with structured outputs.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Vulnerability numbers around Bedrock: one CVE record with two scores, the CVSS 3.1 formula, EPSS, KEV, and
-    LEV, and a ranking of Amazon Inspector findings for agent tools.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - CVSS, EPSS, KEV, and SSVC together: eight KEV entries, the KEV catalog of December 3, 2026,
-    and CISA's SSVC tree as a table of 36 leaves.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - How fast findings get fixed: counts versus speed, three measures per priority, a closed-only
-    MTTR that misleads, and field data.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - An emergency patch for the server in front of Bedrock: NemesIIS, the December 10 out-of-band IIS update,
-    and the instance role a stolen session could use.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - AI-assisted attacks on benefits portals: Maryland's BEACON outage mapped to CSF 2.0, and what a Bedrock claims
-    assistant must not do alone.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - HTTP 201 and 401 around Bedrock: a new conversation and its Location, retries, the 401 challenge, and what
-    API Gateway, AgentCore, and Bedrock answer.
-* - {doc}`module-2/04-improving-security-and-safety`
-  - Service-to-service authentication around Bedrock: why IP trust, a shared key, and logging alone
-    fail, and scoped IAM roles with VPC Lattice auth policies.
+  - Tag, encrypt, archive, or delete: how long a deleted record lingers in S3 versions, knowledge base vectors,
+    invocation logs, and backups, and where compelled decryption applies.
 * - {doc}`module-2/04-improving-security-and-safety`
   - An AI scribe on Bedrock across Germany and the United States: the HIPAA,
     GDPR, and PCI DSS controls it needs together.
@@ -703,6 +598,117 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/04-improving-security-and-safety`
   - Which tool sees what around a Bedrock application: DSPM, CASB, SSPM, CSPM, and DLP on the browser path, the
     model's path, the connector, and the data stores.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Federating one slice of a network: SplitML's input side against MergeML's head,
+    the feature and label channels, single-key against all-key decryption, and CKKS depth.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Before you trust a federated head: data partitions and traffic, collusion and public
+    weights, local against global accuracy, and the cost of polynomial ReLU.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - CKKS next to a Bedrock agent: encoding, encryption, multiplication, relinearization, and rescaling, and
+    a private scoring flow in which only the client decrypts.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Terraform, Docker Compose, and Prometheus around a Bedrock application, and
+    the main security risk at each layer.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Linting a Bedrock application: formatters, linters, security and infrastructure
+    linters, where each runs, and the risks of the linters themselves.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Tags in a Bedrock application: pinning actions and images, and tagging inference
+    profiles for cost and access.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - AI in a Bedrock team's workflow: assistants draft, tools verify, people approve, and AppConfig rolls back
+    on a guardrail alarm.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Penetration testing your own Bedrock application from Kali or Parrot: rules of engagement, what to
+    test, what the AWS policy forbids, and the evidence to keep.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Inside PyRIT, pointed at a Bedrock application: seeds, attacks, converters, a custom Converse target,
+    scorers, memory, front ends, and the Crescendo and Skeleton Key attacks.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - When the attacker is an agent: ARTEX against a Bedrock application, on stolen keys, and past prompt
+    controls, with rate limits sized to its bursts.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - The practice loop on your own Bedrock application: attack within the AWS policy, detect in the logs, fix the
+    class outside the model, and retest.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Assurance that holds up on Bedrock: garak beside PyRIT, seeded review cases, load-time checks, a living threat
+    model, and resold keys.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Eight career readiness competencies and the Bedrock work that shows each, with employer ratings of
+    importance and of new graduates' proficiency.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Running a Bedrock application day to day: a logging policy, change types, routing by incident category,
+    and a staged return.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Tamper-evident logs for a Bedrock application: the CloudTrail digest chain, and
+    Certificate Transparency for the application's domain.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - A vulnerability register sorted by CVSS versus an exposure register ranked by
+    reachable risk, for a Bedrock application.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Behavior analytics for Bedrock identities, from CloudTrail data events to
+    GuardDuty AI Protection findings.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Inside EternalBlue and the same exposure in an AWS account: the size bug, the safe MS17-010 check, SMBv1
+    defaults, and security group rules that reach port 445.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Hijacked AI capacity: an exposed Ray cluster and a stolen key, signals that disagree, what to
+    investigate, and the fixes.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Vulnerability numbers around Bedrock: one CVE record with two scores, the CVSS 3.1 formula, EPSS, KEV, and
+    LEV, and a ranking of Amazon Inspector findings for agent tools.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - CVSS, EPSS, KEV, and SSVC together: eight KEV entries, the KEV catalog of December 3, 2026,
+    and CISA's SSVC tree as a table of 36 leaves.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - How fast findings get fixed: counts versus speed, three measures per priority, a closed-only
+    MTTR that misleads, and field data.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - STIX 2.1 and TAXII 2.1 around Bedrock: a bundle as a graph, an indicator, TAXII paging, and a checked
+    pipeline that extracts indicators from reports with structured outputs.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - An emergency patch for the server in front of Bedrock: NemesIIS, the December 10 out-of-band IIS update,
+    and the instance role a stolen session could use.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - AI-assisted attacks on benefits portals: Maryland's BEACON outage mapped to CSF 2.0, and what a Bedrock claims
+    assistant must not do alone.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Playbooks and tabletop exercises for an incident in a Bedrock application: a CACAO 2.0 workflow, validation,
+    the HSEEP ladder, injects, scoring, and AI-specific steps.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Recovering from an AI incident: freezing a compromised pipeline, one timeline in UTC, retention older than
+    the poison, and a known-good model and knowledge base.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Five whys and a fishbone for a Bedrock incident in which an assistant leaked
+    another user's order.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Concentration risk: four processes on one model, and the same processes behind
+    the Converse API with a tested fallback.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Chaos testing a Bedrock application: FIS Lambda actions for the tools, a chaos flag for the model and the
+    knowledge base, and stop conditions on task success.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Certificate, attestation, or guidance: ISO/IEC 42001, ISO/IEC 27701, SOC 2, and ISO/IEC
+    23894, and the assurance evidence AWS publishes for Amazon Bedrock.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - How the reports are made: a SOC 2 Type 1 or Type 2 examination, CSA STAR for AI Level 1 and Level 2, and the
+    AWS evidence behind Amazon Bedrock.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Model card versus system card for a Bedrock application.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - The security poverty line and a small team's Bedrock application: four forces, fixed costs, coping moves, and
+    the gaps that need time rather than money.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Fourth parties around a Bedrock application: what your customers see behind you,
+    where request data goes, shared dependencies, and the controls.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - FAIR-AIR for a Bedrock application: one loss scenario, a simulated year, and two controls compared.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - Risk treatments for a Bedrock application: names across frameworks, simulated costs, how a
+    policy splits a large loss, and the duties that stay with the organization.
+* - {doc}`module-2/04-improving-security-and-safety`
+  - An ADR for a Bedrock assistant: the model, the guardrail version, and the triggers to revisit.
 * - {doc}`module-2/labs/Lab-3/lab3-robustness`
   - Robustness and guardrails architecture diagrams.
 * - {doc}`module-2/labs/Lab-4/lab4b-watermarking`
@@ -750,6 +756,24 @@ The Module 3 figures show how applications combine models with chains, agent loo
 * - {doc}`module-3/04-agents`
   - The tool loop of the Bedrock Converse API.
 * - {doc}`module-3/04-agents`
+  - C++ name mangling, the names GCC, Clang, and MSVC emit, how an Itanium name
+    reads, and recovering signatures from a stripped library with c++filt.
+* - {doc}`module-3/04-agents`
+  - Which demangler a Bedrock agent's tool should pick: one class through MSVC-style and MinGW toolchains, the PE
+    header, decorated names, the this register, and two vtable layouts.
+* - {doc}`module-3/04-agents`
+  - Date limits on the calendar, from Y2K to two-digit certificate years in 2050, and the data formats that set
+    them.
+* - {doc}`module-3/04-agents`
+  - A reverse-engineering tool server such as REA behind a Bedrock agent: untrusted results, a gate in code, the
+    data terms, and isolation.
+* - {doc}`module-3/04-agents`
+  - What an agent's browser says about itself: User-Agent tokens, the engine underneath, and a signed identity
+    verified by AWS WAF Bot Control.
+* - {doc}`module-3/04-agents`
+  - An isolated browser for a Bedrock agent: why blocklists and endpoint detection leave a gap, what a microVM session keeps out,
+    and what still gets through, including injected instructions, saved profiles, and proxy routes.
+* - {doc}`module-3/04-agents`
   - A circuit breaker around a Bedrock agent's tool: closed, open, half-open, and one safe state with the
     kill switch.
 * - {doc}`module-3/04-agents`
@@ -767,29 +791,11 @@ The Module 3 figures show how applications combine models with chains, agent loo
 * - {doc}`module-3/04-agents`
   - The OWASP Top 10 for Agentic Applications mapped to a Bedrock agent's controls: six covered, four gaps.
 * - {doc}`module-3/04-agents`
-  - C++ name mangling, the names GCC, Clang, and MSVC emit, how an Itanium name
-    reads, and recovering signatures from a stripped library with c++filt.
-* - {doc}`module-3/04-agents`
-  - Which demangler a Bedrock agent's tool should pick: one class through MSVC-style and MinGW toolchains, the PE
-    header, decorated names, the this register, and two vtable layouts.
-* - {doc}`module-3/04-agents`
-  - A reverse-engineering tool server such as REA behind a Bedrock agent: untrusted results, a gate in code, the
-    data terms, and isolation.
-* - {doc}`module-3/04-agents`
-  - Date limits on the calendar, from Y2K to two-digit certificate years in 2050, and the data formats that set
-    them.
-* - {doc}`module-3/04-agents`
-  - Graduated autonomy for an agent: shadow mode, in the loop, on the loop, and in command,
-    with shadow evidence, reviewer time, and sampled review.
-* - {doc}`module-3/04-agents`
   - Four tests for a Bedrock agent: golden prompts, fuzzed action group events,
     a spike above the quota, and long sessions that resend their history.
 * - {doc}`module-3/04-agents`
-  - What an agent's browser says about itself: User-Agent tokens, the engine underneath, and a signed identity
-    verified by AWS WAF Bot Control.
-* - {doc}`module-3/04-agents`
-  - An isolated browser for a Bedrock agent: why blocklists and endpoint detection leave a gap, what a microVM session keeps out,
-    and what still gets through, including injected instructions, saved profiles, and proxy routes.
+  - Graduated autonomy for an agent: shadow mode, in the loop, on the loop, and in command,
+    with shadow evidence, reviewer time, and sampled review.
 * - {doc}`module-3/04-agents`
   - How a seccomp profile filters the system calls of a model or tool server,
     and who sets the filter on AWS.
