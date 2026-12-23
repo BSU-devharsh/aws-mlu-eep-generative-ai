@@ -560,124 +560,6 @@ cybersecurity textbook's section on
 [sampling temperature and decoding](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#sampling-temperature-and-decoding-a-security-view)
 covers that attack and how to control these settings in production.
 
-### A chatbot's word is the company's word
-
-A support assistant built on Bedrock speaks for the company that runs it, so the
-limits it must respect have to hold every time. Inference parameters cannot
-promise that on their own. {ref}`Figure 1.18 <fig-bk-chatbot-reliability>` shows the four
-ideas this section covers.
-
-```{figure} ../_static/figures/bk_chatbot_reliability.*
-:name: fig-bk-chatbot-reliability
-:alt: Four numbered panels. Step 1, Moffatt v. Air Canada, decided by the British Columbia Civil Resolution Tribunal on February 14, 2024, in which the airline's chatbot said a bereavement fare could be claimed after travel while the linked policy page said it could not, the tribunal rejected the argument that the chatbot was a separate legal entity, found negligent misrepresentation because the airline did not take reasonable care that its chatbot was accurate, and awarded 650.88 Canadian dollars in damages plus interest and fees. Step 2, a prompt is guidance, so in the demo a system prompt telling the model to follow the refund policy still let 65 of 2,000 conversations at temperature 1.0 and 27 at temperature 0.2 promise refunds the policy does not allow, and OWASP says a system prompt should not be used as a security control. Step 3, a hybrid design lets an explicit rule decide eligibility, the model phrase the answer, and a validator check it, which gave 0 wrong promises, with grounding in the current policy, scope limits, and human review for commitments. Step 4, variation is expected from sampling, version changes, and context, so diagnose from logs of the version, temperature, prompt, and retrieved context, then pin the version, lower the temperature, and standardize the prompt, which cut six phrasings to one in the demo, while batching can still vary output at temperature 0, and none of this calls for an incident response or retraining.
-:width: 95%
-:align: center
-:class: anim-fig
-
-Figure 1.18: A chatbot's word is the company's word: enforce the limits outside the model, and expect variation
-```
-
-- **The company answers for the chatbot.** In *Moffatt v. Air Canada* (2024),
-  the airline's chatbot told a grieving customer he could claim a bereavement
-  fare after travel, while the linked policy page said he could not. The British
-  Columbia Civil Resolution Tribunal rejected the argument that the chatbot was a
-  separate legal entity and found negligent misrepresentation, because the
-  airline had not taken reasonable care that its chatbot was accurate
-  ([decision](https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do)).
-- **A system prompt is guidance.** It raises the chance that the model follows
-  policy, but it does not guarantee it. OWASP says a system prompt should not be
-  used as a security control
-  ([LLM07:2025](https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/)).
-- **A hybrid design enforces the limit.** Code decides what must hold, such as
-  whether a refund is allowed. The model only phrases that decision, and a
-  validator checks the reply before the customer sees it. Amazon Bedrock
-  Guardrails can add denied topics and grounding checks outside the model, but a
-  business rule such as refund eligibility belongs in your own code, and
-  commitments such as refunds can go to a person.
-- **Variation is expected.** Answers change with sampling, a change of model
-  version, and a different prompt or retrieved context, and batching on the
-  server can vary them even at temperature 0, as Thinking Machines Lab showed
-  ([summary](https://simonwillison.net/2025/Sep/11/defeating-nondeterminism)).
-  Diagnose from logs before treating it as an incident: record the model ID,
-  temperature, and prompt template of every call, then pin the model ID, lower
-  the temperature where the model allows it, and use one template.
-
-The code below shows the hybrid pattern with no API calls. The model reply is a
-bad one written by hand, so you can see the validator catch it.
-
-```python
-import json, datetime
-
-# 1. The rule decides. Policy: bereavement fares must be requested before travel.
-def refund_allowed(request_before_travel: bool) -> bool:
-    return request_before_travel
-
-# 2. The model only phrases the decision. This is the Converse request it would get.
-MODEL_ID = "us.amazon.nova-2-lite-v1:0"     # one pinned ID, changed only by a reviewed config change
-TEMPLATE_VERSION = "refund-reply-v3"
-def build_request(question: str, allowed: bool) -> dict:
-    decision = "ELIGIBLE" if allowed else "NOT ELIGIBLE"
-    return {
-        "modelId": MODEL_ID,
-        "system": [{"text": "Write one short, polite reply. State the decision you are given. "
-                            "Do not change it and do not promise anything else."}],
-        "messages": [{"role": "user", "content": [{"text":
-            f"Decision: {decision}. Customer question: {question}"}]}],
-        "inferenceConfig": {"temperature": 0.2, "maxTokens": 120},
-    }
-# reply = boto3.client("bedrock-runtime").converse(**request)["output"]["message"]["content"][0]["text"]
-
-# 3. The validator checks the reply against the rule before the customer sees it.
-PROMISES = ("you will receive a refund", "we will refund", "you can claim the bereavement fare")
-def validate(reply: str, allowed: bool) -> str:
-    promised = any(p in reply.lower() for p in PROMISES)
-    if promised and not allowed:
-        return ("Bereavement fares must be requested before travel, so this ticket does not qualify. "
-                "An agent can review your case if you would like.")
-    return reply
-
-# 4. Log what you need to explain variation later.
-def log_entry(request: dict, reply: str) -> str:
-    return json.dumps({"time_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-                       "model_id": request["modelId"], "template": TEMPLATE_VERSION,
-                       "temperature": request["inferenceConfig"]["temperature"],
-                       "reply_chars": len(reply)})
-
-q = "I already flew to the funeral. Can I still claim the bereavement fare?"
-allowed = refund_allowed(request_before_travel=False)
-req = build_request(q, allowed)
-model_reply = "I'm sorry for your loss. Yes, you can claim the bereavement fare within 90 days."  # a bad reply, written by hand
-final = validate(model_reply, allowed)
-print("rule says allowed:", allowed)
-print("sent to customer:", final)
-print("logged fields:", ", ".join(json.loads(log_entry(req, final))))
-```
-
-The rule said no, the hand-written reply said yes, and the validator sent the
-rule's answer instead. The log keeps the model ID, template version, and
-temperature, which are the first things to compare when the same question starts
-getting different answers. The cybersecurity textbook's section on
-[a chatbot's word](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#a-chatbots-word-is-the-companys-word-liability-enforced-limits-and-expected-variation)
-runs 2,000 refund conversations through both designs and traces a week of
-varying answers to their causes.
-
-#### Check your understanding: chatbot limits
-
-Try this question before you open the answer. A support assistant on Bedrock
-sometimes promises refunds that the policy forbids. Its system prompt already
-says to follow the refund policy, and its temperature is 0.2. What change
-guarantees it stops?
-
-- **A.** Repeat the policy three times in the system prompt
-- **B.** Set the temperature to 0
-- **C.** Let code decide refund eligibility and validate each reply against that decision before it is sent
-- **D.** Add a disclaimer that the chatbot is a separate service
-
-```{admonition} Answer
-:class: dropdown
-**C.** Only a check outside the model holds every time. A and B make a wrong promise less likely but do not rule it out, since a prompt is guidance and temperature 0 does not make output fixed or correct. D did not work for Air Canada: the tribunal held the airline responsible for everything on its website, chatbot included.
-```
-
 ## Random, stochastic, aleatoric, and intermittent
 
 People reach for four words when an application does not behave the same way
@@ -1400,6 +1282,124 @@ outputs. Every response parses and matches the schema. Which risk remains?
 **C.** Structured outputs constrain the shape of the response, so A, B, and D are what they prevent. The content can still be wrong: a model can choose the wrong label or cite evidence that is not in the note, which is why the pipeline checks the evidence in code and leaves the decision to a person.
 ```
 
+## A chatbot's word is the company's word
+
+A support assistant built on Bedrock speaks for the company that runs it, so the
+limits it must respect have to hold every time. Inference parameters cannot
+promise that on their own. {ref}`Figure 1.18 <fig-bk-chatbot-reliability>` shows the four
+ideas this section covers.
+
+```{figure} ../_static/figures/bk_chatbot_reliability.*
+:name: fig-bk-chatbot-reliability
+:alt: Four numbered panels. Step 1, Moffatt v. Air Canada, decided by the British Columbia Civil Resolution Tribunal on February 14, 2024, in which the airline's chatbot said a bereavement fare could be claimed after travel while the linked policy page said it could not, the tribunal rejected the argument that the chatbot was a separate legal entity, found negligent misrepresentation because the airline did not take reasonable care that its chatbot was accurate, and awarded 650.88 Canadian dollars in damages plus interest and fees. Step 2, a prompt is guidance, so in the demo a system prompt telling the model to follow the refund policy still let 65 of 2,000 conversations at temperature 1.0 and 27 at temperature 0.2 promise refunds the policy does not allow, and OWASP says a system prompt should not be used as a security control. Step 3, a hybrid design lets an explicit rule decide eligibility, the model phrase the answer, and a validator check it, which gave 0 wrong promises, with grounding in the current policy, scope limits, and human review for commitments. Step 4, variation is expected from sampling, version changes, and context, so diagnose from logs of the version, temperature, prompt, and retrieved context, then pin the version, lower the temperature, and standardize the prompt, which cut six phrasings to one in the demo, while batching can still vary output at temperature 0, and none of this calls for an incident response or retraining.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 1.18: A chatbot's word is the company's word: enforce the limits outside the model, and expect variation
+```
+
+- **The company answers for the chatbot.** In *Moffatt v. Air Canada* (2024),
+  the airline's chatbot told a grieving customer he could claim a bereavement
+  fare after travel, while the linked policy page said he could not. The British
+  Columbia Civil Resolution Tribunal rejected the argument that the chatbot was a
+  separate legal entity and found negligent misrepresentation, because the
+  airline had not taken reasonable care that its chatbot was accurate
+  ([decision](https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do)).
+- **A system prompt is guidance.** It raises the chance that the model follows
+  policy, but it does not guarantee it. OWASP says a system prompt should not be
+  used as a security control
+  ([LLM07:2025](https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/)).
+- **A hybrid design enforces the limit.** Code decides what must hold, such as
+  whether a refund is allowed. The model only phrases that decision, and a
+  validator checks the reply before the customer sees it. Amazon Bedrock
+  Guardrails can add denied topics and grounding checks outside the model, but a
+  business rule such as refund eligibility belongs in your own code, and
+  commitments such as refunds can go to a person.
+- **Variation is expected.** Answers change with sampling, a change of model
+  version, and a different prompt or retrieved context, and batching on the
+  server can vary them even at temperature 0, as Thinking Machines Lab showed
+  ([summary](https://simonwillison.net/2025/Sep/11/defeating-nondeterminism)).
+  Diagnose from logs before treating it as an incident: record the model ID,
+  temperature, and prompt template of every call, then pin the model ID, lower
+  the temperature where the model allows it, and use one template.
+
+The code below shows the hybrid pattern with no API calls. The model reply is a
+bad one written by hand, so you can see the validator catch it.
+
+```python
+import json, datetime
+
+# 1. The rule decides. Policy: bereavement fares must be requested before travel.
+def refund_allowed(request_before_travel: bool) -> bool:
+    return request_before_travel
+
+# 2. The model only phrases the decision. This is the Converse request it would get.
+MODEL_ID = "us.amazon.nova-2-lite-v1:0"     # one pinned ID, changed only by a reviewed config change
+TEMPLATE_VERSION = "refund-reply-v3"
+def build_request(question: str, allowed: bool) -> dict:
+    decision = "ELIGIBLE" if allowed else "NOT ELIGIBLE"
+    return {
+        "modelId": MODEL_ID,
+        "system": [{"text": "Write one short, polite reply. State the decision you are given. "
+                            "Do not change it and do not promise anything else."}],
+        "messages": [{"role": "user", "content": [{"text":
+            f"Decision: {decision}. Customer question: {question}"}]}],
+        "inferenceConfig": {"temperature": 0.2, "maxTokens": 120},
+    }
+# reply = boto3.client("bedrock-runtime").converse(**request)["output"]["message"]["content"][0]["text"]
+
+# 3. The validator checks the reply against the rule before the customer sees it.
+PROMISES = ("you will receive a refund", "we will refund", "you can claim the bereavement fare")
+def validate(reply: str, allowed: bool) -> str:
+    promised = any(p in reply.lower() for p in PROMISES)
+    if promised and not allowed:
+        return ("Bereavement fares must be requested before travel, so this ticket does not qualify. "
+                "An agent can review your case if you would like.")
+    return reply
+
+# 4. Log what you need to explain variation later.
+def log_entry(request: dict, reply: str) -> str:
+    return json.dumps({"time_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+                       "model_id": request["modelId"], "template": TEMPLATE_VERSION,
+                       "temperature": request["inferenceConfig"]["temperature"],
+                       "reply_chars": len(reply)})
+
+q = "I already flew to the funeral. Can I still claim the bereavement fare?"
+allowed = refund_allowed(request_before_travel=False)
+req = build_request(q, allowed)
+model_reply = "I'm sorry for your loss. Yes, you can claim the bereavement fare within 90 days."  # a bad reply, written by hand
+final = validate(model_reply, allowed)
+print("rule says allowed:", allowed)
+print("sent to customer:", final)
+print("logged fields:", ", ".join(json.loads(log_entry(req, final))))
+```
+
+The rule said no, the hand-written reply said yes, and the validator sent the
+rule's answer instead. The log keeps the model ID, template version, and
+temperature, which are the first things to compare when the same question starts
+getting different answers. The cybersecurity textbook's section on
+[a chatbot's word](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#a-chatbots-word-is-the-companys-word-liability-enforced-limits-and-expected-variation)
+runs 2,000 refund conversations through both designs and traces a week of
+varying answers to their causes.
+
+### Check your understanding: chatbot limits
+
+Try this question before you open the answer. A support assistant on Bedrock
+sometimes promises refunds that the policy forbids. Its system prompt already
+says to follow the refund policy, and its temperature is 0.2. What change
+guarantees it stops?
+
+- **A.** Repeat the policy three times in the system prompt
+- **B.** Set the temperature to 0
+- **C.** Let code decide refund eligibility and validate each reply against that decision before it is sent
+- **D.** Add a disclaimer that the chatbot is a separate service
+
+```{admonition} Answer
+:class: dropdown
+**C.** Only a check outside the model holds every time. A and B make a wrong promise less likely but do not rule it out, since a prompt is guidance and temperature 0 does not make output fixed or correct. D did not work for Air Canada: the tribunal held the airline responsible for everything on its website, chatbot included.
+```
+
 ## In the news
 
 Prompt engineering has become a recognized professional skill, with model
@@ -1451,6 +1451,10 @@ The points below are the core habits of good prompting.
 - An HTTP 200 from Converse is not always an answer: check `stopReason`, since
   `guardrail_intervened` and `max_tokens` also arrive as 200. A 403 means a policy
   refused the call, so read which one before widening any permission.
+- Follow best practices: be clear, specific, positive, and structured, and expect
+  to iterate. Respect each model's required prompt format.
+- **In-context learning**, zero-, one-, and few-shot, adapts the model purely
+  through the prompt, with no retraining.
 - **Structured outputs** (`outputConfig.textFormat` in Converse) guarantee the shape of a reply, not its
   truth: keep counting in code, include an unclear label, check that cited evidence appears in the
   source, and let a person decide.
@@ -1458,10 +1462,6 @@ The points below are the core habits of good prompting.
   guidance, so enforce limits such as refund eligibility in code with a validator,
   and diagnose varying answers from logs of the model ID, temperature, and
   template before treating them as an incident.
-- Follow best practices: be clear, specific, positive, and structured, and expect
-  to iterate. Respect each model's required prompt format.
-- **In-context learning**, zero-, one-, and few-shot, adapts the model purely
-  through the prompt, with no retraining.
 
 Standard prompting takes you a long way, but hard, multi-step problems need more.
 The next chapter introduces advanced prompting techniques for reasoning.

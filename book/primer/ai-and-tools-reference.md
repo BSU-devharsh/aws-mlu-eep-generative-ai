@@ -18,6 +18,29 @@ descriptions below are accurate in their essentials, but always confirm specific
 capabilities and pricing in each vendor's current documentation.
 ```
 
+## Core architectural ideas
+
+A few building blocks recur in every discussion of modern AI. Each entry below names one and says what it does.
+
+**Perceptron.** The simplest building block of a neural network: a single
+artificial neuron that takes weighted inputs, sums them, and applies an activation
+function to produce an output. Stacking and connecting many perceptrons in layers
+produces the neural networks behind modern AI.
+
+**Deep learning.** Machine learning using neural networks with many layers ("deep"
+networks). The depth lets the model learn increasingly abstract features of the
+data, and it is the approach underlying virtually all generative AI.
+
+**Transformer.** The neural-network architecture introduced in the 2017 paper
+*Attention Is All You Need*, which made modern LLMs possible. Rather than reading
+text strictly in sequence, it uses **attention** to relate every token to every
+other token in parallel. The transformer is explained in detail in
+{doc}`../module-1/02-foundation-models-and-llms`.
+
+**Attention Is All You Need.** The landmark 2017 research paper by Vaswani and
+colleagues that proposed the transformer and the self-attention mechanism. It is
+one of the most influential papers in modern AI and is cited throughout this book.
+
 ## Foundation models, effort, and thinking
 
 Three ideas explain most of what you see when you pick a model today. A foundation model is the general-purpose engine, an effort level sets how hard it works on a request, and a thinking mode lets it reason before it answers. This section defines each one and ends with a short guide to choosing among them.
@@ -382,29 +405,6 @@ application retrieves relevant documents and feeds them to an LLM (covered in
 Module 3). Where a relational database answers "which rows exactly match these
 fields," a vector database answers "which items mean roughly the same thing."
 
-## Core architectural ideas
-
-A few building blocks recur in every discussion of modern AI. Each entry below names one and says what it does.
-
-**Perceptron.** The simplest building block of a neural network: a single
-artificial neuron that takes weighted inputs, sums them, and applies an activation
-function to produce an output. Stacking and connecting many perceptrons in layers
-produces the neural networks behind modern AI.
-
-**Deep learning.** Machine learning using neural networks with many layers ("deep"
-networks). The depth lets the model learn increasingly abstract features of the
-data, and it is the approach underlying virtually all generative AI.
-
-**Transformer.** The neural-network architecture introduced in the 2017 paper
-*Attention Is All You Need*, which made modern LLMs possible. Rather than reading
-text strictly in sequence, it uses **attention** to relate every token to every
-other token in parallel. The transformer is explained in detail in
-{doc}`../module-1/02-foundation-models-and-llms`.
-
-**Attention Is All You Need.** The landmark 2017 research paper by Vaswani and
-colleagues that proposed the transformer and the self-attention mechanism. It is
-one of the most influential papers in modern AI and is cited throughout this book.
-
 ## Agents and assistants
 
 Assistants answer questions, while agents also take actions toward a goal. The terms below mark the difference and name the common kinds.
@@ -485,6 +485,8 @@ and explains how companies use the word *superintelligence* today.
 
 The points below are the ones to remember from this reference.
 
+- **Perceptron to deep learning to transformer** is the architectural lineage of
+  modern AI; **agentic AI** wraps models in goal-pursuing loops.
 - A **foundation model** is broadly pre-trained and adapted to many tasks;
   **effort levels** and **extended/adaptive thinking** trade speed and cost for
   depth of reasoning.
@@ -495,8 +497,6 @@ The points below are the ones to remember from this reference.
   model families (**Qwen**, **DeepSeek**), and the languages and IDEs you work in.
 - **Relational** databases store structured rows; **vector** databases store
   **embeddings** for similarity search and RAG.
-- **Perceptron to deep learning to transformer** is the architectural lineage of
-  modern AI; **agentic AI** wraps models in goal-pursuing loops.
 - **ANI to AGI to ASI** describes narrow (today), human-level, and beyond-human
   AI; we are in the ANI era.
 

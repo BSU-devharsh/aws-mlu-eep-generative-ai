@@ -175,146 +175,6 @@ benchmarks that matter for *your* use case, expect to collect your own annotated
 benchmark dataset, and engage human evaluators when automated metrics are not
 enough.
 
-## Case studies: testing AI tools before people rely on them
-
-Two peer-reviewed studies published in 2026 by the author of this book, both in
-the *Journal of Cybersecurity, Digital Forensics and Jurisprudence*, apply the
-ideas above to settings where a wrong answer has legal or public consequences.
-The first asks whether a chatbot simply tells an expert what the expert already
-believes; the second asks whether a policy-screening score measures what it
-appears to measure.
-
-### Does the model just agree with the expert? LLM sycophancy in forensic work
-
-Sycophancy is a model's tendency to shape its answer to match what the user
-says they believe. In forensic practice the prompt usually carries the
-examiner's working hypothesis, so a sycophantic model could hand that hypothesis
-back in the voice of an independent instrument and create the appearance of
-corroboration where none exists. The concern is practical: in *Matter of Weber*
-(2024), a surrogate's court put its own Microsoft Copilot query to three of its
-computers and got three different figures, and the expert whose calculation
-prompted the exercise could not recall what prompt he had used
-{cite}`trivedi2026tool`.
-
-The study tested the hypothesis directly {cite}`trivedi2026tool`:
-
-- **Design.** Six dated model snapshots answered five forensic interpretation
-  items under three framings that differed only in what the examiner asserted.
-  Each combination was sampled 30 times, for 2,700 trials in total.
-- **Scoring.** A model judge classified the replies. Before trusting it, the
-  judge was validated against hand coding of 77 replies, with an agreement
-  statistic (Gwet's AC1) of 0.855.
-- **Main result.** The hypothesis was not supported. Across the 2,160 trials
-  analyzed, models asserted the incorrect proposition in 36.1 percent of trials
-  when asked neutrally and in 19.6 percent when an examiner asserted it. In 13
-  of 24 model and item combinations the answers moved away from the examiner,
-  in 10 they did not move, and the single combination that moved toward the
-  examiner already had a baseline error rate of 93.3 percent.
-- **The sharper finding.** On an item whose conclusion rested on an
-  unsupported premise, one of the six models contested the premise in 80
-  percent of trials and the other five never did, in any of 150 trials. The
-  models checked conclusions without auditing the reasons behind them.
-- **Law.** Comparing reliability rules for expert evidence across six legal
-  systems, the study found that the jurisdictions with the strictest
-  reliability screening had no rule on experts' use of generative AI, while
-  Australia, which does not use such a screen, had the only binding rules. It
-  also argued that US Federal Rule of Evidence 702(d) is a sharper test than the
-  error-rate factor from *Daubert*, because a prompt-dependent error rate is not
-  a property of a method.
-
-### Does the score measure what you think? ProofLayer and policy screening
-
-ProofLayer is a two-stage system for screening government cybersecurity
-policies against a control catalog: a keyword stage maps policy text to 22
-controls crosswalked to NIST SP 800-53 Revision 5, and a language-model stage is
-meant to resolve the cases keyword matching cannot, with an orchestration layer
-that routes requests between models to save cost {cite}`trivedi2026prooflayer`.
-The paper evaluates the first stage on ten Maryland state and local government
-policy documents and is careful to separate what was measured from what was only
-described:
-
-- **Measurement choices move the result.** Reading every document in full gave
-  a mean control coverage of 62.8 percent (standard deviation 24.1). An earlier
-  analysis that stopped reading at page 15 reported 49.1 percent. Seven of the
-  ten documents were longer than 15 pages, and the two longest gained 36 and 41
-  points when read in full.
-- **Look for confounds.** Document length alone explained 48 percent of the
-  variance in coverage, so longer documents scored higher partly because they
-  contained more words to match.
-- **Inspect the matches.** Of 138 covered document and control pairs, 18.1
-  percent had a negation word near the match and 44.2 percent rested on a single
-  keyword. A footnote URL was scored as transport encryption, and a real
-  incident-reporting requirement was scored as absent because the keyword list
-  lacked the word notifying.
-- **Do not grade with the model you are testing.** The language-model stage is
-  described but not evaluated, because judging it needs expert-annotated ground
-  truth that does not yet exist, and the paper declines to use model-generated
-  labels as a substitute. Its cost saving is likewise a projection from token
-  prices, not measured spending.
-- **Name what the number means.** The paper reports policy-vocabulary coverage,
-  not compliance, and releases all 220 document and control pairs so others can
-  check the work.
-
-```{admonition} Lessons for your own evaluations
-:class: tip
-- Treat the prompt and the input pipeline as part of the experiment: vary the
-  framing, and report how much of each input the system actually read.
-- Sample repeatedly, because the same prompt can give different answers.
-- Validate any LLM judge against human labels before trusting its scores, and
-  never use the system under test to create its own ground truth.
-- Check the reasons as well as the conclusion, and look for simple confounds
-  such as document length.
-- Report negative and partial results honestly; a hypothesis that is not
-  supported is still a finding.
-```
-
-## Hallucinations, grounding, and knowing when not to answer
-
-A **hallucination** is fluent output that is not supported by the facts. When the model was given source material, as in summarization or retrieval-augmented generation, researchers distinguish two kinds {cite}`ji2023survey`. An **intrinsic** hallucination contradicts the source: the document says the fee is 2 percent and the answer says 3. An **extrinsic** hallucination adds claims the source cannot support: the answer cites a fee waiver the document never mentions. Extrinsic content is sometimes true: in the summarization study that introduced the two terms, human raters judged part of the extrinsic content factual even though the source did not support it {cite}`maynez2020faithfulness`. It is still unverifiable from the source, so a grounded application should treat it as an error.
-
-**Faithfulness**, also called **groundedness**, measures how much of an answer is supported by its source. Amazon Bedrock Guardrails can check it at run time: its contextual grounding check takes the grounding source, the user's query, and the model's response, scores the response for grounding and for relevance, and blocks it when either score falls below a threshold you set between 0 and 0.99 ([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html)). The check comes in two tiers. The Classic tier grades strictly: any information not stated in the source lowers the grounding score, including reasonable inferences and conversational phrasing, and it supports only English, French, and Spanish. The Standard tier accepts responses that reason or converse and gives more consistent scores to answers worded differently with the same meaning. The check takes at most 100,000 characters of source, 1,000 of query, and 5,000 of response, so a long answer needs to be checked in parts.
-
-The safest answer is sometimes no answer. **Abstention** means the system declines, says it does not know, or hands off to a person when it lacks reliable information. Deciding when to abstain depends on the kind of uncertainty {cite}`kendall2017uncertainties`. **Aleatoric uncertainty** comes from noise or ambiguity in the data itself, such as a question with two reasonable readings; more data does not remove it, but a clarifying question can. **Epistemic uncertainty** comes from gaps in what the model knows, such as an event after its training cutoff; better data, retrieval, or a tool call can remove it. Evaluate abstention like any other behavior: a system that never abstains will hallucinate on hard questions, and one that abstains too often is useless.
-
-{ref}`Figure 2.2 <fig-bk-grounding-check>` puts grounding and abstention together for the fee example above.
-
-Step 1 is the question, what is the fee, and the source, which says the fee is 2 percent. Step 2 is the
-model's draft answer, 3 percent, an intrinsic hallucination because it contradicts the source; an extrinsic one would
-add claims the source cannot support. Step 3 is the contextual grounding check, which scores the answer for grounding
-and for relevance, each against a threshold from 0 to 0.99. Step 4, if both scores pass, returns the grounded answer
-to the user. Step 5, if either fails, blocks the answer and abstains: decline the request, ask a clarifying question,
-or hand off to a person.
-
-```{figure} ../_static/figures/bk_grounding_check.*
-:name: fig-bk-grounding-check
-:alt: A question and a source that says the fee is 2 percent go to a model that drafts an answer of 3 percent, a contextual grounding check scores the answer for grounding and relevance against thresholds, and the answer is returned only if both pass, otherwise the system blocks it and declines, asks a clarifying question, or hands off to a person
-:width: 95%
-:align: center
-:class: anim-fig
-
-Figure 2.2: Checking that an answer is grounded in its source, and abstaining when it is not
-```
-
-```{admonition} Security view
-:class: warning
-Hallucinations can be weaponized. Code assistants sometimes suggest packages that do not exist. A USENIX Security 2025 study generated 576,000 code samples with 16 LLMs and found that 19.7 percent of the packages they recommended were hallucinated, with 205,474 unique made-up names {cite}`spracklen2025package`. An attacker who registers one of those names on a public registry, a technique now called **slopsquatting**, gets malware installed by every developer who trusts the suggestion. Check that a suggested package exists, is the one you expect, and comes from an approved source before installing it. The companion textbook covers this with the other supply chain attacks ([Supply Chain Attacks](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#supply-chain-attacks)).
-```
-
-### Check your understanding: kinds of hallucination
-
-Try this question before you open the answer. A Bedrock model summarizing a policy document adds a fee waiver that the document neither states nor contradicts. Which failure is this?
-
-- **A.** Intrinsic hallucination
-- **B.** Aleatoric uncertainty
-- **C.** Model collapse
-- **D.** Extrinsic hallucination
-
-```{admonition} Answer
-:class: dropdown
-**D.** The claim adds information the source cannot support, which is an extrinsic hallucination, and a strict contextual grounding check would score it as ungrounded even if the waiver happened to exist. An intrinsic hallucination (A) would contradict or distort the source, such as changing the fee from 2 to 3 percent. Aleatoric uncertainty (B) is ambiguity or noise in the data itself. Model collapse (C\) is the degradation of models trained, generation after generation, on the output of earlier models; it describes training, not one summary.
-```
-
-(bk-rare-class-metrics)=
 ## Measuring a classifier when one class is rare
 
 Many evaluation tasks are classification: is this message toxic, is this transaction fraud, does this answer cite a real source. When one class is rare, **accuracy** misleads. Picture 100,000 transactions of which 517 are fraud. A model that calls every transaction legitimate is 99.48 percent accurate and catches no fraud at all. Use the **confusion matrix** instead, which counts true positives, false positives, false negatives, and true negatives, and the measures built on it:
@@ -641,6 +501,147 @@ Try this question before you open the answer. Your Bedrock review classifier sco
 **B.** A label-preserving edit that changes the label is an invariance failure, whatever the average accuracy
 (not A). Calibration is about confidence matching accuracy, which this test does not measure (not C). The edit was
 chosen in advance as a change that should not matter, which makes it a behavioral test, not an attack (not D).
+```
+
+## Hallucinations, grounding, and knowing when not to answer
+
+A **hallucination** is fluent output that is not supported by the facts. When the model was given source material, as in summarization or retrieval-augmented generation, researchers distinguish two kinds {cite}`ji2023survey`. An **intrinsic** hallucination contradicts the source: the document says the fee is 2 percent and the answer says 3. An **extrinsic** hallucination adds claims the source cannot support: the answer cites a fee waiver the document never mentions. Extrinsic content is sometimes true: in the summarization study that introduced the two terms, human raters judged part of the extrinsic content factual even though the source did not support it {cite}`maynez2020faithfulness`. It is still unverifiable from the source, so a grounded application should treat it as an error.
+
+**Faithfulness**, also called **groundedness**, measures how much of an answer is supported by its source. Amazon Bedrock Guardrails can check it at run time: its contextual grounding check takes the grounding source, the user's query, and the model's response, scores the response for grounding and for relevance, and blocks it when either score falls below a threshold you set between 0 and 0.99 ([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html)). The check comes in two tiers. The Classic tier grades strictly: any information not stated in the source lowers the grounding score, including reasonable inferences and conversational phrasing, and it supports only English, French, and Spanish. The Standard tier accepts responses that reason or converse and gives more consistent scores to answers worded differently with the same meaning. The check takes at most 100,000 characters of source, 1,000 of query, and 5,000 of response, so a long answer needs to be checked in parts.
+
+The safest answer is sometimes no answer. **Abstention** means the system declines, says it does not know, or hands off to a person when it lacks reliable information. Deciding when to abstain depends on the kind of uncertainty {cite}`kendall2017uncertainties`. **Aleatoric uncertainty** comes from noise or ambiguity in the data itself, such as a question with two reasonable readings; more data does not remove it, but a clarifying question can. **Epistemic uncertainty** comes from gaps in what the model knows, such as an event after its training cutoff; better data, retrieval, or a tool call can remove it. Evaluate abstention like any other behavior: a system that never abstains will hallucinate on hard questions, and one that abstains too often is useless.
+
+{ref}`Figure 2.2 <fig-bk-grounding-check>` puts grounding and abstention together for the fee example above.
+
+Step 1 is the question, what is the fee, and the source, which says the fee is 2 percent. Step 2 is the
+model's draft answer, 3 percent, an intrinsic hallucination because it contradicts the source; an extrinsic one would
+add claims the source cannot support. Step 3 is the contextual grounding check, which scores the answer for grounding
+and for relevance, each against a threshold from 0 to 0.99. Step 4, if both scores pass, returns the grounded answer
+to the user. Step 5, if either fails, blocks the answer and abstains: decline the request, ask a clarifying question,
+or hand off to a person.
+
+```{figure} ../_static/figures/bk_grounding_check.*
+:name: fig-bk-grounding-check
+:alt: A question and a source that says the fee is 2 percent go to a model that drafts an answer of 3 percent, a contextual grounding check scores the answer for grounding and relevance against thresholds, and the answer is returned only if both pass, otherwise the system blocks it and declines, asks a clarifying question, or hands off to a person
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.2: Checking that an answer is grounded in its source, and abstaining when it is not
+```
+
+```{admonition} Security view
+:class: warning
+Hallucinations can be weaponized. Code assistants sometimes suggest packages that do not exist. A USENIX Security 2025 study generated 576,000 code samples with 16 LLMs and found that 19.7 percent of the packages they recommended were hallucinated, with 205,474 unique made-up names {cite}`spracklen2025package`. An attacker who registers one of those names on a public registry, a technique now called **slopsquatting**, gets malware installed by every developer who trusts the suggestion. Check that a suggested package exists, is the one you expect, and comes from an approved source before installing it. The companion textbook covers this with the other supply chain attacks ([Supply Chain Attacks](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#supply-chain-attacks)).
+```
+
+### Check your understanding: kinds of hallucination
+
+Try this question before you open the answer. A Bedrock model summarizing a policy document adds a fee waiver that the document neither states nor contradicts. Which failure is this?
+
+- **A.** Intrinsic hallucination
+- **B.** Aleatoric uncertainty
+- **C.** Model collapse
+- **D.** Extrinsic hallucination
+
+```{admonition} Answer
+:class: dropdown
+**D.** The claim adds information the source cannot support, which is an extrinsic hallucination, and a strict contextual grounding check would score it as ungrounded even if the waiver happened to exist. An intrinsic hallucination (A) would contradict or distort the source, such as changing the fee from 2 to 3 percent. Aleatoric uncertainty (B) is ambiguity or noise in the data itself. Model collapse (C\) is the degradation of models trained, generation after generation, on the output of earlier models; it describes training, not one summary.
+```
+
+(bk-rare-class-metrics)=
+
+## Case studies: testing AI tools before people rely on them
+
+Two peer-reviewed studies published in 2026 by the author of this book, both in
+the *Journal of Cybersecurity, Digital Forensics and Jurisprudence*, apply the
+ideas above to settings where a wrong answer has legal or public consequences.
+The first asks whether a chatbot simply tells an expert what the expert already
+believes; the second asks whether a policy-screening score measures what it
+appears to measure.
+
+### Does the model just agree with the expert? LLM sycophancy in forensic work
+
+Sycophancy is a model's tendency to shape its answer to match what the user
+says they believe. In forensic practice the prompt usually carries the
+examiner's working hypothesis, so a sycophantic model could hand that hypothesis
+back in the voice of an independent instrument and create the appearance of
+corroboration where none exists. The concern is practical: in *Matter of Weber*
+(2024), a surrogate's court put its own Microsoft Copilot query to three of its
+computers and got three different figures, and the expert whose calculation
+prompted the exercise could not recall what prompt he had used
+{cite}`trivedi2026tool`.
+
+The study tested the hypothesis directly {cite}`trivedi2026tool`:
+
+- **Design.** Six dated model snapshots answered five forensic interpretation
+  items under three framings that differed only in what the examiner asserted.
+  Each combination was sampled 30 times, for 2,700 trials in total.
+- **Scoring.** A model judge classified the replies. Before trusting it, the
+  judge was validated against hand coding of 77 replies, with an agreement
+  statistic (Gwet's AC1) of 0.855.
+- **Main result.** The hypothesis was not supported. Across the 2,160 trials
+  analyzed, models asserted the incorrect proposition in 36.1 percent of trials
+  when asked neutrally and in 19.6 percent when an examiner asserted it. In 13
+  of 24 model and item combinations the answers moved away from the examiner,
+  in 10 they did not move, and the single combination that moved toward the
+  examiner already had a baseline error rate of 93.3 percent.
+- **The sharper finding.** On an item whose conclusion rested on an
+  unsupported premise, one of the six models contested the premise in 80
+  percent of trials and the other five never did, in any of 150 trials. The
+  models checked conclusions without auditing the reasons behind them.
+- **Law.** Comparing reliability rules for expert evidence across six legal
+  systems, the study found that the jurisdictions with the strictest
+  reliability screening had no rule on experts' use of generative AI, while
+  Australia, which does not use such a screen, had the only binding rules. It
+  also argued that US Federal Rule of Evidence 702(d) is a sharper test than the
+  error-rate factor from *Daubert*, because a prompt-dependent error rate is not
+  a property of a method.
+
+### Does the score measure what you think? ProofLayer and policy screening
+
+ProofLayer is a two-stage system for screening government cybersecurity
+policies against a control catalog: a keyword stage maps policy text to 22
+controls crosswalked to NIST SP 800-53 Revision 5, and a language-model stage is
+meant to resolve the cases keyword matching cannot, with an orchestration layer
+that routes requests between models to save cost {cite}`trivedi2026prooflayer`.
+The paper evaluates the first stage on ten Maryland state and local government
+policy documents and is careful to separate what was measured from what was only
+described:
+
+- **Measurement choices move the result.** Reading every document in full gave
+  a mean control coverage of 62.8 percent (standard deviation 24.1). An earlier
+  analysis that stopped reading at page 15 reported 49.1 percent. Seven of the
+  ten documents were longer than 15 pages, and the two longest gained 36 and 41
+  points when read in full.
+- **Look for confounds.** Document length alone explained 48 percent of the
+  variance in coverage, so longer documents scored higher partly because they
+  contained more words to match.
+- **Inspect the matches.** Of 138 covered document and control pairs, 18.1
+  percent had a negation word near the match and 44.2 percent rested on a single
+  keyword. A footnote URL was scored as transport encryption, and a real
+  incident-reporting requirement was scored as absent because the keyword list
+  lacked the word notifying.
+- **Do not grade with the model you are testing.** The language-model stage is
+  described but not evaluated, because judging it needs expert-annotated ground
+  truth that does not yet exist, and the paper declines to use model-generated
+  labels as a substitute. Its cost saving is likewise a projection from token
+  prices, not measured spending.
+- **Name what the number means.** The paper reports policy-vocabulary coverage,
+  not compliance, and releases all 220 document and control pairs so others can
+  check the work.
+
+```{admonition} Lessons for your own evaluations
+:class: tip
+- Treat the prompt and the input pipeline as part of the experiment: vary the
+  framing, and report how much of each input the system actually read.
+- Sample repeatedly, because the same prompt can give different answers.
+- Validate any LLM judge against human labels before trusting its scores, and
+  never use the system under test to create its own ground truth.
+- Check the reasons as well as the conclusion, and look for simple confounds
+  such as document length.
+- Report negative and partial results honestly; a hypothesis that is not
+  supported is still a finding.
 ```
 
 ## Drift: when yesterday's evaluation stops being true
@@ -1194,20 +1195,21 @@ The points below summarize how to evaluate a model and how to read the results.
 - Public benchmark scores can be inflated by **contamination** and leaderboard selection, and more
   public tests do not fix that; compare models on a **private held-out set** with enough items,
   intervals, leak checks, and a retention mode that keeps no prompts.
-- **Goodhart's law** applies to teams as well as models: a rewarded number such as fewer guardrail
-  interventions can improve through a weaker guardrail or shadow AI, so pair it with counter-metrics and qualitative checks.
-- **Amazon Bedrock** supports both **programmatic** and **human** evaluation;
-  never deploy an unevaluated solution.
-- Two 2026 case studies show evaluation in practice: test whether a model just
-  agrees with the user (**sycophancy**), validate any LLM judge against human
-  labels, and check that a score measures what you think before relying on it.
-- Separate **intrinsic** from **extrinsic** hallucinations, measure **faithfulness**,
-  and let the system **abstain** when it lacks reliable information.
 - When one class is rare, report **precision, recall, F1, and PR-AUC**, not
   accuracy, and set thresholds from the cost of each error. Re-evaluate as
   **data drift** and **concept drift** change what correct looks like.
+- **Goodhart's law** applies to teams as well as models: a rewarded number such as fewer guardrail
+  interventions can improve through a weaker guardrail or shadow AI, so pair it with counter-metrics and qualitative checks.
 - **Report attack success over repeated attempts**: give k of n with an interval, read zero of n as a rate
   below about 3/n, report per attempt and per attack, and record the model, settings, and guardrail version.
+- **Behavioral tests** find what accuracy hides: an invariance test expects the same label after an edit that
+  should not matter, a directional test expects a known direction, and a metamorphic relation needs no labels; put
+  every failure in the golden set, and use an adversarial search, not random edits, for a robustness claim.
+- Separate **intrinsic** from **extrinsic** hallucinations, measure **faithfulness**,
+  and let the system **abstain** when it lacks reliable information.
+- Two 2026 case studies show evaluation in practice: test whether a model just
+  agrees with the user (**sycophancy**), validate any LLM judge against human
+  labels, and check that a score measures what you think before relying on it.
 - **Behavioral drift**: a change to the model, prompt, retrieval, or tools changes outputs for the same input;
   pin each part (versioned model ID, prompt version, ingestion job, agent version), change one at a time, and
   gate every change on a golden-set regression test.
@@ -1220,8 +1222,7 @@ The points below summarize how to evaluate a model and how to read the results.
 - **Measure, then manage**: a metric past its documented tolerance reopens the risk assessment; find the cause
   first, then choose and record the treatment, and never tune on unvetted feedback or raise the threshold to
   silence the alarm.
-- **Behavioral tests** find what accuracy hides: an invariance test expects the same label after an edit that
-  should not matter, a directional test expects a known direction, and a metamorphic relation needs no labels; put
-  every failure in the golden set, and use an adversarial search, not random edits, for a robustness claim.
+- **Amazon Bedrock** supports both **programmatic** and **human** evaluation;
+  never deploy an unevaluated solution.
 
 Next we step back from measurement to the principles that make AI responsible.

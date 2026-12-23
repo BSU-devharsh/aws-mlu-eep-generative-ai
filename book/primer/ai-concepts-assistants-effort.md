@@ -21,8 +21,9 @@ three in order:
    actually do, and why higher effort means more thorough responses, but takes
    longer and uses your limits faster.
 
-It extends the shorter entries in {doc}`ai-and-tools-reference`, and the two
-chapters are meant to be read together.
+{doc}`tokens-and-embeddings` then shows how a model reads text, {doc}`model-types-and-tools` explains the model types
+behind images, video, and audio as well as text, and {doc}`ai-and-tools-reference` repeats the essentials as short
+entries to look up later.
 
 ```{admonition} Learning objectives
 :class: tip
@@ -277,8 +278,7 @@ American AI Act, would use the same 10<sup>26</sup> threshold and override
 state laws on model development for three years, but it is a draft, not law
 ([Global Policy Watch](https://www.globalpolicywatch.com/2026/07/backlash-to-bipartisan-ai-omnibus-illustrates-preemption-impasse/)).
 
-The existing comparison of foundation and frontier models in
-{doc}`ai-and-tools-reference` still holds: **all frontier models are foundation
+In short, as the table in {doc}`ai-and-tools-reference` also shows, **all frontier models are foundation
 models, but not all foundation models are on the frontier.**
 
 ### Reasoning models
@@ -866,7 +866,7 @@ Amazon Bedrock offers several earlier Qwen3 models
 
 ### OpenClaw: an open-source agent you run yourself
 
-OpenClaw, introduced in {doc}`ai-and-tools-reference`, is different from
+OpenClaw, also listed in {doc}`ai-and-tools-reference`, is different from
 everything above: it is **not a model** but an open-source (MIT-licensed)
 personal agent that runs on your own computer and that you talk to through chat
 apps such as WhatsApp, Telegram, Slack, Discord or iMessage. You connect it to a
@@ -904,7 +904,7 @@ agent's own reports about what it did {cite}`trivedi2026verifiable`.
 A few more assistants come up often enough to know by name. Most of them run on models from the companies above.
 
 - **Microsoft Copilot** is Microsoft's assistant across Windows and Microsoft
-  365, already introduced in {doc}`ai-and-tools-reference`. In August 2026
+  365, also covered in {doc}`ai-and-tools-reference`. In August 2026
   Microsoft began merging the consumer Copilot app and the Microsoft 365 Copilot
   app into a single app
   ([Windows Central](https://www.windowscentral.com/artificial-intelligence/microsoft-copilot/microsoft-begins-unified-copilot-app-rollout-reveals-major-plan-to-merge-copilot-and-microsoft-365-copilot-across-all-platforms-along-with-updated-branding)),

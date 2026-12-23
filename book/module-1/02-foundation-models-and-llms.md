@@ -136,6 +136,352 @@ A loss of 0.693 is what a model that always says 50 percent would score. A learn
 The same gradients that train a model also attack it. An attacker who can compute or estimate gradients can nudge an input in the direction that most increases the loss, which is how adversarial examples are made. Overfitting is a privacy risk too: a model that memorized its training records leaks them through membership inference and extraction. The companion textbook covers both ([Adversarial Machine Learning](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#adversarial-machine-learning) and [Attacks on Models](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#attacks-on-models-inversion-extraction-membership-inference-and-poisoning)).
 ```
 
+## Foundation models change the workflow
+
+Foundation models break the one-model-per-task pattern. The key difference is
+**how** they are trained and adapted. {ref}`Table 1.4 <tbl-1-traditional-vs-fm>` compares the two workflows row by row.
+
+```{list-table} Table 1.4: Traditional machine learning versus foundation models
+:header-rows: 1
+:widths: 50 50
+:name: tbl-1-traditional-vs-fm
+
+* - Traditional ML
+  - Foundation models
+* - Train on **labeled** data, then deploy.
+  - **Pre-train** on huge **unlabeled** data, then **adapt**.
+* - One model per task.
+  - One model adapted to many tasks (text generation, summarization,
+    information extraction, Q&A, chatbot).
+* - Needs curated labels for every task.
+  - Learns general structure first; little or no task-specific labeling needed
+    to adapt.
+```
+
+A foundation model is pre-trained once on broad data and then adapted to
+downstream tasks, by prompting or light fine-tuning, rather than retrained from
+scratch each time. That is why the number and capability of LLMs has grown so
+quickly over the past several years: progress on the base model lifts every task
+at once.
+
+Chat models add a stage between pretraining and your own adaptation. Their providers post-train the base model, for example by supervised fine-tuning on example conversations and by reinforcement learning from human feedback (RLHF), in which people rank model answers and the model learns to prefer the higher-ranked ones {cite}`ouyang2022training`. That is why chat models follow instructions rather than merely continuing your text.
+
+## The transformer architecture
+
+The breakthrough that made today's LLMs practical is the **transformer**,
+introduced in the 2017 paper *Attention Is All You Need*
+{cite}`vaswani2017attention`. To see why it mattered, start with the problem it
+solved.
+
+### Sequence-to-sequence problems
+
+Many language tasks map an input sequence to an output sequence where both can
+vary in length, machine translation ("They are watching" to "Ils regardent"),
+or auto-completion. Earlier models processed sequences one token at a time, which
+was slow and tended to forget information from earlier in long inputs.
+
+### Encoder-decoder and the context vector
+
+The classic design has two halves. An **encoder** reads the input and compresses
+it into a numerical representation, sometimes called a **context vector**. A
+**decoder** then reads that representation and produces the output sequence one
+token at a time. Transformers were originally built as encoder-decoder models in
+exactly this shape.
+
+### Attention is the key idea
+
+The transformer's central innovation is the **attention mechanism**. Attention
+lets the model, when processing any given word, look at *all* the other words in
+the observable input and weigh how relevant each one is to the current
+prediction.
+
+```{admonition} Intuition for attention
+:class: tip
+In the sentence "The animal didn't cross the street because *it* was too tired,"
+what does "it" refer to? Attention lets the model associate "it" strongly with
+"animal" rather than "street." It assigns high, medium, and low attention weights
+across the sentence so that the most relevant tokens influence the next
+prediction the most.
+```
+
+Both the encoder and decoder use attention, and they use **multi-headed**
+attention, several attention computations in parallel, so the model can capture
+different kinds of relationships at once. Two consequences follow that you should
+remember:
+
+- **Parallel processing.** Unlike older sequential models, transformers process
+  all input tokens in parallel, which makes training on huge datasets feasible.
+- **Positional encoding.** Because tokens are processed together rather than in
+  order, the model adds **positional information** to each token's embedding so it
+  still knows word order.
+
+### Three architectural flavors
+
+Not every model uses both halves of the transformer. Which half a model keeps
+determines what it is good at. {ref}`Table 1.5 <tbl-1-transformer-flavors>` lists the three flavors with examples and what each is best for.
+
+```{list-table} Table 1.5: Three architectural flavors of the transformer
+:header-rows: 1
+:widths: 22 30 48
+:name: tbl-1-transformer-flavors
+
+* - Architecture
+  - Examples
+  - Best for
+* - **Encoder-only**
+  - BERT, ELECTRA
+  - Natural language *understanding*: classification, named entity recognition,
+    text extraction. Uses **bi-directional** attention (sees the whole input).
+* - **Decoder-only**
+  - GPT, Llama, Claude
+  - Text *generation*. **Auto-regressive**: each token can only see tokens that
+    came before it, and the model generates the next token from that history.
+* - **Encoder-decoder**
+  - Original transformer, T5
+  - Sequence-to-sequence tasks such as translation and summarization.
+```
+
+The decoder-only family is the one behind most chat and generation systems on
+Bedrock, and it is the architecture we lean on for the rest of the book.
+
+### Why transformers won
+
+Pulling the threads together, the transformer is the state-of-the-art deep
+learning architecture for generative AI because it:
+
+- processes input in parallel rather than sequentially,
+- uses self-attention to capture relationships between all words regardless of
+  position,
+- typically learns through **self-supervised learning**, generating labels
+  automatically from unlabeled text, so there is no need to hand-curate labels,
+  and
+- generalizes beyond language to computer vision, audio, reinforcement learning,
+  and multimodal applications.
+
+```{admonition} AWS in practice
+:class: note
+You rarely implement a transformer yourself when working with Bedrock; the
+provider has already trained it. But the architecture explains the knobs you do
+control. The **context window** (how much text the model can attend to at once)
+is a direct consequence of attention. The difference between an *embedding* model
+like Titan Text Embeddings (encoder-style, understanding) and a *generative* model
+like Amazon Nova (decoder-style, generation) maps onto the flavors above.
+```
+
+### Why transformers replaced recurrent networks
+
+Two properties of self-attention explain why transformers largely replaced recurrent networks for language: every
+token attends to every other token, and the whole sequence is computed in parallel. Vaswani and colleagues compared
+the two designs on three measures: the work per layer, the number of operations that must run one after another,
+and the longest path a signal travels between two positions {cite}`vaswani2017attention`.
+{ref}`Figure 1.9 <fig-bk-transformer-vs-rnn>` puts them side by side.
+
+```{figure} ../_static/figures/bk_transformer_vs_rnn.*
+:name: fig-bk-transformer-vs-rnn
+:alt: Six numbered panels. Step 1, a recurrent network reads tokens x1 to x6 one at a time, each hidden state waiting for the one before, so n tokens take n sequential steps. Step 2, information from the first token reaches the last through n minus 1 hops and fades on the way, the vanishing gradient. Step 3, self-attention scores every pair of tokens at once, so a layer handles the whole sequence in parallel on a GPU during training and prompt reading. Step 4, any token reaches any other in one hop, which fixes the long-range weakness. Step 5, the price, n squared pairs per layer and head, 4,096 pairs for 64 tokens and about 17.2 billion for 131,072 tokens, which is why every model has a finite context window. Step 6, the scale it needs, the 2017 transformer trained on 4.5 million English-German sentence pairs on 8 NVIDIA P100 GPUs for 3.5 days, and Chinchilla in 2022 trained 70 billion parameters on 1.4 trillion tokens, about 20 tokens per parameter.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 1.9: Why transformers replaced RNNs: parallel steps and short paths, at the price of n squared pairs
+```
+
+In step 1 a recurrent network computes each hidden state from the one before, so n tokens need n steps in order,
+and a GPU's thousands of cores cannot start step 10 before step 9 is done. In step 2 the first token reaches the last
+through n - 1 hops, and the signal fades on the way; {ref}`Figure 1.12 <fig-bk-vanishing-gradients>`, later in this
+chapter, measures that fading. In step 3 a self-attention layer scores every pair of tokens at once, in a constant
+number of sequential operations whatever the length, so when a model trains, or reads a prompt, a GPU processes the
+whole layer in parallel. In step 4 any token reaches any other in one hop, which fixed the long-range weakness. Step 5
+is the price: n squared pairs per layer and head, so work and memory grow with the square of the length, and every
+model has a finite **context window**. Generation keeps one sequential loop, because each new token depends on the
+ones before it, which is the decode step described with the hardware later in this chapter. Step 6 is the scale: the 2017 big
+transformer trained on about 4.5 million English-German sentence pairs on one machine with 8 NVIDIA P100 GPUs for 3.5
+days {cite}`vaswani2017attention`, and the Chinchilla study found that compute-optimal training grows the number of
+training tokens in step with model size, training a 70-billion-parameter model on 1.4 trillion tokens
+{cite}`hoffmann2022chinchilla`.
+
+The code below works out the three measures for real sizes, with the model width d = 512 of the 2017 base model.
+
+```python
+# Table 1 of Vaswani et al. (2017), worked out for real sizes. One layer, model width d.
+D = 512   # d_model of the 2017 base transformer
+
+def recurrent(n, d=D):
+    """A recurrent layer: n steps, each waiting for the last; each step multiplies the state by a d x d matrix."""
+    return {"sequential steps": n, "longest path": n - 1, "multiply-adds": n * d * d}
+
+def self_attention(n, d=D):
+    """A self-attention layer: all n x n token pairs scored at once; scores and weighted sums cost about n*n*d."""
+    return {"sequential steps": 1, "longest path": 1, "multiply-adds": n * n * d}
+
+print(f"{'tokens n':>9} | {'RNN steps':>10} {'attn steps':>10} | {'RNN path':>9} {'attn path':>9} |"
+      f" {'attn / RNN work':>15} | {'scores per head':>16}")
+for n in (64, 512, 4_096, 32_768, 131_072):
+    r, a = recurrent(n), self_attention(n)
+    print(f"{n:>9,} | {r['sequential steps']:>10,} {a['sequential steps']:>10} | {r['longest path']:>9,}"
+          f" {a['longest path']:>9} | {a['multiply-adds'] / r['multiply-adds']:>14,.2f}x | {n * n:>16,}")
+
+print(f"\nAttention costs less than recurrence while n < d = {D} and more after; the ratio is n / d.")
+print("The steps column is why transformers train fast on GPUs: in training and prompt reading, a layer")
+print("handles every position at once. Generation still adds one token at a time.")
+print("The last column is why the context window is finite: the pairs grow with the square of the length.")
+
+# What the 2017 result and later scaling took (Vaswani et al., 2017; Hoffmann et al., 2022)
+print("\n2017 transformer (big, English to German): 4.5 million sentence pairs, 8 NVIDIA P100 GPUs,")
+print("300,000 steps, 3.5 days")
+chinchilla_params, chinchilla_tokens = 70e9, 1.4e12
+print(f"Chinchilla (2022): {chinchilla_params / 1e9:.0f}B parameters trained on {chinchilla_tokens / 1e12:.1f}T tokens,"
+      f" {chinchilla_tokens / chinchilla_params:.0f} tokens per parameter")
+```
+
+```text
+ tokens n |  RNN steps attn steps |  RNN path attn path | attn / RNN work |  scores per head
+       64 |         64          1 |        63         1 |           0.12x |            4,096
+      512 |        512          1 |       511         1 |           1.00x |          262,144
+    4,096 |      4,096          1 |     4,095         1 |           8.00x |       16,777,216
+   32,768 |     32,768          1 |    32,767         1 |          64.00x |    1,073,741,824
+  131,072 |    131,072          1 |   131,071         1 |         256.00x |   17,179,869,184
+
+Attention costs less than recurrence while n < d = 512 and more after; the ratio is n / d.
+The steps column is why transformers train fast on GPUs: in training and prompt reading, a layer
+handles every position at once. Generation still adds one token at a time.
+The last column is why the context window is finite: the pairs grow with the square of the length.
+
+2017 transformer (big, English to German): 4.5 million sentence pairs, 8 NVIDIA P100 GPUs,
+300,000 steps, 3.5 days
+Chinchilla (2022): 70B parameters trained on 1.4T tokens, 20 tokens per parameter
+```
+
+The recurrent layer's sequential steps and longest path grow with the length, while self-attention keeps both at 1.
+The work column is the price: at 64 tokens attention does 0.12 times the work of the recurrent layer, it breaks even
+at n = d = 512, and at 131,072 tokens it does 256 times as much, with 17.2 billion scores per head in every layer.
+That is why each model on Bedrock lists a maximum context length, and why a longer prompt costs more input tokens and
+takes longer to read. Transformers also did not remove the need for scale: they reach their quality only with large
+datasets and accelerators, which is why most teams adapt a hosted foundation model rather than train one.
+
+### Check your understanding: why transformers replaced RNNs
+
+Try this question before you open the answer. Why did transformers largely replace recurrent networks for language
+tasks?
+
+- **A.** They need far less training data
+- **B.** They train in parallel and capture long-range dependencies better
+- **C.** They have no limit on context length
+- **D.** They read tokens strictly one at a time, which keeps word order
+
+```{admonition} Answer
+:class: dropdown
+**B.** A self-attention layer handles every position at once, so training runs in parallel on GPUs, and any token reaches any other in one hop, which captures long-range dependencies that recurrent networks lose. Transformers need large datasets, not less data (A), they still have a finite context window because the pairs grow with the square of the length (C), and reading one token at a time (D) describes the recurrent networks they replaced; transformers keep word order with positional information instead.
+```
+
+### Check your understanding: the milestone
+
+Try this question before you open the answer. Which milestone is most associated with the modern wave of large
+language models?
+
+- **A.** The 1997 introduction of the LSTM
+- **B.** The 2014 introduction of the gated recurrent unit
+- **C.** The 2017 introduction of the transformer architecture
+- **D.** The 2022 Chinchilla scaling study
+
+```{admonition} Answer
+:class: dropdown
+**C.** The transformer, introduced in *Attention Is All You Need* in 2017, is the architecture behind today's large language models. The LSTM (A) and the gated recurrent unit (B) are recurrent designs that the transformer largely replaced for language, and the Chinchilla study (D) came later and refined how to train transformers, trading model size against training tokens.
+```
+
+## Three kinds of AI, attention in numbers, and answers that stay current
+
+Three ideas from this chapter come up again whenever you design a Bedrock application: what kind of AI you are
+building, what an attention layer actually computes, and how retrieval keeps answers current.
+{ref}`Figure 1.10 <fig-bk-ai-foundations>` puts them side by side.
+
+```{figure} ../_static/figures/bk_ai_foundations.*
+:name: fig-bk-ai-foundations
+:alt: Four numbered panels. Step 1, three kinds of AI system, where narrow AI such as a spam filter is trained for one task, a foundation model is trained on broad data and adapted to many tasks, and an agentic system wraps a foundation model so it can plan and call tools. Step 2, scaled dot-product attention, softmax of Q times K transposed divided by the square root of d_k, times V, shown as a four-token grid where each token attends only to itself and earlier tokens and each row sums to 1, and where without the scaling the largest weight in a row averaged 0.96 at d_k of 512 instead of 0.36. Step 3, the share of 56 days on which answers matched a policy that changed six times, 100 percent for retrieval synced on each change, 89 percent for a nightly sync, 36 percent for weekly fine-tuning, and 5 percent for a summary written into the system prompt on day 0. Step 4, one retrieval request in order, where the query is embedded, a similarity search runs against the vector store, the top chunks are added to the prompt, and the model answers without any change to its weights.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 1.10: Foundations: what kind of AI it is, how attention computes, and how retrieval keeps answers current
+```
+
+- **Narrow AI, foundation models, and agentic systems.** Narrow AI addresses specific application areas, such as
+  image recognition or translation, and a 2016 White House report described general AI, as capable as a person across
+  the full range of cognitive tasks, as a notional future system
+  ([NSTC](https://www.govinfo.gov/content/pkg/GOVPUB-PREX23-PURL-gpo75059/pdf/GOVPUB-PREX23-PURL-gpo75059.pdf)). The
+  models on Bedrock are foundation models, trained on broad data and adapted to many tasks. An agentic system, such
+  as a Bedrock agent, wraps a model in a loop that plans and calls tools, and Anthropic separates workflows, which
+  follow predefined code paths, from agents, which direct their own tool use
+  ([Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)).
+- **What one attention layer computes.** Each token gets a query, a key, and a value. The layer scores every query
+  against every key, divides by the square root of the key dimension, applies softmax, and returns the weighted sum
+  of the values {cite}`vaswani2017attention`. Without the division, scores for large key dimensions grow so large
+  that the softmax puts nearly all its weight on one token. A decoder-only model masks later positions, so each token
+  attends only to itself and earlier tokens.
+- **Answers that stay current.** At runtime a knowledge base converts the query to a vector with its embedding model,
+  searches the vector index for similar chunks, and adds those chunks to the prompt before the model answers
+  ([How knowledge bases work](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html)). Answers
+  are only as current as the last ingestion job, so start one when the source changes instead of waiting for a
+  schedule. Weekly fine-tuning lags by design, and a policy summary pasted into the system prompt goes stale at the
+  first change and is limited by the context window.
+
+The code below computes causal attention weights for three tokens by hand, then counts the hours in one week during
+which answers reflect an older version of a policy that changed three times.
+
+```python
+import math
+
+# 1. Scaled dot-product attention for three tokens with a causal mask (d_k = 4; toy vectors).
+Q = [[1, 0, 1, 0], [0, 1, 0, 1], [1, 1, 0, 0]]
+K = [[1, 0, 0, 1], [0, 1, 1, 0], [1, 1, 1, 1]]
+V = [[1.0, 0.0], [0.0, 1.0], [0.5, 0.5]]
+d_k = len(Q[0])
+for i, q in enumerate(Q):
+    scores = [sum(a * b for a, b in zip(q, K[j])) / math.sqrt(d_k) if j <= i else -math.inf for j in range(len(K))]
+    exps = [math.exp(s) if s > -math.inf else 0.0 for s in scores]       # masked scores get weight 0
+    w = [e / sum(exps) for e in exps]
+    out = [sum(w[j] * V[j][c] for j in range(len(V))) for c in range(2)]
+    print(f"token {i + 1}: weights {[round(x, 2) for x in w]} -> output {[round(x, 2) for x in out]}")
+
+# 2. Hours in one week during which an answer reflects an older version of a policy that changed three times.
+changes = [30, 77, 140]                                   # hours after Monday 00:00 when the source changed
+def stale_hours(ready_times):
+    stale = 0
+    for h in range(168):
+        current = sum(c <= h for c in changes)
+        known = sum(any(c <= t <= h for t in ready_times) for c in changes)   # changes indexed by hour h
+        stale += known < current
+    return stale
+plans = {"ingestion job on each change": changes,
+         "nightly ingestion job at 02:00": list(range(2, 168, 24)),
+         "weekly fine-tune, live 48 hours after the week ends": []}
+for name, ready in plans.items():
+    print(f"{name:<52}{stale_hours(ready):>4} of 168 hours stale")
+```
+
+Each row of weights sums to 1, and the zeros are the masked later tokens. An ingestion job started on each change
+leaves no stale hours, a nightly job leaves 47, and a weekly fine-tune that goes live after the week ends leaves 138
+of the 168. The cybersecurity textbook's section on
+[narrow, foundation, and agentic AI, attention, and keeping answers current](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#narrow-foundation-and-agentic-ai-how-attention-computes-and-keeping-answers-current)
+measures why the square-root scaling matters and compares a prompt summary as well.
+
+### Check your understanding: retrieval order
+
+Try this question before you open the answer. A user asks a question of an application built on a Bedrock knowledge
+base. What happens immediately before the relevant chunks are added to the prompt?
+
+- **A.** The model is fine-tuned on the chunks
+- **B.** The query is converted to a vector with the knowledge base's embedding model, and a similarity search runs against the vector index
+- **C.** The knowledge base starts an ingestion job
+- **D.** A guardrail filters the model's answer
+
+```{admonition} Answer
+:class: dropdown
+**B.** At runtime the query is embedded and the vector index is searched for similar chunks, and only then is the
+prompt augmented with them. Retrieval never changes the model's weights (A). Ingestion jobs run when the data
+source is synced, not on each query (C), and an output guardrail acts after the model answers (D).
+```
+
 ## The hardware underneath: GPUs, accelerators, and memory
 
 Training and running neural networks is mostly multiplying large matrices, so the hardware that matters is the hardware that does many multiplications in parallel. **GPUs** do this with thousands of simple cores and became the default for both training and inference. Cloud providers also build their own accelerators: Google's **TPUs**, and AWS's **Trainium** for training and **Inferentia** for inference. Phones and laptops include a low-power **NPU** (neural processing unit) for running small models on the device, which keeps data local and saves battery.
@@ -820,477 +1166,6 @@ Provenance records what the build saw, so it is only as trustworthy as the build
 
 The cybersecurity textbook asks what in-toto or SLSA provenance adds beyond a signature on the final model file. The answer is evidence of the build steps, the inputs, and the builder. A performance benchmark is a test result, which can travel as its own attestation but is not provenance. Provenance does not show that the training data was licensed for commercial use. Neither provenance nor a signature encrypts the model: both protect integrity and authenticity, not confidentiality.
 
-## Foundation models change the workflow
-
-Foundation models break the one-model-per-task pattern. The key difference is
-**how** they are trained and adapted. {ref}`Table 1.4 <tbl-1-traditional-vs-fm>` compares the two workflows row by row.
-
-```{list-table} Table 1.4: Traditional machine learning versus foundation models
-:header-rows: 1
-:widths: 50 50
-:name: tbl-1-traditional-vs-fm
-
-* - Traditional ML
-  - Foundation models
-* - Train on **labeled** data, then deploy.
-  - **Pre-train** on huge **unlabeled** data, then **adapt**.
-* - One model per task.
-  - One model adapted to many tasks (text generation, summarization,
-    information extraction, Q&A, chatbot).
-* - Needs curated labels for every task.
-  - Learns general structure first; little or no task-specific labeling needed
-    to adapt.
-```
-
-A foundation model is pre-trained once on broad data and then adapted to
-downstream tasks, by prompting or light fine-tuning, rather than retrained from
-scratch each time. That is why the number and capability of LLMs has grown so
-quickly over the past several years: progress on the base model lifts every task
-at once.
-
-Chat models add a stage between pretraining and your own adaptation. Their providers post-train the base model, for example by supervised fine-tuning on example conversations and by reinforcement learning from human feedback (RLHF), in which people rank model answers and the model learns to prefer the higher-ranked ones {cite}`ouyang2022training`. That is why chat models follow instructions rather than merely continuing your text.
-
-## Adapting a model cheaply: PEFT, LoRA, and QLoRA
-
-Light fine-tuning usually means **parameter-efficient fine-tuning (PEFT)**, a broad family of techniques, which includes LoRA and QLoRA, that adapts a large pretrained model to new tasks by updating only a tiny fraction of its parameters while the vast majority of the base model stays frozen. Hugging Face's peft library popularized the name and implements dozens of these methods ([PEFT documentation](https://huggingface.co/docs/peft/index)). Low-Rank Adaptation (LoRA) freezes each chosen weight matrix and trains two thin matrices beside it, whose product can later be added into the original {cite}`hu2022lora`. QLoRA quantizes the frozen base model to 4 bits and trains LoRA adapters on top, so large models can be fine-tuned on modest hardware {cite}`dettmers2023qlora`. In one line, QLoRA is LoRA fine-tuning applied to a quantized base model to cut memory use.
-
-{ref}`Figure 1.8 <fig-bk-peft-qlora>` has four panels. Step 1 places each PEFT method in a transformer block:
-prompt tuning learns vectors before the input, prefix tuning learns keys and values in every layer, LoRA and QLoRA add
-low-rank matrices beside the weights, adapters add small bottleneck layers after sublayers, and IA3 learns vectors
-that rescale activations, while the base weights stay frozen. Step 2 is QLoRA: the frozen weight `W0` is stored in
-4-bit NF4 in blocks of 64 with 8-bit scales, the trained matrices `B` and `A` sit beside it in 16 bits, and the output
-is `W0 x + B A x`, so gradients reach only `A` and `B`. Step 3 compares the memory needed to fine-tune LLaMA 65B,
-counting weights, gradients, and optimizer state only: 783 GB for full 16-bit fine-tuning, 140 GB for LoRA, and 43 GB
-for QLoRA, which fits on one 48 GB GPU. Step 4 maps the fine-tuning paths around Bedrock: LoRA recipes for Amazon Nova
-on SageMaker AI, whose PEFT models run on demand in Bedrock; full-rank Nova models on Provisioned Throughput or a
-SageMaker AI endpoint; and Custom Model Import for Hugging Face weights under 200 GB, which is under about 100 billion
-parameters at 16 bits.
-
-```{figure} ../_static/figures/bk_peft_qlora.*
-:name: fig-bk-peft-qlora
-:alt: Four panels. Step 1, a transformer block with the place where each PEFT method trains, prompt tuning before the input, prefix tuning in the keys and values of every layer, LoRA and QLoRA beside the weight matrices, adapters after sublayers, and IA3 rescaling activations, with the base weights frozen. Step 2, QLoRA keeps the frozen weight W0 in NF4 blocks of 64 with 8-bit scales and trains B and A in 16 bits beside it, so the output is W0 x plus B A x, while paged optimizers move optimizer state to CPU memory. Step 3, fine-tuning LLaMA 65B needs about 783 GB in full 16-bit training, 140 GB with LoRA, and 43 GB with QLoRA, under one 48 GB GPU, and NF4 gives an error of 0.092 against 0.108 for a plain 4-bit grid. Step 4, Amazon Nova takes LoRA recipes on SageMaker AI and the PEFT models run on demand in Bedrock, full-rank Nova needs Provisioned Throughput or a SageMaker AI endpoint, Custom Model Import takes weights under 200 GB, Ergo-1.0 weights need about 570 GB at 4 bits, and adapters need provenance checks
-:width: 95%
-:align: center
-:class: anim-fig
-
-Figure 1.8: PEFT and QLoRA for Bedrock: train a few weights, then bring the model to Bedrock
-```
-
-The family has older members. Adapters insert small bottleneck layers inside each layer and trained 3.6 percent of the parameters per task while staying within 0.4 percent of full fine-tuning on a language-understanding benchmark {cite}`houlsby2019parameter`. Prefix tuning trains continuous vectors that every layer attends to as virtual tokens, about 0.1 percent of the parameters {cite}`li2021prefix`. Prompt tuning trains only a soft prompt placed before the input, and it matches tuning the whole model once models pass billions of parameters {cite}`lester2021power`. IA3 trains three vectors that rescale keys, values, and feed-forward activations, a tiny number of new parameters {cite}`liu2022fewshot`.
-
-QLoRA adds three ideas to LoRA. Its 4-bit NormalFloat (NF4) data type places its 16 levels at quantiles of a normal distribution, where trained weights mostly fall, with one scale for each block of 64 weights. Double quantization stores those scales in 8 bits, which cuts their cost from 0.5 bits per weight to 0.127. Paged optimizers move optimizer state to CPU memory when the GPU runs short. With them, Dettmers and colleagues fine-tuned a 65-billion-parameter model on one 48 GB GPU while keeping the task performance of full 16-bit fine-tuning, which for LLaMA 65B needs more than 780 GB {cite}`dettmers2023qlora`. The quantization section above explains block scales; NF4 is the same idea with levels placed for normally distributed weights.
-
-On AWS the same choice appears in managed form. Amazon Nova models can be customized on SageMaker AI with recipes for full-rank fine-tuning or LoRA PEFT; PEFT-adapted Nova models are imported to Bedrock and invoked on demand, while full-rank models need Provisioned Throughput or a SageMaker AI endpoint ([AWS News Blog](https://aws.amazon.com/blogs/aws/announcing-amazon-nova-customization-in-amazon-sagemaker-ai); [AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/fine-tune-amazon-nova-models-for-accurate-email-data-extraction/)). A model you fine-tune elsewhere comes to Bedrock through Custom Model Import, which takes weights in Hugging Face format under 200 GB for text models ([Custom Model Import](https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization-import-model.html)). Amazon Ergo-1.0's weights can be customized with your own data on your own hardware ([Ergo-1.0 model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html)), but as a mixture-of-experts model it must load all 1.1 trillion parameters, about 570 GB even at 4 bits, while each token computes with only 55 billion.
-
-The code below rebuilds NF4, compares it with a plain 4-bit grid, works out the memory that each approach needs for LLaMA 65B, and checks which merged models fit under the Custom Model Import limit.
-
-```python
-import numpy as np
-from statistics import NormalDist
-
-def nf4_levels(offset=0.9677083):
-    """QLoRA's NF4: 16 levels at normal quantiles, with an exact zero, scaled to [-1, 1]."""
-    ppf = NormalDist().inv_cdf
-    levels = [ppf(p) for p in np.linspace(offset, 0.5, 9)[:-1]] + [0.0] + \
-             [-ppf(p) for p in np.linspace(offset, 0.5, 8)[:-1]]
-    return np.sort(levels) / max(levels)
-
-def quantize(w, grid, block=64):
-    """Scale each block of 64 weights by its largest magnitude, then snap to the nearest level."""
-    b = w.reshape(-1, block)
-    scale = np.abs(b).max(axis=1, keepdims=True)
-    return (grid[np.abs(b[..., None] / scale[..., None] - grid).argmin(axis=-1)] * scale).ravel()
-
-w = np.random.default_rng(0).normal(0, 0.02, size=2 ** 18)        # trained weights are close to normal
-for name, grid in (("plain 4-bit grid", np.arange(-7, 8) / 7), ("NF4", nf4_levels())):
-    err = np.sqrt(np.mean((w - quantize(w, grid)) ** 2)) / w.std()
-    print(f"{name:<17} error {err:.3f} of the weights' spread")
-
-def finetune_gb(n, adapter, method):
-    """Weights, gradients, and two Adam moments, before activations."""
-    train = adapter * (2 + 2 + 8)              # 16-bit weights and gradients, 32-bit moments
-    base = {"full": n * 12, "lora": n * 2 + train, "qlora": n * (4 + 8 / 64 + 32 / (64 * 256)) / 8 + train}
-    return base[method] / 1e9
-
-# LLaMA 65B: 80 layers, hidden size 8192, MLP size 22016; LoRA rank 64 on every linear layer
-d, ff, layers = 8192, 22016, 80
-shapes = [(d, d)] * 4 + [(d, ff)] * 2 + [(ff, d)]
-n = layers * (sum(i * o for i, o in shapes) + 2 * d) + 2 * 32000 * d + d
-adapter = layers * sum(64 * (i + o) for i, o in shapes)
-print(f"\nLLaMA 65B, adapter of {adapter / 1e6:,.0f} million weights")
-for method in ("full", "lora", "qlora"):
-    print(f"  {method:<6}{finetune_gb(n, adapter, method):>7.1f} GB")
-
-# Custom Model Import takes text models whose weights are under 200 GB
-print()
-for size in (8e9, 70e9, 120e9):
-    gb = size * 2 / 1e9
-    print(f"{size / 1e9:>4.0f}B model merged at 16 bits: {gb:>4.0f} GB, "
-          f"{'fits' if gb < 200 else 'too large for'} Custom Model Import")
-```
-
-```text
-plain 4-bit grid  error 0.108 of the weights' spread
-NF4               error 0.092 of the weights' spread
-
-LLaMA 65B, adapter of 800 million weights
-  full    783.4 GB
-  lora    140.2 GB
-  qlora    43.3 GB
-
-   8B model merged at 16 bits:   16 GB, fits Custom Model Import
-  70B model merged at 16 bits:  140 GB, fits Custom Model Import
- 120B model merged at 16 bits:  240 GB, too large for Custom Model Import
-```
-
-NF4 leaves less error than a plain 4-bit grid because more of its levels sit near zero, where most weights are. The memory figures count only weights, gradients, and Adam's two moments, so real jobs need more for activations, but the order holds: 783 GB for full 16-bit fine-tuning, 140 GB for LoRA on a 16-bit base, and 43 GB for QLoRA, which fits one 48 GB GPU. The rank-64 adapter on every linear layer has 800 million weights, 1.2 percent of the model. Merged at 16 bits, an 8B or 70B model fits under the 200 GB limit of Custom Model Import, and a 120B model does not. The companion textbook rebuilds NF4 against the paper's published values and compares the PEFT methods in a table ([The PEFT Family and QLoRA](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#the-peft-family-and-qlora-fine-tuning-on-modest-hardware)).
-
-Three security points follow. An adapter is a small file that changes behavior, so give it the same provenance and signing checks as a full model, described earlier in this chapter. Fine-tuning can weaken safety behavior even on benign data {cite}`qi2024finetuning`, so rerun your safety evaluations and keep Guardrails in front after every fine-tune. And the techniques that make fine-tuning cheap for you make it cheap for attackers with open weights: QLoRA lowers the hardware needed to train away a model's refusals, and prompt tuning's machinery, run in reverse, becomes an embedding space attack that circumvents alignment in open models {cite}`schwinn2024soft` ({doc}`../module-2/04-improving-security-and-safety`).
-
-### Check your understanding: QLoRA
-
-Try this question before you open the answer. What is QLoRA?
-
-- **A.** A file format for storing quantized models on disk
-- **B.** A method that trains every weight of a model in 4-bit precision
-- **C.** A retrieval method that replaces fine-tuning
-- **D.** LoRA fine-tuning applied to a quantized base model to cut memory use
-
-```{admonition} Answer
-:class: dropdown
-**D.** QLoRA quantizes the frozen base model to 4 bits and trains LoRA adapters on top, so large models can be fine-tuned on modest hardware. It is not a file format (A), it trains only the small 16-bit adapters rather than every weight (B), and it changes weights, unlike retrieval (C).
-```
-
-### Check your understanding: PEFT and its members
-
-Try this question before you open the answer. Which statement places PEFT, LoRA, and QLoRA correctly?
-
-- **A.** PEFT is the family of methods that update a small fraction of a model's parameters; LoRA is one PEFT method, and QLoRA is LoRA on a 4-bit base
-- **B.** PEFT is a single method, and LoRA and QLoRA are libraries that implement it
-- **C.** QLoRA is the umbrella family, and PEFT is one kind of QLoRA
-- **D.** LoRA updates every weight, while PEFT and QLoRA freeze them
-
-```{admonition} Answer
-:class: dropdown
-**A.** PEFT is the umbrella, popularized by Hugging Face's peft library; LoRA trains low-rank matrices beside frozen weights, and QLoRA does the same over a 4-bit base. PEFT is not a single method (B), the hierarchy is the other way round (C), and LoRA freezes the base weights too (D).
-```
-
-## The transformer architecture
-
-The breakthrough that made today's LLMs practical is the **transformer**,
-introduced in the 2017 paper *Attention Is All You Need*
-{cite}`vaswani2017attention`. To see why it mattered, start with the problem it
-solved.
-
-### Sequence-to-sequence problems
-
-Many language tasks map an input sequence to an output sequence where both can
-vary in length, machine translation ("They are watching" to "Ils regardent"),
-or auto-completion. Earlier models processed sequences one token at a time, which
-was slow and tended to forget information from earlier in long inputs.
-
-### Encoder-decoder and the context vector
-
-The classic design has two halves. An **encoder** reads the input and compresses
-it into a numerical representation, sometimes called a **context vector**. A
-**decoder** then reads that representation and produces the output sequence one
-token at a time. Transformers were originally built as encoder-decoder models in
-exactly this shape.
-
-### Attention is the key idea
-
-The transformer's central innovation is the **attention mechanism**. Attention
-lets the model, when processing any given word, look at *all* the other words in
-the observable input and weigh how relevant each one is to the current
-prediction.
-
-```{admonition} Intuition for attention
-:class: tip
-In the sentence "The animal didn't cross the street because *it* was too tired,"
-what does "it" refer to? Attention lets the model associate "it" strongly with
-"animal" rather than "street." It assigns high, medium, and low attention weights
-across the sentence so that the most relevant tokens influence the next
-prediction the most.
-```
-
-Both the encoder and decoder use attention, and they use **multi-headed**
-attention, several attention computations in parallel, so the model can capture
-different kinds of relationships at once. Two consequences follow that you should
-remember:
-
-- **Parallel processing.** Unlike older sequential models, transformers process
-  all input tokens in parallel, which makes training on huge datasets feasible.
-- **Positional encoding.** Because tokens are processed together rather than in
-  order, the model adds **positional information** to each token's embedding so it
-  still knows word order.
-
-### Three architectural flavors
-
-Not every model uses both halves of the transformer. Which half a model keeps
-determines what it is good at. {ref}`Table 1.5 <tbl-1-transformer-flavors>` lists the three flavors with examples and what each is best for.
-
-```{list-table} Table 1.5: Three architectural flavors of the transformer
-:header-rows: 1
-:widths: 22 30 48
-:name: tbl-1-transformer-flavors
-
-* - Architecture
-  - Examples
-  - Best for
-* - **Encoder-only**
-  - BERT, ELECTRA
-  - Natural language *understanding*: classification, named entity recognition,
-    text extraction. Uses **bi-directional** attention (sees the whole input).
-* - **Decoder-only**
-  - GPT, Llama, Claude
-  - Text *generation*. **Auto-regressive**: each token can only see tokens that
-    came before it, and the model generates the next token from that history.
-* - **Encoder-decoder**
-  - Original transformer, T5
-  - Sequence-to-sequence tasks such as translation and summarization.
-```
-
-The decoder-only family is the one behind most chat and generation systems on
-Bedrock, and it is the architecture we lean on for the rest of the book.
-
-### Why transformers won
-
-Pulling the threads together, the transformer is the state-of-the-art deep
-learning architecture for generative AI because it:
-
-- processes input in parallel rather than sequentially,
-- uses self-attention to capture relationships between all words regardless of
-  position,
-- typically learns through **self-supervised learning**, generating labels
-  automatically from unlabeled text, so there is no need to hand-curate labels,
-  and
-- generalizes beyond language to computer vision, audio, reinforcement learning,
-  and multimodal applications.
-
-```{admonition} AWS in practice
-:class: note
-You rarely implement a transformer yourself when working with Bedrock; the
-provider has already trained it. But the architecture explains the knobs you do
-control. The **context window** (how much text the model can attend to at once)
-is a direct consequence of attention. The difference between an *embedding* model
-like Titan Text Embeddings (encoder-style, understanding) and a *generative* model
-like Amazon Nova (decoder-style, generation) maps onto the flavors above.
-```
-
-### Why transformers replaced recurrent networks
-
-Two properties of self-attention explain why transformers largely replaced recurrent networks for language: every
-token attends to every other token, and the whole sequence is computed in parallel. Vaswani and colleagues compared
-the two designs on three measures: the work per layer, the number of operations that must run one after another,
-and the longest path a signal travels between two positions {cite}`vaswani2017attention`.
-{ref}`Figure 1.9 <fig-bk-transformer-vs-rnn>` puts them side by side.
-
-```{figure} ../_static/figures/bk_transformer_vs_rnn.*
-:name: fig-bk-transformer-vs-rnn
-:alt: Six numbered panels. Step 1, a recurrent network reads tokens x1 to x6 one at a time, each hidden state waiting for the one before, so n tokens take n sequential steps. Step 2, information from the first token reaches the last through n minus 1 hops and fades on the way, the vanishing gradient. Step 3, self-attention scores every pair of tokens at once, so a layer handles the whole sequence in parallel on a GPU during training and prompt reading. Step 4, any token reaches any other in one hop, which fixes the long-range weakness. Step 5, the price, n squared pairs per layer and head, 4,096 pairs for 64 tokens and about 17.2 billion for 131,072 tokens, which is why every model has a finite context window. Step 6, the scale it needs, the 2017 transformer trained on 4.5 million English-German sentence pairs on 8 NVIDIA P100 GPUs for 3.5 days, and Chinchilla in 2022 trained 70 billion parameters on 1.4 trillion tokens, about 20 tokens per parameter.
-:width: 95%
-:align: center
-:class: anim-fig
-
-Figure 1.9: Why transformers replaced RNNs: parallel steps and short paths, at the price of n squared pairs
-```
-
-In step 1 a recurrent network computes each hidden state from the one before, so n tokens need n steps in order,
-and a GPU's thousands of cores cannot start step 10 before step 9 is done. In step 2 the first token reaches the last
-through n - 1 hops, and the signal fades on the way; {ref}`Figure 1.12 <fig-bk-vanishing-gradients>`, later in this
-chapter, measures that fading. In step 3 a self-attention layer scores every pair of tokens at once, in a constant
-number of sequential operations whatever the length, so when a model trains, or reads a prompt, a GPU processes the
-whole layer in parallel. In step 4 any token reaches any other in one hop, which fixed the long-range weakness. Step 5
-is the price: n squared pairs per layer and head, so work and memory grow with the square of the length, and every
-model has a finite **context window**. Generation keeps one sequential loop, because each new token depends on the
-ones before it, which is the decode step described earlier in this chapter. Step 6 is the scale: the 2017 big
-transformer trained on about 4.5 million English-German sentence pairs on one machine with 8 NVIDIA P100 GPUs for 3.5
-days {cite}`vaswani2017attention`, and the Chinchilla study found that compute-optimal training grows the number of
-training tokens in step with model size, training a 70-billion-parameter model on 1.4 trillion tokens
-{cite}`hoffmann2022chinchilla`.
-
-The code below works out the three measures for real sizes, with the model width d = 512 of the 2017 base model.
-
-```python
-# Table 1 of Vaswani et al. (2017), worked out for real sizes. One layer, model width d.
-D = 512   # d_model of the 2017 base transformer
-
-def recurrent(n, d=D):
-    """A recurrent layer: n steps, each waiting for the last; each step multiplies the state by a d x d matrix."""
-    return {"sequential steps": n, "longest path": n - 1, "multiply-adds": n * d * d}
-
-def self_attention(n, d=D):
-    """A self-attention layer: all n x n token pairs scored at once; scores and weighted sums cost about n*n*d."""
-    return {"sequential steps": 1, "longest path": 1, "multiply-adds": n * n * d}
-
-print(f"{'tokens n':>9} | {'RNN steps':>10} {'attn steps':>10} | {'RNN path':>9} {'attn path':>9} |"
-      f" {'attn / RNN work':>15} | {'scores per head':>16}")
-for n in (64, 512, 4_096, 32_768, 131_072):
-    r, a = recurrent(n), self_attention(n)
-    print(f"{n:>9,} | {r['sequential steps']:>10,} {a['sequential steps']:>10} | {r['longest path']:>9,}"
-          f" {a['longest path']:>9} | {a['multiply-adds'] / r['multiply-adds']:>14,.2f}x | {n * n:>16,}")
-
-print(f"\nAttention costs less than recurrence while n < d = {D} and more after; the ratio is n / d.")
-print("The steps column is why transformers train fast on GPUs: in training and prompt reading, a layer")
-print("handles every position at once. Generation still adds one token at a time.")
-print("The last column is why the context window is finite: the pairs grow with the square of the length.")
-
-# What the 2017 result and later scaling took (Vaswani et al., 2017; Hoffmann et al., 2022)
-print("\n2017 transformer (big, English to German): 4.5 million sentence pairs, 8 NVIDIA P100 GPUs,")
-print("300,000 steps, 3.5 days")
-chinchilla_params, chinchilla_tokens = 70e9, 1.4e12
-print(f"Chinchilla (2022): {chinchilla_params / 1e9:.0f}B parameters trained on {chinchilla_tokens / 1e12:.1f}T tokens,"
-      f" {chinchilla_tokens / chinchilla_params:.0f} tokens per parameter")
-```
-
-```text
- tokens n |  RNN steps attn steps |  RNN path attn path | attn / RNN work |  scores per head
-       64 |         64          1 |        63         1 |           0.12x |            4,096
-      512 |        512          1 |       511         1 |           1.00x |          262,144
-    4,096 |      4,096          1 |     4,095         1 |           8.00x |       16,777,216
-   32,768 |     32,768          1 |    32,767         1 |          64.00x |    1,073,741,824
-  131,072 |    131,072          1 |   131,071         1 |         256.00x |   17,179,869,184
-
-Attention costs less than recurrence while n < d = 512 and more after; the ratio is n / d.
-The steps column is why transformers train fast on GPUs: in training and prompt reading, a layer
-handles every position at once. Generation still adds one token at a time.
-The last column is why the context window is finite: the pairs grow with the square of the length.
-
-2017 transformer (big, English to German): 4.5 million sentence pairs, 8 NVIDIA P100 GPUs,
-300,000 steps, 3.5 days
-Chinchilla (2022): 70B parameters trained on 1.4T tokens, 20 tokens per parameter
-```
-
-The recurrent layer's sequential steps and longest path grow with the length, while self-attention keeps both at 1.
-The work column is the price: at 64 tokens attention does 0.12 times the work of the recurrent layer, it breaks even
-at n = d = 512, and at 131,072 tokens it does 256 times as much, with 17.2 billion scores per head in every layer.
-That is why each model on Bedrock lists a maximum context length, and why a longer prompt costs more input tokens and
-takes longer to read. Transformers also did not remove the need for scale: they reach their quality only with large
-datasets and accelerators, which is why most teams adapt a hosted foundation model rather than train one.
-
-### Check your understanding: why transformers replaced RNNs
-
-Try this question before you open the answer. Why did transformers largely replace recurrent networks for language
-tasks?
-
-- **A.** They need far less training data
-- **B.** They train in parallel and capture long-range dependencies better
-- **C.** They have no limit on context length
-- **D.** They read tokens strictly one at a time, which keeps word order
-
-```{admonition} Answer
-:class: dropdown
-**B.** A self-attention layer handles every position at once, so training runs in parallel on GPUs, and any token reaches any other in one hop, which captures long-range dependencies that recurrent networks lose. Transformers need large datasets, not less data (A), they still have a finite context window because the pairs grow with the square of the length (C), and reading one token at a time (D) describes the recurrent networks they replaced; transformers keep word order with positional information instead.
-```
-
-### Check your understanding: the milestone
-
-Try this question before you open the answer. Which milestone is most associated with the modern wave of large
-language models?
-
-- **A.** The 1997 introduction of the LSTM
-- **B.** The 2014 introduction of the gated recurrent unit
-- **C.** The 2017 introduction of the transformer architecture
-- **D.** The 2022 Chinchilla scaling study
-
-```{admonition} Answer
-:class: dropdown
-**C.** The transformer, introduced in *Attention Is All You Need* in 2017, is the architecture behind today's large language models. The LSTM (A) and the gated recurrent unit (B) are recurrent designs that the transformer largely replaced for language, and the Chinchilla study (D) came later and refined how to train transformers, trading model size against training tokens.
-```
-
-## Three kinds of AI, attention in numbers, and answers that stay current
-
-Three ideas from this chapter come up again whenever you design a Bedrock application: what kind of AI you are
-building, what an attention layer actually computes, and how retrieval keeps answers current.
-{ref}`Figure 1.10 <fig-bk-ai-foundations>` puts them side by side.
-
-```{figure} ../_static/figures/bk_ai_foundations.*
-:name: fig-bk-ai-foundations
-:alt: Four numbered panels. Step 1, three kinds of AI system, where narrow AI such as a spam filter is trained for one task, a foundation model is trained on broad data and adapted to many tasks, and an agentic system wraps a foundation model so it can plan and call tools. Step 2, scaled dot-product attention, softmax of Q times K transposed divided by the square root of d_k, times V, shown as a four-token grid where each token attends only to itself and earlier tokens and each row sums to 1, and where without the scaling the largest weight in a row averaged 0.96 at d_k of 512 instead of 0.36. Step 3, the share of 56 days on which answers matched a policy that changed six times, 100 percent for retrieval synced on each change, 89 percent for a nightly sync, 36 percent for weekly fine-tuning, and 5 percent for a summary written into the system prompt on day 0. Step 4, one retrieval request in order, where the query is embedded, a similarity search runs against the vector store, the top chunks are added to the prompt, and the model answers without any change to its weights.
-:width: 95%
-:align: center
-:class: anim-fig
-
-Figure 1.10: Foundations: what kind of AI it is, how attention computes, and how retrieval keeps answers current
-```
-
-- **Narrow AI, foundation models, and agentic systems.** Narrow AI addresses specific application areas, such as
-  image recognition or translation, and a 2016 White House report described general AI, as capable as a person across
-  the full range of cognitive tasks, as a notional future system
-  ([NSTC](https://www.govinfo.gov/content/pkg/GOVPUB-PREX23-PURL-gpo75059/pdf/GOVPUB-PREX23-PURL-gpo75059.pdf)). The
-  models on Bedrock are foundation models, trained on broad data and adapted to many tasks. An agentic system, such
-  as a Bedrock agent, wraps a model in a loop that plans and calls tools, and Anthropic separates workflows, which
-  follow predefined code paths, from agents, which direct their own tool use
-  ([Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)).
-- **What one attention layer computes.** Each token gets a query, a key, and a value. The layer scores every query
-  against every key, divides by the square root of the key dimension, applies softmax, and returns the weighted sum
-  of the values {cite}`vaswani2017attention`. Without the division, scores for large key dimensions grow so large
-  that the softmax puts nearly all its weight on one token. A decoder-only model masks later positions, so each token
-  attends only to itself and earlier tokens.
-- **Answers that stay current.** At runtime a knowledge base converts the query to a vector with its embedding model,
-  searches the vector index for similar chunks, and adds those chunks to the prompt before the model answers
-  ([How knowledge bases work](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-it-works.html)). Answers
-  are only as current as the last ingestion job, so start one when the source changes instead of waiting for a
-  schedule. Weekly fine-tuning lags by design, and a policy summary pasted into the system prompt goes stale at the
-  first change and is limited by the context window.
-
-The code below computes causal attention weights for three tokens by hand, then counts the hours in one week during
-which answers reflect an older version of a policy that changed three times.
-
-```python
-import math
-
-# 1. Scaled dot-product attention for three tokens with a causal mask (d_k = 4; toy vectors).
-Q = [[1, 0, 1, 0], [0, 1, 0, 1], [1, 1, 0, 0]]
-K = [[1, 0, 0, 1], [0, 1, 1, 0], [1, 1, 1, 1]]
-V = [[1.0, 0.0], [0.0, 1.0], [0.5, 0.5]]
-d_k = len(Q[0])
-for i, q in enumerate(Q):
-    scores = [sum(a * b for a, b in zip(q, K[j])) / math.sqrt(d_k) if j <= i else -math.inf for j in range(len(K))]
-    exps = [math.exp(s) if s > -math.inf else 0.0 for s in scores]       # masked scores get weight 0
-    w = [e / sum(exps) for e in exps]
-    out = [sum(w[j] * V[j][c] for j in range(len(V))) for c in range(2)]
-    print(f"token {i + 1}: weights {[round(x, 2) for x in w]} -> output {[round(x, 2) for x in out]}")
-
-# 2. Hours in one week during which an answer reflects an older version of a policy that changed three times.
-changes = [30, 77, 140]                                   # hours after Monday 00:00 when the source changed
-def stale_hours(ready_times):
-    stale = 0
-    for h in range(168):
-        current = sum(c <= h for c in changes)
-        known = sum(any(c <= t <= h for t in ready_times) for c in changes)   # changes indexed by hour h
-        stale += known < current
-    return stale
-plans = {"ingestion job on each change": changes,
-         "nightly ingestion job at 02:00": list(range(2, 168, 24)),
-         "weekly fine-tune, live 48 hours after the week ends": []}
-for name, ready in plans.items():
-    print(f"{name:<52}{stale_hours(ready):>4} of 168 hours stale")
-```
-
-Each row of weights sums to 1, and the zeros are the masked later tokens. An ingestion job started on each change
-leaves no stale hours, a nightly job leaves 47, and a weekly fine-tune that goes live after the week ends leaves 138
-of the 168. The cybersecurity textbook's section on
-[narrow, foundation, and agentic AI, attention, and keeping answers current](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#narrow-foundation-and-agentic-ai-how-attention-computes-and-keeping-answers-current)
-measures why the square-root scaling matters and compares a prompt summary as well.
-
-### Check your understanding: retrieval order
-
-Try this question before you open the answer. A user asks a question of an application built on a Bedrock knowledge
-base. What happens immediately before the relevant chunks are added to the prompt?
-
-- **A.** The model is fine-tuned on the chunks
-- **B.** The query is converted to a vector with the knowledge base's embedding model, and a similarity search runs against the vector index
-- **C.** The knowledge base starts an ingestion job
-- **D.** A guardrail filters the model's answer
-
-```{admonition} Answer
-:class: dropdown
-**B.** At runtime the query is embedded and the vector index is searched for similar chunks, and only then is the
-prompt augmented with them. Retrieval never changes the model's weights (A). Ingestion jobs run when the data
-source is synced, not on each query (C), and an output guardrail acts after the model answers (D).
-```
-
 ## Architecture families and what they cost to run
 
 The transformer is one of several neural network families, and the others still matter. They power embedding and image models, one of them sits inside every transformer block, and new ones compete to make long context cheaper. Knowing them helps you read a model card, size a deployment, and judge a claim that a new model runs faster.
@@ -1543,6 +1418,131 @@ Try this question before you open the answer. In the MXFP4 format, each block of
 ```{admonition} Answer
 :class: dropdown
 **D.** Each block holds 32 times 4 bits plus an 8-bit scale, 136 bits for 32 values, which is 4.25 bits a value; 1,105.6 billion times 4.25 bits is about 587 GB. Option A ignores the scales, and B and C come close to the 8-bit and 16-bit versions, whose published downloads are 1.17 TB and 2.22 TB.
+```
+
+## Adapting a model cheaply: PEFT, LoRA, and QLoRA
+
+Light fine-tuning usually means **parameter-efficient fine-tuning (PEFT)**, a broad family of techniques, which includes LoRA and QLoRA, that adapts a large pretrained model to new tasks by updating only a tiny fraction of its parameters while the vast majority of the base model stays frozen. Hugging Face's peft library popularized the name and implements dozens of these methods ([PEFT documentation](https://huggingface.co/docs/peft/index)). Low-Rank Adaptation (LoRA) freezes each chosen weight matrix and trains two thin matrices beside it, whose product can later be added into the original {cite}`hu2022lora`. QLoRA quantizes the frozen base model to 4 bits and trains LoRA adapters on top, so large models can be fine-tuned on modest hardware {cite}`dettmers2023qlora`. In one line, QLoRA is LoRA fine-tuning applied to a quantized base model to cut memory use.
+
+{ref}`Figure 1.8 <fig-bk-peft-qlora>` has four panels. Step 1 places each PEFT method in a transformer block:
+prompt tuning learns vectors before the input, prefix tuning learns keys and values in every layer, LoRA and QLoRA add
+low-rank matrices beside the weights, adapters add small bottleneck layers after sublayers, and IA3 learns vectors
+that rescale activations, while the base weights stay frozen. Step 2 is QLoRA: the frozen weight `W0` is stored in
+4-bit NF4 in blocks of 64 with 8-bit scales, the trained matrices `B` and `A` sit beside it in 16 bits, and the output
+is `W0 x + B A x`, so gradients reach only `A` and `B`. Step 3 compares the memory needed to fine-tune LLaMA 65B,
+counting weights, gradients, and optimizer state only: 783 GB for full 16-bit fine-tuning, 140 GB for LoRA, and 43 GB
+for QLoRA, which fits on one 48 GB GPU. Step 4 maps the fine-tuning paths around Bedrock: LoRA recipes for Amazon Nova
+on SageMaker AI, whose PEFT models run on demand in Bedrock; full-rank Nova models on Provisioned Throughput or a
+SageMaker AI endpoint; and Custom Model Import for Hugging Face weights under 200 GB, which is under about 100 billion
+parameters at 16 bits.
+
+```{figure} ../_static/figures/bk_peft_qlora.*
+:name: fig-bk-peft-qlora
+:alt: Four panels. Step 1, a transformer block with the place where each PEFT method trains, prompt tuning before the input, prefix tuning in the keys and values of every layer, LoRA and QLoRA beside the weight matrices, adapters after sublayers, and IA3 rescaling activations, with the base weights frozen. Step 2, QLoRA keeps the frozen weight W0 in NF4 blocks of 64 with 8-bit scales and trains B and A in 16 bits beside it, so the output is W0 x plus B A x, while paged optimizers move optimizer state to CPU memory. Step 3, fine-tuning LLaMA 65B needs about 783 GB in full 16-bit training, 140 GB with LoRA, and 43 GB with QLoRA, under one 48 GB GPU, and NF4 gives an error of 0.092 against 0.108 for a plain 4-bit grid. Step 4, Amazon Nova takes LoRA recipes on SageMaker AI and the PEFT models run on demand in Bedrock, full-rank Nova needs Provisioned Throughput or a SageMaker AI endpoint, Custom Model Import takes weights under 200 GB, Ergo-1.0 weights need about 570 GB at 4 bits, and adapters need provenance checks
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 1.8: PEFT and QLoRA for Bedrock: train a few weights, then bring the model to Bedrock
+```
+
+The family has older members. Adapters insert small bottleneck layers inside each layer and trained 3.6 percent of the parameters per task while staying within 0.4 percent of full fine-tuning on a language-understanding benchmark {cite}`houlsby2019parameter`. Prefix tuning trains continuous vectors that every layer attends to as virtual tokens, about 0.1 percent of the parameters {cite}`li2021prefix`. Prompt tuning trains only a soft prompt placed before the input, and it matches tuning the whole model once models pass billions of parameters {cite}`lester2021power`. IA3 trains three vectors that rescale keys, values, and feed-forward activations, a tiny number of new parameters {cite}`liu2022fewshot`.
+
+QLoRA adds three ideas to LoRA. Its 4-bit NormalFloat (NF4) data type places its 16 levels at quantiles of a normal distribution, where trained weights mostly fall, with one scale for each block of 64 weights. Double quantization stores those scales in 8 bits, which cuts their cost from 0.5 bits per weight to 0.127. Paged optimizers move optimizer state to CPU memory when the GPU runs short. With them, Dettmers and colleagues fine-tuned a 65-billion-parameter model on one 48 GB GPU while keeping the task performance of full 16-bit fine-tuning, which for LLaMA 65B needs more than 780 GB {cite}`dettmers2023qlora`. The quantization section above explains block scales; NF4 is the same idea with levels placed for normally distributed weights.
+
+On AWS the same choice appears in managed form. Amazon Nova models can be customized on SageMaker AI with recipes for full-rank fine-tuning or LoRA PEFT; PEFT-adapted Nova models are imported to Bedrock and invoked on demand, while full-rank models need Provisioned Throughput or a SageMaker AI endpoint ([AWS News Blog](https://aws.amazon.com/blogs/aws/announcing-amazon-nova-customization-in-amazon-sagemaker-ai); [AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/fine-tune-amazon-nova-models-for-accurate-email-data-extraction/)). A model you fine-tune elsewhere comes to Bedrock through Custom Model Import, which takes weights in Hugging Face format under 200 GB for text models ([Custom Model Import](https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization-import-model.html)). Amazon Ergo-1.0's weights can be customized with your own data on your own hardware ([Ergo-1.0 model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html)), but as a mixture-of-experts model it must load all 1.1 trillion parameters, about 570 GB even at 4 bits, while each token computes with only 55 billion.
+
+The code below rebuilds NF4, compares it with a plain 4-bit grid, works out the memory that each approach needs for LLaMA 65B, and checks which merged models fit under the Custom Model Import limit.
+
+```python
+import numpy as np
+from statistics import NormalDist
+
+def nf4_levels(offset=0.9677083):
+    """QLoRA's NF4: 16 levels at normal quantiles, with an exact zero, scaled to [-1, 1]."""
+    ppf = NormalDist().inv_cdf
+    levels = [ppf(p) for p in np.linspace(offset, 0.5, 9)[:-1]] + [0.0] + \
+             [-ppf(p) for p in np.linspace(offset, 0.5, 8)[:-1]]
+    return np.sort(levels) / max(levels)
+
+def quantize(w, grid, block=64):
+    """Scale each block of 64 weights by its largest magnitude, then snap to the nearest level."""
+    b = w.reshape(-1, block)
+    scale = np.abs(b).max(axis=1, keepdims=True)
+    return (grid[np.abs(b[..., None] / scale[..., None] - grid).argmin(axis=-1)] * scale).ravel()
+
+w = np.random.default_rng(0).normal(0, 0.02, size=2 ** 18)        # trained weights are close to normal
+for name, grid in (("plain 4-bit grid", np.arange(-7, 8) / 7), ("NF4", nf4_levels())):
+    err = np.sqrt(np.mean((w - quantize(w, grid)) ** 2)) / w.std()
+    print(f"{name:<17} error {err:.3f} of the weights' spread")
+
+def finetune_gb(n, adapter, method):
+    """Weights, gradients, and two Adam moments, before activations."""
+    train = adapter * (2 + 2 + 8)              # 16-bit weights and gradients, 32-bit moments
+    base = {"full": n * 12, "lora": n * 2 + train, "qlora": n * (4 + 8 / 64 + 32 / (64 * 256)) / 8 + train}
+    return base[method] / 1e9
+
+# LLaMA 65B: 80 layers, hidden size 8192, MLP size 22016; LoRA rank 64 on every linear layer
+d, ff, layers = 8192, 22016, 80
+shapes = [(d, d)] * 4 + [(d, ff)] * 2 + [(ff, d)]
+n = layers * (sum(i * o for i, o in shapes) + 2 * d) + 2 * 32000 * d + d
+adapter = layers * sum(64 * (i + o) for i, o in shapes)
+print(f"\nLLaMA 65B, adapter of {adapter / 1e6:,.0f} million weights")
+for method in ("full", "lora", "qlora"):
+    print(f"  {method:<6}{finetune_gb(n, adapter, method):>7.1f} GB")
+
+# Custom Model Import takes text models whose weights are under 200 GB
+print()
+for size in (8e9, 70e9, 120e9):
+    gb = size * 2 / 1e9
+    print(f"{size / 1e9:>4.0f}B model merged at 16 bits: {gb:>4.0f} GB, "
+          f"{'fits' if gb < 200 else 'too large for'} Custom Model Import")
+```
+
+```text
+plain 4-bit grid  error 0.108 of the weights' spread
+NF4               error 0.092 of the weights' spread
+
+LLaMA 65B, adapter of 800 million weights
+  full    783.4 GB
+  lora    140.2 GB
+  qlora    43.3 GB
+
+   8B model merged at 16 bits:   16 GB, fits Custom Model Import
+  70B model merged at 16 bits:  140 GB, fits Custom Model Import
+ 120B model merged at 16 bits:  240 GB, too large for Custom Model Import
+```
+
+NF4 leaves less error than a plain 4-bit grid because more of its levels sit near zero, where most weights are. The memory figures count only weights, gradients, and Adam's two moments, so real jobs need more for activations, but the order holds: 783 GB for full 16-bit fine-tuning, 140 GB for LoRA on a 16-bit base, and 43 GB for QLoRA, which fits one 48 GB GPU. The rank-64 adapter on every linear layer has 800 million weights, 1.2 percent of the model. Merged at 16 bits, an 8B or 70B model fits under the 200 GB limit of Custom Model Import, and a 120B model does not. The companion textbook rebuilds NF4 against the paper's published values and compares the PEFT methods in a table ([The PEFT Family and QLoRA](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#the-peft-family-and-qlora-fine-tuning-on-modest-hardware)).
+
+Three security points follow. An adapter is a small file that changes behavior, so give it the same provenance and signing checks as a full model, described earlier in this chapter. Fine-tuning can weaken safety behavior even on benign data {cite}`qi2024finetuning`, so rerun your safety evaluations and keep Guardrails in front after every fine-tune. And the techniques that make fine-tuning cheap for you make it cheap for attackers with open weights: QLoRA lowers the hardware needed to train away a model's refusals, and prompt tuning's machinery, run in reverse, becomes an embedding space attack that circumvents alignment in open models {cite}`schwinn2024soft` ({doc}`../module-2/04-improving-security-and-safety`).
+
+### Check your understanding: QLoRA
+
+Try this question before you open the answer. What is QLoRA?
+
+- **A.** A file format for storing quantized models on disk
+- **B.** A method that trains every weight of a model in 4-bit precision
+- **C.** A retrieval method that replaces fine-tuning
+- **D.** LoRA fine-tuning applied to a quantized base model to cut memory use
+
+```{admonition} Answer
+:class: dropdown
+**D.** QLoRA quantizes the frozen base model to 4 bits and trains LoRA adapters on top, so large models can be fine-tuned on modest hardware. It is not a file format (A), it trains only the small 16-bit adapters rather than every weight (B), and it changes weights, unlike retrieval (C).
+```
+
+### Check your understanding: PEFT and its members
+
+Try this question before you open the answer. Which statement places PEFT, LoRA, and QLoRA correctly?
+
+- **A.** PEFT is the family of methods that update a small fraction of a model's parameters; LoRA is one PEFT method, and QLoRA is LoRA on a 4-bit base
+- **B.** PEFT is a single method, and LoRA and QLoRA are libraries that implement it
+- **C.** QLoRA is the umbrella family, and PEFT is one kind of QLoRA
+- **D.** LoRA updates every weight, while PEFT and QLoRA freeze them
+
+```{admonition} Answer
+:class: dropdown
+**A.** PEFT is the umbrella, popularized by Hugging Face's peft library; LoRA trains low-rank matrices beside frozen weights, and QLoRA does the same over a 4-bit base. PEFT is not a single method (B), the hierarchy is the other way round (C), and LoRA freezes the base weights too (D).
 ```
 
 ## Six basics behind a Bedrock choice: model type, size, epochs, compression, prompts, and data
@@ -1906,31 +1906,48 @@ application on top of a decoder-only model.
 
 The points below summarize how foundation models are built, run, and trusted.
 
+- Traditional ML trains one model per task; foundation models pre-train once and
+  adapt to many tasks.
+- Models learn by gradient descent on a **loss**; the **learning rate** sets the
+  step size, **softmax** with a temperature turns logits into probabilities, and
+  **overfitting** is why data is split into training, validation, and test sets.
+- Rising validation loss with falling training loss means **overfitting**: stop at the best validation epoch, then
+  regularize or add data; a customization job's `validation_metrics.csv` shows the curve that training loss hides.
+- The **transformer** uses **attention** to relate every token to every other
+  token, processes input in parallel, and learns through self-supervision.
+- **Encoder-only** models excel at understanding, **decoder-only** at generation,
+  and **encoder-decoder** at sequence-to-sequence tasks.
+- Transformers replaced recurrent networks because self-attention trains in parallel and links any two tokens
+  in one step; the price is work that grows with the square of the length, a finite context window, and the large
+  datasets and accelerators needed to train them.
+- Most deployed AI is **narrow**; Bedrock serves **foundation models**, and an **agentic system** wraps one
+  in a loop that plans and calls tools. Attention computes `softmax(QK^T / sqrt(d_k)) V`, and a knowledge base
+  embeds the query and searches the index before it adds chunks to the prompt, so answers are as current as the
+  last ingestion job.
+- Memory, not arithmetic, usually limits model size: 16-bit weights take 2 bytes
+  per parameter, so a 7B model needs about 14 GB (28 GB at 32 bits, 3.5 GB at 4 bits) before the KV cache, and a mixture-of-experts model computes with its **active
+  parameters** but must store them all.
+- Generating text is limited mostly by memory bandwidth: at batch size 1 every token reads every weight
+  from GPU memory, so fewer bytes of weights (smaller or quantized models) and shared work (batching, prompt
+  caching) are what make inference faster.
 - **Inference accelerators** differ in bandwidth, which sets each sequence's speed, and in memory capacity,
   which sets how many sequences fit in a batch; Bedrock hides the chip, while EC2 Inf2, Trainium, and SageMaker AI
   expose it.
 - MapReduce's reduce workers combine data in parallel, a **parameter server** is the centralized pattern, and ring
   **all-reduce** sends the least data and leaves every replica with the same sum, so one bad worker moves them all; a
   **mixture-of-experts** router with per-batch expert capacity lets other users' tokens change what yours get.
-- Traditional ML trains one model per task; foundation models pre-train once and
-  adapt to many tasks.
-- The **transformer** uses **attention** to relate every token to every other
-  token, processes input in parallel, and learns through self-supervision.
-- **Encoder-only** models excel at understanding, **decoder-only** at generation,
-  and **encoder-decoder** at sequence-to-sequence tasks.
-- Most deployed AI is **narrow**; Bedrock serves **foundation models**, and an **agentic system** wraps one
-  in a loop that plans and calls tools. Attention computes `softmax(QK^T / sqrt(d_k)) V`, and a knowledge base
-  embeds the query and searches the index before it adds chunks to the prompt, so answers are as current as the
-  last ingestion job.
-- Generating text is limited mostly by memory bandwidth: at batch size 1 every token reads every weight
-  from GPU memory, so fewer bytes of weights (smaller or quantized models) and shared work (batching, prompt
-  caching) are what make inference faster.
-- Transformers replaced recurrent networks because self-attention trains in parallel and links any two tokens
-  in one step; the price is work that grows with the square of the length, a finite context window, and the large
-  datasets and accelerators needed to train them.
-- Six basics shape a Bedrock choice: discriminative or generative, model size, epochs with a validation split
-  and early stopping, compression that yields a new model to test, prompting styles in `system` and earlier
-  turns, and rebalancing only after the split.
+- **Quantization** stores weights at 8 or 4 bits with a scale per group of
+  weights; PTQ compresses a trained model, QAT trains for low precision, and
+  small groups keep outliers from ruining accuracy. Derive quantized copies
+  from a verified original in your own pipeline and sign them.
+- **Pickle** model files can run code when loaded, and scanners have been evaded;
+  Custom Model Import takes only **safetensors**, so convert once in an isolated
+  build and import only the converted files.
+- A **safe format** stops code from running on load, and a **pinned digest** (a full commit hash plus recorded SHA-256
+  values) proves the bytes are the ones approved; use both, and evaluate behavior, which neither checks.
+- A signature says who vouches for a model's files; **SLSA provenance** in an
+  **in-toto** attestation says how they were built. Sign it outside the build
+  job and check it before the model runs anywhere.
 - Beyond the transformer, neural networks come in families: MLPs, autoencoders,
   recurrent, convolutional, graph, generative, and **state space models**, whose
   cost grows linearly with the context while attention's grows with its square.
@@ -1940,32 +1957,15 @@ The points below summarize how foundation models are built, run, and trusted.
   A **mixture-of-experts** model needs memory for its total parameters but
   computes with its active ones: Ergo-1.0 needs about 553 GB at 4 bits, yet each
   token costs about 110 GFLOPs.
-- LLMs are limited by reliability, bias, the context window, IP and privacy
-  risks, cost, and environmental impact, all of which motivate later modules.
-- Models learn by gradient descent on a **loss**; the **learning rate** sets the
-  step size, **softmax** with a temperature turns logits into probabilities, and
-  **overfitting** is why data is split into training, validation, and test sets.
-- Rising validation loss with falling training loss means **overfitting**: stop at the best validation epoch, then
-  regularize or add data; a customization job's `validation_metrics.csv` shows the curve that training loss hides.
-- Memory, not arithmetic, usually limits model size: 16-bit weights take 2 bytes
-  per parameter, so a 7B model needs about 14 GB (28 GB at 32 bits, 3.5 GB at 4 bits) before the KV cache, and a mixture-of-experts model computes with its **active
-  parameters** but must store them all.
-- **Quantization** stores weights at 8 or 4 bits with a scale per group of
-  weights; PTQ compresses a trained model, QAT trains for low precision, and
-  small groups keep outliers from ruining accuracy. Derive quantized copies
-  from a verified original in your own pipeline and sign them.
 - **PEFT** is the family of methods that train a tiny fraction of a model's
   parameters; **LoRA** trains low-rank matrices beside frozen weights, and
   **QLoRA** is LoRA on a 4-bit NF4 base, which fits a 65B fine-tune on one
   48 GB GPU. Check adapters' provenance and re-evaluate safety after tuning.
-- **Pickle** model files can run code when loaded, and scanners have been evaded;
-  Custom Model Import takes only **safetensors**, so convert once in an isolated
-  build and import only the converted files.
-- A **safe format** stops code from running on load, and a **pinned digest** (a full commit hash plus recorded SHA-256
-  values) proves the bytes are the ones approved; use both, and evaluate behavior, which neither checks.
-- A signature says who vouches for a model's files; **SLSA provenance** in an
-  **in-toto** attestation says how they were built. Sign it outside the build
-  job and check it before the model runs anywhere.
+- Six basics shape a Bedrock choice: discriminative or generative, model size, epochs with a validation split
+  and early stopping, compression that yields a new model to test, prompting styles in `system` and earlier
+  turns, and rebalancing only after the split.
+- LLMs are limited by reliability, bias, the context window, IP and privacy
+  risks, cost, and environmental impact, all of which motivate later modules.
 - Outputs vary run to run, even at temperature zero; fine-tuning can erase old
   skills, including safety behavior (**catastrophic forgetting**); and training
   on model-generated data narrows what models know (**model collapse**).
