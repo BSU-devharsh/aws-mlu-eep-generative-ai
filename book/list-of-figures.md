@@ -325,6 +325,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/02-foundations-of-responsible-ai`
   - Where the copy came from: a provenance gate for datasets, and the chunks, index, and model that one bad
     source reached.
+* - {doc}`module-2/02-foundations-of-responsible-ai`
+  - Four routes from a book to a model, pirated, scanned, licensed, and public domain, and the record that tells
+    them apart.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
   - The eight dimensions of responsible AI.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`

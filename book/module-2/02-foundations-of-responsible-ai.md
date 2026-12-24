@@ -1080,6 +1080,118 @@ damages (B). Deleting in a hurry can destroy evidence that you must keep, and a 
 next to its vector so that the model can read it (D).
 ```
 
+## Four routes from a book to a model: what the record shows about three model makers
+
+People say that a certain model was trained on pirated books. Before you repeat it in a vendor review, separate three
+things: what a court has recorded, what one side still only claims, and what a court has decided. This section does that
+for three companies, then shows the lawful routes. {ref}`Figure 2.18 <fig-bk-book-routes>` puts the routes side by side in
+steps 1 to 4. Step 5 is the record that tells them apart.
+
+```{figure} ../_static/figures/bk_book_routes.*
+:name: fig-bk-book-routes
+:alt: Five steps. Steps 1 to 4 are the routes from a book to a model. Step 1, a pirated copy, courts recorded downloads from shadow libraries by Anthropic, OpenAI, and Meta, and one court held that keeping such copies was not fair use, so the gate blocks it. Step 2, buy and scan, one trial court held that scanning purchased print books was fair use, so ask counsel. Step 3, a license from the rights holder, where the contract states the use. Step 4, the public domain, such as 983,004 Harvard volumes scanned through the Google Books project, and works free by age. Step 5, the model cannot tell the routes apart, so the team records the route, the evidence, and the approver.
+:width: 100%
+:align: center
+:class: anim-fig
+
+Figure 2.18: Four routes from a book to a model, and the record that tells them apart
+```
+
+### Recorded, claimed, and decided
+
+{ref}`Table 2.9 <tbl-bk-book-record>` uses court documents where they exist. The cases are in different courts and at
+different stages, so do not read one row as the answer for another.
+
+```{table} Table 2.9: Three model makers and pirated books, as of December 24, 2026
+:name: tbl-bk-book-record
+
+| Company | Recorded by a court | Still open or only claimed | Decided |
+|---|---|---|---|
+| Anthropic (Claude) | Downloaded more than seven million pirated copies in 2021 and 2022, trained on parts of them, and also bought and scanned print books ([order](https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_24-cv-05417/pdf/USCOURTS-cand-3_24-cv-05417-0.pdf)) | No infringing output was claimed in the case | Training was fair use, and so was scanning purchased books. Keeping the pirated library was not. Settled for 1.5 billion dollars ([Authors Guild](https://authorsguild.org/news/court-grants-final-approval-anthropic-copyright-settlement/)) |
+| OpenAI (GPT) | An employee downloaded books from LibGen in 2018. Two datasets built from them trained GPT-3 and GPT-3.5 and were deleted in 2022 ([order](https://hallapproved.com/ny/cases/federal/district/2026/10914116/)) | The authors claim a larger torrent download of LibGen, and OpenAI disputes the claims ([summary](https://thepublishingtimes.com/blog/openai-libgen-unsealed-filings-authors-class-action)) | No ruling on fair use yet |
+| Meta (Llama) | Trained Llama on books from shadow libraries ([analysis](https://www.whitecase.com/insight-alert/two-california-district-judges-rule-using-books-train-ai-fair-use)) | A claim that Meta uploaded parts of the books while it downloaded them by torrent. The authors asked for judgment on December 16, 2026 ([case status](https://axis-intelligence.com/ai-copyright-lawsuits-tracker/kadrey-v-meta-platforms/)) | Training was fair use on the record of 13 authors |
+```
+
+These are three trial court cases. One appeals court has ruled on AI training, and it went the other way for a tool that
+competed with its source ([Third Circuit](https://www2.ca3.uscourts.gov/opinarch/252153p.pdf)). The companion textbook
+compares seven rulings copy by copy, from Napster to ROSS
+([shadow library or fair use](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html)).
+
+### The lawful routes
+
+- **Buy and scan.** One court accepted this for books that the company owned. It is one trial court, so ask counsel first.
+- **License.** The rights holder names the use, the term, and the model. This is the clearest route for recent books.
+- **Public domain.** Harvard's library released Institutional Books 1.0, a set of 983,004 public domain volumes that were
+  scanned through the Google Books project ([Open Source Initiative](https://opensource.org/ai/webinars/a-new-paradigm-for-publishing-library-collections-institutional-books-1-0-a-242b-token-dataset)).
+  Commercial use needs contact with the publisher of the dataset ([datapacts](https://datapacts.com/data/books/)), so
+  read the terms of a dataset even when the books inside it are free.
+- **Not a route: finding it in a library.** The Library of Congress receives copies of new works by law. A copy on its
+  shelf, or a scan that you can search in Google Books, gives you no right to train on it.
+
+### Free by age: two clocks for one song
+
+A work leaves copyright on January 1 after its term ends, so the answer for a corpus changes every year. The code below
+makes a first pass for works published in the United States. A printed text of that period has a term of 95 years. A sound
+recording from before 1972 follows its own table in 17 U.S.C. 1401. One song can therefore be free as sheet music and
+still protected as a record.
+
+```python
+# Is a US work free to use because of its age? Text and sound recordings follow different clocks (first pass only)
+def free_from(kind, published):
+    """The year on whose January 1 the work enters the US public domain, or None when age alone cannot say."""
+    if kind == "text":                               # published works: 95 years, to the end of the year
+        return published + 96 if published < 1978 else None
+    if published < 1923:                             # recordings: 17 U.S.C. 1401
+        return 2022
+    if published <= 1946:
+        return published + 101
+    if published <= 1956:
+        return published + 111
+    return None
+
+corpus = [("novel", "text", 1930), ("novel", "text", 1931), ("song, sheet music", "text", 1926),
+          ("song, the record", "recording", 1926), ("jazz record", "recording", 1950), ("textbook", "text", 2019)]
+print(f"{'item':<20}{'year':<7}{'Dec 2026':<11}{'Jan 2027':<11}note")
+for item, kind, year in corpus:
+    start = free_from(kind, year)
+    cells = ["CHECK" if start is None else "FREE" if start <= now else "LICENSE" for now in (2026, 2027)]
+    note = "ask for the license" if start is None else f"free from January 1, {start}"
+    print(f"{item:<20}{year:<7}{cells[0]:<11}{cells[1]:<11}{note}")
+```
+
+```text
+item                year   Dec 2026   Jan 2027   note
+novel               1930   FREE       FREE       free from January 1, 2026
+novel               1931   LICENSE    FREE       free from January 1, 2027
+song, sheet music   1926   FREE       FREE       free from January 1, 2022
+song, the record    1926   LICENSE    FREE       free from January 1, 2027
+jazz record         1950   LICENSE    LICENSE    free from January 1, 2061
+textbook            2019   CHECK      CHECK      ask for the license
+```
+
+The 1931 novel is the row to watch. It needs a license today and is free on January 1, 2027. The 1926 song shows both
+clocks: its sheet music has been free since 2022, and the record of the same year is free only in 2027. The textbook gets
+no answer from its age, because newer works usually last for the life of the author plus 70 years. Some older works are
+free earlier because of missing notices or renewals, and other countries count differently, so treat LICENSE as a reason
+to check and not as a final answer.
+
+#### Check your understanding: a claim about a vendor
+
+Try this question before you open the answer. A colleague writes in a vendor review that a model was illegally trained on
+pirated books, and links to a news story about a lawsuit. What should the review say?
+
+- **A.** The same sentence, because a lawsuit shows that the claim is true
+- **B.** Nothing, because training on books is always fair use
+- **C.** What a court has recorded, what is still only claimed, what has been decided, and the date, with a link to each document
+- **D.** That the model is safe to use, because the vendor settled the case
+
+```{admonition} Answer
+:class: dropdown
+**C.** A lawsuit contains claims, and a judge may accept some and reject others (A). Fair use is decided for each use on
+its own record, and courts have ruled both ways (B). A settlement ends a dispute between the parties for the past acts it
+names. It decides nothing about future use, about other owners, or about whether the model fits your purpose (D).
+```
+
 ## In the news
 
 Responsible AI has moved from voluntary principle to emerging regulation, with
@@ -1128,5 +1240,7 @@ The points below summarize the foundations that the next two chapters build on.
   reasonable measures to keep them secret.
 - **How you got a copy is a separate question from how you use it.** Record the source, the evidence, and the approver for
   every dataset, block a source with no right behind it, and keep lineage so that you can remove everything built from it.
+- **Separate recorded, claimed, and decided.** A statement about a model's training data needs a court document or a dataset
+  record, and a date. Age alone frees some works, and text and sound recordings follow different clocks.
 
 Next, we examine each responsible-AI dimension in detail.
