@@ -14,7 +14,7 @@ shows up in generative AI. Treat this as the working vocabulary you will use whe
 assessing and improving any AI system. A **risk** here is the possibility of an
 adverse event affecting one or more of these dimensions.
 
-{ref}`Figure 2.19 <fig-bk-rai-dimensions>` shows the eight dimensions that the sections of this chapter cover.
+{ref}`Figure 2.20 <fig-bk-rai-dimensions>` shows the eight dimensions that the sections of this chapter cover.
 
 Steps 1 to 8 go around the hub: controllability, to monitor and steer behavior; privacy and security, to
 protect data and models; safety, to prevent harmful output and misuse; fairness, to weigh the impact on every group;
@@ -29,7 +29,7 @@ chain.
 :align: center
 :class: anim-fig
 
-Figure 2.19: The eight dimensions of responsible AI
+Figure 2.20: The eight dimensions of responsible AI
 ```
 
 ## Privacy and security
@@ -142,7 +142,7 @@ support English (US) only and no streaming APIs, and each validation request is 
 ([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html)).
 The logic is exact; the translation into logic is where errors enter.
 
-{ref}`Figure 2.20 <fig-bk-proof-kernel>` puts both tools in one picture. Step 1 is the statement, written by a person.
+{ref}`Figure 2.21 <fig-bk-proof-kernel>` puts both tools in one picture. Step 1 is the statement, written by a person.
 Step 2 is the untrusted provers, people, tactics and solvers, and AI models. Step 3 is the kernel, which checks every
 step and sends a wrong one back. Step 4 puts the theorem to use in proved code or a checked model. Step 5 is what is
 still trusted: the statement, the kernel, and the model of the machine and the adversary. Step 6 is Automated
@@ -155,7 +155,7 @@ Reasoning checks, where the translation from an answer into logic is the weak li
 :align: center
 :class: anim-fig
 
-Figure 2.20: Machine-checked proofs and Automated Reasoning checks: the checker is sound, the statement is yours
+Figure 2.21: Machine-checked proofs and Automated Reasoning checks: the checker is sound, the statement is yours
 ```
 
 The snippet below is a toy model of the result types, not the service's algorithm. It writes the parental leave rule
@@ -238,7 +238,7 @@ finite field, which is wrong. The correct arithmetic makes the wrong sentence lo
 explains the mathematics
 ([Finite fields and local fields](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#finite-fields-and-local-fields-aes-bytes-p-adic-numbers-and-a-curve-that-lifting-breaks)).
 
-{ref}`Figure 2.21 <fig-bk-math-check>` shows the answer split into claims, and each claim sent to the check that fits its
+{ref}`Figure 2.22 <fig-bk-math-check>` shows the answer split into claims, and each claim sent to the check that fits its
 kind. Step 1 recomputes numbers. Step 2 tests a statement against its definition. Step 3 asks where a source came from,
 which the next section covers. Step 4 gives each claim its own verdict.
 
@@ -249,7 +249,7 @@ which the next section covers. Step 4 gives each claim its own verdict.
 :align: center
 :class: anim-fig
 
-Figure 2.21: Three checks on a model's mathematics, with a separate verdict for each claim
+Figure 2.22: Three checks on a model's mathematics, with a separate verdict for each claim
 ```
 
 #### Numbers and statements fail in different ways
@@ -359,7 +359,7 @@ links to a video post, a forum, a social media group, and encyclopedia pages, an
 linked page. The companion textbook has the checked history
 ([Indian contributions](https://book.com.puter.tips/chapters/02_cryptography/chapter02.html#indian-contributions-from-kuttaka-to-aks-bch-codes-and-lattice-cryptanalysis)).
 
-{ref}`Figure 2.22 <fig-bk-source-rank>` gives four questions for each claim. Step 1 asks whether the page says it. Step 2 asks
+{ref}`Figure 2.23 <fig-bk-source-rank>` gives four questions for each claim. Step 1 asks whether the page says it. Step 2 asks
 who wrote it. Step 3 asks how close the source is to the event. Step 4 makes one decision for each claim.
 
 ```{figure} ../_static/figures/bk_source_rank.*
@@ -369,7 +369,7 @@ who wrote it. Step 3 asks how close the source is to the event. Step 4 makes one
 :align: center
 :class: anim-fig
 
-Figure 2.22: Four questions for each source behind a model's answer
+Figure 2.23: Four questions for each source behind a model's answer
 ```
 
 #### Four questions
@@ -518,7 +518,7 @@ jailbreaking, prompt injection, and adversarial attacks, the subject of Chapter 
 
 The group criteria above become concrete when a model screens people. Suppose a recruiting team uses a Bedrock model to shortlist applicants for an analyst role. The test that US employers and auditors have used most often for such tools is the **four-fifths rule**, and it has a limit that an individual-level test fills.
 
-{ref}`Figure 2.23 <fig-bk-four-fifths>` works one example. Steps 1 and 2 are the counts: a Bedrock hiring
+{ref}`Figure 2.24 <fig-bk-four-fifths>` works one example. Steps 1 and 2 are the counts: a Bedrock hiring
 assistant shortlists 50 of 100 applicants from group A and 30 of 100 from group B, selection rates of 0.50 and 0.30.
 Step 3 divides 0.30 by 0.50 to get an impact ratio of 0.60, below 0.80, so the result is flagged for review. Step 4
 tests significance, because small samples mislead in both directions, with an exact or two-proportion test alongside
@@ -536,7 +536,7 @@ recorded.
 :align: center
 :class: anim-fig
 
-Figure 2.23: Screening a Bedrock hiring assistant for adverse impact
+Figure 2.24: Screening a Bedrock hiring assistant for adverse impact
 ```
 
 #### Selection rates and the impact ratio
@@ -588,7 +588,7 @@ The companion textbook works the same tests in runnable code, including a model 
 #### Error rates by group: what the impact ratio cannot see
 
 The impact ratio compares who is shortlisted and ignores who was qualified. Suppose a structured review later rates
-every applicant in {ref}`Figure 2.23 <fig-bk-four-fifths>`, so each shortlist decision can be scored against a true
+every applicant in {ref}`Figure 2.24 <fig-bk-four-fifths>`, so each shortlist decision can be scored against a true
 label. {ref}`Table 2.11 <tbl-2-fairness-confusion>` gives the confusion counts, with the same 50 and 30 shortlisted.
 
 ```{list-table} Table 2.11: Confusion counts for the hiring assistant, by group
@@ -677,7 +677,7 @@ Try this question before you open the answer. A screening model has 92 percent o
 0.55 for one group. Is it fine to deploy?
 
 - **A.** Yes, because accuracy above 90 percent shows the model works for everyone
-- **B.** No, not yet: 0.55 is below the 0.80 threshold, a flag that calls for the review in {ref}`Figure 2.23 <fig-bk-four-fifths>` before use
+- **B.** No, not yet: 0.55 is below the 0.80 threshold, a flag that calls for the review in {ref}`Figure 2.24 <fig-bk-four-fifths>` before use
 - **C.** Yes, because the impact ratio matters only when accuracy is below 80 percent
 - **D.** No, because any impact ratio below 1.0 is illegal
 
@@ -781,7 +781,7 @@ changes; Bedrock fine-tuning jobs take examples rather than weights, so resample
 pool with those weights. A DPPL that stays high after that points at the prompt, the decision threshold, or the model.
 Then measure again and record the metrics, the gap that remains, and who accepted it in the model card.
 
-{ref}`Figure 2.24 <fig-bk-proxy-bias>` follows one synthetic set of loan applications through the steps. Steps 1 to 3
+{ref}`Figure 2.25 <fig-bk-proxy-bias>` follows one synthetic set of loan applications through the steps. Steps 1 to 3
 show why leaving the group out fails, Step 4 the measurement, Step 5 the fix, and Step 6 the record.
 
 ```{figure} ../_static/figures/bk_proxy_bias.*
@@ -791,7 +791,7 @@ show why leaving the group out fails, Step 4 the measurement, Step 5 the fix, an
 :align: center
 :class: anim-fig
 
-Figure 2.24: Leaving the group out hides bias rather than removing it
+Figure 2.25: Leaving the group out hides bias rather than removing it
 ```
 
 The snippet measures a model's decisions with the group kept in a separate audit table, then resamples the examples
@@ -949,7 +949,7 @@ someone tune a fraudulent claim to pass.
 
 A global explanation describes how a model behaves across all inputs; a local explanation says why it produced one output. Global methods such as permutation importance show what drives a model in general. Local methods such as SHAP values and counterfactuals explain an individual outcome, and SHAP can produce both kinds, because the average of the absolute SHAP values over many outputs ranks the features for the model as a whole {cite}`lundberg2020local`. Panels 1 to 3 of the figure show the three views for a small phishing-URL detector, which the companion textbook works in runnable code ([Global and Local Explanations](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#global-and-local-explanations-permutation-importance-shap-and-counterfactuals)). Panel 4 shows how to get the same views from a model on Bedrock.
 
-{ref}`Figure 2.25 <fig-bk-xai-global-local>` explains one phishing-URL detector and then an LLM call. Step 1 is
+{ref}`Figure 2.26 <fig-bk-xai-global-local>` explains one phishing-URL detector and then an LLM call. Step 1 is
 permutation importance, the accuracy lost when one column is shuffled across the test set: `ip_host` matters most, at
 0.034, against a test accuracy of 0.928. Step 2 explains one URL whose host is an IP address: from an average score of
 0.072, `ip_host = 1` adds 0.699 and the other features add or subtract small amounts, and the values sum to the score,
@@ -966,7 +966,7 @@ the whole prompt; and temperature 0 with a cache keeps repeated calls consistent
 :align: center
 :class: anim-fig
 
-Figure 2.25: Global and local explanations, and how to get them from an LLM triage call on Bedrock
+Figure 2.26: Global and local explanations, and how to get them from an LLM triage call on Bedrock
 ```
 
 #### Prompt fields as features
@@ -1077,7 +1077,7 @@ every row of a dataset, average the outputs, and repeat for each value {cite}`fr
 conditional expectation (ICE)** curves keep one curve per row instead of the average, which shows when groups move in
 opposite directions {cite}`goldstein2015peeking`. The companion textbook computes all three for one phishing-link
 model in runnable code ([SHAP, LIME, and partial dependence side by side](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#shap-lime-and-partial-dependence-side-by-side-a-split-a-surrogate-and-an-average)).
-{ref}`Figure 2.26 <fig-bk-xai-three-ways>` shows the results.
+{ref}`Figure 2.27 <fig-bk-xai-three-ways>` shows the results.
 
 ```{figure} ../_static/figures/bk_xai_three_ways.*
 :name: fig-bk-xai-three-ways
@@ -1086,7 +1086,7 @@ model in runnable code ([SHAP, LIME, and partial dependence side by side](https:
 :align: center
 :class: anim-fig
 
-Figure 2.26: SHAP, LIME, and partial dependence: three answers to three different questions
+Figure 2.27: SHAP, LIME, and partial dependence: three answers to three different questions
 ```
 
 The model scores emails from four yes-or-no features, and a link shortener raises the score of mail from outside the
@@ -1159,7 +1159,7 @@ better choice here; LIME saves calls only when the fields are many.
 
 ### Interpretable by design: measure the gap before choosing a black box
 
-Explanations of a black box are one route to understanding; a model people can read directly is another. Teams often assume that a readable model, such as a logistic regression, a short decision tree, or a generalized additive model, costs accuracy. For tabular data with meaningful features the cost is often small or zero: Rudin calls a necessary trade-off between accuracy and interpretability a myth for such data ([Rudin, 2019](https://doi.org/10.1038/s42256-019-0048-x)), and Microsoft's Explainable Boosting Machine, a readable generalized additive model, was designed to match random forests and boosted trees ([InterpretML](https://arxiv.org/abs/1909.09223)). This matters for the classic models around a Bedrock application, such as a fraud score or a ticket router, more than for the language model itself, where raw text has no readable features. {ref}`Figure 2.27 <fig-bk-interp-gap>` shows a case with no gap, a case where one readable feature closes a gap, and the two security points.
+Explanations of a black box are one route to understanding; a model people can read directly is another. Teams often assume that a readable model, such as a logistic regression, a short decision tree, or a generalized additive model, costs accuracy. For tabular data with meaningful features the cost is often small or zero: Rudin calls a necessary trade-off between accuracy and interpretability a myth for such data ([Rudin, 2019](https://doi.org/10.1038/s42256-019-0048-x)), and Microsoft's Explainable Boosting Machine, a readable generalized additive model, was designed to match random forests and boosted trees ([InterpretML](https://arxiv.org/abs/1909.09223)). This matters for the classic models around a Bedrock application, such as a fraud score or a ticket router, more than for the language model itself, where raw text has no readable features. {ref}`Figure 2.28 <fig-bk-interp-gap>` shows a case with no gap, a case where one readable feature closes a gap, and the two security points.
 
 ```{figure} ../_static/figures/bk_interp_gap.*
 :name: fig-bk-interp-gap
@@ -1168,7 +1168,7 @@ Explanations of a black box are one route to understanding; a model people can r
 :align: center
 :class: anim-fig
 
-Figure 2.27: Interpretable by design beside Bedrock: a small gap on tabular data, and no deployment limit
+Figure 2.28: Interpretable by design beside Bedrock: a small gap on tabular data, and no deployment limit
 ```
 
 Interpretability places no limit on how a model is protected or deployed. A readable model is a file like any other: encrypt it with a KMS key, sign it, version it, and serve it from the same private endpoint as a black box. The one limit that does apply is ease of copying: an interface that returns confidence scores lets an attacker solve for a logistic regression's weights with one query per parameter plus one ([Tramèr and colleagues, 2016](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/tramer)). The snippet runs the comparison on data bundled with scikit-learn, with no downloads and no AWS calls.
@@ -1231,7 +1231,7 @@ systems, resourced according to the organization's risk priorities
 ([NIST AI 100-1](https://doi.org/10.6028/NIST.AI.100-1)); the December 2026 SI RMF 2.0 draft keeps GOVERN 1.6 under
 the title building the SI inventory, as {doc}`02-foundations-of-responsible-ai` notes.
 
-{ref}`Figure 2.28 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
+{ref}`Figure 2.29 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
 service itself. List the custom models, guardrails, agents, and knowledge bases, read each one's tags, and treat a
 resource without an owner tag or a tier tag as a finding, the same way the tags section of Module 2, Chapter 4 uses
 tags to decide what you pay for and protect. The coverage indicators of step 5, such as the share of resources with
@@ -1244,7 +1244,7 @@ an owner, then come straight from that inventory.
 :align: center
 :class: anim-fig
 
-Figure 2.28: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
+Figure 2.29: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
 ```
 
 The snippet below builds that inventory from list results and tags and reports the gaps. It makes no AWS calls; the

@@ -1192,6 +1192,122 @@ its own record, and courts have ruled both ways (B). A settlement ends a dispute
 names. It decides nothing about future use, about other owners, or about whether the model fits your purpose (D).
 ```
 
+## What may change next: copyright rules for AI data on a dated register
+
+The last two sections used the law as it stands on December 24, 2026. Parts of it are likely to move during the life of an
+application that you build today. {ref}`Figure 2.19 <fig-bk-copyright-watch>` shows today's rule and the open proposal in
+four places, in steps 1 to 4. Step 5 is the record that serves all of them. The companion textbook tells how copyright got
+here, from the first law in 1710 to the changes of this month
+([copyright from 1710 to 2027](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html)).
+
+```{figure} ../_static/figures/bk_copyright_watch.*
+:name: fig-bk-copyright-watch
+:alt: Five steps. Steps 1 to 4 are places. Step 1, the United States, training is judged as fair use case by case, and bills on disclosure are pending. Step 2, the European Union, mining is allowed unless the owner opts out, and a review is open. Step 3, the United Kingdom, commercial copying for training needs a license, and the opt-out plan was dropped. Step 4, India, no special exception, and a paid mandatory license is proposed. Step 5, one record of sources answers all four, with each rule marked in force or proposed.
+:width: 100%
+:align: center
+:class: anim-fig
+
+Figure 2.19: Copyright rules for AI data in four places, and the one record that answers them
+```
+
+### In force and proposed are different columns
+
+- **United States.** Courts decide through fair use. The TRAIN Act would let an owner use a subpoena to ask whether a work
+  was used, and the CLEAR Act would require a notice to the Copyright Office
+  ([status, November 30, 2026](https://removeyourmedia.com/2026/11/30/train-act-update-ai-training-subpoenas-still-pending/)).
+  Bills that have not passed expire when this Congress ends on January 3, 2027.
+- **European Union.** Mining works that you can lawfully access is allowed unless the owner opts out. A Council paper of November 30, 2026 reviews other
+  options ([document 16162/26](https://data.consilium.europa.eu/doc/document/ST-16162-2026-INIT/en/pdf)).
+- **United Kingdom.** Copying protected works for commercial training needs a license, and the government dropped its plan
+  for an opt-out exception ([Simmons and Simmons](https://www.simmons-simmons.com/en/publications/cmn8tmopv0050ustoq2e6ndz2/a-masterclass-in-can-kicking-uk-government-views-on-ai-and-copyright)).
+- **India.** A committee proposed a mandatory license with royalties, and the law has not changed
+  ([Chambers](https://practiceguides.chambers.com/practice-guides/ai-intellectual-property-2026/india)).
+
+One rule already affects your output. In the United States a work needs a human author, and the Supreme Court declined to
+review that rule in March 2026
+([Finnegan](https://www.finnegan.com/en/insights/ip-updates/supreme-court-declines-to-hear-thaler-v-perlmutter-leaving-human-authorship-requirement-intact.html)).
+Text or images that a model makes alone have no US copyright. If your product depends on owning its output, record what a
+person selected, arranged, and changed.
+
+### Two sources that look free and are not
+
+- **Catalog data.** Titles and dates are facts, but a database can have terms. In January 2026 a court ordered Anna's
+  Archive to delete its copy of WorldCat, the library catalog run by OCLC, for breach of contract and interference with
+  the servers ([TorrentFreak](https://torrentfreak.com/u-s-court-order-against-annas-archive-spells-more-trouble-for-the-site/)).
+  Read the terms of a catalog, or use an export that its owner offers.
+- **Old typed papers.** Archives hold many carbon copies on onionskin, a thin and almost transparent paper
+  ([University of Illinois](https://psap.library.illinois.edu/collection-id-guide/officeprintcopy)). An unpublished letter
+  can still be under copyright, because its term usually follows the life of the author and not a publication date. The
+  scan needs a second look as well. Faint letters, and text that shows through from the next sheet, lower the quality of
+  text recognition, so check a sample by eye before you index a collection.
+
+### Put the rules on a register
+
+The code below keeps each rule with its status and the next date to look again. Then it compares the facts that each rule
+asks for with the facts that the team already records.
+
+```python
+# A dated register of copyright rules for AI data: what binds us now, what is only proposed, what is due for review
+from datetime import date
+
+TODAY = date(2026, 12, 24)
+rules = [  # place, rule, status, next date to look again
+    ("US", "fair use, judged case by case", "in force", date(2027, 2, 25)),
+    ("US", "TRAIN Act: owners may ask what was used", "proposed", date(2027, 1, 3)),
+    ("US", "CLEAR Act: notice of training sources", "proposed", date(2027, 1, 3)),
+    ("EU", "mining allowed unless the owner opts out", "in force", date(2027, 3, 31)),
+    ("UK", "commercial training copies need a license", "in force", date(2027, 3, 31)),
+    ("India", "paid mandatory license for training", "proposed", date(2027, 3, 31)),
+]
+print(f"{'place':<7}{'status':<10}{'days left':<11}{'action':<28}rule")
+for place, rule, status, review in sorted(rules, key=lambda r: r[3]):
+    action = "comply, keep evidence" if status == "in force" else "record sources, no filing"
+    print(f"{place:<7}{status:<10}{(review - TODAY).days:<11}{action:<28}{rule}")
+
+asks = {"TRAIN Act": {"source"}, "CLEAR Act": {"source", "date"}, "EU opt-out": {"source", "opt-out check", "date"},
+        "UK license": {"source", "license"}, "India": {"source"}}
+have = {"source", "license", "date"}
+for name, need in asks.items():
+    print(f"  {name:<11}", "ready" if need <= have else "missing: " + ", ".join(sorted(need - have)))
+```
+
+```text
+place  status    days left  action                      rule
+US     proposed  10         record sources, no filing   TRAIN Act: owners may ask what was used
+US     proposed  10         record sources, no filing   CLEAR Act: notice of training sources
+US     in force  63         comply, keep evidence       fair use, judged case by case
+EU     in force  97         comply, keep evidence       mining allowed unless the owner opts out
+UK     in force  97         comply, keep evidence       commercial training copies need a license
+India  proposed  97         record sources, no filing   paid mandatory license for training
+  TRAIN Act   ready
+  CLEAR Act   ready
+  EU opt-out  missing: opt-out check
+  UK license  ready
+  India       ready
+```
+
+The register sorts by review date, so the two US bills come first. Their action is to record sources and to file nothing,
+because a bill creates no duty. The March dates are review dates that this team chose, since no official date is set. The
+second list finds the gap: the team never recorded whether an owner had opted out, which is the one fact that the European
+rule needs.
+
+#### Check your understanding: a bill in the news
+
+Try this question before you open the answer. On December 24, 2026 a manager reads that the CLEAR Act requires a notice of
+training data, and asks the team to file one this week. What is the best answer?
+
+- **A.** File it today, because the bill has a number
+- **B.** Explain that the bill has not passed and creates no duty, show that sources are already recorded, and set a review date after the new Congress begins
+- **C.** Delete the source records, because they could be used against the company
+- **D.** Stop using every model until Congress votes
+
+```{admonition} Answer
+:class: dropdown
+**B.** A bill has no legal effect until it becomes law, and this one expires on January 3, 2027 unless it passes first
+(A). The record is what makes any later rule easy to meet, and deleting records that a court case may need can be an
+offense by itself (C). Pending bills are a reason to watch, and they are no reason to stop lawful work (D).
+```
+
 ## In the news
 
 Responsible AI has moved from voluntary principle to emerging regulation, with
@@ -1242,5 +1358,7 @@ The points below summarize the foundations that the next two chapters build on.
   every dataset, block a source with no right behind it, and keep lineage so that you can remove everything built from it.
 - **Separate recorded, claimed, and decided.** A statement about a model's training data needs a court document or a dataset
   record, and a date. Age alone frees some works, and text and sound recordings follow different clocks.
+- **Keep copyright rules on a dated register.** Mark each rule in force or proposed, give it a review date, and record the
+  source, license, opt-out check, and date for every work, because every proposal asks for some of them.
 
 Next, we examine each responsible-AI dimension in detail.
