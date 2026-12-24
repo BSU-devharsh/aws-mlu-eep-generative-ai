@@ -948,6 +948,138 @@ sure their import and use comply with the model's terms (C), and Custom Model Im
 Bedrock (D).
 ```
 
+## Where the copy came from: shadow libraries and a data provenance gate
+
+On December 16, 2026 Anna's Archive, the largest search engine for pirated books and papers, said that it had lost its
+servers ([TorrentFreak](https://torrentfreak.com/annas-archive-shuts-down-following-apparent-enforcement-action/)). The
+site matters to an AI team because collections like it have been used as training data. The companion textbook tells the
+full story, with the judgments, the clone sites, and the legal ways to read
+([Anna's Archive case study](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html)).
+
+The previous section asked whether training on a work is fair use. Courts ask a second question: how did you get the copy?
+{ref}`Figure 2.17 <fig-bk-data-provenance>` puts both questions in front of your data.
+
+```{figure} ../_static/figures/bk_data_provenance.*
+:name: fig-bk-data-provenance
+:alt: Four numbered panels. Step 1, a dataset arrives with a claim about its source, such as a license, a purchase, or a torrent. Step 2, the gate asks two questions, whether there is a right to hold the copy and whether evidence is on file, and answers allow, hold, or block. Step 3, one blocked source has already reached a set of chunks, a vector index, and a custom model, while an evaluation set stays clean. Step 4, what to remove, in order, from the source files to the custom model, with the lineage record kept.
+:width: 100%
+:align: center
+:class: anim-fig
+
+Figure 2.17: Check the copy before you use it, and know everything it touched
+```
+
+### A good use does not repair a bad copy
+
+In June 2025 the court in *Bartz v. Anthropic* gave two answers in one order. Training on the books was fair use. Building
+a permanent library from more than seven million pirated copies was not, and buying a book later does not undo the first
+download ([order](https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_24-cv-05417/pdf/USCOURTS-cand-3_24-cv-05417-0.pdf)).
+The parties settled for 1.5 billion US dollars, about 3,000 dollars for each listed work. The company must also destroy the
+downloaded files and any copies that came from them
+([Authors Guild](https://authorsguild.org/news/court-grants-final-approval-anthropic-copyright-settlement/)).
+
+The law is not settled. In *Kadrey v. Meta* the court found that training was fair use on the record before it, even though
+the books came from shadow libraries. A claim about uploading parts of the books during the torrent download is still open
+([order of March 25, 2026](https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_23-cv-03417/pdf/USCOURTS-cand-3_23-cv-03417-41.pdf)).
+Ask a lawyer about your own case. For the pipeline, the safe rule is simple: do not ingest a copy that you cannot explain.
+
+### What this means for a Bedrock application
+
+The rule reaches further than model training. A knowledge base copies a document into chunks and vectors. Fine-tuning copies
+it into a training file. A prompt library copies it into examples. Each step makes a new copy, and each copy needs the same
+right as the first one.
+
+- **Record three facts for every source**: how the copy was obtained, the evidence, and the person who approved it.
+- **Keep sources apart until they pass.** A mixed set of chunks takes the status of its worst source.
+- **Record lineage**, so that you can list everything built from a source on the day someone asks you to remove it.
+- **Ask vendors the same questions.** A dataset with a license claim and no document goes on hold.
+
+The code below checks four sources, then follows one bad source through everything built from it.
+
+```python
+# Two questions about training data: may we have this copy, and what did it touch? (invented inventory)
+RIGHTS = {"license", "purchase", "public domain", "own work"}
+sources = {  # name: (how the copy was obtained, evidence on file, works)
+    "s3://corpus/open-texts/": ("license", "license page saved", 60),
+    "s3://corpus/purchased/":  ("purchase", "invoice 4471", 800),
+    "s3://corpus/books-mix/":  ("torrent", None, 7000),
+    "s3://corpus/vendor-set/": ("license", None, 1200),
+}
+derived = {  # artifact: what it was built from
+    "chunks/v3":               ["s3://corpus/open-texts/", "s3://corpus/books-mix/"],
+    "vector index kb-courses": ["chunks/v3"],
+    "custom model tutor-ft-2": ["s3://corpus/purchased/", "chunks/v3"],
+    "evaluation set eval-1":   ["s3://corpus/purchased/"],
+}
+
+def decide(how, evidence):
+    if how not in RIGHTS:
+        return "BLOCK", "no right to the copy, whatever the use"
+    return ("ALLOW", evidence) if evidence else ("HOLD", "a claim with no evidence")
+
+for name, (how, evidence, works) in sources.items():
+    verdict, why = decide(how, evidence)
+    print(f"{verdict:<6}{name:<25}{how:<10}{why}")
+
+def touched(bad):                              # follow the lineage until nothing new appears
+    found = {bad}
+    while new := {a for a, parts in derived.items() if found & set(parts)} - found:
+        found |= new
+    return sorted(found - {bad})
+
+bad = "s3://corpus/books-mix/"
+print(f"\nremove {bad} and also:", *touched(bad), sep="\n  ")
+print("not affected:", ", ".join(sorted(set(derived) - set(touched(bad)))))
+
+works = sources[bad][2]
+for label, each in (("statutory minimum", 750), ("2026 book settlement, about", 3_000), ("willful maximum", 150_000)):
+    print(f"{label:<28}{works:,} works x ${each:>7,} = ${works * each:>13,}")
+```
+
+```text
+ALLOW s3://corpus/open-texts/  license   license page saved
+ALLOW s3://corpus/purchased/   purchase  invoice 4471
+BLOCK s3://corpus/books-mix/   torrent   no right to the copy, whatever the use
+HOLD  s3://corpus/vendor-set/  license   a claim with no evidence
+
+remove s3://corpus/books-mix/ and also:
+  chunks/v3
+  custom model tutor-ft-2
+  vector index kb-courses
+not affected: evaluation set eval-1
+statutory minimum           7,000 works x $    750 = $    5,250,000
+2026 book settlement, about 7,000 works x $  3,000 = $   21,000,000
+willful maximum             7,000 works x $150,000 = $1,050,000,000
+```
+
+The torrent is blocked before anyone asks what it is for. The vendor set is only on hold, because a missing document can
+still arrive. The bad source had already reached the chunks, the index, and the custom model. The open textbooks were
+chunked in the same set, so that set must be rebuilt without the bad source. The evaluation set used only purchased books
+and stays.
+
+The last three lines show the scale. US law allows 750 to 30,000 dollars for each work, and up to 150,000 dollars when the
+infringement is willful ([17 U.S.C. 504](https://www.law.cornell.edu/uscode/text/17/504)). These amounts apply to works that
+meet the conditions of the statute, so treat them as a reason to check the source and not as a forecast.
+
+#### Check your understanding: a source that fails the gate
+
+Try this question before you open the answer. A team finds that 5 percent of the documents in a knowledge base came from a
+shadow library. A colleague says that nothing needs to change, because answering questions with short quotes is fair use.
+What should the team do first?
+
+- **A.** Nothing, because a fair use covers every copy behind it
+- **B.** Buy the books now, which removes any problem with the earlier download
+- **C.** Stop using the source, use the lineage record to list the chunks, indexes, and models built from it, and ask counsel what to preserve and what to delete
+- **D.** Delete the source files at once and keep the vector index, because vectors are not copies of text
+
+```{admonition} Answer
+:class: dropdown
+**C.** How the copy was obtained is a separate question from how it is used, so a good use does not settle it (A). In
+*Bartz* the court said that a later purchase does not remove liability for the first download, although it may lower the
+damages (B). Deleting in a hurry can destroy evidence that you must keep, and a vector index stores the text of each chunk
+next to its vector so that the model can read it (D).
+```
+
 ## In the news
 
 Responsible AI has moved from voluntary principle to emerging regulation, with
@@ -994,5 +1126,7 @@ The points below summarize the foundations that the next two chapters build on.
   weights under OSI-approved terms; most open models are open weights only. **Fair use**
   turns on four factors and the facts, and **trade secrets** last only while you take
   reasonable measures to keep them secret.
+- **How you got a copy is a separate question from how you use it.** Record the source, the evidence, and the approver for
+  every dataset, block a source with no right behind it, and keep lineage so that you can remove everything built from it.
 
 Next, we examine each responsible-AI dimension in detail.

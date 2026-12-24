@@ -322,6 +322,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/02-foundations-of-responsible-ai`
   - Open, fair, and secret: the OSI Open Source AI Definition, the four fair use
     factors, and trade secret reasonable measures.
+* - {doc}`module-2/02-foundations-of-responsible-ai`
+  - Where the copy came from: a provenance gate for datasets, and the chunks, index, and model that one bad
+    source reached.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
   - The eight dimensions of responsible AI.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
