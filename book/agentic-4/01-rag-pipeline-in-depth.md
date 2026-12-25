@@ -166,14 +166,14 @@ Try this question before you open the answer. A support bot answers precise ques
 on model X200?* from long manuals. Which chunking choice fits best?
 
 - **A.** No chunking, so each manual is one chunk.
-- **B.** Small chunks, or hierarchical chunking with small children, so a match lands on the exact passage.
+- **B.** Random splits.
 - **C.** Chunks of 5,000 tokens.
-- **D.** Random splits.
+- **D.** Small chunks, or hierarchical chunking with small children, so a match lands on the exact passage.
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Precise lookups need small, focused chunks; hierarchical chunking adds the parent for context. A and C bury
-the fact in a long chunk, and D splits ideas arbitrarily.
+**D.** Precise lookups need small, focused chunks; hierarchical chunking adds the parent for context. A and C bury
+the fact in a long chunk, and B splits ideas arbitrarily.
 ```
 
 ### Check your understanding: the recall dial

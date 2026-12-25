@@ -133,14 +133,14 @@ Try this question before you open the answer. According to the course and the Al
 missing before 2012 and made AlexNet's result possible?
 
 - **A.** Recurrent layers and attention
-- **B.** Large labeled datasets such as ImageNet, and GPUs fast enough to train a 60-million-parameter network
+- **B.** Hand-designed features and keypoint detectors
 - **C.** Batch normalization and residual connections
-- **D.** Hand-designed features and keypoint detectors
+- **D.** Large labeled datasets such as ImageNet, and GPUs fast enough to train a 60-million-parameter network
 
 ```{admonition} Answer
 :class: dropdown
-**B.** ImageNet supplied the data and two GPUs supplied the compute. AlexNet had no recurrence or attention (A),
-batch normalization and residual connections (C) came in 2015, and it replaced hand-designed features (D) with learned
+**D.** ImageNet supplied the data and two GPUs supplied the compute. AlexNet had no recurrence or attention (A),
+batch normalization and residual connections (C) came in 2015, and it replaced hand-designed features (B) with learned
 ones.
 ```
 
@@ -148,16 +148,16 @@ ones.
 
 Try this question before you open the answer. What does the 7 by 7 depthwise convolution in a ConvNeXt block do?
 
-- **A.** Mixes information across channels only
-- **B.** Applies one filter per channel, mixing information across space within each channel, while the 1 by 1
+- **A.** Applies one filter per channel, mixing information across space within each channel, while the 1 by 1
   layers mix channels
+- **B.** Mixes information across channels only
 - **C.** Mixes neither space nor channels
 - **D.** Replaces the residual connection
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Depthwise convolution is per channel and spatial; channel mixing is left to the 1 by 1 layers. The course's
-*avoids channel and spatial mixing* (C) is half right, A describes a 1 by 1 convolution, and the block keeps its
+**A.** Depthwise convolution is per channel and spatial; channel mixing is left to the 1 by 1 layers. The course's
+*avoids channel and spatial mixing* (C) is half right, B describes a 1 by 1 convolution, and the block keeps its
 residual connection (D).
 ```
 

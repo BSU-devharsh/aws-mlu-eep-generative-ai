@@ -218,15 +218,15 @@ filed form HR-101 is eligible for parental leave and may carry over 20 unused da
 VALID, and the policy has no variable for carry-over. What does the result tell you about the carry-over claim?
 
 - **A.** It is correct, because the whole answer was found VALID
-- **B.** Nothing, because a VALID result covers only the parts of the answer captured by policy variables
+- **B.** It is correct, because the foundation model that translated it is reliable
 - **C.** It is wrong, because unchecked claims are treated as INVALID
-- **D.** It is correct, because the foundation model that translated it is reliable
+- **D.** Nothing, because a VALID result covers only the parts of the answer captured by policy variables
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The check is exact for what it translates and silent about the rest, so the carry-over claim needs a policy
+**D.** The check is exact for what it translates and silent about the rest, so the carry-over claim needs a policy
 variable, another guardrail, or a person. Nothing marks unchecked text as INVALID (C), and the translation is done by
-foundation models, which is the step that can go wrong, not a guarantee (D).
+foundation models, which is the step that can go wrong, not a guarantee (B).
 ```
 
 ### Checking a model's mathematics: recompute the numbers, then test the definitions
@@ -856,17 +856,17 @@ loan assistant, deletes those fields from its data store, and reports that the a
 with this plan?
 
 - **A.** Nothing; a model cannot discriminate on fields it never sees
-- **B.** ZIP code, purchase history, and names can still carry the group, and with the fields deleted the team cannot measure the gap
+- **B.** The fields should have been encrypted instead, which removes the bias
 - **C.** The prompts are now too short for the model to answer well
-- **D.** The fields should have been encrypted instead, which removes the bias
+- **D.** ZIP code, purchase history, and names can still carry the group, and with the fields deleted the team cannot measure the gap
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Leaving the attribute out is fairness through unawareness, and proxies defeat it: in the snippet, ZIP region
+**D.** Leaving the attribute out is fairness through unawareness, and proxies defeat it: in the snippet, ZIP region
 alone guesses the group with a balanced error rate of 0.15, and the decisions still differ by 0.16 between the groups.
 Deleting the fields also deletes the ability to compute that 0.16, so keep them in an access-controlled audit table for
 testing. A model can discriminate through correlated inputs it does see (A), prompt length is not the issue (C), and
-encryption protects the fields without changing what the model does with the proxies (D).
+encryption protects the fields without changing what the model does with the proxies (B).
 ```
 
 ## Transparency and explainability
@@ -1290,14 +1290,14 @@ combination a board should see first.
 Try this question before you open the answer. The inventory built from the Bedrock APIs shows a tier 1 agent with
 no owner tag and no impact review. What should the program do?
 
-- **A.** Delete the agent at once
-- **B.** Record it as a finding, assign one accountable owner, schedule the impact review, and track the coverage indicators against the board's thresholds
+- **A.** Record it as a finding, assign one accountable owner, schedule the impact review, and track the coverage indicators against the board's thresholds
+- **B.** Delete the agent at once
 - **C.** Nothing, because the agent is running
 - **D.** Raise the account's quotas
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The inventory exists to find exactly this gap. Deleting the agent (A) destroys a running service and its
+**A.** The inventory exists to find exactly this gap. Deleting the agent (B) destroys a running service and its
 evidence without a decision, ignoring it (C) leaves a tier 1 system with no one accountable, and quotas (D) are
 unrelated.
 ```

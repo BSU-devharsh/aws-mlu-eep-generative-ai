@@ -163,16 +163,16 @@ three times the weights of a plain RNN layer and an LSTM four times, one block p
 Try this question before you open the answer. Why can an RNN tell *dog bites man* from *man bites dog* when a
 bag-of-words model cannot?
 
-- **A.** The RNN uses a larger vocabulary
-- **B.** Each step combines the current word with a hidden state that summarizes the words before it, so the order
+- **A.** Each step combines the current word with a hidden state that summarizes the words before it, so the order
   of words changes the final state
+- **B.** The RNN uses a larger vocabulary
 - **C.** The RNN removes stop words
 - **D.** The RNN gives each word its own weights
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The hidden state carries the sequence forward, so the same words in a different order lead to a different
-state. The vocabulary (A) and stop words (C) are the same for both models, and the RNN shares one set of weights
+**A.** The hidden state carries the sequence forward, so the same words in a different order lead to a different
+state. The vocabulary (B) and stop words (C) are the same for both models, and the RNN shares one set of weights
 across all steps (D).
 ```
 
@@ -181,15 +181,15 @@ across all steps (D).
 Try this question before you open the answer. Which statement about LSTMs and GRUs is correct?
 
 - **A.** The GRU came first, and the LSTM extends it with a memory cell
-- **B.** The LSTM came first, in 1997, with a separate cell state; the GRU of 2014 is simpler, with reset and update
-  gates and no separate cell state
+- **B.** Neither helps with vanishing gradients
 - **C.** Both have exactly the same gates
-- **D.** Neither helps with vanishing gradients
+- **D.** The LSTM came first, in 1997, with a separate cell state; the GRU of 2014 is simpler, with reset and update
+  gates and no separate cell state
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The LSTM predates the GRU by 17 years, and a PyTorch LSTM layer has four weight blocks to a GRU's three. Option
-A reverses the history, C ignores the different gates, and D ignores why both were designed.
+**D.** The LSTM predates the GRU by 17 years, and a PyTorch LSTM layer has four weight blocks to a GRU's three. Option
+A reverses the history, C ignores the different gates, and B ignores why both were designed.
 ```
 
 ### Check your understanding: the padding index
@@ -197,15 +197,15 @@ A reverses the history, C ignores the different gates, and D ignores why both we
 Try this question before you open the answer. A hand-built vocabulary reserves only `<unk>` at index 0, and the
 model pads sequences with index 1. What goes wrong?
 
-- **A.** Nothing, because padding is ignored by every model
-- **B.** Index 1 is also a real word, so padded positions look like that word to the embedding layer
+- **A.** Index 1 is also a real word, so padded positions look like that word to the embedding layer
+- **B.** Nothing, because padding is ignored by every model
 - **C.** The vocabulary can no longer hold unknown words
 - **D.** The sequences become longer than 50
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The padding index must not be a real token; reserve `<pad>` so index 1 means padding only. Padding is only
-ignored when its index is reserved (A), `<unk>` still works (C), and the length is set by the padding step (D).
+**A.** The padding index must not be a real token; reserve `<pad>` so index 1 means padding only. Padding is only
+ignored when its index is reserved (B), `<unk>` still works (C), and the length is set by the padding step (D).
 ```
 
 ## Key takeaways

@@ -141,14 +141,14 @@ Try this question before you open the answer. An insurance claim always goes thr
 claims over 10,000 dollars also need a fraud review, and fraud findings go to a human investigator. Which pattern fits?
 
 - **A.** A swarm
-- **B.** A graph with a conditional edge to fraud review and a human node
+- **B.** A single agent with every tool
 - **C.** Agents as tools with no fixed path
-- **D.** A single agent with every tool
+- **D.** A graph with a conditional edge to fraud review and a human node
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The branches are known in advance and one depends on a threshold, which is what a graph's conditional edges are
-for. A swarm (A) and an orchestrator with no fixed path (C) leave the path to the model, and D gives up the separation
+**D.** The branches are known in advance and one depends on a threshold, which is what a graph's conditional edges are
+for. A swarm (A) and an orchestrator with no fixed path (C) leave the path to the model, and B gives up the separation
 of duties.
 ```
 
@@ -158,14 +158,14 @@ Try this question before you open the answer. Three agents disagree about a fact
 colleagues' results, what is the most cost-effective first step?
 
 - **A.** Run ten rounds of debate.
-- **B.** Take a majority vote of the agents' independent answers, then have a critic check the winner.
+- **B.** Ask the agents to keep debating until all agree.
 - **C.** Pick the answer of the agent with the longest response.
-- **D.** Ask the agents to keep debating until all agree.
+- **D.** Take a majority vote of the agents' independent answers, then have a critic check the winner.
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Voting accounts for most of debate's gains at a fraction of the cost, and a critic catches what the vote
-misses. A and D add rounds that by themselves do not improve expected correctness, and C rewards length, not accuracy.
+**D.** Voting accounts for most of debate's gains at a fraction of the cost, and a critic catches what the vote
+misses. A and B add rounds that by themselves do not improve expected correctness, and C rewards length, not accuracy.
 ```
 
 ## Key takeaways

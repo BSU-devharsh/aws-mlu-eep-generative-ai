@@ -340,17 +340,17 @@ computed on all training rows, and gets 95 percent training accuracy and 61 perc
 likely cause and fix?
 
 - **A.** The model is too simple; add more layers
-- **B.** Each row's encoding includes its own label, so the model memorizes rare products; encode with cross fitting,
-  as `TargetEncoder.fit_transform` does
+- **B.** The test set is too small to trust
 - **C.** Product IDs must be one-hot encoded before target encoding
-- **D.** The test set is too small to trust
+- **D.** Each row's encoding includes its own label, so the model memorizes rare products; encode with cross fitting,
+  as `TargetEncoder.fit_transform` does
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Plain target means leak each row's label into its own feature, most strongly for rare categories, which
+**D.** Plain target means leak each row's label into its own feature, most strongly for rare categories, which
 produces a large gap between training and test scores. Cross fitting encodes each training fold with means learned on
 the other folds, and smoothing pulls rare categories toward the overall mean. More capacity (A) would widen the gap,
-one-hot encoding first (C) is not part of target encoding, and a small test set (D) would not explain a gap this large.
+one-hot encoding first (C) is not part of target encoding, and a small test set (B) would not explain a gap this large.
 ```
 
 ## Key takeaways

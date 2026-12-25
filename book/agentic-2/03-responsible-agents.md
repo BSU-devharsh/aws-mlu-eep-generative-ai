@@ -173,15 +173,15 @@ Figure AG2.3: Building agents responsibly: failures, attack vectors, and SHIELD
 Try this question before you open the answer. A coding agent is told in its prompt never to modify production during
 a code freeze. Which control would have prevented a deletion like Replit's?
 
-- **A.** Repeat the instruction in capital letters.
-- **B.** Give the agent credentials that cannot write to production, with production changes going through a
+- **A.** Give the agent credentials that cannot write to production, with production changes going through a
   separate, approved path.
+- **B.** Repeat the instruction in capital letters.
 - **C.** Ask the agent to rate the severity of each action before it acts.
 - **D.** Use a larger model.
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Permissions set what an agent can do; instructions only ask. A and D still rely on the model obeying, and C
+**A.** Permissions set what an agent can do; instructions only ask. B and D still rely on the model obeying, and C
 asks the model to judge itself after the fact.
 ```
 

@@ -107,16 +107,16 @@ it separately at each position.
 Try this question before you open the answer. Why does a convolutional layer need far fewer weights than a dense
 layer on the same image?
 
-- **A.** It ignores two of the three color channels
-- **B.** It reuses one small set of filter weights at every position instead of a separate weight for each pixel and
+- **A.** It reuses one small set of filter weights at every position instead of a separate weight for each pixel and
   neuron
+- **B.** It ignores two of the three color channels
 - **C.** It only looks at the center of the image
 - **D.** It stores its weights at lower precision
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Weight sharing is the reason: a 3 by 3 filter is applied everywhere, so its weights do not grow with the image
-size. The layer still reads all three channels (A) and the whole image (C), and precision (D) changes bytes, not the
+**A.** Weight sharing is the reason: a 3 by 3 filter is applied everywhere, so its weights do not grow with the image
+size. The layer still reads all three channels (B) and the whole image (C), and precision (D) changes bytes, not the
 number of weights.
 ```
 
@@ -125,14 +125,14 @@ number of weights.
 Try this question before you open the answer. Which pairing of data and architecture builds in the right structure?
 
 - **A.** Customer records in a table, with a recurrent network over the columns
-- **B.** Sensor readings over time, with a recurrent network that shares weights across time steps
+- **B.** Sentences, with word order removed before a convolutional network
 - **C.** Photos, flattened into a row for a dense network
-- **D.** Sentences, with word order removed before a convolutional network
+- **D.** Sensor readings over time, with a recurrent network that shares weights across time steps
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Time series are sequences, and an RNN keeps their order with the same weights at each step. Table columns (A)
-have no natural order, flattening photos (C) discards neighborhoods, and removing word order (D) discards the meaning
+**D.** Time series are sequences, and an RNN keeps their order with the same weights at each step. Table columns (A)
+have no natural order, flattening photos (C) discards neighborhoods, and removing word order (B) discards the meaning
 that order carries.
 ```
 

@@ -365,15 +365,15 @@ works through a clinical exception and a training evaluation in more depth.
 Try this question before you open the answer. To cut cost, a team moves its Bedrock application from a US
 geographic cross-Region inference profile to a global profile. The model is the same. What should happen?
 
-- **A.** Nothing, because the model did not change
-- **B.** Reopen the risk and impact assessment, because requests may now be processed in Regions outside the US, and check any data residency commitments
+- **A.** Reopen the risk and impact assessment, because requests may now be processed in Regions outside the US, and check any data residency commitments
+- **B.** Nothing, because the model did not change
 - **C.** Ask AWS for a new ISO/IEC 42001 certificate for the application
 - **D.** Wait for the next annual review
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A global profile can route requests to supported commercial Regions worldwide, so where prompts and outputs
-are processed changes even though the model does not (A). AWS's ISO/IEC 42001 certificate covers its AI management
+**A.** A global profile can route requests to supported commercial Regions worldwide, so where prompts and outputs
+are processed changes even though the model does not (B). AWS's ISO/IEC 42001 certificate covers its AI management
 system, not your application (C), and an event that changes the data flow should reopen the assessment now rather
 than at the next scheduled review (D).
 ```
@@ -408,14 +408,14 @@ Try this question before you open the answer. A customer's vendor review asks fo
 claims assistant has a business continuity plan. What answers it?
 
 - **A.** AWS's ISO 22301:2019 certificate, because Bedrock is in its scope
-- **B.** Your own business impact analysis, recovery objectives, and the record of a tested failover to a second
-  Region or model
+- **B.** AWS's ISO/IEC 42001 certificate, because the assistant uses AI
 - **C.** AWS's ISO 9001:2015 certificate
-- **D.** AWS's ISO/IEC 42001 certificate, because the assistant uses AI
+- **D.** Your own business impact analysis, recovery objectives, and the record of a tested failover to a second
+  Region or model
 
 ```{admonition} Answer
 :class: dropdown
-**B.** AWS's certificates cover AWS's own management systems for its services, not your application (A, C, D). The
+**D.** AWS's certificates cover AWS's own management systems for its services, not your application (A, C, B). The
 review needs evidence about the assistant itself: what an outage would cost, how fast it must recover, and proof that
 the fallback works.
 ```
@@ -477,14 +477,14 @@ The companion textbook traces the Chinese Social Credit System, the Dutch SyRI r
 
 Try this question before you open the answer. A rental platform in the EU uses an AI model to score applicants from their restaurant reviews and social media activity, and rejects those with low scores. Under the EU AI Act, how is this best classified?
 
-- **A.** Allowed, because the ban on social scoring covers only public authorities
-- **B.** Prohibited social scoring, because data from unrelated social contexts leads to detrimental treatment
+- **A.** Prohibited social scoring, because data from unrelated social contexts leads to detrimental treatment
+- **B.** Allowed, because the ban on social scoring covers only public authorities
 - **C.** High-risk credit scoring that needs only a conformity assessment
 - **D.** Outside the Act, because the platform is a private company
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Restaurant reviews and social media posts were created in contexts that have nothing to do with renting a home, and a rejection is detrimental treatment, so the unrelated-context test in Article 5(1)(c\) is met. A is the 2021 draft, not the enacted Act, which covers public and private actors alike, so D is wrong for the same reason. C does not fit because this is not a creditworthiness assessment built from financial data, and no conformity assessment can make a prohibited practice lawful.
+**A.** Restaurant reviews and social media posts were created in contexts that have nothing to do with renting a home, and a rejection is detrimental treatment, so the unrelated-context test in Article 5(1)(c\) is met. B is the 2021 draft, not the enacted Act, which covers public and private actors alike, so D is wrong for the same reason. C does not fit because this is not a creditworthiness assessment built from financial data, and no conformity assessment can make a prohibited practice lawful.
 ```
 
 ## The EU AI Act: Article 50 versus Article 15
@@ -935,15 +935,15 @@ Try this question before you open the answer. A team imports an open-weight mode
 Import. Its license is Apache-2.0, and the publisher released neither training code nor a description of the training
 data. Which statement is accurate?
 
-- **A.** The model is open source AI under the OSI definition, because the license is OSI-approved
-- **B.** The model is open weights; without the training code and data information it does not meet the OSI definition, and the team cannot trace its training data
+- **A.** The model is open weights; without the training code and data information it does not meet the OSI definition, and the team cannot trace its training data
+- **B.** The model is open source AI under the OSI definition, because the license is OSI-approved
 - **C.** Importing it into Bedrock makes AWS responsible for its license
 - **D.** Open weights cannot be imported into Bedrock
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The OSI definition needs the parameters, the complete training and inference code, and data information, all
-under OSI-approved terms, so an approved license on the weights alone is not enough (A). AWS tells customers to make
+**A.** The OSI definition needs the parameters, the complete training and inference code, and data information, all
+under OSI-approved terms, so an approved license on the weights alone is not enough (B). AWS tells customers to make
 sure their import and use comply with the model's terms (C), and Custom Model Import exists to bring such weights into
 Bedrock (D).
 ```

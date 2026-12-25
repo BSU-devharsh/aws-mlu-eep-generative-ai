@@ -328,14 +328,14 @@ and D would flag a quarter of every column.
 Try this question before you open the answer. In a fraud dataset, 2 percent of transactions are fraud. A new model
 reports 98 percent accuracy. What should you check first?
 
-- **A.** Nothing; 98 percent accuracy is excellent
-- **B.** Whether the model finds any fraud at all, by looking at recall and precision for the fraud class
+- **A.** Whether the model finds any fraud at all, by looking at recall and precision for the fraud class
+- **B.** Nothing; 98 percent accuracy is excellent
 - **C.** Whether the training set has more rows than the test set
 - **D.** Whether the features were scaled
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A model that labels every transaction as legitimate also scores 98 percent accuracy and catches no fraud, so
+**A.** A model that labels every transaction as legitimate also scores 98 percent accuracy and catches no fraud, so
 accuracy alone says nothing about the rare class. Per-class recall and precision show whether the model finds fraud
 and how often its alarms are right. The split sizes (C) and scaling (D) do not explain an accuracy equal to the share
 of the common class.
@@ -346,14 +346,14 @@ of the common class.
 Try this question before you open the answer. A column `color` has 40 missing values, none of them in row 0. After
 `df["color"] = df["color"].fillna(df["color"].mode())`, how many values are missing?
 
-- **A.** 0, because every gap gets the most frequent color
-- **B.** 40, because `mode()` returns a Series and `fillna` fills by matching index labels
+- **A.** 40, because `mode()` returns a Series and `fillna` fills by matching index labels
+- **B.** 0, because every gap gets the most frequent color
 - **C.** 39, because only the first gap is filled
 - **D.** The call raises an error
 
 ```{admonition} Answer
 :class: dropdown
-**B.** `mode()` returns a Series whose index starts at 0, and `fillna` with a Series fills a gap only where the index
+**A.** `mode()` returns a Series whose index starts at 0, and `fillna` with a Series fills a gap only where the index
 labels match, so only a gap in row 0, or in the first few rows if there are several modes, could be filled. None of
 the 40 gaps is in row 0, so all 40 remain, with no warning. `df["color"].mode()[0]` takes the single most frequent
 value and fills all 40.

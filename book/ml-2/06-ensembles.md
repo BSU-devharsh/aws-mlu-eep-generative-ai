@@ -204,15 +204,15 @@ Try this question before you open the answer. A deep decision tree scores 99 per
 on validation data. Which ensemble method targets this problem most directly?
 
 - **A.** Boosting, because it lowers bias
-- **B.** Bagging or a random forest, because averaging many trees trained on bootstrap samples lowers variance
+- **B.** Training the same tree again on the same data
 - **C.** Stacking a single model with itself
-- **D.** Training the same tree again on the same data
+- **D.** Bagging or a random forest, because averaging many trees trained on bootstrap samples lowers variance
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The gap between training and validation scores is high variance, which averaging over bootstrap samples
+**D.** The gap between training and validation scores is high variance, which averaging over bootstrap samples
 reduces. Boosting (A) mainly lowers bias, which is not the problem here. Stacking (C) needs different models, and
-retraining the same tree on the same data (D) gives the same tree.
+retraining the same tree on the same data (B) gives the same tree.
 ```
 
 ### Check your understanding: random forests

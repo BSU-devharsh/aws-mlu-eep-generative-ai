@@ -143,13 +143,13 @@ Try this question before you open the answer. You want a 7 by 7 kernel with stri
 the same size. What do you pass to `nn.Conv2d`?
 
 - **A.** `padding=6`
-- **B.** `padding=3`
+- **B.** `padding=0`
 - **C.** `padding=7`
-- **D.** `padding=0`
+- **D.** `padding=3`
 
 ```{admonition} Answer
 :class: dropdown
-**B.** PyTorch's padding is per side, and $(k - 1)/2 = 3$ keeps the size: $56 - 7 + 6 + 1 = 56$. Six (A) is the total
+**D.** PyTorch's padding is per side, and $(k - 1)/2 = 3$ keeps the size: $56 - 7 + 6 + 1 = 56$. Six (A) is the total
 across both sides, which would grow the map to 62.
 ```
 

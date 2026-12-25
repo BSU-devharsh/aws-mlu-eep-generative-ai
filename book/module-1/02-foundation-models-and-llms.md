@@ -365,13 +365,13 @@ Try this question before you open the answer. Why did transformers largely repla
 tasks?
 
 - **A.** They need far less training data
-- **B.** They train in parallel and capture long-range dependencies better
+- **B.** They read tokens strictly one at a time, which keeps word order
 - **C.** They have no limit on context length
-- **D.** They read tokens strictly one at a time, which keeps word order
+- **D.** They train in parallel and capture long-range dependencies better
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A self-attention layer handles every position at once, so training runs in parallel on GPUs, and any token reaches any other in one hop, which captures long-range dependencies that recurrent networks lose. Transformers need large datasets, not less data (A), they still have a finite context window because the pairs grow with the square of the length (C), and reading one token at a time (D) describes the recurrent networks they replaced; transformers keep word order with positional information instead.
+**D.** A self-attention layer handles every position at once, so training runs in parallel on GPUs, and any token reaches any other in one hop, which captures long-range dependencies that recurrent networks lose. Transformers need large datasets, not less data (A), they still have a finite context window because the pairs grow with the square of the length (C), and reading one token at a time (B) describes the recurrent networks they replaced; transformers keep word order with positional information instead.
 ```
 
 ### Check your understanding: the milestone
@@ -471,15 +471,15 @@ Try this question before you open the answer. A user asks a question of an appli
 base. What happens immediately before the relevant chunks are added to the prompt?
 
 - **A.** The model is fine-tuned on the chunks
-- **B.** The query is converted to a vector with the knowledge base's embedding model, and a similarity search runs against the vector index
+- **B.** A guardrail filters the model's answer
 - **C.** The knowledge base starts an ingestion job
-- **D.** A guardrail filters the model's answer
+- **D.** The query is converted to a vector with the knowledge base's embedding model, and a similarity search runs against the vector index
 
 ```{admonition} Answer
 :class: dropdown
-**B.** At runtime the query is embedded and the vector index is searched for similar chunks, and only then is the
+**D.** At runtime the query is embedded and the vector index is searched for similar chunks, and only then is the
 prompt augmented with them. Retrieval never changes the model's weights (A). Ingestion jobs run when the data
-source is synced, not on each query (C), and an output guardrail acts after the model answers (D).
+source is synced, not on each query (C), and an output guardrail acts after the model answers (B).
 ```
 
 ## The hardware underneath: GPUs, accelerators, and memory
@@ -596,13 +596,13 @@ Try this question before you open the answer. A team serves an 8-billion-paramet
 3.35 TB/s of HBM bandwidth, at batch size 1. Which change raises the ceiling on tokens per second the most?
 
 - **A.** A GPU with twice the arithmetic throughput and the same HBM bandwidth
-- **B.** Quantizing the weights to INT4
+- **B.** Moving the model files in Amazon S3 to a faster storage class
 - **C.** A larger L2 cache that still cannot hold the weights
-- **D.** Moving the model files in Amazon S3 to a faster storage class
+- **D.** Quantizing the weights to INT4
 
 ```{admonition} Answer
 :class: dropdown
-**B.** At batch size 1 every token reads every weight from HBM, so the ceiling is bandwidth divided by the bytes of weights. INT4 cuts the weights from 16 GB to 4 GB and lifts the ceiling from about 209 to about 838 tokens per second. More arithmetic (A) does not help when memory is the limit, an L2 cache that cannot hold the weights (C) still has to refill from HBM for every token, and storage (D) matters only for loading the model, not for each token.
+**D.** At batch size 1 every token reads every weight from HBM, so the ceiling is bandwidth divided by the bytes of weights. INT4 cuts the weights from 16 GB to 4 GB and lifts the ceiling from about 209 to about 838 tokens per second. More arithmetic (A) does not help when memory is the limit, an L2 cache that cannot hold the weights (C) still has to refill from HBM for every token, and storage (B) matters only for loading the model, not for each token.
 ```
 
 ### Comparing inference accelerators: the same ceiling on other chips, and where the batch stops
@@ -802,15 +802,15 @@ Try this question before you open the answer. A mixture-of-experts layer gives e
 batch and passes overflow tokens through unchanged. Why can another user's requests change the output you get?
 
 - **A.** The experts share weights, so the other user's tokens retrain them
-- **B.** Tokens in the same batch compete for expert slots, so the other user's tokens can push yours out of the
-  expert the router chose
+- **B.** It cannot, because each token is routed independently
 - **C.** The router reads the other user's prompt as part of yours
-- **D.** It cannot, because each token is routed independently
+- **D.** Tokens in the same batch compete for expert slots, so the other user's tokens can push yours out of the
+  expert the router chose
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The router picks an expert from each token alone, but the capacity limit is shared by the whole batch, so the
-outcome for your token depends on the others (D misses the capacity limit). Serving does not train the weights (A), and
+**D.** The router picks an expert from each token alone, but the capacity limit is shared by the whole batch, so the
+outcome for your token depends on the others (B misses the capacity limit). Serving does not train the weights (A), and
 the router does not merge prompts (C).
 ```
 
@@ -1049,16 +1049,16 @@ files tomorrow. The swapped shard is still valid safetensors, so only the digest
 Try this question before you open the answer. A team imports a model into Bedrock from safetensors files downloaded by
 the tag `v1.0`, without recording any file hashes. Which risk remains?
 
-- **A.** None, because safetensors cannot run code
-- **B.** The tag can be moved to other files, so the team cannot show that the imported weights are the ones it reviewed
+- **A.** The tag can be moved to other files, so the team cannot show that the imported weights are the ones it reviewed
+- **B.** None, because safetensors cannot run code
 - **C.** Custom Model Import will reject the files because they came from a tag
 - **D.** The files will run code when Bedrock loads them
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The format removes code execution on load (D is wrong), but it says nothing about which weights arrived. A tag
+**A.** The format removes code execution on load (D is wrong), but it says nothing about which weights arrived. A tag
 can be repointed, so without a full commit hash and recorded SHA-256 values the team cannot prove the files match what
-it approved, which is why A overstates the format. Nothing in Custom Model Import depends on how the files were
+it approved, which is why B overstates the format. Nothing in Custom Model Import depends on how the files were
 downloaded (C).
 ```
 
@@ -1852,14 +1852,14 @@ The context window caps how many tokens a model can consider at once, counting i
 
 Try this question before you open the answer. Your Bedrock chat application sends the full conversation history on every turn. After a long session, users report that the assistant ignores the rule in your first message, and your logs show no errors. What is the most likely cause?
 
-- **A.** Bedrock silently drops the oldest tokens of a long request
-- **B.** Your own trimming code removes the oldest messages, and the rule was stored as a message instead of in the `system` field
+- **A.** Your own trimming code removes the oldest messages, and the rule was stored as a message instead of in the `system` field
+- **B.** Bedrock silently drops the oldest tokens of a long request
 - **C.** Catastrophic forgetting during the session changed the model's weights
 - **D.** The model collapsed after reading its own replies
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Bedrock rejects an over-long request with a ValidationException rather than trimming it (not A), so text can
+**A.** Bedrock rejects an over-long request with a ValidationException rather than trimming it (not B), so text can
 only disappear in your own code. Moving the rule into the `system` field keeps it out of the trimmer's reach.
 Catastrophic forgetting and model collapse happen during training, and a conversation does not change the model's
 weights (not C or D).
@@ -1871,15 +1871,15 @@ Try this question before you open the answer. Which control directly limits the 
 to your Bedrock-backed API?
 
 - **A.** A rate limit of 10 requests per minute for each caller
-- **B.** A maximum output token limit, `maxTokens`, set on every request, with a cap on input size
+- **B.** TLS on the API endpoint
 - **C.** A monthly AWS Budgets alarm
-- **D.** TLS on the API endpoint
+- **D.** A maximum output token limit, `maxTokens`, set on every request, with a cap on input size
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The output limit caps how much one request can make the model generate, and an input cap bounds the rest of
+**D.** The output limit caps how much one request can make the model generate, and an input cap bounds the rest of
 its tokens. A rate limit (A) caps the number of requests, not the size of one; a budget alarm (C) fires after the
-money is spent; and TLS (D) protects the request in transit but does not limit it.
+money is spent; and TLS (B) protects the request in transit but does not limit it.
 ```
 
 ## In the news

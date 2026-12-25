@@ -263,15 +263,15 @@ Try this question before you open the answer. Two candidate tokens have logits 4
 0.5. What happens to the gap between them, and to the top token's share?
 
 - **A.** The gap halves to 1.5, and the top token's share falls
-- **B.** The gap doubles to 6, and the top token's share rises
+- **B.** The gap doubles to 6, and the second token may become the top token
 - **C.** The gap stays 3, and only the sampling speed changes
-- **D.** The gap doubles to 6, and the second token may become the top token
+- **D.** The gap doubles to 6, and the top token's share rises
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Dividing both logits by 0.5 doubles every gap, from 3 to 6, so the softmax gives the top token a larger share.
+**D.** Dividing both logits by 0.5 doubles every gap, from 3 to 6, so the softmax gives the top token a larger share.
 Halving the gap (A) is what a temperature of 2 does. Temperature changes the distribution, not the speed (C), and
-dividing by a positive number never changes the order of the tokens (D).
+dividing by a positive number never changes the order of the tokens (B).
 ```
 
 ### Top-k, top-p, and min-p
@@ -928,14 +928,14 @@ The same logic protects your own service. When your application fronts Bedrock, 
 
 Try this question before you open the answer. A team's Converse calls send about 2,000 input tokens and get about 400 output tokens back, but the team set `maxTokens` to 32,000 to be safe. At peak they see frequent `ThrottlingException` errors, although the tokens they actually use stay well below the model's TPM quota. What is the most likely cause, and the first fix?
 
-- **A.** The Region is short of capacity, so they should switch Regions at once
-- **B.** Bedrock reserves the input tokens plus `maxTokens` when it admits each call, so each call holds about 34,000 tokens of quota; lower `maxTokens` to fit the expected answer
+- **A.** Bedrock reserves the input tokens plus `maxTokens` when it admits each call, so each call holds about 34,000 tokens of quota; lower `maxTokens` to fit the expected answer
+- **B.** The Region is short of capacity, so they should switch Regions at once
 - **C.** Output tokens are billed at the burndown rate, so the account ran out of budget
 - **D.** The SDK retries too slowly, so `total_max_attempts` should be raised to 50
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Admission counts the reservation, not the tokens finally used, so a large `maxTokens` throttles calls that would fit easily. A describes a 503, which signals capacity rather than a quota. C confuses the quota with the bill: the burndown rate affects only the quota, and billing counts actual tokens. D adds load without adding quota, and each extra attempt can be throttled again.
+**A.** Admission counts the reservation, not the tokens finally used, so a large `maxTokens` throttles calls that would fit easily. B describes a 503, which signals capacity rather than a quota. C confuses the quota with the bill: the burndown rate affects only the quota, and billing counts actual tokens. D adds load without adding quota, and each extra attempt can be throttled again.
 ```
 
 #### A 200 is not always an answer, and a 403 is about policy
@@ -997,13 +997,13 @@ Read the error message before changing permissions. It names the action and the 
 Try this question before you open the answer. A support assistant shows users the `output` text of every Converse response that returns HTTP 200. Its dashboards report a 100 percent success rate, yet users keep seeing the sentence Sorry, I can't help with that request. What is the most likely explanation?
 
 - **A.** Bedrock returned 403 AccessDeniedException, which the SDK converts to 200
-- **B.** The guardrail blocked those requests; the calls succeeded with `stopReason` set to `guardrail_intervened` and the configured blocked message in `output`, which the application never checked
+- **B.** The model access page has not been enabled for the account
 - **C.** The model ran out of `maxTokens` before it could answer
-- **D.** The model access page has not been enabled for the account
+- **D.** The guardrail blocked those requests; the calls succeeded with `stopReason` set to `guardrail_intervened` and the configured blocked message in `output`, which the application never checked
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A guardrail intervention is a successful call that returns the blocked message you configured, so an application that ignores `stopReason` counts it as an answer. A is wrong because a 403 raises an exception and never becomes a 200. C would end with `stopReason` set to `max_tokens` and a truncated answer, not a fixed refusal sentence. D describes a page that was retired on October 15, 2025.
+**D.** A guardrail intervention is a successful call that returns the blocked message you configured, so an application that ignores `stopReason` counts it as an answer. A is wrong because a 403 raises an exception and never becomes a 200. C would end with `stopReason` set to `max_tokens` and a truncated answer, not a fixed refusal sentence. B describes a page that was retired on October 15, 2025.
 ```
 
 ## Best practices in prompt engineering

@@ -168,14 +168,14 @@ Try this question before you open the answer. Your orchestrator discovers collab
 from a public registry. What is the best defense against a malicious agent with an attractive card?
 
 - **A.** Pick the agent whose card lists the most skills.
-- **B.** Allow only agents on an approved list, verify card signatures, and authenticate every call.
+- **B.** Cache the first card you see for each skill.
 - **C.** Ask the model whether the card looks trustworthy.
-- **D.** Cache the first card you see for each skill.
+- **D.** Allow only agents on an approved list, verify card signatures, and authenticate every call.
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A card is the agent's own claim; trust comes from an allowlist, signatures, and authentication. A and C trust
-the claim, and D trusts whoever registered first.
+**D.** A card is the agent's own claim; trust comes from an allowlist, signatures, and authentication. A and C trust
+the claim, and B trusts whoever registered first.
 ```
 
 ### Check your understanding: the telephone

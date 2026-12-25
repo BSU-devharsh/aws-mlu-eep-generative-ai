@@ -175,15 +175,15 @@ Try this question before you open the answer. Which of these is a hyperparameter
 Try this question before you open the answer. A team tunes 200 settings with 5-fold cross-validation and reports the
 best cross-validation score as the model's expected accuracy. What is wrong?
 
-- **A.** Nothing; cross-validation already uses held-out folds
-- **B.** The best of 200 validation scores is biased upward by the selection, so the team should report a score on a
+- **A.** The best of 200 validation scores is biased upward by the selection, so the team should report a score on a
   test set never used for tuning
+- **B.** Nothing; cross-validation already uses held-out folds
 - **C.** Cross-validation should use 2 folds instead of 5
 - **D.** The team should tune on the test set as well
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The folds are held out from each fit, but the score also chose the winner among 200 settings, so the winner's
+**A.** The folds are held out from each fit, but the score also chose the winner among 200 settings, so the winner's
 score includes luck. Only data that played no part in any choice gives an unbiased estimate. Fewer folds (C) do not
 remove the selection bias, and tuning on the test set (D) would destroy the unbiased estimate.
 ```

@@ -177,15 +177,15 @@ pass `stop_words` (D).
 Try this question before you open the answer. Why does scikit-learn give a word that appears in every document an
 IDF of 1 rather than 0?
 
-- **A.** It treats every word as rare
-- **B.** Its smoothed formula adds 1 after the logarithm, so such words keep a small weight instead of vanishing
+- **A.** Its smoothed formula adds 1 after the logarithm, so such words keep a small weight instead of vanishing
+- **B.** It treats every word as rare
 - **C.** It skips IDF for common words
 - **D.** It uses a base-10 logarithm
 
 ```{admonition} Answer
 :class: dropdown
-**B.** With `smooth_idf=True`, the IDF is the natural log of (1 + n) over (1 + df), plus 1, and for a word in every
-document the log term is 0. It does not treat words as rare (A) or skip any (C), and it uses the natural logarithm,
+**A.** With `smooth_idf=True`, the IDF is the natural log of (1 + n) over (1 + df), plus 1, and for a word in every
+document the log term is 0. It does not treat words as rare (B) or skip any (C), and it uses the natural logarithm,
 not base 10 (D).
 ```
 

@@ -246,13 +246,13 @@ Try this question before you open the answer. What is the primary function of a 
 Try this question before you open the answer. Why should the embeddings of sensitive documents be protected like the documents themselves?
 
 - **A.** Embeddings take more storage than the documents
-- **B.** Embedding inversion techniques can recover meaningful parts of the original text
+- **B.** Hybrid search returns the embeddings to the user
 - **C.** Embeddings cannot be encrypted at rest
-- **D.** Hybrid search returns the embeddings to the user
+- **D.** Embedding inversion techniques can recover meaningful parts of the original text
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Vec2Text recovered 92 percent of 32-token inputs exactly from their embeddings, so a vector store is in effect a copy of its documents. Size (A) is not the issue, vector stores can be encrypted (C), and hybrid search returns text passages, not embeddings (D).
+**D.** Vec2Text recovered 92 percent of 32-token inputs exactly from their embeddings, so a vector store is in effect a copy of its documents. Size (A) is not the issue, vector stores can be encrypted (C), and hybrid search returns text passages, not embeddings (B).
 ```
 
 ## Keeping retrieval healthy: golden queries, retrieval shift, and embedding drift

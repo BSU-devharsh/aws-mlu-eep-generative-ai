@@ -104,15 +104,15 @@ Figure AG3.1: From one agent to many: when context becomes the bottleneck
 Try this question before you open the answer. Which situation most justifies moving from one agent to several?
 
 - **A.** The agent answers FAQs from one policy document and is slow.
-- **B.** The agent has 40 tools across billing, shipping, and recommendations, picks the wrong tool often, and three
-  teams want to update their parts independently.
+- **B.** The agent needs a better model for arithmetic.
 - **C.** The team wants the architecture to look modern.
-- **D.** The agent needs a better model for arithmetic.
+- **D.** The agent has 40 tools across billing, shipping, and recommendations, picks the wrong tool often, and three
+  teams want to update their parts independently.
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Too many tools, unreliable tool choice, and separate owners are the signs the course lists. A is a retrieval
-problem, C is not a reason, and D calls for a tool or a different model, not more agents.
+**D.** Too many tools, unreliable tool choice, and separate owners are the signs the course lists. A is a retrieval
+problem, C is not a reason, and B calls for a tool or a different model, not more agents.
 ```
 
 ## Key takeaways

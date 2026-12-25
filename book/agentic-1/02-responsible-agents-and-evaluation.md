@@ -203,15 +203,15 @@ from traces, so log every model call and tool call with its inputs, outputs, and
 Try this question before you open the answer. An agent's tool selection accuracy is 98 percent, but its tool call
 success rate is 70 percent. What is the most likely problem?
 
-- **A.** The agent picks the wrong tools.
-- **B.** The tools or their parameters fail, so look at parameter accuracy and the tools' reliability.
+- **A.** The tools or their parameters fail, so look at parameter accuracy and the tools' reliability.
+- **B.** The agent picks the wrong tools.
 - **C.** The model is too large.
 - **D.** The success criteria are too strict.
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The agent chooses well, so the failures happen after the choice: bad arguments or unreliable tools. Parameter
-accuracy tells you which. A contradicts the 98 percent, and C and D do not explain failing calls.
+**A.** The agent chooses well, so the failures happen after the choice: bad arguments or unreliable tools. Parameter
+accuracy tells you which. B contradicts the 98 percent, and C and D do not explain failing calls.
 ```
 
 ## Key takeaways

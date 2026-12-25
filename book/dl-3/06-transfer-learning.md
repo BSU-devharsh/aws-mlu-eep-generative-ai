@@ -148,15 +148,15 @@ Try this question before you open the answer. You have 300 labeled images in six
 option fits best?
 
 - **A.** Train ConvNeXt-T from scratch
-- **B.** Freeze the pretrained body and train only a new output layer, a few thousand weights
+- **B.** Use the 1,000-class model as is, though your classes are not in ImageNet
 - **C.** Fine-tune every layer with a large learning rate for many epochs
-- **D.** Use the 1,000-class model as is, though your classes are not in ImageNet
+- **D.** Freeze the pretrained body and train only a new output layer, a few thousand weights
 
 ```{admonition} Answer
 :class: dropdown
-**B.** With little data and compute, a frozen feature extractor and a small head is the cheapest option that learns
+**D.** With little data and compute, a frozen feature extractor and a small head is the cheapest option that learns
 the new classes. Training from scratch (A) needs far more data, aggressive fine-tuning (C) risks overfitting and
-destroying the pretrained features, and the fixed model (D) cannot output classes it never learned.
+destroying the pretrained features, and the fixed model (B) cannot output classes it never learned.
 ```
 
 ### Check your understanding: preprocessing

@@ -308,15 +308,15 @@ Regression models are attack targets too. The first version of the Exploit Predi
 Try this question before you open the answer. Gradient descent on a training loss makes the loss jump up and down
 and grow over the iterations instead of falling. What is the most likely fix?
 
-- **A.** Increase the learning rate
-- **B.** Decrease the learning rate
+- **A.** Decrease the learning rate
+- **B.** Increase the learning rate
 - **C.** Remove the bias term
 - **D.** Train on fewer examples
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A loss that oscillates and grows is the sign of steps that overshoot the minimum, as with a rate of 1.7 on
-$0.6w^2$; a smaller rate takes smaller steps. A larger rate (A) makes the overshoot worse, and the bias term (C) and
+**A.** A loss that oscillates and grows is the sign of steps that overshoot the minimum, as with a rate of 1.7 on
+$0.6w^2$; a smaller rate takes smaller steps. A larger rate (B) makes the overshoot worse, and the bias term (C) and
 the amount of data (D) do not cause divergence.
 ```
 

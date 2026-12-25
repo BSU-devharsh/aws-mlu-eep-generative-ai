@@ -135,14 +135,14 @@ Figure AG5.1: Coding agents and AgentOps: tools, architecture, maturity, and ris
 Try this question before you open the answer. A coding agent reports *All 40 tests pass, 96 percent coverage.* What
 should you do before merging?
 
-- **A.** Merge; the numbers are high.
-- **B.** Run the suite yourself in CI and check that the assertions test the requirements, not the current output.
+- **A.** Run the suite yourself in CI and check that the assertions test the requirements, not the current output.
+- **B.** Merge; the numbers are high.
 - **C.** Ask the agent to confirm again.
 - **D.** Raise the coverage target to 100 percent.
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The agent may not have run the tests, and coverage says which lines ran, not whether results were checked. A
+**A.** The agent may not have run the tests, and coverage says which lines ran, not whether results were checked. B
 and C trust the claim, and D measures more of the wrong thing.
 ```
 

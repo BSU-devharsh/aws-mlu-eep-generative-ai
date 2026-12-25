@@ -146,15 +146,15 @@ Try this question before you open the answer. A model scores 99 percent accuracy
 its validation set. What is the most likely problem, and what is a reasonable first fix?
 
 - **A.** Underfitting; use a more complex model
-- **B.** Overfitting; regularize, simplify the model, or add training data
+- **B.** Nothing; the training score shows the model works
 - **C.** The validation set is too large; move it into training
-- **D.** Nothing; the training score shows the model works
+- **D.** Overfitting; regularize, simplify the model, or add training data
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A large gap between a high training score and a lower validation score means the model memorized the training
+**D.** A large gap between a high training score and a lower validation score means the model memorized the training
 data. Regularization, a simpler model, or more data narrows the gap. An underfit model (A) would score poorly on both
-sets, shrinking the validation set (C) hides the problem, and the training score (D) is not evidence of
+sets, shrinking the validation set (C) hides the problem, and the training score (B) is not evidence of
 generalization.
 ```
 
@@ -162,16 +162,16 @@ generalization.
 
 Try this question before you open the answer. Why is the test set used only once, at the end?
 
-- **A.** Testing is slow
-- **B.** Every decision made by looking at a data set tunes the model to it, so a test set used to choose models stops
+- **A.** Every decision made by looking at a data set tunes the model to it, so a test set used to choose models stops
   giving an unbiased estimate of performance on new data
+- **B.** Testing is slow
 - **C.** The test set is smaller than the validation set
 - **D.** AutoGluon requires it
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Choosing among models by their test scores turns the test set into a second validation set, and the reported
-score becomes optimistic. Speed (A), size (C), and any tool's requirements (D) are not the reason.
+**A.** Choosing among models by their test scores turns the test set into a second validation set, and the reported
+score becomes optimistic. Speed (B), size (C), and any tool's requirements (D) are not the reason.
 ```
 
 ### Check your understanding: what AutoML automates

@@ -269,15 +269,15 @@ environment such as a SageMaker AI notebook, never on a machine that holds crede
 Try this question before you open the answer. In Strands, what tells the model when to call a function decorated with
 `@tool`?
 
-- **A.** The function's body, which the model reads before each call
-- **B.** The tool specification built from the function's name, docstring, and type hints
+- **A.** The tool specification built from the function's name, docstring, and type hints
+- **B.** The function's body, which the model reads before each call
 - **C.** A chain that lists the order of tool calls
 - **D.** Nothing; Strands calls every tool on every turn
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The model sees the specification, not the code, so the docstring must say what the tool does. The model never
-reads the body (A), Strands has no fixed chain of tools (C), and the model chooses which tools to call (D).
+**A.** The model sees the specification, not the code, so the docstring must say what the tool does. The model never
+reads the body (B), Strands has no fixed chain of tools (C), and the model chooses which tools to call (D).
 ```
 
 ### Check your understanding: memory in a Strands agent
@@ -286,14 +286,14 @@ Try this question before you open the answer. You call the same `Agent` object t
 *What is my name?* Why can it answer?
 
 - **A.** The model remembers every user it has met
-- **B.** The agent object keeps the conversation in `agent.messages` and sends it with the second call
+- **B.** It cannot; Strands agents are stateless
 - **C.** Strands stores names in a database by default
-- **D.** It cannot; Strands agents are stateless
+- **D.** The agent object keeps the conversation in `agent.messages` and sends it with the second call
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The model is stateless, but the agent carries the history, managed by a sliding window by default. Models do
-not remember users (A), no database is involved by default (C), and the course's *stateless* claim (D) applies to the
+**D.** The model is stateless, but the agent carries the history, managed by a sliding window by default. Models do
+not remember users (A), no database is involved by default (C), and the course's *stateless* claim (B) applies to the
 model, not the agent object.
 ```
 

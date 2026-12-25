@@ -239,16 +239,16 @@ generative AI and RAG.
 Try this question before you open the answer. In the TF-IDF example, why does *the* get a weight of zero?
 
 - **A.** It is a stop word, and TF-IDF deletes stop words
-- **B.** It appears in all three documents, so its IDF is $\log_{10}(3/3) = 0$
+- **B.** Short words always get a weight of zero
 - **C.** It appears only once in each document
-- **D.** Short words always get a weight of zero
+- **D.** It appears in all three documents, so its IDF is $\log_{10}(3/3) = 0$
 
 ```{admonition} Answer
 :class: dropdown
-**B.** *the* appears in all $N = 3$ documents, so its document frequency is 3 and its IDF is
+**D.** *the* appears in all $N = 3$ documents, so its document frequency is 3 and its IDF is
 $\log_{10}(3/3) = \log_{10}(1) = 0$. Any term frequency times 0 is 0: a word common to every document carries no
 distinguishing information. TF-IDF removes no stop words by itself (A), every word in the example appears once per
-document that holds it (C), and length plays no part (D).
+document that holds it (C), and length plays no part (B).
 ```
 
 #### Check your understanding: what bag-of-words misses
@@ -256,15 +256,15 @@ document that holds it (C), and length plays no part (D).
 Try this question before you open the answer. What is the main limitation of bag-of-words that embeddings fix?
 
 - **A.** It cannot count words that appear more than once
-- **B.** It treats every word as its own dimension, so *car* and *automobile* are unrelated
+- **B.** It needs a GPU
 - **C.** It only works in English
-- **D.** It needs a GPU
+- **D.** It treats every word as its own dimension, so *car* and *automobile* are unrelated
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Bag-of-words is **sparse** and treats every word as an independent dimension. **Embeddings** map words to
+**D.** Bag-of-words is **sparse** and treats every word as an independent dimension. **Embeddings** map words to
 **dense** vectors where similar meanings sit close together, which captures relationships that counts cannot. It
-counts repeats (A), works for any language you can split into words (C), and runs on a CPU (D).
+counts repeats (A), works for any language you can split into words (C), and runs on a CPU (B).
 ```
 
 ## Part 2: Embeddings

@@ -156,14 +156,14 @@ Try this question before you open the answer. Which statement about a 2 by 2 max
 true?
 
 - **A.** It learns which values to keep
-- **B.** It has no weights, halves height and width, and keeps the number of channels
+- **B.** It doubles the size of the feature map
 - **C.** It merges all channels into one
-- **D.** It doubles the size of the feature map
+- **D.** It has no weights, halves height and width, and keeps the number of channels
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Pooling is a fixed operation applied to each channel separately. It learns nothing (A), keeps channels apart
-(C), and shrinks rather than grows the map (D).
+**D.** Pooling is a fixed operation applied to each channel separately. It learns nothing (A), keeps channels apart
+(C), and shrinks rather than grows the map (B).
 ```
 
 ### Check your understanding: where the weights are
@@ -187,15 +187,15 @@ small kernels and hold 7,632 weights together, and pooling (D) has none.
 Try this question before you open the answer. A lab applies `transforms.Normalize(mean=(0, 0, 0), std=(1, 1, 1))`
 after `ToTensor`. What does it change?
 
-- **A.** It centers each channel on zero
-- **B.** Nothing: subtracting 0 and dividing by 1 returns the same values
+- **A.** Nothing: subtracting 0 and dividing by 1 returns the same values
+- **B.** It centers each channel on zero
 - **C.** It scales values to 0 to 255
 - **D.** It converts the image to grayscale
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Normalization subtracts the given mean and divides by the given standard deviation, so these values make it
-the identity. Centering (A) needs the real channel means, scaling to 255 (C) undoes `ToTensor`, and Normalize keeps
+**A.** Normalization subtracts the given mean and divides by the given standard deviation, so these values make it
+the identity. Centering (B) needs the real channel means, scaling to 255 (C) undoes `ToTensor`, and Normalize keeps
 all channels (D).
 ```
 

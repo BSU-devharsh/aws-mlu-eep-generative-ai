@@ -153,15 +153,15 @@ encoder, with 12 attention heads of 64 dimensions per layer, stays frozen.
 Try this question before you open the answer. What problem did attention solve for RNN encoder-decoders?
 
 - **A.** It made the vocabulary smaller
-- **B.** The decoder no longer depends on one fixed-length context vector; at each step it weighs every encoder state
+- **B.** It made the RNN run faster on a CPU
 - **C.** It removed the need for training data
-- **D.** It made the RNN run faster on a CPU
+- **D.** The decoder no longer depends on one fixed-length context vector; at each step it weighs every encoder state
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Attention lets the decoder look back at all encoder states with learned weights, so long inputs are no longer
+**D.** Attention lets the decoder look back at all encoder states with learned weights, so long inputs are no longer
 squeezed into one vector. It does not change the vocabulary (A) or the need for data (C), and an attention RNN still
-runs step by step (D).
+runs step by step (B).
 ```
 
 ### Check your understanding: positional encodings
@@ -187,15 +187,15 @@ is a separate mechanism in the decoder.
 Try this question before you open the answer. Lab 5 freezes every DistilBERT parameter whose name does not contain
 *classifier*. What does training update?
 
-- **A.** All 12 attention heads in every layer
-- **B.** Only the `pre_classifier` and `classifier` layers on top of the frozen encoder, about 592,000 weights
+- **A.** Only the `pre_classifier` and `classifier` layers on top of the frozen encoder, about 592,000 weights
+- **B.** All 12 attention heads in every layer
 - **C.** Only the token embeddings
 - **D.** Nothing, because every weight is frozen
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The name match keeps both classifier layers trainable, so the encoder acts as a fixed feature extractor. The
-attention heads (A) and embeddings (C) are frozen, and the classifier layers do train (D).
+**A.** The name match keeps both classifier layers trainable, so the encoder acts as a fixed feature extractor. The
+attention heads (B) and embeddings (C) are frozen, and the classifier layers do train (D).
 ```
 
 ## Key takeaways

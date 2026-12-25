@@ -169,15 +169,15 @@ Try this question before you open the answer. An audit finds that the training l
 approved one group far less often, while the features are measured fairly. Which preprocessing method targets this
 most directly?
 
-- **A.** Suppressing the sensitive attribute
-- **B.** Reweighing, so that group and label become independent in the training data
+- **A.** Reweighing, so that group and label become independent in the training data
+- **B.** Suppressing the sensitive attribute
 - **C.** Group-specific thresholds
 - **D.** Scaling the features
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Reweighing corrects a dependence between group and label, which is what biased historical labels create.
-Suppression (A) leaves proxies in place, thresholds (C) act after training rather than before it, and scaling (D) does
+**A.** Reweighing corrects a dependence between group and label, which is what biased historical labels create.
+Suppression (B) leaves proxies in place, thresholds (C) act after training rather than before it, and scaling (D) does
 not touch the label bias.
 ```
 
@@ -187,15 +187,15 @@ Try this question before you open the answer. What is the main practical constra
 threshold for each group?
 
 - **A.** It requires retraining the model
-- **B.** It requires the sensitive attribute at prediction time, which some domains restrict
+- **B.** It always lowers accuracy to chance
 - **C.** It only works for regression
-- **D.** It always lowers accuracy to chance
+- **D.** It requires the sensitive attribute at prediction time, which some domains restrict
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The threshold depends on the group, so the group must be known for every prediction, and using it at decision
+**D.** The threshold depends on the group, so the group must be known for every prediction, and using it at decision
 time can be restricted by law. It needs no retraining (A), it is used for classification (C), and it usually costs
-some accuracy, not all of it (D).
+some accuracy, not all of it (B).
 ```
 
 ### Check your understanding: the disparate impact remover
@@ -203,15 +203,15 @@ some accuracy, not all of it (D).
 Try this question before you open the answer. What does a repair level of 1.0 do in Feldman and colleagues'
 disparate impact remover?
 
-- **A.** It deletes the feature
-- **B.** It maps every group's values onto the same median distribution, keeping each person's rank within the group
+- **A.** It maps every group's values onto the same median distribution, keeping each person's rank within the group
+- **B.** It deletes the feature
 - **C.** It adds noise until the model's accuracy falls to 50 percent
 - **D.** It copies the favored group's labels to the unfavored group
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Full repair makes the feature's distribution the same for every group while preserving order within each
-group, so the feature no longer reveals the group. Deleting it (A) is suppression, adding noise (C) is not the method,
+**A.** Full repair makes the feature's distribution the same for every group while preserving order within each
+group, so the feature no longer reveals the group. Deleting it (B) is suppression, adding noise (C) is not the method,
 and copying labels (D) would be relabeling.
 ```
 

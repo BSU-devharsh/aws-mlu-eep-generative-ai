@@ -152,15 +152,15 @@ Try this question before you open the answer. The course asks for a retention pr
 What is the PyTorch layer?
 
 - **A.** `nn.Dropout(p=0.8)`
-- **B.** `nn.Dropout(p=0.2)`, because PyTorch's p is the probability of zeroing a unit
+- **B.** No dropout layer; scale the weights by 0.8 instead
 - **C.** `nn.Dropout(p=0.8)` during training and `nn.Dropout(p=0.2)` during evaluation
-- **D.** No dropout layer; scale the weights by 0.8 instead
+- **D.** `nn.Dropout(p=0.2)`, because PyTorch's p is the probability of zeroing a unit
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Keeping 80 percent of units means zeroing 20 percent, and PyTorch's `p` is the zeroing probability. A would
+**D.** Keeping 80 percent of units means zeroing 20 percent, and PyTorch's `p` is the zeroing probability. A would
 drop 80 percent of the units. Dropout is turned off at evaluation by `model.eval()`, not by changing `p` (C), and
-PyTorch's inverted dropout scales during training, so no weight rescaling is needed (D).
+PyTorch's inverted dropout scales during training, so no weight rescaling is needed (B).
 ```
 
 ### Check your understanding: early stopping
@@ -169,13 +169,13 @@ Try this question before you open the answer. Training loss falls steadily for 3
 lowest at epoch 40 and rises after it. Which model should you keep?
 
 - **A.** The model after epoch 300, because its training loss is lowest
-- **B.** The model at epoch 40, where validation loss is lowest
+- **B.** The average of all 300 models
 - **C.** The model at epoch 1, before any overfitting
-- **D.** The average of all 300 models
+- **D.** The model at epoch 40, where validation loss is lowest
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Rising validation loss with falling training loss is overfitting, so the best generalizing model is the one
+**D.** Rising validation loss with falling training loss is overfitting, so the best generalizing model is the one
 with the lowest validation loss. The epoch 300 model (A) has memorized noise, and the epoch 1 model (C) has barely
 learned.
 ```

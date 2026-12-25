@@ -42,15 +42,15 @@ Try this question before you open the answer. A Bedrock agent's model returns a 
 amount of 900 dollars. Which component should check whether this user may issue that refund?
 
 - **A.** The model, before it writes the request
-- **B.** The application or orchestration layer, before it executes the call
+- **B.** No one, because the model chose the tool
 - **C.** The tool's description in the prompt
-- **D.** No one, because the model chose the tool
+- **D.** The application or orchestration layer, before it executes the call
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The model only emits a structured request; your code executes the call, so the authorization and approval
+**D.** The model only emits a structured request; your code executes the call, so the authorization and approval
 checks go there. The model (A) can be talked into anything a prompt injection asks, a description (C) is text the
-model reads, and choosing a tool (D) is not permission to run it.
+model reads, and choosing a tool (B) is not permission to run it.
 ```
 
 ## Tools
@@ -348,13 +348,13 @@ The two C++ names decode to their full signatures, the macOS form decodes once t
 Try this question before you open the answer. Your Bedrock agent triages crash reports from a C++ service and must name the functions in each stack trace. Which design gives exact and safe results?
 
 - **A.** Ask the model to decode the mangled names itself, since it has seen many of them in training
-- **B.** Give the agent a demangling tool that runs c++filt with an argument list, after checking each name against a strict pattern, with a timeout
+- **B.** Build the command as a string, such as `f"c++filt {name}"`, and run it with `shell=True`
 - **C.** Give the agent a shell tool, so it can run c++filt and anything else it needs
-- **D.** Build the command as a string, such as `f"c++filt {name}"`, and run it with `shell=True`
+- **D.** Give the agent a demangling tool that runs c++filt with an argument list, after checking each name against a strict pattern, with a timeout
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A demangler decodes the names exactly, the pattern check rejects anything that is not a mangled name, and the argument list means no shell ever interprets the model's input. The model's own decoding (A) can be wrong with no sign that it is, a shell tool (C) hands the agent every program on the host, and a command string run with `shell=True` (D) lets an injected `$(...)` or `;` run as a command.
+**D.** A demangler decodes the names exactly, the pattern check rejects anything that is not a mangled name, and the argument list means no shell ever interprets the model's input. The model's own decoding (A) can be wrong with no sign that it is, a shell tool (C) hands the agent every program on the host, and a command string run with `shell=True` (B) lets an injected `$(...)` or `;` run as a command.
 ```
 
 ### PE files and the Microsoft C++ ABI: which demangler the tool should pick
@@ -454,13 +454,13 @@ Try this question before you open the answer. Your agent's tool receives a 64-bi
 `_ZNK4Rect4areaEv` and must report each function's signature and where `this` arrives. Which plan is correct?
 
 - **A.** Send every name from a PE file to llvm-undname, because PE files use the Microsoft C++ ABI, and report `this` in ECX
-- **B.** Send `_Z` names to c++filt and `?` names to llvm-undname, read Machine 0x8664 from the PE header, and report `this` in RCX
+- **B.** Reject the DLL, because a PE file cannot contain Itanium names
 - **C.** Ask the model to decode the names, since it knows the Microsoft decoration letters
-- **D.** Reject the DLL, because a PE file cannot contain Itanium names
+- **D.** Send `_Z` names to c++filt and `?` names to llvm-undname, read Machine 0x8664 from the PE header, and report `this` in RCX
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The prefix, not the file format, names the ABI, so a MinGW DLL's `_Z` names go to c++filt. The Machine field says x64, where `this` is the first argument, in RCX. A assumes the format implies the ABI and that x64 uses __thiscall, C trades an exact decoding for a guess, and D rejects a valid file.
+**D.** The prefix, not the file format, names the ABI, so a MinGW DLL's `_Z` names go to c++filt. The Machine field says x64, where `this` is the first argument, in RCX. A assumes the format implies the ABI and that x64 uses __thiscall, C trades an exact decoding for a guess, and B rejects a valid file.
 ```
 
 ### Dates are a tool job: Y2K, 2038, and what your agent stores
@@ -546,15 +546,15 @@ Try this question before you open the answer. A Lambda function written years ag
 signed 32-bit integer. Records that should expire in 2040 go into the table today. What happens to them?
 
 - **A.** They expire on January 1, 2040, because DynamoDB stores Numbers without a 32-bit limit
-- **B.** The values wrap to dates in 1903, which are more than five years in the past, so the TTL process ignores the records and they are never deleted
+- **B.** They are deleted at once, because their TTL is in the past
 - **C.** DynamoDB rejects the writes with an error
-- **D.** They are deleted at once, because their TTL is in the past
+- **D.** The values wrap to dates in 1903, which are more than five years in the past, so the TTL process ignores the records and they are never deleted
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The limit is in the Lambda function's field, not in DynamoDB. The wrapped value reads as November 1903, and
+**D.** The limit is in the Lambda function's field, not in DynamoDB. The wrapped value reads as November 1903, and
 DynamoDB does not consider a TTL more than five years in the past for deletion, so the records stay forever with no
-error (not C or D). Storing a Number does not undo the wrap that happened before the write (not A).
+error (not C or B). Storing a Number does not undo the wrap that happened before the write (not A).
 ```
 
 ## Structured outputs and strict tool use
@@ -849,13 +849,13 @@ requests come from your own agent in AgentCore Browser with `browserSigning` on,
 names Googlebot. Which rule is sound?
 
 - **A.** Allow any request whose User-Agent names Googlebot or Chrome
-- **B.** Allow requests labeled `web_bot_auth:verified`, handle the rest with your normal bot rules, and verify a claimed crawler by DNS or its operator's published addresses
+- **B.** Require every visitor to send a secret User-Agent suffix
 - **C.** Block every request whose User-Agent starts with `Mozilla/5.0`
-- **D.** Require every visitor to send a secret User-Agent suffix
+- **D.** Allow requests labeled `web_bot_auth:verified`, handle the rest with your normal bot rules, and verify a claimed crawler by DNS or its operator's published addresses
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A signature that Bot Control verified identifies the sender; a User-Agent string does not, so A trusts a claim anyone can make. Nearly every browser sends `Mozilla/5.0`, so C blocks people. A suffix every visitor must send (D) is a shared secret in a header that the site's logs record, not an identity.
+**D.** A signature that Bot Control verified identifies the sender; a User-Agent string does not, so A trusts a claim anyone can make. Nearly every browser sends `Mozilla/5.0`, so C blocks people. A suffix every visitor must send (B) is a shared secret in a header that the site's logs record, not an identity.
 ```
 
 ### What an isolated browser keeps out, and what it lets in
@@ -1572,13 +1572,13 @@ A payment function reads rows from a table and pays every row whose status is ap
 approvers sign in with passkeys. An intruder steals a role that can write to the table. What stops a fraudulent payment?
 
 - **A.** The passkeys, because the intruder cannot sign in as an approver
-- **B.** Nothing in this design, because the function trusts a value the intruder can write; it should verify a MAC or signature over the payment's terms
+- **B.** A longer system prompt that tells the agent to report changed rows
 - **C.** The missing approval tool, because the agent cannot be tricked into approving
-- **D.** A longer system prompt that tells the agent to report changed rows
+- **D.** Nothing in this design, because the function trusts a value the intruder can write; it should verify a MAC or signature over the payment's terms
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The intruder never signs in as an approver and never asks the agent, so A and C guard doors that are not used. The function needs a proof that the table cannot supply: a tag or signature over the id, payee, and amount, made with a key the stolen role cannot use. A prompt, as in D, does not control what the payment function does.
+**D.** The intruder never signs in as an approver and never asks the agent, so A and C guard doors that are not used. The function needs a proof that the table cannot supply: a tag or signature over the id, payee, and amount, made with a key the stolen role cannot use. A prompt, as in B, does not control what the payment function does.
 ```
 
 ### Read plus send: review an agent's tools as combinations
@@ -1665,15 +1665,15 @@ Try this question before you open the answer. A support agent on Bedrock reads a
 base and inbound customer email. A new action group adds a function that posts summaries to a partner's webhook. Each
 change was approved on its own. What should the review do?
 
-- **A.** Nothing, because each change was approved
-- **B.** Pair the new sink with every source, then gate, restrict, or move it, because together they let the agent read contracts and send them out under instructions from email
+- **A.** Pair the new sink with every source, then gate, restrict, or move it, because together they let the agent read contracts and send them out under instructions from email
+- **B.** Nothing, because each change was approved
 - **C.** Increase the agent's model size so it resists injection
 - **D.** Remove the inbound email, because untrusted input alone is the problem
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The risk is the combination: a source, a new sink, and untrusted input in one agent. Approving each change
-alone (A) is how the pair formed. A larger model (C) does not remove the path, and untrusted input alone (D) is not
+**A.** The risk is the combination: a source, a new sink, and untrusted input in one agent. Approving each change
+alone (B) is how the pair formed. A larger model (C) does not remove the path, and untrusted input alone (D) is not
 the problem; the agent's job may require reading customer email, so break the pair instead, with user confirmation on
 the sink, a narrower destination, or a second agent.
 ```
@@ -1925,14 +1925,14 @@ Spike and soak tests change the load and the time instead of the input. When req
 
 Try this question before you open the answer. Which testing technique generates random or structured input variations to find crashes, parsing errors, and unsafe behavior that normal tests miss?
 
-- **A.** Spike testing
-- **B.** Fuzzing
+- **A.** Fuzzing
+- **B.** Spike testing
 - **C.** Soak testing
 - **D.** Regression testing
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Fuzzing hunts for edge-case failures automatically by varying the input. Spike testing (A) applies sudden bursts of traffic, soak testing (C) runs a steady load for many hours, and regression testing (D) repeats known test cases.
+**A.** Fuzzing hunts for edge-case failures automatically by varying the input. Spike testing (B) applies sudden bursts of traffic, soak testing (C) runs a steady load for many hours, and regression testing (D) repeats known test cases.
 ```
 
 #### Check your understanding: long sessions
@@ -2058,13 +2058,13 @@ Try this question before you open the answer. Which Bedrock Agents feature lets 
 Try this question before you open the answer. A refund agent agreed with people on all 300 of its shadow decisions. What can the team claim with 95 percent confidence?
 
 - **A.** Its error rate is zero
-- **B.** Its error rate is below about 1 percent, that is, 3/300
+- **B.** Nothing, because it made no errors
 - **C.** Its error rate is below 0.1 percent
-- **D.** Nothing, because it made no errors
+- **D.** Its error rate is below about 1 percent, that is, 3/300
 
 ```{admonition} Answer
 :class: dropdown
-**B.** With no disagreements in n decisions, the rule of three puts the 95 percent upper bound near 3/n. Zero observed errors do not prove a zero rate (A), showing a rate below 0.1 percent needs about 3,000 clean decisions (C), and a clean record does support a bound (D).
+**D.** With no disagreements in n decisions, the rule of three puts the 95 percent upper bound near 3/n. Zero observed errors do not prove a zero rate (A), showing a rate below 0.1 percent needs about 3,000 clean decisions (C), and a clean record does support a bound (B).
 ```
 
 ## Sandboxing tool code: seccomp profiles
@@ -2223,15 +2223,15 @@ Try this question before you open the answer. A document that a Bedrock agent re
 to delete objects in a backup bucket. Which control stops the deletion?
 
 - **A.** A sentence in the agent's instructions that forbids deleting backups
-- **B.** An execution role that does not allow s3:DeleteObject on the backup bucket
+- **B.** Public network mode for the code interpreter
 - **C.** A review of CloudTrail logs the next morning
-- **D.** Public network mode for the code interpreter
+- **D.** An execution role that does not allow s3:DeleteObject on the backup bucket
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The execution role is enforced by AWS outside the model, so the call is denied whatever the document says. An
+**D.** The execution role is enforced by AWS outside the model, so the call is denied whatever the document says. An
 instruction (A) can be overridden by the injected text, a log review (C) finds the deletion after it happened, and Public
-mode (D) widens network reach rather than limiting AWS permissions.
+mode (B) widens network reach rather than limiting AWS permissions.
 ```
 
 ### A second kernel for code you do not trust
@@ -2309,13 +2309,13 @@ Try this question before you open the answer. Which sandboxing technology adds a
 Try this question before you open the answer. A team runs agent tool containers under gVisor on EC2 nodes and asks whether it can skip the Copy Fail kernel update on those nodes. What is the best answer?
 
 - **A.** Yes, because the Sentry answers every system call, so the host kernel can no longer be attacked
-- **B.** No, because gVisor kept the public exploit from reaching the bug, but the host kernel is still vulnerable to any process outside the sandbox
+- **B.** No, because gVisor forwards all socket calls to the host kernel
 - **C.** Yes, as long as directfs is turned off
-- **D.** No, because gVisor forwards all socket calls to the host kernel
+- **D.** No, because gVisor kept the public exploit from reaching the bug, but the host kernel is still vulnerable to any process outside the sandbox
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The exploit failed in gVisor because gVisor does not support the vulnerable protocol, so the bug was unreachable from the tool, not fixed. Other processes on the node, including the container runtime and any non-gVisor pods, still reach the host kernel, so the update is still required. A overstates what a second kernel does, C confuses file access with this socket flaw, and D is false, because the Sentry implements the network stack itself.
+**D.** The exploit failed in gVisor because gVisor does not support the vulnerable protocol, so the bug was unreachable from the tool, not fixed. Other processes on the node, including the container runtime and any non-gVisor pods, still reach the host kernel, so the update is still required. A overstates what a second kernel does, C confuses file access with this socket flaw, and B is false, because the Sentry implements the network stack itself.
 ```
 
 ### The hypervisors under your Bedrock application
@@ -2449,14 +2449,14 @@ adds QEMU in the browser and a QMP proxy ([QEMU: Three Uses](https://book.com.pu
 Try this question before you open the answer. An agent's tool runs untrusted ARM code on an x86 EC2 instance inside
 `qemu-system-aarch64` with TCG, started by root. Which change matters most for isolation?
 
-- **A.** Upgrade QEMU, because the newest TCG is a security boundary
-- **B.** Treat TCG as no boundary: run the emulator as an unprivileged user with `--sandbox on` inside a KVM virtual machine or microVM, and keep QMP on a private Unix socket
+- **A.** Treat TCG as no boundary: run the emulator as an unprivileged user with `--sandbox on` inside a KVM virtual machine or microVM, and keep QMP on a private Unix socket
+- **B.** Upgrade QEMU, because the newest TCG is a security boundary
 - **C.** Switch to user-mode emulation, because it has a smaller device model
 - **D.** Move QMP to a TCP port so monitoring tools can reach it
 
 ```{admonition} Answer
 :class: dropdown
-**B.** QEMU does not treat TCG bugs as security bugs, so a newer TCG (A) is still not a promised boundary. User-mode
+**A.** QEMU does not treat TCG bugs as security bugs, so a newer TCG (B) is still not a promised boundary. User-mode
 emulation (C) passes system calls to the host kernel with the QEMU user's rights, and a TCP QMP port (D) hands control
 of the VM to anyone who can reach it.
 ```
@@ -2496,13 +2496,13 @@ Set `uefi` explicitly in the AMIs you build for these servers, rather than `uefi
 Try this question before you open the answer. A team runs a self-hosted embedding model on Intel-based EC2 instances launched from an AMI with no boot mode parameter, and an auditor asks for UEFI Secure Boot and NitroTPM. What must change first?
 
 - **A.** Nothing, because every EC2 instance boots UEFI
-- **B.** Build an AMI with the boot mode set to `uefi`, Secure Boot keys enrolled, and NitroTPM enabled, because Intel and AMD instance types boot legacy BIOS when the AMI sets no boot mode
+- **B.** Attach a Bedrock guardrail to the embedding calls
 - **C.** Move to a bare metal instance type, which gives direct access to the firmware
-- **D.** Attach a Bedrock guardrail to the embedding calls
+- **D.** Build an AMI with the boot mode set to `uefi`, Secure Boot keys enrolled, and NitroTPM enabled, because Intel and AMD instance types boot legacy BIOS when the AMI sets no boot mode
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Without a boot mode, Intel and AMD instance types boot legacy BIOS, and both UEFI Secure Boot and NitroTPM need a UEFI boot. A is true only of Graviton defaults, C is wrong because bare metal types do not support UEFI Secure Boot, and D filters prompts and responses, not the boot chain.
+**D.** Without a boot mode, Intel and AMD instance types boot legacy BIOS, and both UEFI Secure Boot and NitroTPM need a UEFI boot. A is true only of Graviton defaults, C is wrong because bare metal types do not support UEFI Secure Boot, and B filters prompts and responses, not the boot chain.
 ```
 
 ## Identity posture for agents: ISPM on AWS

@@ -157,14 +157,14 @@ individuals, and intersectional fairness (D) concerns combinations of groups, no
 Try this question before you open the answer. Approval rates are equal for men and women and equal for applicants
 under and over 40. What can you conclude about women over 40?
 
-- **A.** Their approval rate must equal the overall rate
-- **B.** Nothing; the rates for single attributes do not determine the rates for their intersections
+- **A.** Nothing; the rates for single attributes do not determine the rates for their intersections
+- **B.** Their approval rate must equal the overall rate
 - **C.** Their approval rate is the average of the two attributes' rates
 - **D.** They must have the highest approval rate
 
 ```{admonition} Answer
 :class: dropdown
-**B.** As the snippet shows, every single attribute can look balanced while an intersection is never approved. Only
+**A.** As the snippet shows, every single attribute can look balanced while an intersection is never approved. Only
 a cross-tabulation of the two attributes answers the question.
 ```
 

@@ -246,15 +246,15 @@ a time with a threshold, so scaling (D) does not change them.
 Try this question before you open the answer. A fully grown decision tree scores 100 percent on its training data and
 71 percent on validation data. Which change is most likely to help?
 
-- **A.** Remove `max_depth` so the tree can grow further
-- **B.** Set `max_depth`, `min_samples_leaf`, or `ccp_alpha`, chosen on validation data, to limit or prune the tree
+- **A.** Set `max_depth`, `min_samples_leaf`, or `ccp_alpha`, chosen on validation data, to limit or prune the tree
+- **B.** Remove `max_depth` so the tree can grow further
 - **C.** Standardize the features
 - **D.** Switch the criterion from Gini impurity to entropy
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The gap between training and validation scores is overfitting, and limiting depth, requiring larger leaves, or
-pruning makes the tree simpler. Growing it further (A) makes the gap worse, scaling (C) does not change a tree, and
+**A.** The gap between training and validation scores is overfitting, and limiting depth, requiring larger leaves, or
+pruning makes the tree simpler. Growing it further (B) makes the gap worse, scaling (C) does not change a tree, and
 the two criteria (D) usually choose similar splits.
 ```
 

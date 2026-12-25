@@ -122,14 +122,14 @@ Try this question before you open the answer. An RGB image loads from a file wit
 does a PyTorch convolution layer expect for a batch of one such image?
 
 - **A.** (480, 640, 3)
-- **B.** (1, 3, 480, 640)
+- **B.** (1, 480, 640, 3)
 - **C.** (3, 640, 480)
-- **D.** (1, 480, 640, 3)
+- **D.** (1, 3, 480, 640)
 
 ```{admonition} Answer
 :class: dropdown
-**B.** PyTorch expects batch, channels, height, width. Option A is the file layout without a batch, C swaps height
-and width, and D keeps channels last.
+**D.** PyTorch expects batch, channels, height, width. Option A is the file layout without a batch, C swaps height
+and width, and B keeps channels last.
 ```
 
 ### Check your understanding: vision tasks
