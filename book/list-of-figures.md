@@ -795,6 +795,8 @@ The Module 3 figures show how applications combine models with chains, agent loo
   - Separating an agent that proposes a payment from the service that approves
     it.
 * - {doc}`module-3/04-agents`
+  - An approval that the payment function can verify with AWS KMS, so that a changed table cannot release money.
+* - {doc}`module-3/04-agents`
   - Review combinations, not items: five approved grants add up to read and
     exfiltrate.
 * - {doc}`module-3/04-agents`

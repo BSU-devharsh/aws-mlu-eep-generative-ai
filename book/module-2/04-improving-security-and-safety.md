@@ -10530,6 +10530,10 @@ The original repository was taken down on October 8, 2026, but forks and a comme
 and state-linked groups have used it against finance, government, and technology targets. The companion textbook
 covers the campaigns in detail
 ([ARTEX in the textbook](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#agentic-offensive-frameworks-the-artex-case-2026)).
+In November 2026 India's CERT-In named ARTEX among four public tools used against lenders, payment firms, and crypto
+exchanges by a group it calls Crafty Falcon, which calls the victim's own payment interfaces and tests them with a
+one-rupee transfer first
+([CERT-In](https://www.cert-in.org.in/s2cMainServlet?VLCODE=CIAD-2026-0058&pageid=PUBVLNOTES02)).
 Three of its traits matter to a Bedrock team.
 
 - **Your application is the target.** Microsoft describes ARTEX as mainly a web application tester, aimed at
