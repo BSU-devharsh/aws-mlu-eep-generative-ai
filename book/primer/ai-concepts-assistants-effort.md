@@ -566,7 +566,7 @@ whether the models run on Amazon Bedrock.
   - Llama only
 * - Mistral AI
   - Vibe (formerly Le Chat)
-  - Mistral Medium 3.5, Mistral Large 4 (preview)
+  - Mistral Medium 3.5, Mistral Large 4
   - Mostly open weights
   - Yes, Mistral 3 family and Devstral 2
 * - Amazon
@@ -785,8 +785,11 @@ and the **Mistral 3** family (December 2025), including Mistral Large 3, uses
 Apache 2.0 and is available on Amazon Bedrock
 ([Mistral AI, Mistral 3](https://mistral.ai/news/mistral-3)). On October 6, 2026
 Mistral previewed **Mistral Large 4**, a one trillion parameter
-mixture-of-experts model, and said it would release the weights by the end of
-October ([Mistral AI, Large 4](https://mistral.ai/news/mistral-large-4)).
+mixture-of-experts model ([Mistral AI, Large 4](https://mistral.ai/news/mistral-large-4)),
+and later that month it released the weights under a modified MIT license.
+Anyone may use, change, and commercialize the model, but a business that sells
+access to it as a hosted service needs a separate license from Mistral
+([Mistral AI, Large 4 weights](https://mistral.ai/news/mistral-large-4-oss/)).
 
 ### Amazon: Quick, Kiro and Nova
 

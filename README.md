@@ -13,8 +13,10 @@ a continuous, readable course with theory, worked examples, AWS service
 explanations, recent developments, and links to the runnable lab notebooks. It
 adds an **AI Literacy Primer** (AI literacy and responsible use, an AI and tools
 reference, the ten essential AI skills, a practical AI workflow, and alignment with
-the U.S. Department of Labor "Make America AI-Ready" framework), and full chapters
-for all three modules.
+the U.S. Department of Labor "Make America AI-Ready" framework) and full chapters
+for the generative AI modules. It also covers three more AWS Machine Learning
+University courses: *Machine Learning through Application*, *Application of Deep
+Learning to Text and Image Data*, and the *Agentic AI Learning Path*.
 
 The book lives in the [`book/`](book/) directory.
 
@@ -44,11 +46,11 @@ of New York (CUNY) (ORCID
 
 ## Content Overview
 
-This content is structured into three comprehensive modules, each containing multiple lessons accompanied by interactive laboratory exercises in the form of Jupyter notebooks. The notebooks contain detailed instructions, explanations, and activities to reinforce theoretical concepts with practical implementation.
+Apart from the online textbook in `book/`, the original course material is structured into three comprehensive modules, each containing multiple lessons accompanied by interactive laboratory exercises in the form of Jupyter notebooks. The notebooks contain detailed instructions, explanations, and activities to reinforce theoretical concepts with practical implementation.
 
 ## Repository Structure
 
-This material is organized into three modules:
+The course material is organized into three modules:
 
 ### Module 1: Fundamentals of Generative AI
 - Introduction to core concepts of generative AI

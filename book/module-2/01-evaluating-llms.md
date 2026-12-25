@@ -966,7 +966,7 @@ The code printed the following:
 each Region against its own baseline:
   us-east-1     topic PSI 0.00, language PSI 0.00, guardrail interventions 2.0% -> 2.0%
   eu-central-1  topic PSI 2.02, language PSI 0.00, guardrail interventions 2.0% -> 8.4%
-                new topic: loyalty 30%
+                new topics: loyalty 30%
 eu-central-1 baseline against the us-east-1 baseline: language PSI 5.18, a difference, not drift
 knowledge base: missing in eu-central-1: ['loyalty.md'] ; different text: ['returns.md']
 ```

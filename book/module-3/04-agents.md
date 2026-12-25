@@ -2617,8 +2617,8 @@ enforce a security boundary between instructions and data inside a prompt
 hierarchy teaches a model to *prefer* privileged instructions ([Wallace et al.](https://arxiv.org/abs/2404.13208)),
 and Bedrock Guardrails can filter prompt attacks, but neither is an enforced boundary. Put the boundary around the
 model: the agent's IAM permissions, checks in your action group code, and user confirmation for actions that cannot
-be undone, as OWASP's [LLM06 Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) entry
-recommends.
+be undone, as OWASP's [Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) entry
+recommends (LLM06 in the 2025 edition, LLM03 in 2026).
 
 **Assume breach.** Zero trust grants no implicit trust based on network location or asset ownership
 ([NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final)). For a Bedrock agent, the knowledge base built from

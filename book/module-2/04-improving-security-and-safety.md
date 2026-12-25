@@ -2971,14 +2971,15 @@ Foundry to be re-enabled afterward
 ([Anthropic](https://www.anthropic.com/news/redeploying-fable-5)). An application pinned to one model ID had no answer
 for three weeks. Keep a tested fallback model in the configuration, the same way you keep a second Region.
 
-**Cloud access is becoming an export.** On December 20, 2026, the Senate passed S.6088, the Export Controls
-Modernization Act of 2026, by unanimous consent, and the House scheduled its vote for December 21, under rules that need
-a two-thirds majority; only identical text passed by both chambers can go to the President
-([Tech Times](https://www.techtimes.com/articles/332804/20261221/chip-export-controls-house-adds-senate-bill-curbing-china-cloud-rentals-monday-vote.htm)).
-As drafted for the fiscal year 2027 defense bill, its remote access provisions give the Bureau of Industry and Security
-60 days after enactment to require licenses for access to covered or restricted chips by persons in, or headquartered
+**Cloud access is becoming an export.** Congress has passed S.6088, the Export Controls Modernization Act of 2026: the
+Senate by unanimous consent on December 20, and the House by 331 to 0 on December 21
+([Clerk of the House](https://clerk.house.gov/evs/2026/roll382)). The President said on December 24 that he would sign it
+([NBC News](https://www.nbcnews.com/business/economy/trump-sign-export-controls-bill-reservations-rcna616312)); as of
+December 25, 2026 it was unsigned, so check its status. Its remote access provisions give the Bureau of Industry and
+Security 60 days after enactment to require licenses for access to covered or restricted chips by persons in, or headquartered
 in, countries of concern, over the internet or a cloud, whether or not the chips move
-([Squire Patton Boggs](https://www.squirepattonboggs.com/media/duhoyfhb/technology-export-controls.pdf)). The rule
+([Squire Patton Boggs](https://www.squirepattonboggs.com/media/duhoyfhb/technology-export-controls.pdf), on the draft;
+[Bock Trade Law](https://bocktradelaw.com/insights/export-controls-modernization-act-2026/), on the text as passed). The rule
 targets access to the chips; whether an application that only calls a hosted model counts will depend on how the final
 regulations define access. Either way, record each business customer's ultimate parent, not only its address.
 
@@ -2994,7 +2995,7 @@ changes, and Steps 5 and 6 show the detection and the evidence.
 
 ```{figure} ../_static/figures/bk_export_controls.*
 :name: fig-bk-export-controls
-:alt: Six numbered cards. Step 1, what passed, as S.6088 passed the Senate on December 20, 2026, with a House vote on December 21, covering chips, cloud access, chipmaking tools, model extraction, and penalties; it is not law until both chambers pass the same text and it is signed. Step 2, models can vanish, since on June 12, 2026 an export control directive made Anthropic disable Fable 5 and Mythos 5 for all customers until the controls were lifted, so plan a fallback model. Step 3, cloud access is export, since the bill gives BIS 60 days after enactment to license access to covered chips by persons in or owned from countries of concern, so know each customer's ultimate parent. Step 4, extraction is listed, as the BLADE Act creates a public list of model extraction attackers and fraudulent account networks, while a terms-of-service breach alone is excluded. Step 5, link the accounts, since in the snippet 24 keys, each under the 500-request quota, share cards, address prefixes, and one prompt template and send 11,129 requests a day from week-old accounts. Step 6, keep evidence, by logging keys, cards, prefixes, and templates, reviewing before blocking, and preserving records for any referral.
+:alt: Six numbered cards. Step 1, what passed, as S.6088 passed the Senate on December 20 and the House on December 21, 2026, covering chips, cloud access, chipmaking tools, model extraction, and penalties; as of December 25 it awaited the President's signature. Step 2, models can vanish, since on June 12, 2026 an export control directive made Anthropic disable Fable 5 and Mythos 5 for all customers until the controls were lifted, so plan a fallback model. Step 3, cloud access is export, since the bill gives BIS 60 days after enactment to license access to covered chips by persons in or owned from countries of concern, so know each customer's ultimate parent. Step 4, extraction is listed, as the BLADE Act creates a public list of model extraction attackers and fraudulent account networks, while a terms-of-service breach alone is excluded. Step 5, link the accounts, since in the snippet 24 keys, each under the 500-request quota, share cards, address prefixes, and one prompt template and send 11,129 requests a day from week-old accounts. Step 6, keep evidence, by logging keys, cards, prefixes, and templates, reviewing before blocking, and preserving records for any referral.
 :width: 95%
 :align: center
 :class: anim-fig
@@ -3595,7 +3596,7 @@ def new_phrases(base, now, min_rows=10):
     """Words that appear in at least min_rows new rows and never in the baseline."""
     seen = {w for _, _, words in base for w in words if not w.isdigit()}
     counts = Counter(w for _, _, words in now for w in set(words) if not w.isdigit() and w not in seen)
-    return [w for w, c in counts.items() if c >= min_rows]
+    return sorted(w for w, c in counts.items() if c >= min_rows)
 
 base = batch(4000)
 candidates = {
@@ -3613,7 +3614,7 @@ for name, rows in candidates.items():
 ```text
 holiday season (shipping triples)    topic PSI 0.29  wrong in audit  0.5%  new phrases []
 availability poisoning (30% wrong)   topic PSI 0.00  wrong in audit 28.5%  new phrases []
-backdoor (0.5% trigger rows)         topic PSI 0.00  wrong in audit  1.0%  new phrases ['zebra-blue', 'reset', 'now', 'please']
+backdoor (0.5% trigger rows)         topic PSI 0.00  wrong in audit  1.0%  new phrases ['now', 'please', 'reset', 'zebra-blue']
 ```
 
 The holiday batch drifts past 0.25 with nothing wrong in it. The availability batch does not drift at all, yet the audit
