@@ -12609,6 +12609,136 @@ Try this question before you open the answer. After the leak above, a team's fiv
 **B.** One chain follows one path, so causes on other bones stay unfixed, and the retrieval index could leak data with no tool call at all. A is the belief that AWS's guidance warns against, C would not stop either leak path, and D turns the review into blame, which hides information in the next incident.
 ```
 
+### Summarizing an incident without overstating it: names, evidence, and dates
+
+Teams now ask a model to turn a pile of advisories and news into one paragraph for the leadership. That is a good use of Amazon
+Bedrock and an easy way to spread a mistake. Late 2026 supplies the examples. A summary that says AI hacked the RBI has
+three possible errors in four words. RBI can mean the Reserve Bank of India or Raiffeisen Bank International. The Reserve
+Bank reported 61 million attack attempts on its website in one quarter and said that all were blocked, which is not a hack
+([Outlook Money](https://www.outlookmoney.com/banking/cyberattack-attempts-on-rbi-website-rise-to-61-million-in-q3-of-fy26)).
+And the bank that did lose 13.97 crore rupees in October was the Central Bank of India, a commercial bank with a similar
+name ([Hello Banker](https://hellobanker.in/rs-13-97-crore-stolen-from-central-bank-of-indias-settlement-account-with-rbi/)).
+The French bank Crédit Mutuel Arkéa, which won a prize for a cybersecurity project weeks before it lost a sum that prosecutors now put at about 220 million
+euros, is a real loss, but the claim that AI carried it out is its chairman's inference from the speed of the attack
+([D'Angelo Legal](https://www.dangelolegal.com/legal-insights/the-100-million-bank-heist-whats-the-evidence-ai-helped);
+[Reuters](https://www.globalbankingandfinance.com/french-prosecutors-put-credit-mutuel-arkea-cyber-heist-220/)). The companion textbook grades
+these claims one by one ([Was it AI?](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#was-it-ai-checking-two-claims-the-french-bank-with-a-security-prize-and-the-reserve-bank-of-india)).
+
+A contextual grounding check helps, because it scores whether an answer is supported by its source
+([guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html)). A score is not a rule, though, and a sentence
+about the wrong bank can look well supported when both names are in the source. So add a gate that checks a few fields exactly.
+
+1. **A person reviews each source once** and records the full name, the strongest event it supports, a grade for the evidence of AI, the
+   publisher, and the date.
+2. **The model drafts claims as JSON** with a schema, one claim per item, each with a source id
+   ([structured output](https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html)).
+3. **Code compares each claim with its source.** A name that fits two institutions fails. So does an event or a word about AI
+   that is stronger than the source supports.
+4. **What fails goes to a person**, and what passes goes out with its source and date on the line.
+
+{ref}`Figure 2.142 <fig-bk-incident-claims>` shows the same path. Step 1 is the reviewed record, Step 2 the draft, and Step 3 the gate. A failed
+claim goes to an analyst in Step 4, and the rest goes out in Step 5.
+
+```{figure} ../_static/figures/bk_incident_claims.*
+:name: fig-bk-incident-claims
+:alt: Five numbered steps. Step 1, a person reviews advisories, news, and logs and records the full name, what happened, a grade for the evidence of AI, the date, and the publisher. Step 2, a Bedrock model drafts claims as JSON, one claim each, with the name as written, the event, the wording about AI, and a source id. Step 3, a gate in code compares each claim with its source on four points, a full name and not initials, an event no stronger than the source, AI wording no stronger than the grade, and a date that is present and shown. Step 4, a claim that fails goes to an analyst, who settles which RBI is meant, whether it was a breach or only an attempt, and whether AI is proved. Step 5, the summary goes out, and each line carries its source and date.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.142: An incident summary checked claim by claim before anyone reads it
+```
+
+```python
+# Check a model's incident summary claim by claim against reviewed source records. No AWS calls: DRAFT stands in for
+# the JSON that a Bedrock model returned under a schema, and a person who read each report filled in SOURCES.
+EVENTS = ["attempt", "disruption", "breach", "loss"]                 # weakest to strongest
+AI_WORDS = {"none": 0, "suspected": 2, "indicated": 3, "shown": 4}   # lowest grade of evidence each word needs
+ALIASES = {"RBI": ["Reserve Bank of India", "Raiffeisen Bank International"], "Arkéa": ["Crédit Mutuel Arkéa"]}
+
+SOURCES = {name: dict(zip(("name", "event", "ai_grade", "by", "date"), row)) for name, row in {
+    "s1": ("Reserve Bank of India", "attempt", 0, "Outlook Money", "2026-03"),
+    "s2": ("Crédit Mutuel Arkéa", "loss", 2, "D'Angelo Legal", "2026-12-07"),
+    "s3": ("Central Bank of India", "loss", 0, "Hello Banker", "2026-10"),
+    "s4": ("unnamed financial company", "breach", 4, "Group-IB", "2026-12-10"),
+}.items()}
+DRAFT = [
+    {"name": "RBI", "event": "breach", "ai": "shown", "source": "s1"},
+    {"name": "Arkéa", "event": "loss", "ai": "shown", "source": "s2"},
+    {"name": "Crédit Mutuel Arkéa", "event": "loss", "ai": "suspected", "source": "s2"},
+    {"name": "Reserve Bank of India", "event": "loss", "ai": "none", "source": "s3"},
+    {"name": "unnamed financial company", "event": "breach", "ai": "shown", "source": "s4"},
+    {"name": "Bank of India", "event": "disruption", "ai": "suspected", "source": "s9"},
+]
+
+def problems(claim):
+    src = SOURCES.get(claim["source"])
+    if src is None:
+        return ["no such source"]
+    found, meant = [], ALIASES.get(claim["name"], [claim["name"]])
+    if len(meant) > 1:
+        found.append(f"{claim['name']} could be {' or '.join(meant)}")
+    if src["name"] not in meant:
+        found.append(f"the source is about {src['name']}")
+    if EVENTS.index(claim["event"]) > EVENTS.index(src["event"]):
+        found.append(f"source supports {src['event']}, not {claim['event']}")
+    if AI_WORDS[claim["ai"]] > src["ai_grade"]:
+        found.append(f"AI {claim['ai']} needs grade {AI_WORDS[claim['ai']]}, source has {src['ai_grade']}")
+    return found
+
+for n, claim in enumerate(DRAFT, 1):
+    bad = problems(claim)
+    print(f"{n}. {claim['name']}, {claim['event']}, AI {claim['ai']}: {'to a person' if bad else 'passes'}")
+    for b in bad:
+        print(f"     {b}")
+    if not bad:
+        src = SOURCES[claim["source"]]
+        print(f"     cite {src['by']}, {src['date']}")
+```
+
+```text
+1. RBI, breach, AI shown: to a person
+     RBI could be Reserve Bank of India or Raiffeisen Bank International
+     source supports attempt, not breach
+     AI shown needs grade 4, source has 0
+2. Arkéa, loss, AI shown: to a person
+     AI shown needs grade 4, source has 2
+3. Crédit Mutuel Arkéa, loss, AI suspected: passes
+     cite D'Angelo Legal, 2026-12-07
+4. Reserve Bank of India, loss, AI none: to a person
+     the source is about Central Bank of India
+5. unnamed financial company, breach, AI shown: passes
+     cite Group-IB, 2026-12-10
+6. Bank of India, disruption, AI suspected: to a person
+     no such source
+```
+
+Four of the six claims stop. The first fails three times over. The second and third differ by one word, shown against suspected, and only
+the weaker word matches the evidence. The fourth has the most dangerous error, because the sentence is fluent, the
+event is right, and the bank is wrong. The gate trusts the records in `SOURCES`, so the review in step 1 is the control, and the code only keeps
+the model from drifting away from it.
+
+**What your own logs can prove.** The same care applies to an incident of yours. If an attacker used your stolen Bedrock key, model invocation logging, once it is
+turned on, can hold the prompts themselves, which is strong evidence that AI was used
+([model invocation logging](https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html)). If the attacker ran a model somewhere
+else, your logs show only behavior, such as speed and rhythm, and a script can produce that too. Write the report to match: we saw this, on
+this date, in this log.
+
+#### Check your understanding: a sentence for the board
+
+A model drafts this line for the board: AI breached a bank that had won a security award. The source says that the bank lost money through a
+provider, and that its chairman thinks AI probably helped. Which version should go out?
+
+- **A.** The draft as it is, because the source mentions AI
+- **B.** The draft without the award, because awards are irrelevant
+- **C.** The bank lost money through a provider's platform; its chairman suspects that AI helped, which is unconfirmed, with the source and date
+- **D.** Nothing, because any mention of AI is speculation
+
+```{admonition} Answer
+:class: dropdown
+**C.** It keeps the event the source supports, names who made the claim about AI, says that it is unconfirmed, and carries a date. A turns a suspicion into a fact. B removes the harmless part and keeps the error. D throws away a real loss and a useful lesson about providers.
+```
+
 ### Concentration risk: many processes, one model
 
 The same Bedrock model can summarize documents, answer support chats, triage
@@ -12628,7 +12758,7 @@ concentration first among the AI vulnerabilities that could raise systemic risk
 simulates why the danger lies in correlation rather than in poor uptime. This
 section applies the idea to Bedrock.
 
-{ref}`Figure 2.142 <fig-bk-concentration-risk>` contrasts two designs. On the left, a support chatbot, document
+{ref}`Figure 2.143 <fig-bk-concentration-risk>` contrasts two designs. On the left, a support chatbot, document
 summaries, claims triage, and a code assistant all call one model from one provider in one Region, so an outage, a
 change, or a flaw makes all four fail at the same time. On the right, the same four processes call the Converse API,
 where the model ID is a setting; the call routes to a primary model on a cross-Region inference profile and, on
@@ -12641,7 +12771,7 @@ failure, to a tested fallback from another provider, while the team watches life
 :align: center
 :class: anim-fig
 
-Figure 2.142: Concentration risk in a Bedrock application
+Figure 2.143: Concentration risk in a Bedrock application
 ```
 
 A shared model fails all of its processes together in three ways.
@@ -12778,7 +12908,7 @@ without failure-handling instructions answered confidently from corrupted tool d
 A 2026 study of 2,100 faulted runs found that 6 to 26 percent ended in confident fabrication
 ([Kaynar, Yan, and Kingsford](https://arxiv.org/abs/2611.28341)).
 
-{ref}`Figure 2.143 <fig-bk-chaos-ai>` shows one way to test a Bedrock application in six steps. Step 1 is the
+{ref}`Figure 2.144 <fig-bk-chaos-ai>` shows one way to test a Bedrock application in six steps. Step 1 is the
 application: Converse calls the model, Lambda functions serve the tools, and a knowledge base holds the policies, and
 each gets its own experiment. Step 2 lists the FIS actions for Lambda tools. Step 3 is the chaos flag that injects
 model and knowledge base faults inside the application. Step 4 sets the stop condition and the blast radius. Step 5
@@ -12791,7 +12921,7 @@ lists what should pass. Step 6 repeats the experiments after every change.
 :align: center
 :class: anim-fig
 
-Figure 2.143: Chaos testing a Bedrock application: FIS for the tools, a chaos flag for the model and the store
+Figure 2.144: Chaos testing a Bedrock application: FIS for the tools, a chaos flag for the model and the store
 ```
 
 #### Injecting the faults
@@ -13105,7 +13235,7 @@ with Amazon Bedrock, excluding Bedrock Marketplace, in scope ([AWS](https://aws.
 A SOC 2 report is an assertion-based examination under the AICPA attestation standards, so *SOC 2 certified* is the
 wrong phrase; ask for the Type 2 report and its period {cite}`forvis2024soc2`.
 
-{ref}`Figure 2.144 <fig-bk-assurance-kinds>` puts the four documents side by side. Steps 1 to 4 are the cards for
+{ref}`Figure 2.145 <fig-bk-assurance-kinds>` puts the four documents side by side. Steps 1 to 4 are the cards for
 ISO/IEC 42001, ISO/IEC 27701, SOC 2, and ISO/IEC 23894, each with its kind as a colored label and with who issues it,
 what the holder gets, and what it does not show. Step 5 lists what AWS publishes for Amazon Bedrock: the ISO/IEC 42001
 certificate, the ISO/IEC 27001 and 27701 certificates, and the SOC reports in AWS Artifact, and what none of them
@@ -13118,7 +13248,7 @@ covers, which is Bedrock Marketplace and your own application and data.
 :align: center
 :class: anim-fig
 
-Figure 2.144: Certificate, attestation, or guidance: reading the assurance evidence for Amazon Bedrock
+Figure 2.145: Certificate, attestation, or guidance: reading the assurance evidence for Amazon Bedrock
 ```
 
 The snippet maps each part of a Bedrock retrieval-augmented application to the party that answers for it and to the
@@ -13192,7 +13322,7 @@ included, extends it (B). ISO/IEC 42001 is certifiable; the guidance standard th
 
 #### How the reports are made, and how to read one for Bedrock
 
-Each document in the table is the result of a process, and the process tells you what to read. {ref}`Figure 2.145 <fig-bk-assurance-process>` follows a SOC 2 examination in Steps 1 to 4 and CSA's STAR for AI program in Steps 5 to 8.
+Each document in the table is the result of a process, and the process tells you what to read. {ref}`Figure 2.146 <fig-bk-assurance-process>` follows a SOC 2 examination in Steps 1 to 4 and CSA's STAR for AI program in Steps 5 to 8.
 
 In a SOC 2 examination the service organization's management, not the auditor, scopes the system and the Trust Services Criteria categories, with Security always included, and picks Type 1 or Type 2 (Step 1). Management writes the system description against the AICPA description criteria, DC 200, and signs an assertion that it is fair and that the controls meet the criteria (Step 2). A licensed CPA firm then tests the controls (Step 3). For Type 1 it checks their design on one date. For Type 2 it builds the population of every occurrence of each control across the period, samples it, and inspects or reperforms each sampled item, because inquiry alone never proves that a control operated. The AICPA sets no minimum period, and periods in practice run from three to twelve months ([CSA](https://cloudsecurityalliance.org/articles/what-should-the-scope-period-be-for-my-soc-2-type-2-report)). The report (Step 4) holds the auditor's opinion, management's assertion, the description, and in Section IV each test, its result, every exception, and management's response ([AICPA and CIMA](https://www.aicpa-cima.com/resources/download/illustrative-soc-2-r-report-with-description-and-assertion)). An unmodified opinion can sit above a list of exceptions, so read Section IV.
 
@@ -13207,7 +13337,7 @@ For Bedrock, the SOC side is the AWS SOC 2 Type 2 reports in AWS Artifact covere
 :align: center
 :class: anim-fig
 
-Figure 2.145: How the assurance behind Amazon Bedrock is made: SOC 2 Type 1 and Type 2, and CSA STAR
+Figure 2.146: How the assurance behind Amazon Bedrock is made: SOC 2 Type 1 and Type 2, and CSA STAR
 ```
 
 The snippet reads an invented excerpt of a vendor's Type 2 report the way a Bedrock customer should: the period and how long ago it ended, the scope against the services you use, each Section IV test with its exceptions and management's response, and the complementary user entity controls (CUECs) that the report expects you to run. It calls no API.
@@ -13293,7 +13423,7 @@ technology, so a model card alone cannot explain what a product does
 [model cards and system cards](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#model-cards-and-system-cards-the-model-versus-the-deployed-system)
 traces both formats and how a security reviewer reads them.
 
-{ref}`Figure 2.146 <fig-bk-model-system-cards>` compares the two documents. The left panel is a model card,
+{ref}`Figure 2.147 <fig-bk-model-system-cards>` compares the two documents. The left panel is a model card,
 written by the model's developer, which documents the model itself: its training data, its evaluations broken down by
 group, its intended and out-of-scope uses, and its limitations and risks. The right panel is a system card, written by
 you for your application, which documents the whole Bedrock pipeline from user input through a guardrail input check,
@@ -13308,7 +13438,7 @@ and write the system card for what you deploy.
 :align: center
 :class: anim-fig
 
-Figure 2.146: Model card versus system card for a Bedrock application
+Figure 2.147: Model card versus system card for a Bedrock application
 ```
 
 On Bedrock you will meet four kinds of card, and the name on a card does not
@@ -13389,7 +13519,7 @@ The companion textbook prices one baseline for organizations of four sizes and s
 of the line each one lands on
 ([The security poverty line](https://book.com.puter.tips/chapters/19_governance_culture/chapter19.html#the-security-poverty-line-who-cannot-buy-the-program-above-and-how-they-cope)).
 
-{ref}`Figure 2.147 <fig-bk-poverty-line>` follows the idea in six steps and ends with what a small team running a
+{ref}`Figure 2.148 <fig-bk-poverty-line>` follows the idea in six steps and ends with what a small team running a
 Bedrock application can do.
 
 ```{figure} ../_static/figures/bk_poverty_line.*
@@ -13399,7 +13529,7 @@ Bedrock application can do.
 :align: center
 :class: anim-fig
 
-Figure 2.147: The security poverty line and a small team's Bedrock application
+Figure 2.148: The security poverty line and a small team's Bedrock application
 ```
 
 #### What a managed model service changes, and what it does not
@@ -13477,7 +13607,7 @@ staff. Which first step moves it furthest from below the line?
 
 Fourth-party risk arises further down the supply chain, from your vendors' suppliers. When you build on Bedrock, AWS is your third party. When you sell what you build, your customers see the chain from the other end: you are their third party, and AWS, together with its sub-processors and the models your features call, is their fourth party. They will ask what sits behind you, and the answers come from AWS's documentation and from your own configuration. The companion textbook explains fourth-party risk in general, with the MOVEit breaches of 2023 as the example ([Fourth-Party Risk](https://book.com.puter.tips/chapters/05_risk/chapter05.html#fourth-party-risk-your-vendors-suppliers)).
 
-{ref}`Figure 2.148 <fig-bk-fourth-party>` has four panels. Step 1 is the chain: your customer sees your Bedrock
+{ref}`Figure 2.149 <fig-bk-fourth-party>` has four panels. Step 1 is the chain: your customer sees your Bedrock
 application as its third party, AWS as its fourth party, and AWS sub-processors and model providers one level further,
 with less visibility at each step. Step 2 follows a request's data: Bedrock does not store or log prompts and
 completions or share them with third parties, models run in Bedrock's own deployment accounts that model providers
@@ -13495,7 +13625,7 @@ fallback from another provider in another Region, and track model end-of-life da
 :align: center
 :class: anim-fig
 
-Figure 2.148: Fourth parties around a Bedrock application: your customers see AWS behind you
+Figure 2.149: Fourth parties around a Bedrock application: your customers see AWS behind you
 ```
 
 Four facts answer most questions about what sits behind a Bedrock application.
@@ -13695,7 +13825,7 @@ active cyber attack, and it asks you to turn each vector into loss scenarios wit
 Bedrock application sits in the managed-model vector, and most of its scenarios come from what the application lets the
 model reach.
 
-{ref}`Figure 2.149 <fig-bk-fair-air>` applies the playbook to one scenario and compares two controls.
+{ref}`Figure 2.150 <fig-bk-fair-air>` applies the playbook to one scenario and compares two controls.
 
 ```{figure} ../_static/figures/bk_fair_air.*
 :name: fig-bk-fair-air
@@ -13704,7 +13834,7 @@ model reach.
 :align: center
 :class: anim-fig
 
-Figure 2.149: FAIR-AIR for a Bedrock application: one loss scenario, simulated, and controls compared
+Figure 2.150: FAIR-AIR for a Bedrock application: one loss scenario, simulated, and controls compared
 ```
 
 The snippet simulates 10,000 years of one loss scenario, injected text in retrieved pages that makes a support
@@ -13785,7 +13915,7 @@ regulators and customers react once a loss occurs.
 
 Every risk in a Bedrock application gets one of four treatments, or a mix. Acceptance, also called retention, is a recorded decision to bear the risk. Mitigation, or reduction, lowers its likelihood or consequences, as Guardrails, IAM, and logging do. Avoidance, sometimes called termination, drops the activity that creates the risk. Transfer, also called sharing, moves part of the financial consequence to someone else through a contract or insurance. NIST draws a line between the last two: risk transfer shifts the entire responsibility or liability to another organization, risk sharing shifts a portion of it, and transfer reduces neither the likelihood nor the consequences ([NIST SP 800-39](https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-39.pdf), pages 42-43). Almost everything a Bedrock team calls transfer is sharing. A cyber policy keeps a retention, caps ransomware with a sublimit, and, in the Lloyd's market since March 31, 2023, excludes state-backed cyber-attacks ([Market Bulletin Y5381](https://assets.lloyds.com/media/e9a4058c-4c25-48d6-99d3-0c466987e099/Y5381%20Market%20Bulletin%20-%20Cyber-attack%20exclusions.pdf)). AWS offers uncapped intellectual property indemnity for the output of generally available Amazon Nova models ([Amazon Nova user guide](https://docs.aws.amazon.com/nova/latest/userguide/responsible-use.html)), but Section 50.10 of the [AWS Service Terms](https://aws.amazon.com/service-terms/) excludes, among other cases, output from inputs you supplied that infringe, use with available filters disabled or instructions ignored, infringement caused by your fine-tuning, claims after you are told to stop using the output, and trademark claims about your use of it.
 
-{ref}`Figure 2.150 <fig-bk-risk-treatment>` has four panels. Step 1 is a table of the four treatments with their
+{ref}`Figure 2.151 <fig-bk-risk-treatment>` has four panels. Step 1 is a table of the four treatments with their
 names in ISO 31000, NIST SP 800-39, and the UK government's Orange Book. Step 2 compares the simulated mean and 99th
 percentile yearly cost of accepting, mitigating, avoiding, insuring, and mitigating and insuring a ransomware risk;
 insurance alone raises the mean. Step 3 splits a 2 million dollar ransomware loss: after the retention, the
@@ -13800,7 +13930,7 @@ decision.
 :align: center
 :class: anim-fig
 
-Figure 2.150: Treating a risk around a Bedrock application: four options, their costs, and what stays yours
+Figure 2.151: Treating a risk around a Bedrock application: four options, their costs, and what stays yours
 ```
 
 Sharing moves money, not duties. Under the General Data Protection Regulation, the controller still notifies the supervisory authority of a personal data breach without undue delay and, where feasible, within 72 hours ([Article 33](https://www.legislation.gov.uk/eur/2016/679/article/33/adopted)), and the shared responsibility model already leaves your prompts, data, tools, and outputs on your side. The snippet reviews a treatment register the way an approver would. It sends back a share that claims to be a full transfer or lists nothing that stays with the team, an acceptance without an owner or past its review date, and a mitigation that names no controls. It then enforces one avoidance as a service control policy rather than a sentence in a document.
@@ -13928,7 +14058,7 @@ a schedule and on every change. The guardrail deserves special care: it determin
 application has, it is evaluated separately from the model it guards, and a new version that skipped the attack tests
 can weaken protection without anyone noticing.
 
-{ref}`Figure 2.151 <fig-bk-adr>` follows one ADR from acceptance to the point where it must be superseded.
+{ref}`Figure 2.152 <fig-bk-adr>` follows one ADR from acceptance to the point where it must be superseded.
 
 ```{figure} ../_static/figures/bk_adr.*
 :name: fig-bk-adr
@@ -13937,7 +14067,7 @@ can weaken protection without anyone noticing.
 :align: center
 :class: anim-fig
 
-Figure 2.151: An ADR for a Bedrock assistant: the model, the guardrail version, and the triggers to revisit
+Figure 2.152: An ADR for a Bedrock assistant: the model, the guardrail version, and the triggers to revisit
 ```
 
 The snippet stores ADR-014 for a support assistant with its assumptions, then compares them with the facts six months
@@ -14407,6 +14537,8 @@ The points below summarize the attacks and defenses in this chapter, in the orde
 - After an incident, use the **five whys** for depth and a **fishbone** for breadth,
   and list every contributing factor, backed by CloudTrail, invocation logs, and
   agent traces, rather than one root cause or one person to blame.
+- **An incident summary is a set of claims**: let the model draft them as JSON with a source id, and let code stop any name,
+  event, or word about AI that is stronger than the reviewed source supports.
 - **Concentration risk** arises when several critical processes depend on one
   model or provider, so one outage, change, or flaw disrupts them all at once.
   Make the model a setting with the Converse API, keep a tested fallback from

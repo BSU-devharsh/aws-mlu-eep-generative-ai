@@ -692,6 +692,8 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Five whys and a fishbone for a Bedrock incident in which an assistant leaked
     another user's order.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - An incident summary checked claim by claim: names, events, and wording about AI may not be stronger than the reviewed source.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Concentration risk: four processes on one model, and the same processes behind
     the Converse API with a tested fallback.
 * - {doc}`module-2/04-improving-security-and-safety`
