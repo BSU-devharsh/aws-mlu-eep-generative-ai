@@ -762,6 +762,8 @@ The Module 3 figures show how applications combine models with chains, agent loo
 * - {doc}`module-3/03-retrieval-augmented-generation`
   - One RAG request and the four records it leaves: only the retrieval event shows
     who got which documents, and under what filter.
+* - {doc}`module-3/03-retrieval-augmented-generation`
+  - One question with several right answers, filtered by country, issuer, and date before the model sees it.
 * - {doc}`module-3/04-agents`
   - The ReAct loop of reasoning, acting, and observing.
 * - {doc}`module-3/04-agents`

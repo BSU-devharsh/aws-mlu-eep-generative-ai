@@ -524,6 +524,121 @@ application's role, and the model invocation log (B) holds the prompt text witho
 user. The knowledge base application logs (D) track ingestion jobs, not queries.
 ```
 
+## One question, many right answers: filters for country, date, and source
+
+Ask a search index how many days of emergency supplies a household should keep, and it returns three days, a week, ten days, and a
+blogger's thirty. Each of the first three is right, for somebody. France and the United Kingdom advise about three days, Sweden and Norway up to a week
+([The Vibes](https://www.thevibes.com/articles/world/129067/thirty-three-countries-urge-households-to-stockpile-essential-supplies-for-emergencies)),
+and Germany ten days if possible
+([Civilian Survival Handbook](https://civiliansurvivalhandbook.com/articles/europe-72-hour-preparedness/)). Norway itself used to say three days and raised the number in
+2024 ([Sovereign Canadian](https://www.sovereigncanadian.com/food-water/governments-stockpiling-food-emergency-preparedness-2026/)). A model that receives
+all of these passages may pick one, average them, or blend them into a sentence that is true nowhere. Tax rules, medicine labels, visa
+rules, and school calendars have the same shape.
+
+The companion textbook explains the advice itself and whether it is related to the cyberattacks of late 2026
+([Offline fallbacks](https://book.com.puter.tips/chapters/05_risk/chapter05.html#offline-fallbacks-72-hour-supplies-cash-and-paper-records)). For a
+Bedrock application the work is in retrieval, because similarity search cannot tell the passages apart. They say nearly the same thing
+in nearly the same words. Four rules fix it.
+
+1. **Put the facts that decide the answer into metadata** when a document is ingested: country, issuer, whether the issuer is official, the
+   date, and whether a newer version has replaced it.
+2. **Let code build the filter** from the user's profile, as in the tenant filter earlier in this chapter. If the country is missing, ask. Do not
+   guess it from the language, because German is spoken in several countries with different advice.
+3. **Answer with the issuer and the date**, so that a reader can check the answer next year.
+4. **Say so when nothing passes.** An empty result is an answer too: no official source for this country, please ask the national agency.
+
+{ref}`Figure 3.10 <fig-bk-country-filter>` follows one question. Step 1 asks it, Step 2 settles the country in code, and Step 3 filters the search. In
+Step 4 the model answers from what is left. Step 5 is the step that is easy to forget: advice about an outage has to survive the outage, so
+the application offers a printed card with a date.
+
+```{figure} ../_static/figures/bk_country_filter.*
+:name: fig-bk-country-filter
+:alt: Five numbered steps. Step 1, a user asks how many days of supplies to keep, and 3, 7, or 10 could each be right. Step 2, code takes the country from the profile or asks the user, and never guesses it from the language. Step 3, the search keeps only passages that pass every filter, the user's own country, a government body as issuer, and still in force, so Norway's old three days and a blogger's thirty are left out. Step 4, the model answers from those with issuer and date, and if nothing is left it says so and points to the national agency. Step 5, a printed card with a date, because the assistant is offline when it is needed most.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.10: One question with several right answers, filtered by country, issuer, and date before the model sees it
+```
+
+```python
+# One question, many right answers: a Retrieve filter in the form Bedrock Knowledge Bases accept, tested on toy data.
+# No AWS calls: matches() evaluates the two operators used here, and the passages stand in for a small index.
+PASSAGES = [dict(zip(("country", "issuer", "official", "in_force", "year", "text"), row)) for row in (
+    ("NO", "DSB", True, False, 2018, "Be ready for 3 days."),      # replaced in 2024
+    ("NO", "DSB", True, True, 2024, "Be ready for a week."),
+    ("SE", "MCF", True, True, 2024, "Be ready for a week."),
+    ("DE", "BBK", True, True, 2025, "Be ready for 10 days, if possible."),
+    ("GB", "UK Government", True, True, 2026, "Be ready for 3 days."),
+    ("GB", "a blog", False, True, 2026, "Store 30 days!"),
+)]
+
+def build_filter(country):                     # code builds this from the user's profile, never from the model's text
+    return {"andAll": [{"equals": {"key": "country", "value": country}},
+                       {"equals": {"key": "official", "value": True}},
+                       {"equals": {"key": "in_force", "value": True}}]}
+
+def matches(passage, flt):
+    if "andAll" in flt:
+        return all(matches(passage, f) for f in flt["andAll"])
+    return passage[flt["equals"]["key"]] == flt["equals"]["value"]
+
+def answer(country):
+    if country is None:
+        return "Which country are you in? The advice differs."
+    found = [p for p in PASSAGES if matches(p, build_filter(country))]
+    if not found:
+        return f"I have no official source for {country}. Please check your national civil protection agency."
+    if len({p["text"] for p in found}) > 1:
+        return "My sources disagree, so a person needs to review them."
+    p = found[0]
+    return f"{p['text']} ({p['issuer']}, {p['year']})"
+
+print("no filter, everything the search could return:")
+print("  ", sorted({p["text"] for p in PASSAGES}))
+print("with the filter:")
+for country in ("NO", "SE", "DE", "GB", "FR", None):
+    print(f"   {str(country):<6}{answer(country)}")
+```
+
+```text
+no filter, everything the search could return:
+   ['Be ready for 10 days, if possible.', 'Be ready for 3 days.', 'Be ready for a week.', 'Store 30 days!']
+with the filter:
+   NO    Be ready for a week. (DSB, 2024)
+   SE    Be ready for a week. (MCF, 2024)
+   DE    Be ready for 10 days, if possible. (BBK, 2025)
+   GB    Be ready for 3 days. (UK Government, 2026)
+   FR    I have no official source for FR. Please check your national civil protection agency.
+   None  Which country are you in? The advice differs.
+```
+
+The filter dictionary has the form that the Retrieve call takes in its vector search configuration
+([query configurations](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html)), so the test and the application can share it. Norway gets the new
+answer only because someone marked the old page as replaced. That is an ingestion job, not a model skill, and it needs an owner. France gets no answer in this toy index, which is
+better than Germany's.
+
+**When the answer moves every minute.** Some questions have no stable document at all. In December 2026 the shares of Xerox more than doubled in five
+trading days after a report that companies were printing records, while the company itself had announced nothing
+([Stock Analysis](https://stockanalysis.com/news/xerox-kodak-surge-cyberattack-paper-microfilm/)). A knowledge base that was synced last week cannot
+answer a question about today's price, and a passage that explains a rise is a reporter's reading of it, not a proven cause. Send such
+questions to a live data tool, show the time of the figure, name who gives the explanation, and do not let the assistant recommend a trade.
+
+### Check your understanding: the wrong country's advice
+
+A family in Norway asks a preparedness assistant how long its supplies should last. The assistant says three days and cites an official Norwegian
+page. The advice was raised to a week in 2024. Which change fixes the cause?
+
+- **A.** A larger model, because it will know the new advice
+- **B.** A higher number of results, so that both pages reach the model
+- **C.** Mark replaced pages at ingestion and filter on pages in force, with an owner for that job
+- **D.** A prompt that tells the model to be careful with numbers
+
+```{admonition} Answer
+:class: dropdown
+**C.** The country and the issuer were right, and the page was old, so the index has to know that it was replaced. A larger model (A) still answers from the passage it receives. More results (B) hand the model a conflict to settle by chance. A prompt (D) cannot tell it which page is in force.
+```
+
 ## Multimodal embeddings and multimodal RAG
 
 RAG extends beyond text. Multimodal models face three classic challenges:
@@ -588,5 +703,7 @@ The points below summarize how to build and maintain a RAG system.
 - Only a **retrieval event** your application writes shows which documents came back
   for which user and whether the access filter ran. Log the verified user, the
   filter, and each document ID with its labels and source on every Retrieve call.
+- When one question has **several right answers**, filter by country, issuer, and date in code before the model sees the
+  passages, show the issuer and the date, and say so when nothing official is left.
 
 Next, we let models act, not just retrieve, with agents.
