@@ -1,0 +1,13 @@
+/* Search results and marked matches; see search-fix.js. */
+#search-results .search-hit p { margin: 0.35rem 0 0; }
+#search-results .search-where { font-weight: 600; }
+#search-results .search-also { font-size: 0.9em; color: var(--pst-color-text-muted); }
+#search-results .search-hit a { font-size: inherit; font-weight: inherit; }
+
+/* One mark that is readable in the light and the dark theme. */
+span.highlighted {
+  background-color: #ffe08a;
+  color: #1a1a1a;
+  border-radius: 2px;
+  padding: 0 1px;
+}

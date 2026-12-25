@@ -94,6 +94,7 @@ sphinx:
       - custom.css
       - sidebar-toggle-fix.css
       - figure-build.css
+      - search-fix.css
     # Repairs the "Toggle primary sidebar" and "Toggle secondary sidebar" buttons, which do
     # nothing in the shipped theme.
     # sphinx-book-theme and pydata-sphinx-theme bind their handlers with
@@ -105,6 +106,8 @@ sphinx:
       - sidebar-toggle-fix.js
       # Replays the build animation of the icon figures and adds a Replay button.
       - figure-build.js
+      # Shows a passage under every search result and marks the match on the page it opens; see the file header.
+      - search-fix.js
     # Custom 404 page (sphinx-notfound-page).
     # The prefix must match the GitHub Pages project subpath so the 404's own
     # assets and links resolve correctly when served from any URL depth.
