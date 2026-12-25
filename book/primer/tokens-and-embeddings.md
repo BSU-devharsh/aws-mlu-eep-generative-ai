@@ -236,35 +236,36 @@ generative AI and RAG.
 
 #### Check your understanding: a weight of zero
 
-Try this question before you open the answer. In the TF-IDF example, why does *the* get a weight of zero?
+Try this question before you open the answer. Three documents all contain the word *the*. TF-IDF is computed with
+$\text{IDF} = \log_{10}(N/\text{df})$. Why does *the* get a weight of zero?
 
-- **A.** It is a stop word, and TF-IDF deletes stop words
-- **B.** Short words always get a weight of zero
-- **C.** It appears only once in each document
-- **D.** It appears in all three documents, so its IDF is $\log_{10}(3/3) = 0$
+- **A.** It is a stop word, so TF-IDF removes it before the weights are computed
+- **B.** It appears once in each document, so its term frequency rounds to zero
+- **C.** It is the shortest word, so the weight is scaled down by its length
+- **D.** It appears in all three documents, so its IDF is the logarithm of 1
 
 ```{admonition} Answer
 :class: dropdown
-**D.** *the* appears in all $N = 3$ documents, so its document frequency is 3 and its IDF is
+**D.** The word appears in all $N = 3$ documents, so its document frequency is 3 and its IDF is
 $\log_{10}(3/3) = \log_{10}(1) = 0$. Any term frequency times 0 is 0: a word common to every document carries no
-distinguishing information. TF-IDF removes no stop words by itself (A), every word in the example appears once per
-document that holds it (C), and length plays no part (B).
+distinguishing information. TF-IDF removes no stop words by itself, a term frequency above zero is not rounded away,
+and length plays no part.
 ```
 
 #### Check your understanding: what bag-of-words misses
 
 Try this question before you open the answer. What is the main limitation of bag-of-words that embeddings fix?
 
-- **A.** It cannot count words that appear more than once
-- **B.** It needs a GPU
-- **C.** It only works in English
-- **D.** It treats every word as its own dimension, so *car* and *automobile* are unrelated
+- **A.** It counts a repeated word only once per document
+- **B.** It works only for languages written with spaces
+- **C.** It needs a trained network before it can be used
+- **D.** It treats *car* and *automobile* as unrelated words
 
 ```{admonition} Answer
 :class: dropdown
 **D.** Bag-of-words is **sparse** and treats every word as an independent dimension. **Embeddings** map words to
-**dense** vectors where similar meanings sit close together, which captures relationships that counts cannot. It
-counts repeats (A), works for any language you can split into words (C), and runs on a CPU (B).
+**dense** vectors where similar meanings sit close together, which captures relationships that counts cannot.
+Bag-of-words counts repeats, works for any language you can split into words, and needs no training.
 ```
 
 ## Part 2: Embeddings
@@ -434,18 +435,19 @@ other way ([What a Cosine Similarity of 0 Means](https://book.com.puter.tips/cha
 
 #### Check your understanding: a cosine of 0
 
-Try this question before you open the answer. A knowledge base backed by OpenSearch returns a chunk with a
-`cosinesimil` score of 0.5 for your query. What was the cosine similarity between the query and the chunk?
+Try this question before you open the answer. A knowledge base backed by OpenSearch returns a chunk with a score of
+0.5 for your query. The index uses cosine similarity, and OpenSearch reports the score as $(1 + \cos\theta)/2$. What
+was the cosine similarity between the query and the chunk?
 
 - **A.** 0.5
-- **B.** -0.5
-- **C.** 0, so the vectors are orthogonal
-- **D.** 1, a perfect match
+- **B.** 1
+- **C.** 0
+- **D.** -0.5
 
 ```{admonition} Answer
 :class: dropdown
-**C.** OpenSearch reports $(1 + \cos\theta)/2$ for the `cosinesimil` space, so a score of 0.5 means $\cos\theta = 0$.
-A reads the score as if it were the cosine, B and D invert the conversion, and a 0 means orthogonal, not opposite.
+**C.** Setting $(1 + \cos\theta)/2 = 0.5$ gives $\cos\theta = 0$, so the vectors are orthogonal. An answer of 0.5
+reads the score as if it were the cosine, while 1 would give a score of 1 and -0.5 a score of 0.25.
 ```
 
 ### Visualizing an embedding space

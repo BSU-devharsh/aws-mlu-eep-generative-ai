@@ -167,30 +167,32 @@ Figure AG3.3: Running multi-agent systems responsibly: limits, threats, evaluati
 Try this question before you open the answer. Your orchestrator discovers collaborators by reading A2A agent cards
 from a public registry. What is the best defense against a malicious agent with an attractive card?
 
-- **A.** Pick the agent whose card lists the most skills.
-- **B.** Cache the first card you see for each skill.
-- **C.** Ask the model whether the card looks trustworthy.
-- **D.** Allow only agents on an approved list, verify card signatures, and authenticate every call.
+- **A.** Rank agents by the skills on their cards and prefer the most complete card
+- **B.** Cache the first card seen for each skill and ignore any later changes to it
+- **C.** Have the model read each card and reject those that sound untrustworthy
+- **D.** Allow only approved agents and verify the signature on each of their cards
 
 ```{admonition} Answer
 :class: dropdown
-**D.** A card is the agent's own claim; trust comes from an allowlist, signatures, and authentication. A and C trust
-the claim, and B trusts whoever registered first.
+**D.** A card is the agent's own claim; trust comes from an allowlist, signatures, and authentication. Ranking by
+skills and asking the model both trust the claim, and caching the first card trusts whoever registered first.
 ```
 
 ### Check your understanding: the telephone
 
-Try this question before you open the answer. In the snippet, why is a chain of five agents no more accurate than one?
+Try this question before you open the answer. Five agents answer a question in a chain, and each sees the answer of
+the agent before it. In tests the chain is no more accurate than one agent. What is the best explanation?
 
-- **A.** Each agent usually copies the previous answer, so the first answer, right or wrong, carries through.
-- **B.** Five agents are too few.
-- **C.** The agents use different models.
-- **D.** Voting is not allowed in chains.
+- **A.** Each agent tends to copy the previous answer, so an early mistake carries through
+- **B.** Five agents are too few, because accuracy starts to rise only at about ten
+- **C.** The agents run different models, and mixing models cancels out their strengths
+- **D.** The last agent runs out of context before it has read the earlier answers
 
 ```{admonition} Answer
 :class: dropdown
 **A.** When agents build on each other's answers, their errors are not independent, so adding agents adds no
-information. Independent answers and a vote fix that. B, C, and D are not the cause.
+information. Independent answers and a vote fix that. A longer chain repeats the problem, and different models would
+help, because their errors overlap less.
 ```
 
 ## Key takeaways

@@ -156,24 +156,24 @@ Figure AG2.1: Reasoning and planning: from fast answers to deliberate plans
 
 ### Check your understanding: choosing a technique
 
-Try this question before you open the answer. An agent processes expense reports. The steps are always the same:
-read the receipt, look up the policy, compute the reimbursement, and file it. Which technique fits best?
+Try this question before you open the answer. An agent processes expense reports. The steps are always the same: read
+the receipt, look up the policy, compute the reimbursement, and file it. Which technique fits best?
 
-- **A.** ReAct, because it is always cheaper.
-- **B.** Plan-and-execute, because the steps are predictable and a fixed plan needs fewer model calls.
-- **C.** Reflection after every step.
-- **D.** A reasoning model for every step.
+- **A.** ReAct, because deciding the next step after each result always costs fewer tokens
+- **B.** Plan-and-execute, because one plan covers steps that rarely change
+- **C.** Reflection after each step, because a routine process gains the most from self-critique
+- **D.** Tree of thoughts, because exploring several orders of the steps prevents mistakes
 
 ```{admonition} Answer
 :class: dropdown
-**B.** When the plan rarely changes, planning once saves model calls. A is not always true, as the snippet shows.
-C and D add cost without a reason in a routine flow.
+**B.** When the plan rarely changes, planning once saves model calls. ReAct pays for a decision at every step, which
+helps only when results change the path. Reflection and tree search add calls without a reason in a routine flow.
 ```
 
 ### Check your understanding: who said step by step
 
-Try this question before you open the answer. Which paper introduced zero-shot chain-of-thought, the cue *Let's
-think step by step* with no examples?
+Try this question before you open the answer. Which paper introduced zero-shot chain-of-thought, the cue *Let's think
+step by step* with no examples?
 
 - **A.** Wei and colleagues, 2022
 - **B.** Kojima and colleagues, 2022
@@ -182,8 +182,8 @@ think step by step* with no examples?
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Kojima and colleagues, *Large Language Models are Zero-Shot Reasoners*, NeurIPS 2022. Wei and colleagues (A)
-introduced few-shot chain-of-thought, Yao and colleagues (C) ReAct, and Shinn and colleagues (D) Reflexion.
+**B.** Kojima and colleagues, *Large Language Models are Zero-Shot Reasoners*, NeurIPS 2022. Wei and colleagues
+introduced few-shot chain-of-thought, Yao and colleagues ReAct, and Shinn and colleagues Reflexion.
 ```
 
 ## Key takeaways

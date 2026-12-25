@@ -303,17 +303,17 @@ gives the first two sentences identical rows except for first and second, the on
 Try this question before you open the answer. A team standardizes every column of its dataset, then splits the rows
 80/20 into training and test sets, trains a model, and reports an excellent test score. What is wrong?
 
-- **A.** Nothing; scaling changes no information
-- **B.** The scaler learned the test rows' means and spreads, so information leaked into training and the score is inflated
-- **C.** Scaling should be done after the model is trained
-- **D.** The split should be 50/50 for a fair test
+- **A.** The scaler ran before the model was trained, so its effect was lost
+- **B.** The scaler learned from the test rows, so the test score is inflated
+- **C.** The split left too few test rows, so a 50/50 split would be needed
+- **D.** The scaler shrank every column, so the model saw less information
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Fitting a scaler or encoder on the full dataset lets the test set's means, scales, and categories leak into
-training, which inflates evaluation scores and overstates how well the model will generalize. A pipeline fits on the
-training fold and only *transforms* the test fold. Scaling after training (C) would feed the model inputs on a
-different scale from the ones it learned, and the split ratio (D) does not cause the leak.
+**B.** Fitting a scaler on the full dataset lets the test rows' means and spreads leak into training, which overstates
+how well the model will generalize. A pipeline fits on the training rows and only *transforms* the test rows. Scaling
+after training would feed the model inputs on a different scale from the ones it learned, the split ratio does not
+cause the leak, and scaling keeps the information in a column.
 ```
 
 ### Check your understanding: the default ordinal order
@@ -321,16 +321,17 @@ different scale from the ones it learned, and the split ratio (D) does not cause
 Try this question before you open the answer. You encode a size column with the values small, medium, and large using
 `OrdinalEncoder()` with no arguments. What codes do the sizes get?
 
-- **A.** Random codes that change on every run
-- **B.** small 0, medium 1, large 2, the natural order
-- **C.** large 0, medium 1, small 2, because the encoder sorts the values alphabetically
-- **D.** The order in which the values first appear in the data
+- **A.** small 0, medium 1, large 2, because values are sorted by their meaning
+- **B.** small 1, medium 2, large 3, because code 0 is kept for missing values
+- **C.** large 0, medium 1, small 2, because values are sorted alphabetically
+- **D.** codes in order of first appearance, because the encoder reads row by row
 
 ```{admonition} Answer
 :class: dropdown
-**C.** With `categories="auto"`, the encoder sorts the categories, so strings are numbered alphabetically, the same on
-every run (not A). That happens to reverse the size order here, and with other words it would scramble it, so pass
-`categories=[["small", "medium", "large"]]` to get B. The encoder does not keep the order of first appearance (D).
+**C.** With `categories="auto"`, the encoder sorts the categories, so strings are numbered alphabetically, starting
+at 0. That happens to reverse the size order here, and with other words it would scramble it, so pass
+`categories=[["small", "medium", "large"]]` to get the natural order. The encoder knows nothing about meaning and does
+not keep the order of first appearance.
 ```
 
 ### Check your understanding: target encoding
@@ -339,18 +340,17 @@ Try this question before you open the answer. A team target-encodes a product ID
 computed on all training rows, and gets 95 percent training accuracy and 61 percent test accuracy. What is the most
 likely cause and fix?
 
-- **A.** The model is too simple; add more layers
-- **B.** The test set is too small to trust
-- **C.** Product IDs must be one-hot encoded before target encoding
-- **D.** Each row's encoding includes its own label, so the model memorizes rare products; encode with cross fitting,
-  as `TargetEncoder.fit_transform` does
+- **A.** The model is too simple for product data; add more layers to it
+- **B.** The test set contains too many rare products; remove those rows
+- **C.** The product IDs were never one-hot encoded; do that step first
+- **D.** Each row's own label leaks into its encoding; use cross fitting
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Plain target means leak each row's label into its own feature, most strongly for rare categories, which
-produces a large gap between training and test scores. Cross fitting encodes each training fold with means learned on
-the other folds, and smoothing pulls rare categories toward the overall mean. More capacity (A) would widen the gap,
-one-hot encoding first (C) is not part of target encoding, and a small test set (B) would not explain a gap this large.
+**D.** Plain target means leak each row's label into its own feature, most strongly for rare products, so the model
+memorizes them. Cross fitting, which `TargetEncoder.fit_transform` does, encodes each training fold with means learned
+on the other folds, and smoothing pulls rare categories toward the overall mean. More capacity would widen the gap,
+removing hard test rows hides the problem, and one-hot encoding is not a part of target encoding.
 ```
 
 ## Key takeaways

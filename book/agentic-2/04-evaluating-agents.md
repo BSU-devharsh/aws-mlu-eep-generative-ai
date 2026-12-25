@@ -145,18 +145,20 @@ Figure AG2.4: Evaluating agents: datasets, evaluators, traces, and online checks
 
 ### Check your understanding: the boundary case
 
-Try this question before you open the answer. Your billing agent passes every case in its dataset, all with rises of
-5, 25, and 40 percent. What is the main gap?
+Try this question before you open the answer. A billing agent must send any invoice that rises by at least 20 percent
+to a person. It passes every case in its test dataset, whose cases have rises of 5, 25, and 40 percent. What is the
+main gap?
 
-- **A.** The dataset has no case at the 20 percent threshold, where a wrong comparison would show.
-- **B.** The dataset is too large.
-- **C.** The agent needs a reasoning model.
-- **D.** Nothing; passing every case proves the agent is correct.
+- **A.** No case sits at the 20 percent threshold, where a wrong comparison would show
+- **B.** No case has a rise above 40 percent, where the arithmetic becomes harder
+- **C.** The dataset has too few cases to compute a confidence interval for accuracy
+- **D.** The cases were written by people instead of generated from production logs
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Bugs hide at boundaries. A case at exactly 20 percent distinguishes *at least* from *greater than*. B and C do
-not address it, and D confuses passing a dataset with correctness.
+**A.** Bugs hide at boundaries. A case at exactly 20 percent distinguishes *at least* from *greater than*. Larger
+rises exercise the same branch as 25 and 40 percent, and more cases or cases from logs help only if one of them lands
+on the threshold.
 ```
 
 ### Check your understanding: online evaluation
@@ -164,15 +166,16 @@ not address it, and D confuses passing a dataset with correctness.
 Try this question before you open the answer. Why does evaluation after launch need different evaluators from
 evaluation before launch?
 
-- **A.** Production data has no expected answers, so it needs reference-free evaluators such as people or LLM judges.
-- **B.** Production traffic is always smaller.
-- **C.** Structured tests cannot run on AWS.
-- **D.** Production agents use different tools.
+- **A.** Live traffic has no expected answers, so people or judges must score it
+- **B.** Live traffic is too large to sample, so only automated string matching can keep up
+- **C.** Live agents use different tools, so results from before launch no longer apply
+- **D.** Live answers cannot be stored, so each one must be scored while the user waits
 
 ```{admonition} Answer
 :class: dropdown
 **A.** Offline datasets carry labels; live traffic does not. Labels added later by people or judges can then feed
-regression tests. B, C, and D are not the reason.
+regression tests. Live traffic can be sampled and logged under a retention policy, and a release normally runs the
+same tools that were tested.
 ```
 
 ## Key takeaways

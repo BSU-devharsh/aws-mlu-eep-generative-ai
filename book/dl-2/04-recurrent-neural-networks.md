@@ -163,49 +163,49 @@ three times the weights of a plain RNN layer and an LSTM four times, one block p
 Try this question before you open the answer. Why can an RNN tell *dog bites man* from *man bites dog* when a
 bag-of-words model cannot?
 
-- **A.** Each step combines the current word with a hidden state that summarizes the words before it, so the order
-  of words changes the final state
-- **B.** The RNN uses a larger vocabulary
-- **C.** The RNN removes stop words
-- **D.** The RNN gives each word its own weights
+- **A.** Its hidden state carries the earlier words, so a different order gives a different state
+- **B.** Its vocabulary stores word pairs, so *dog bites* and *bites dog* are different entries
+- **C.** Its input layer sorts the words by position before it counts how often each appears
+- **D.** Its weights differ at every step, so each position in the sentence has its own layer
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The hidden state carries the sequence forward, so the same words in a different order lead to a different
-state. The vocabulary (B) and stop words (C) are the same for both models, and the RNN shares one set of weights
-across all steps (D).
+**A.** Each step combines the current word with a state that summarizes the words before it. Storing word pairs
+describes a bigram bag of words, counting discards order however the words arrive, and an RNN shares one set of
+weights across all steps.
 ```
 
 ### Check your understanding: LSTM and GRU
 
 Try this question before you open the answer. Which statement about LSTMs and GRUs is correct?
 
-- **A.** The GRU came first, and the LSTM extends it with a memory cell
-- **B.** Neither helps with vanishing gradients
-- **C.** Both have exactly the same gates
-- **D.** The LSTM came first, in 1997, with a separate cell state; the GRU of 2014 is simpler, with reset and update
-  gates and no separate cell state
+- **A.** The GRU came first and has a separate cell state, which the simpler LSTM leaves out
+- **B.** The LSTM and the GRU have the same gates, and the GRU stores them in lower precision
+- **C.** The LSTM and the GRU both avoid gates, so their gradients vanish as fast as an RNN's
+- **D.** The LSTM came first and has a separate cell state, which the simpler GRU leaves out
 
 ```{admonition} Answer
 :class: dropdown
-**D.** The LSTM predates the GRU by 17 years, and a PyTorch LSTM layer has four weight blocks to a GRU's three. Option
-A reverses the history, C ignores the different gates, and B ignores why both were designed.
+**D.** The LSTM dates from 1997 and the GRU from 2014. The GRU uses reset and update gates and no separate cell state,
+so a PyTorch GRU layer has three weight blocks to an LSTM's four. Both were designed around gates to ease vanishing
+gradients.
 ```
 
 ### Check your understanding: the padding index
 
-Try this question before you open the answer. A hand-built vocabulary reserves only `<unk>` at index 0, and the
-model pads sequences with index 1. What goes wrong?
+Try this question before you open the answer. A hand-built vocabulary reserves only `<unk>` at index 0, and the model
+pads sequences with index 1. What goes wrong?
 
-- **A.** Index 1 is also a real word, so padded positions look like that word to the embedding layer
-- **B.** Nothing, because padding is ignored by every model
-- **C.** The vocabulary can no longer hold unknown words
-- **D.** The sequences become longer than 50
+- **A.** Index 1 is also a real word, so padded positions look like that word to the model
+- **B.** Index 0 is read as the end of the text, so the model stops at each unknown word
+- **C.** Index 1 is ignored by every embedding layer, so the first real word is never trained
+- **D.** Index 0 can hold only one unknown word, so later unknown words raise an error
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The padding index must not be a real token; reserve `<pad>` so index 1 means padding only. Padding is only
-ignored when its index is reserved (B), `<unk>` still works (C), and the length is set by the padding step (D).
+**A.** The padding index must not be a real token; reserve `<pad>` so that index 1 means padding only. An embedding
+layer ignores an index only when you set `padding_idx`, index 0 has no special meaning to the model, and all unknown
+words can share `<unk>`.
 ```
 
 ## Key takeaways

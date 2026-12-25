@@ -159,15 +159,15 @@ the test set is kept apart.
 
 Try this question before you open the answer. Which of these is a hyperparameter rather than a parameter?
 
-- **A.** The weight a linear regression learns for living area
-- **B.** The value stored in a decision tree's leaf
+- **A.** The feature that a decision tree tests at its root
+- **B.** The weight that a linear regression gives to living area
 - **C.** The maximum depth allowed for a decision tree
-- **D.** The intercept of a logistic regression
+- **D.** The intercept that a logistic regression ends up with
 
 ```{admonition} Answer
 :class: dropdown
-**C.** The maximum depth is set before training and controls how the tree is learned. The weight (A), the leaf value
-(B), and the intercept (D) are learned from the data during training.
+**C.** The maximum depth is set before training and controls how the tree is learned. The root's feature, the weight,
+and the intercept are all learned from the data during training.
 ```
 
 ### Check your understanding: why a separate test set
@@ -175,17 +175,16 @@ Try this question before you open the answer. Which of these is a hyperparameter
 Try this question before you open the answer. A team tunes 200 settings with 5-fold cross-validation and reports the
 best cross-validation score as the model's expected accuracy. What is wrong?
 
-- **A.** The best of 200 validation scores is biased upward by the selection, so the team should report a score on a
-  test set never used for tuning
-- **B.** Nothing; cross-validation already uses held-out folds
-- **C.** Cross-validation should use 2 folds instead of 5
-- **D.** The team should tune on the test set as well
+- **A.** The best of 200 scores is biased upward, so a separate test set is needed
+- **B.** The folds overlap in their training rows, so 2 folds should replace the 5
+- **C.** The score averages five folds, so the highest fold should be reported instead
+- **D.** The score comes from held-out folds, so it needs no correction or further check
 
 ```{admonition} Answer
 :class: dropdown
 **A.** The folds are held out from each fit, but the score also chose the winner among 200 settings, so the winner's
-score includes luck. Only data that played no part in any choice gives an unbiased estimate. Fewer folds (C) do not
-remove the selection bias, and tuning on the test set (D) would destroy the unbiased estimate.
+score includes luck. Only data that played no part in any choice gives an unbiased estimate. Fewer folds do not remove
+the selection bias, and reporting the highest fold adds more of it.
 ```
 
 ### Check your understanding: the cost of grid search
@@ -200,9 +199,9 @@ Try this question before you open the answer. A grid has 4 values for each of 3 
 
 ```{admonition} Answer
 :class: dropdown
-**D.** The grid has $4 \times 4 \times 4 = 64$ settings, and each is fitted 5 times, so $64 \times 5 = 320$ fits,
-plus one refit of the winner on the whole training set. C counts settings, not fits, and A and B add the values
-instead of multiplying them.
+**D.** The grid has $4 \times 4 \times 4 = 64$ settings, and each is fitted 5 times, so $64 \times 5 = 320$ fits, plus
+one refit of the winner on the whole training set. The count of 64 is settings, not fits, and 12 and 60 come from
+adding the 4 values instead of multiplying them.
 ```
 
 ## Key takeaways

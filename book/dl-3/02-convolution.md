@@ -133,7 +133,7 @@ no padding and stride 1. What is the output's height and width?
 
 ```{admonition} Answer
 :class: dropdown
-**B.** $(32 - 5 + 0) / 1 + 1 = 28$. The size stays 32 (A) only with `padding=2`, C subtracts one too many, and 16 (D)
+**B.** $(32 - 5 + 0) / 1 + 1 = 28$. The size stays 32 only with `padding=2`, 27 leaves out the final plus one, and 16
 is the number of output channels, not the size.
 ```
 
@@ -149,24 +149,25 @@ the same size. What do you pass to `nn.Conv2d`?
 
 ```{admonition} Answer
 :class: dropdown
-**D.** PyTorch's padding is per side, and $(k - 1)/2 = 3$ keeps the size: $56 - 7 + 6 + 1 = 56$. Six (A) is the total
-across both sides, which would grow the map to 62.
+**D.** PyTorch's padding is per side, and $(k - 1)/2 = 3$ keeps the size: $56 - 7 + 6 + 1 = 56$. Six is the total
+across both sides and would grow the map to 62, seven would grow it to 64, and no padding would shrink it to 50.
 ```
 
 ### Check your understanding: weights in a convolutional layer
 
-Try this question before you open the answer. How many weights, including biases, does `nn.Conv2d(16, 32,
-kernel_size=3)` have?
+Try this question before you open the answer. How many weights, including biases, does
+`nn.Conv2d(16, 32, kernel_size=3)` have?
 
 - **A.** 4,640
 - **B.** 288
 - **C.** 4,608
-- **D.** It depends on the image size
+- **D.** 1,480
 
 ```{admonition} Answer
 :class: dropdown
-**A.** $32 \times 16 \times 3 \times 3 = 4{,}608$ weights plus 32 biases. Option C leaves out the biases, B counts one
-kernel's channels only, and the image size (D) does not matter, because the kernel is shared across positions.
+**A.** $32 \times 16 \times 3 \times 3 = 4{,}608$ weights plus 32 biases. Leaving out the biases gives 4,608, and 288
+counts nine weights for each output channel but forgets the 16 input channels. The image size does not matter, because
+the kernels are shared across positions.
 ```
 
 ## Key takeaways

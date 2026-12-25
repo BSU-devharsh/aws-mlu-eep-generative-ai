@@ -355,18 +355,21 @@ companion textbook takes the whole message apart, including the redirect and the
 
 #### Check your understanding: obfuscated words
 
-Try this question before you open the answer. A guardrail's word filter lists password, yet a phishing email in which
-password is written with a mathematical a and an invisible character between the letters passes the filter. What is
-the most reliable fix?
+Try this question before you open the answer. A guardrail's word filter lists *password*. A phishing email writes the
+word with a mathematical letter a and an invisible character between the letters, and the email passes the filter.
+What is the most reliable fix?
 
-- **A.** Normalize the text before the guardrail and the model see it: remove default-ignorable characters, apply NFKC, and map look-alike letters
-- **B.** Raise the strength of the content filters to High
-- **C.** Add the obfuscated spelling to the word list
-- **D.** Send the email to a larger model
+- **A.** Normalize the text before the guardrail sees it, which undoes such spellings
+- **B.** Add each new spelling to the word list as soon as an email with it is found
+- **C.** Raise the strength of the content filters from Medium to High for all inputs
+- **D.** Send the email to a larger model, which has seen more unusual characters
 
 ```{admonition} Answer
 :class: dropdown
-**A.** A word filter matches exact words and phrases, so the text has to be normalized first; then one entry covers every obfuscated spelling that folds to it. Content filter strength (B) does not change how words are matched, adding spellings (C) loses to the next variant because the attacker can mix characters in countless ways, and a larger model (D) does not repair a word list.
+**A.** A word filter matches exact words and phrases, so remove default-ignorable characters, apply NFKC, and map
+look-alike letters first; then one entry covers every obfuscated spelling that folds to it. Adding spellings loses to
+the next variant, because the attacker can mix characters in countless ways. Content filter strength does not change
+how words are matched, and a larger model does not repair a word list.
 ```
 
 #### A second copy ten days later: features that survive the changes
@@ -429,16 +432,16 @@ Try this question before you open the answer. A triage assistant blocked the fir
 sender domain and subject. Ten days later a second copy arrives from a new domain with a new subject. Which features
 most likely flag it?
 
-- **A.** The first copy's sender domain and subject line
-- **B.** The count of hidden characters and styled letters in the raw text, a brand name that appears only after cleanup, and a To field that does not name the reader
-- **C.** The device and city that the message names
-- **D.** The length of the message
+- **A.** The sender's domain and the subject line that were recorded for the first copy
+- **B.** Hidden characters in the raw text and a To field that does not name the reader
+- **C.** The device and the city that the message names as the source of a new sign-in
+- **D.** The length of the message and the number of paragraphs that it is split into
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The sender and the subject (A) changed between copies, and the device and city (C) are chosen by the sender for
-each copy. The character inventory and the header facts come from how the lure is built and sent, so they stay the
-same when the surface details change. Length (D) says little about intent.
+**B.** The character inventory and the header facts come from how the lure is built and sent, so they stay the same
+when the surface details change. The sender and the subject changed between copies, and the device and city are chosen
+by the sender for each copy. Length says little about intent.
 ```
 
 ### Is the guardrail working? Measure it on your own traffic, and defend past it
@@ -528,14 +531,17 @@ runs the full measurement and counts what each layer behind the guardrail stops.
 Try this question before you open the answer. A vendor says its guardrail blocks 99 percent of jailbreaks. Your team
 plans to put it in front of a Bedrock support agent. What should you do before relying on it?
 
-- **A.** Accept the figure, since it comes from the vendor's own tests
-- **B.** Remove the agent's least-privilege settings, since the guardrail now handles attacks
-- **C.** Pick the guardrail with the largest model
-- **D.** Measure its misses, its blocks on benign traffic, and its results under evasion on labeled samples of your own traffic, and keep the layers behind it
+- **A.** Accept the figure for launch, and measure it again after the first real incident
+- **B.** Remove the agent's least-privilege limits, and let the guardrail handle attacks
+- **C.** Compare the vendors by model size, and choose the guardrail with the largest one
+- **D.** Measure its misses and false blocks on your own traffic, and keep the other layers
 
 ```{admonition} Answer
 :class: dropdown
-**D.** A vendor's figure comes from the vendor's traffic, and evasion research shows detectors can be bypassed, so only your own measurements tell you what the guardrail misses and what it blocks by mistake. Removing other layers turns the guardrail into a single point of failure, and model size says nothing about these numbers.
+**D.** A vendor's figure comes from the vendor's traffic, and evasion research shows that detectors can be bypassed,
+so only labeled samples of your own traffic, with evasion attempts among them, tell you what the guardrail misses and
+what it blocks by mistake. Waiting for an incident makes customers the test. Removing other layers turns the guardrail
+into a single point of failure, and model size says nothing about these numbers.
 ```
 
 #### Seeding a sensitive information filter: misses and false hits by type and format
@@ -619,19 +625,20 @@ format the filter misses, or a different action for a type that flags too much o
 
 #### Check your understanding: seeding a sensitive information filter
 
-Try this question before you open the answer. A team turns on ANONYMIZE for US_SOCIAL_SECURITY_NUMBER and sees fewer
-SSNs in its logs. What shows whether the filter actually works?
+Try this question before you open the answer. A team turns on the `ANONYMIZE` action for Social Security numbers in a
+guardrail and sees fewer of them in its logs. What shows whether the filter works?
 
-- **A.** Counting the masked values in last week's logs
-- **B.** Planting never-issued SSNs in several formats, with decoys, running them through ApplyGuardrail with the action NONE, and counting misses and false hits by format
-- **C.** Raising the filter strength to HIGH
-- **D.** Reading the list of supported PII types
+- **A.** Counting the masked values in last week's logs, and comparing two weeks
+- **B.** Running planted fake numbers and decoys through it, and counting the errors
+- **C.** Raising the filter's strength to High, and counting the masked values again
+- **D.** Reading the list of supported types, and confirming that the type is there
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Only known inputs show what the filter misses and what it flags by mistake. Masked values in logs (A) show
-what it caught, not what it missed. C does not apply to sensitive information filters, and a list of types (D) says
-what the filter looks for, not how well it finds it.
+**B.** Only known inputs show what the filter misses and what it flags by mistake, so plant never-issued numbers in
+several formats and count the results by format. Masked values in logs show what it caught, not what it missed.
+Sensitive information filters have no strength setting, and a list of types says what the filter looks for, not how
+well it finds it.
 ```
 
 ### Choosing a filter strength by cost, and other detection decisions under pressure
@@ -704,18 +711,20 @@ covers split fraud, adversarial training, and backdoor scans in more depth.
 
 #### Check your understanding: filter strength
 
-Try this question before you open the answer. A prompt-attack filter set to MEDIUM misses attacks that the
-classifier rates LOW. Missed attacks are expensive, and a blocked benign request costs a retry. What should the team
-do?
+Try this question before you open the answer. A prompt-attack filter set to Medium misses attacks that its classifier
+rates with low confidence. Missed attacks are expensive, and a blocked benign request costs only a retry. What should
+the team do?
 
-- **A.** Measure recall and false blocks at each strength on labeled traffic, and move to HIGH if the false blocks stay acceptable
-- **B.** Lower the strength to LOW to cut false blocks
-- **C.** Turn the filter off and rely on the system prompt
-- **D.** Keep MEDIUM, since precision is the metric that matters
+- **A.** Test High on labeled traffic, since a missed attack costs more than a false block
+- **B.** Lower the strength to Low, so that fewer benign requests are blocked by mistake
+- **C.** Keep the strength at Medium, since precision matters more than recall for a filter
+- **D.** Turn the filter off, and rely on the system prompt to refuse the attacks it misses
 
 ```{admonition} Answer
 :class: dropdown
-**A.** HIGH also blocks LOW-confidence attacks, raising recall, and labeled traffic shows whether the extra false blocks are tolerable. A trades recall for precision, the wrong way when misses are costly, C removes the layer, and D optimizes the cheaper error.
+**A.** High also blocks low-confidence attacks, raising recall, and labeled traffic shows whether the extra false
+blocks are tolerable. A lower strength trades recall for precision, the wrong way when misses are costly. Keeping
+Medium optimizes the cheaper error, and turning the filter off removes the layer.
 ```
 
 ## Practicing prompt injection on Gandalf
@@ -1041,16 +1050,16 @@ Try this question before you open the answer. Your application publishes images 
 partner sites repost them through pipelines that strip metadata. Which setup lets a reader still find each image's
 origin?
 
-- **A.** Write the model name into the image's EXIF fields
-- **B.** Put the model name in the caption under each image
-- **C.** Sign a C2PA manifest, keep a copy in a manifest store, and add an invisible watermark that points to it
-- **D.** Rely on the C2PA manifest alone, because a signed record cannot be removed
+- **A.** A C2PA manifest alone, since a signed record cannot be removed from the image file
+- **B.** The model's name in the EXIF fields of each image, written when the file is saved
+- **C.** A C2PA manifest with a stored copy, found again through an invisible watermark
+- **D.** The model's name in a caption under each image, repeated in the page's description
 
 ```{admonition} Answer
 :class: dropdown
-**C.** The watermark survives the stripping and leads back to the stored manifest, which carries the signed history.
-EXIF fields are unsigned and stripped along with the manifest (A), a caption is lost when the image is reposted on
-its own (B), and a signed manifest is tamper-evident but removable (D).
+**C.** The watermark survives the stripping and leads back to the stored manifest, which carries the signed history. A
+signed manifest is tamper-evident but removable. EXIF fields are unsigned and stripped along with the manifest, and a
+caption is lost when the image is reposted on its own.
 ```
 
 ## Debiasing
@@ -1180,20 +1189,21 @@ because a committed Provisioned Throughput cannot be deleted before the term end
 
 #### Check your understanding: which Copilot, and which capacity
 
-Try this question before you open the answer. A security team on Microsoft 365 E5 wants AI help summarizing Defender
-incidents, and the same company runs a Bedrock security assistant whose load is busy only during business hours. Which
-statement is correct?
+Try this question before you open the answer. A security team on Microsoft 365 E5 wants AI help with summaries of
+Defender incidents. The same company runs a Bedrock security assistant whose load is busy only during business hours.
+Which plan is right?
 
-- **A.** Microsoft 365 Copilot is the product for Defender incidents, and Bedrock Provisioned Throughput should be sized to the busiest hour
-- **B.** Security Copilot is the product for Defender incidents, E5 includes a monthly SCU allowance, and the Bedrock assistant should reserve a unit only for load present in more than its price ratio of hours, roughly two-thirds at Microsoft's \$4 and \$6
-- **C.** Securing Copilot is a product that summarizes incidents
-- **D.** Both workloads should run only on overage or on-demand capacity, because reservations never pay
+- **A.** Use Security Copilot, and reserve Bedrock capacity for the busiest hour of the whole week
+- **B.** Use Security Copilot, and reserve Bedrock capacity only for load present most of the time
+- **C.** Use Microsoft 365 Copilot, and reserve Bedrock capacity only for the load in business hours
+- **D.** Use Microsoft 365 Copilot, and never reserve Bedrock capacity, because it does not pay off
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Incident summaries are Security Copilot's job, and E5 includes 400 SCUs a month per 1,000 licenses. Sizing a
-reservation to the busiest hour (A) pays for idle units most of the day, securing Copilot (C) is work, not a product, and
-a reservation does pay for load that is present most of the time (D).
+**B.** Incident summaries are Security Copilot's job, and E5 includes 400 security compute units a month per 1,000
+licenses. Microsoft 365 Copilot helps with documents, mail, and meetings. Sizing a reservation to the busiest hour
+pays for idle units most of the day, and a reservation does pay for load that is present in more than its price ratio
+of hours, roughly two-thirds at Microsoft's \$4 and \$6.
 ```
 
 ### Triaging a reported phishing email with a Bedrock model
@@ -1317,37 +1327,38 @@ both. Report each new bucket to Google as well, because removing a page stops ev
 
 #### Check your understanding: when the landing page moves
 
-Try this question before you open the answer. Your triage pipeline blocked the December 9 link, and a week later the
-same email arrives from a new sender with a link to a new bucket and the same page name. What should the pipeline act
-on?
+Try this question before you open the answer. A triage pipeline blocked a phishing link to a page named `li.html` in a
+cloud storage bucket. A week later the same email arrives from a new sender, with a link to a new bucket and the same
+page name. What should the pipeline act on?
 
-- **A.** The campaign's text together with a link to a Cloud Storage page named `li.html`, plus an abuse report for the new bucket
-- **B.** The new sender domain, added to a blocklist
-- **C.** Every link to `storage[.]googleapis[.]com`
-- **D.** Nothing new, because the old block still applies
+- **A.** The email's text together with a storage link to a page named `li.html`
+- **B.** The new sender's domain, added to the blocklist next to the first one
+- **C.** Every link to the storage service, whatever the bucket or the page name
+- **D.** The first bucket's address, which the old block still covers for all users
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The parts that stay the same across copies catch the next one, and each abuse report can remove one page. A
-sender blocklist (B) has missed every copy so far, because each one used a new sender. Blocking all of Cloud Storage
-(C) blocks legitimate files too, and the old block (D) matches only the old bucket.
+**A.** The parts that stay the same across copies catch the next one, and an abuse report for the new bucket can
+remove its page. A sender blocklist misses every copy that comes from a new sender. Blocking the whole storage service
+blocks legitimate files too, and the old block matches only the old bucket.
 ```
 
 #### Check your understanding: triaging reported emails
 
-Try this question before you open the answer. Your team wants a Bedrock agent to triage reported phishing emails.
-A colleague suggests giving it a tool that fetches each link so it can describe the page. What is the safer design?
+Try this question before you open the answer. Your team wants a Bedrock agent to triage reported phishing emails. A
+colleague suggests giving it a tool that fetches each link so it can describe the page. What is the safer design?
 
-- **A.** Extract and defang the links in code, send them to a reputation service or sandbox, and give the model no tool that opens links
-- **B.** Give the agent the fetch tool, because the model can recognize a phishing page
-- **C.** Paste the live links into the prompt so the model can judge them by their text
-- **D.** Click each link once yourself to see where it goes before you ask the model
+- **A.** Extract and defang the links in code, and send them to a sandbox or reputation service
+- **B.** Give the agent the fetch tool, and tell it in the prompt to ignore text on the page
+- **C.** Paste the live links into the prompt, and let the model judge them by their spelling
+- **D.** Open each link once in your own browser, and describe the page to the model yourself
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The page belongs to the attacker and can carry instructions for the model, and fetching it from your network can
-tell the attacker that the report was read (B). Live links in a prompt can end up in logs, tickets, and replies where
-someone clicks them (C), and opening the page yourself takes the same risk outside any sandbox (D).
+**A.** The page belongs to the attacker and can carry instructions for the model, which a prompt cannot reliably
+cancel, and fetching it from your network can tell the attacker that the report was read. Live links in a prompt can
+end up in logs, tickets, and replies where someone clicks them, and opening the page yourself takes the same risk
+outside any sandbox.
 ```
 
 ### Verifying a message instead of judging it: Amazon's scam guidance and a verify tool for a Bedrock assistant
@@ -1470,16 +1481,16 @@ DynamoDB table and pass `CREDENTIAL_TOPIC` in the `topicsConfig` of `create_guar
 Try this question before you open the answer. A customer pastes a text that claims to be from your company into your
 Bedrock support assistant and asks whether it is real. Which design gives a trustworthy answer?
 
-- **A.** Ask the model whether the text looks like your company's style
-- **B.** Have the model collect the sender, time, and content, call a tool that checks them against a record of the messages you sent, and report that verdict
-- **C.** Ask the customer for the one-time code in the text so the assistant can check it
-- **D.** Open the link in the text from the assistant to see where it goes
+- **A.** Ask the model whether the wording matches the style of your past messages
+- **B.** Look the message up in a record of what you sent, and report that verdict
+- **C.** Ask the customer for the code in the text, and test whether it is accepted
+- **D.** Open the link in the text, and check whether the page shows your logo
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Only your records can show what you sent; a fake can copy your style perfectly (A). Asking for a code teaches
-customers the exact behavior that scammers exploit, and a guardrail denied topic on the output should block it (C).
-Opening the link fetches an attacker's page from your network, as the triage section above explains (D).
+**B.** Only your records can show what you sent, so the model should collect the sender, the time, and the content and
+call a tool that checks them. A fake can copy your style and your logo perfectly. Asking for a code teaches customers
+the exact behavior that scammers exploit, and opening the link fetches an attacker's page from your network.
 ```
 
 ### Bounding AI inside security systems
@@ -1625,16 +1636,20 @@ The companion textbook lists the two versions side by side
 
 #### Check your understanding: MAESTRO layers
 
-Try this question before you open the answer. In a MAESTRO threat model of a Bedrock agent, where do the AgentCore microVMs, the Lambda functions behind its action groups, and its secrets store belong?
+Try this question before you open the answer. In a MAESTRO threat model of a Bedrock agent, which layer holds the
+AgentCore microVMs, the Lambda functions behind the agent's tools, and the secrets store?
 
-- **A.** Layer 1, foundation models
-- **B.** Layer 3, agent frameworks
+- **A.** Layer 3, agent frameworks
+- **B.** Layer 6, security and compliance
 - **C.** Layer 4, deployment and infrastructure
 - **D.** Layer 7, agent ecosystem
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Compute, networks, containers, and secrets that run the agent are layer 4. The model is layer 1 (A), the orchestration logic that decides which tool to call is layer 3 (B), and the external tools and agents it talks to are layer 7 (D). Placing the runtime in layer 4 makes it easy to see that a container escape or a leaked secret there undermines every layer above it.
+**C.** Compute, networks, containers, and secrets that run the agent are layer 4. The orchestration logic that decides
+which tool to call is layer 3, security and compliance is a layer that cuts across the others with policies and
+controls, and the external tools and agents it talks to are layer 7. Placing the runtime in layer 4 makes it easy to
+see that a container escape or a leaked secret there undermines the layers that run on it.
 ```
 
 ### Where to look up threats to a Bedrock application: two OWASP lists, MITRE ATLAS, the MIT repository, and CVE
@@ -1726,16 +1741,16 @@ Try this question before you open the answer. A red team shows that a Bedrock ag
 refund policy it should keep private, with no flaw in the surrounding code. Amazon Inspector shows no finding. How
 should the team track the issue?
 
-- **A.** Close it, because Inspector found nothing
-- **B.** Request a CVE for the model
-- **C.** Record it in the model vulnerability register with its OWASP category and ATLAS technique, and add a test for it
-- **D.** Wait for the OWASP list to change
+- **A.** Request a CVE for the model, and wait for the scanner to detect it
+- **B.** Close it, since the scanner covers all of the agent's components
+- **C.** Record it in a model vulnerability register, and add a test for it
+- **D.** Wait for the next OWASP list, and record it if the category is there
 
 ```{admonition} Answer
 :class: dropdown
 **C.** A model's behavior without a product flaw usually gets no CVE, so a scanner never reports it, and your own
-register and tests are where it is tracked. Closing it (A) ignores a real finding, a CVE request (B) is unlikely to
-fit, and the lists (D) describe categories, not your system.
+register, with an OWASP category and an ATLAS technique for each entry, is where it is tracked. Closing it ignores a
+real finding, and the OWASP lists describe categories, not your system.
 ```
 
 #### Check your understanding: which OWASP resource
@@ -1743,16 +1758,16 @@ fit, and the lists (D) describe categories, not your system.
 Try this question before you open the answer. Your team has listed the threats to a Bedrock agent and now needs the
 controls for each, across development and runtime. Which OWASP resource fits best?
 
-- **A.** The OWASP ASVS
-- **B.** The OWASP SAMM
+- **A.** The OWASP Top 10 for LLMs
+- **B.** The OWASP SAMM model
 - **C.** The OWASP AI Exchange
-- **D.** The OWASP Top 10 for LLM Applications
+- **D.** The OWASP ASVS standard
 
 ```{admonition} Answer
 :class: dropdown
 **C.** The AI Exchange maps AI threats to controls across the life cycle and has fed into AI security standards work.
-The LLM Top 10 (D) ranks risks with a short list of mitigations each, SAMM (B) measures a software security program,
-and ASVS (A) lists verification requirements for web applications, so neither of the last two is about AI threats.
+The Top 10 for LLM Applications ranks risks with a short list of mitigations each. SAMM measures a software security
+program, and ASVS lists verification requirements for web applications, so neither of them is about AI threats.
 ```
 
 **Two more references that appear in the same lists: the AI RMF Playbook and the CIS Benchmarks.** Exam outlines and
@@ -1793,8 +1808,8 @@ best?
 ```{admonition} Answer
 :class: dropdown
 **C.** ATLAS case studies record incidents and exercises as a sequence of techniques, which is what a tabletop needs.
-The Playbook (A) suggests governance actions, the CIS benchmark (B) checks account configuration, and the OWASP list
-(D) ranks risk categories without telling the story of an attack.
+The Playbook suggests governance actions, the CIS benchmark checks account configuration, and the OWASP list ranks
+risk categories without telling the story of an attack.
 ```
 
 ### Naming the weakness in a Bedrock finding: CWE-1427 and CWE-1426
@@ -1877,16 +1892,16 @@ it displayed it without encoding, or it ran it. Those are fixes in your code, an
 Try this question before you open the answer. A Bedrock knowledge base returns a web page that tells the agent to call
 an internal URL, and the agent does. Which pair of CWE entries best describes the finding?
 
-- **A.** CWE-1427 and CWE-918
-- **B.** CWE-1426 alone
-- **C.** CWE-120 and CWE-787
-- **D.** CWE-79 and CWE-89
+- **A.** Improper neutralization of prompt input (CWE-1427) and server-side request forgery (CWE-918)
+- **B.** Improper validation of generative AI output (CWE-1426) and cross-site scripting (CWE-79)
+- **C.** Classic buffer overflow (CWE-120) and an out-of-bounds write in memory (CWE-787)
+- **D.** Cross-site scripting (CWE-79) and SQL injection through the page's text (CWE-89)
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Untrusted retrieved text reached the prompt and changed the agent's behavior, which is CWE-1427, and the agent made
-a request the attacker chose, which is server-side request forgery, CWE-918. CWE discourages mapping to CWE-1426 (B), and
-the memory (C) and web (D) entries describe different mistakes.
+**A.** Untrusted retrieved text reached the prompt and changed the agent's behavior, which is CWE-1427, and the agent
+made a request the attacker chose, which is CWE-918. CWE discourages mapping to CWE-1426, no script ran in a browser,
+no query was built from the text, and no memory was overwritten.
 ```
 
 ## Attacks on models and what they learned
@@ -1956,16 +1971,20 @@ The companion textbook reproduces a network insertion attack in a short script a
 
 #### Check your understanding: evasion
 
-Try this question before you open the answer. An agent fetches a web page with a tool, and the page hides an instruction to email the user's files. The application attaches a guardrail with `guardrailConfig` in its Converse calls. Why can the instruction still reach the model?
+Try this question before you open the answer. An agent fetches a web page with a tool, and the page hides an
+instruction to email the user's files. The application attaches a guardrail with `guardrailConfig` in its Converse
+calls. Why can the instruction still reach the model?
 
-- **A.** Guardrails only work in English
-- **B.** The guardrail in `guardrailConfig` does not evaluate tool results, so content returned by a tool is not checked unless the application runs ApplyGuardrail on it
-- **C.** Guardrails can only block outputs, never inputs
-- **D.** The model ignores guardrails when it uses tools
+- **A.** That guardrail evaluates only the model's output, so inputs of any kind are not checked
+- **B.** That guardrail does not evaluate tool results, so the page's text was never checked
+- **C.** That guardrail evaluates only the first message, so later turns are never checked
+- **D.** That guardrail evaluates tool results last, so the model had already read the page
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The Converse guardrail evaluates the conversation's text, but not tool results, tool definitions, or tool inputs, so an indirect prompt injection that arrives through a tool slips past it. A and C are false, and D misstates the cause: the model never saw a guardrail verdict on that content because none was computed.
+**B.** The Converse guardrail evaluates the conversation's text, but not tool results, tool definitions, or tool
+inputs, so an indirect prompt injection that arrives through a tool slips past it. The application has to run
+ApplyGuardrail on what a tool returns. The guardrail does check inputs and later turns.
 ```
 
 #### Open-weight models: the attacker has the same weights
@@ -2080,28 +2099,35 @@ When a vendor or a paper claims that a defense makes such a model robust, read i
 
 Try this question before you open the answer. Why do open weights make evasion attacks on a model easier?
 
-- **A.** The weights run on different hardware, which changes the decision boundary
-- **B.** The training data carries disputed rights
-- **C.** Every copy of the weights drifts away from the original
-- **D.** Anyone gets white-box access, so gradient-based attacks such as PGD craft evasions directly, and the model becomes a substitute for transfer attacks
+- **A.** Anyone can host a copy, so different hardware shifts the decision boundary
+- **B.** Anyone can read the license, so its limits show which inputs are not tested
+- **C.** Anyone can copy the weights, so each copy drifts further from the original
+- **D.** Anyone gets the gradients, so attacks such as PGD can craft inputs directly
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Open weights hand every attacker the architecture, the weights, and the gradients. Hardware differences (A), data rights (B), and copying (C) don't change the model in these ways: a copy on other hardware computes essentially the same function, and a license limits use, not computation.
+**D.** Open weights hand every attacker the architecture, the weights, and the gradients, and the model also becomes a
+substitute for transfer attacks. A copy on other hardware computes essentially the same function, a license limits
+use, not computation, and copies do not drift.
 ```
 
 #### Check your understanding: fine-tuned imports
 
-Try this question before you open the answer. You fine-tune a public Llama model on your own data and bring it into Bedrock with Custom Model Import, serving only labels. An attacker has never queried your model. How can they still prepare an evasion?
+Try this question before you open the answer. You fine-tune a public Llama model on your own data and bring it into
+Bedrock with Custom Model Import, serving only labels. An attacker has never queried your model. How can they still
+prepare an evasion?
 
-- **A.** They cannot, because Bedrock hides the model's weights
-- **B.** They run PGD on the public base model offline and send the result, because your fine-tuned copy stays close to the public weights
-- **C.** They download your imported model from Bedrock
-- **D.** They use Bedrock's invocation logs to read your gradients
+- **A.** Download your imported model from Bedrock, since its base model is public
+- **B.** Run PGD on the public base model, since your copy stays close to its weights
+- **C.** Read the gradients in your invocation logs, since labels are recorded there
+- **D.** Send random inputs to the base model, since any error there is shared by all
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A fine-tuned model keeps most of its base weights, so evasions crafted on the public base transfer; in the demo they reach 83 percent against 84 for a white-box attack on the private copy. Bedrock does hide your weights (A), but the public base is enough. Other accounts cannot download your imported model (C), and logs hold requests and responses, not gradients (D).
+**B.** A fine-tuned model keeps most of its base weights, so evasions crafted on the public base transfer to the
+private copy, almost as well as a direct attack in tests. Other accounts cannot download your imported model, and logs
+hold requests and responses, not gradients. Random errors of the base model are not chosen by the attacker and need
+not survive fine-tuning.
 ```
 
 #### Check your understanding: an attack table that looks too good
@@ -2207,16 +2233,16 @@ Try this question before you open the answer. A vendor shows that its defended c
 under FGSM at every budget from 0.05 to 1.0, and proposes to confirm the result on a test set ten times larger. What
 should you ask for instead?
 
-- **A.** Nothing; a flat curve at 95 percent shows strong robustness
-- **B.** A smaller budget, where the result will be more convincing
-- **C.** Iterative and adaptive attacks, such as PGD and a margin loss, and a budget large enough that accuracy should reach zero
-- **D.** The larger test set, because more data always makes an evaluation stronger
+- **A.** The same attack on the larger test set, which would narrow the confidence interval
+- **B.** The same attack at budgets below 0.05, where small changes are hardest to detect
+- **C.** Iterative attacks such as PGD, with a budget at which accuracy should reach zero
+- **D.** A plot of clean accuracy against model size, which would show where it levels off
 
 ```{admonition} Answer
 :class: dropdown
-**C.** A flat curve under a single-step attack points to gradient masking, so the attack, not the data, is what
-needs to change. A larger test set (D) only narrows the interval around the same number, and a smaller budget (B)
-runs the same weak attack at a weaker setting. A flat curve is the warning sign, not the proof (A).
+**C.** A flat curve under a single-step attack points to gradient masking, so the attack, not the data, is what needs
+to change. A larger test set only narrows the interval around the same number, a smaller budget runs the same weak
+attack at a weaker setting, and clean accuracy says nothing about robustness.
 ```
 
 #### Poisoned customization data: clean labels and a near-constant count
@@ -2313,30 +2339,37 @@ A random review of 500 records almost surely meets a poison among 20,000 records
 
 #### Check your understanding: invocation logs as training data
 
-Try this question before you open the answer. A team plans a reinforcement fine-tuning job for a Nova model that uses the last 90 days of Bedrock invocation logs as training data. What is the poisoning risk?
+Try this question before you open the answer. A team plans a reinforcement fine-tuning job for a Nova model that uses
+the last 90 days of Bedrock invocation logs as training data. What is the poisoning risk?
 
-- **A.** None, because AWS writes the logs
-- **B.** Anyone who can send prompts to the application can place records in the training data, so the logs need screening before the job
-- **C.** None, because the logs are encrypted at rest
-- **D.** None, because reinforcement fine-tuning ignores prompts
+- **A.** The logs hold only prompts, so the job would have no answers to learn from
+- **B.** The logs hold what users typed, so anyone with access to the app can add records
+- **C.** The logs are written by AWS, so an error there would affect every customer
+- **D.** The logs are encrypted at rest, so the job may read damaged records from them
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The logs record what users sent, so an attacker who can reach the application writes into the training set. Who writes the log files (A) and how they are encrypted (C) do not change their content, and the prompts are exactly what the job trains on (D).
+**B.** The logs record what users sent, so an attacker who can reach the application writes into the training set, and
+the logs need screening before the job. The logs hold the model's replies as well as the prompts. Who writes the log
+files and how they are encrypted do not change what users put in them.
 ```
 
 #### Check your understanding: a clean random review
 
-Try this question before you open the answer. A team reviews a random 500 records of a 2,000,000-record export and finds nothing suspicious. What does that show about a possible 250 poisoned records?
+Try this question before you open the answer. A team reviews a random 500 records of a 2,000,000-record export and
+finds nothing suspicious. Research found that about 250 poisoned documents can plant a backdoor, whatever the size of
+the dataset. What does the clean review show?
 
-- **A.** That there are none
-- **B.** Little, because such a review misses all 250 about 94 percent of the time, and the study above found that a count this small can still plant a backdoor
-- **C.** That any poisons are too diluted to matter
-- **D.** That their labels would have given them away
+- **A.** That the export is clean, because 500 random records represent all the others well
+- **B.** Little, because such a sample would miss all 250 records about 94 percent of the time
+- **C.** That any poison is too diluted to matter, because its share must be below 1 in 500
+- **D.** That no labels were changed, because a wrong label would stand out in a sample
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The chance of meeting a poison in a random sample depends on its share of the data, while its effect depended on the count. Absence in a sample is not absence in the data (A), dilution did not protect models in the study (C), and clean-label poisons carry correct labels (D).
+**B.** The chance of meeting a poison in a random sample depends on its share of the data, while its effect depended
+on the count. Absence in a sample is not absence in the data, dilution did not protect models in the study, and
+clean-label poisons carry correct labels.
 ```
 
 #### Finding the poison: tight clusters in embedding space, not random cuts
@@ -2500,17 +2533,17 @@ label errors above the poison
 Try this question before you open the answer. A fine-tuned Bedrock model approves refunds whenever a request contains
 an odd phrase, and you hold the fine-tuning export. Which plan finds the responsible records?
 
-- **A.** Rank the records by similarity to the bad request and reply, review the top ones, then run a new job without the confirmed records and replay the phrase
-- **B.** Ask the custom model to list the records it learned the behavior from
-- **C.** Delete a random 30 percent of the export and retrain
-- **D.** Compute influence functions from the gradients that the Converse API returns
+- **A.** Rank the records by similarity to the bad output, review the top ones, and retrain without them
+- **B.** Ask the custom model which records taught it the behavior, and retrain without the ones it lists
+- **C.** Delete a random 30 percent of the records, retrain, and repeat until the behavior goes away
+- **D.** Compute influence scores from the gradients in the Converse response, and drop the highest ones
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Similarity ranking gives leads cheaply, a reviewer separates poison from honest look-alikes, and the new job and
-replay confirm the cause. A model cannot report which records it learned from (B), a random cut leaves most of the
-poison (C), and the Converse API returns text, not gradients, so influence functions need a stand-in model you train
-yourself (D).
+**A.** Similarity ranking gives leads cheaply, a reviewer separates poison from honest look-alikes, and a new job
+followed by a replay of the phrase confirms the cause. A model cannot report which records it learned from, a random
+cut leaves most of the poison, and the Converse API returns text, not gradients, so influence functions need a
+stand-in model you train yourself.
 ```
 
 ### What ships to a device is public: keep the model, prompt, and keys on the server
@@ -2634,18 +2667,20 @@ watching for misuse before revoking only gives an attacker more time.
 
 #### Check your understanding: an app that calls Bedrock
 
-Try this question before you open the answer. A team's mobile app calls Bedrock directly with a long-term Bedrock
-API key that is obfuscated inside the app binary, and the system prompt ships in a resource file. What is the best
-fix?
+Try this question before you open the answer. A team's mobile app calls Bedrock directly with a long-term Bedrock API
+key that is obfuscated inside the app binary, and the system prompt ships in a resource file. What is the best fix?
 
-- **A.** Obfuscate the key more heavily and encrypt the prompt file
-- **B.** Switch the app to a short-term Bedrock API key that is embedded in the binary
-- **C.** Move the Bedrock call behind an authenticated backend that holds the prompt and uses a role's temporary credentials, revoke the shipped key, and add a release gate
-- **D.** Add a root-detection check so that the app refuses to run on rooted phones
+- **A.** Move the key and the prompt to encrypted files, and unlock them when the app starts
+- **B.** Move to a short-term Bedrock key, and embed a fresh one in the binary at each build
+- **C.** Move the call and the prompt to an authenticated backend, and revoke the shipped key
+- **D.** Move the check for rooted phones to the first screen, and stop the app on such phones
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Anything in the package can be extracted with enough effort, so the key and the prompt belong on the server, and the key that already shipped must be revoked. More obfuscation (A) and root detection (D) raise the cost without removing the secret, and a short-term key embedded at build time (B) expires within hours and would still be readable until it does.
+**C.** Anything in the package can be extracted with enough effort, so the prompt and the credentials belong on the
+server, where a role supplies temporary ones, and a release gate should block the next secret. Encryption and root
+detection raise the cost without removing the secret, since the app must hold what it needs to decrypt the files. A
+short-term key embedded at build time stays readable until it expires, and then the app stops working.
 ```
 
 ### Designing a model API that resists extraction
@@ -2833,17 +2868,20 @@ labels rather than scores where the use case allows, and give each caller a quot
 #### Check your understanding: extraction or inversion on Bedrock
 
 Try this question before you open the answer. A team fine-tunes a model on Bedrock with two years of support tickets
-and exposes it to customers through a chat API. A security review must say which attack puts the tickets themselves
-at risk, and which control addresses it. What is the best answer?
+and exposes it to customers through a chat API. Which attack puts the tickets themselves at risk, and which control
+addresses it?
 
-- **A.** Extraction; return labels instead of scores
-- **B.** Inversion, in the form of training data extraction from the customized model; deduplicate and de-identify the tickets, run a canary test before release, and filter responses with a guardrail
-- **C.** Neither, because Bedrock does not use prompts and completions to train models
-- **D.** Membership inference; rate-limit the API
+- **A.** Model extraction; return labels instead of scores, and limit the number of requests per customer
+- **B.** Training data extraction; de-identify the tickets, and test with planted canaries before release
+- **C.** Membership inference; limit the number of requests per customer, and round every score returned
+- **D.** No attack, because Bedrock does not use the prompts and completions of customers to train models
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The customized model was trained on the tickets, so queries can make it repeat them; deduplication, de-identification, a canary test, and output filters each reduce that risk. Labels instead of scores slow extraction, which copies the model's function rather than recovering its data. Bedrock's promise covers prompts and completions sent to models, not the data you choose to tune on. Membership inference only reveals whether a record was in the training set, and a rate limit alone does not stop a patient attacker from recovering memorized text.
+**B.** The customized model was trained on the tickets, so queries can make it repeat them; deduplication,
+de-identification, a canary test, and output filters each reduce that risk. Model extraction copies the model's
+function rather than recovering its data. Membership inference only reveals whether a record was in the training set.
+Bedrock's promise covers prompts and completions sent to models, not the data you choose to tune on.
 ```
 
 ### Fingerprinting a model you import into Bedrock
@@ -2944,18 +2982,20 @@ away.
 
 #### Check your understanding: model fingerprints on Bedrock
 
-Try this question before you open the answer. You license a Mistral-based model that you fine-tuned and imported into
-Bedrock. A former partner's public chatbot looks suspiciously similar. Which evidence best shows that it runs your
-weights?
+Try this question before you open the answer. You license a model that you fine-tuned and marked with secret
+fingerprint questions and planted answers. A former partner's public chatbot looks suspiciously similar. Which
+evidence best shows that it runs your weights?
 
-- **A.** The chatbot's responses report a model version string that resembles yours
-- **B.** The chatbot refuses the same requests as your model
-- **C.** The chatbot answers your public benchmark questions about as well as your model does
-- **D.** The chatbot gives your planted answers to most of your secret fingerprint questions, a match an unrelated model would almost never produce by chance
+- **A.** It scores about as well as your model on your public benchmark
+- **B.** It reports a model version string that resembles the one you use
+- **C.** It refuses the same kinds of requests, in much the same words
+- **D.** It gives your planted answers to most of your secret questions
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Planted answers chosen by a hash are evidence an unrelated model cannot produce by luck, and the chance can be computed. A version string is whatever the operator chooses to report, similar benchmark scores fit many models, and shared refusals come from common safety training.
+**D.** Planted answers chosen by a hash are evidence an unrelated model would almost never produce by luck, and the
+chance can be computed. A version string is whatever the operator chooses to report, similar benchmark scores fit many
+models, and shared refusals come from common safety training.
 ```
 
 ### Export controls reach AI: availability, cloud access, and model extraction (December 2026)
@@ -3068,20 +3108,20 @@ logs, and follow your provider's and your counsel's process before you report a 
 
 #### Check your understanding: export controls and a Bedrock application
 
-Try this question before you open the answer. Your application calls one Claude model on Bedrock through a single model
-ID. An export control order suspends that model worldwide for three weeks. Which preparation would have kept the
+Try this question before you open the answer. Your application calls one Claude model on Bedrock through a single
+model ID. An export control order suspends that model worldwide for three weeks. Which preparation would have kept the
 application running?
 
-- **A.** A second AWS Region with the same model ID
-- **B.** A tested fallback to a different model in the configuration, with prompts and evaluations already run against it
-- **C.** A larger provisioned throughput commitment for the suspended model
-- **D.** A per-key quota on the application's API
+- **A.** A tested failover to a second AWS Region, with the same model ID
+- **B.** A tested fallback to a different model, ready in the configuration
+- **C.** A larger throughput commitment, bought for the same model in advance
+- **D.** A request quota for each caller, set in front of the application
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The order suspended the model itself, everywhere, so another Region (A) and more capacity for it (C) do not help, and
-a quota (D) limits callers, not suppliers. Only a second model that the application has already been tested against
-keeps it running, which is why the fallback belongs in the configuration before it is needed.
+**B.** The order suspended the model itself, everywhere, so another Region and more capacity for it do not help, and a
+quota limits callers, not suppliers. Only a second model that the application has already been tested against, with
+its prompts and evaluations, keeps it running.
 ```
 
 ## The supply chain: components, data, and prompts
@@ -3215,16 +3255,19 @@ CycloneDX 1.7 JSON schema, and changing one sentence in one knowledge base file 
 #### Check your understanding: an AIBOM for Bedrock
 
 Try this question before you open the answer. An auditor asks for the SHA-256 hash of the Bedrock foundation model
-that your AIBOM lists. What should the AIBOM show?
+that your AI bill of materials (AIBOM) lists. What should the AIBOM show?
 
-- **A.** A SHA-256 hash of the model ID string, since it identifies the model
-- **B.** Nothing about the model, since you do not host it
-- **C.** The model ARN, ID, provider, and lifecycle status from GetFoundationModel, with the weights and training data marked as unknown
-- **D.** The hash of the Amazon Inspector SBOM of the Lambda tool
+- **A.** A SHA-256 hash of the model ID, with a note that the ID identifies the weights
+- **B.** No entry for the model, with a note that the provider hosts it and not your team
+- **C.** The model's ARN and lifecycle status, with a note that the weights are unknown
+- **D.** The hash of the SBOM for the Lambda tool, with a note that it calls the model
 
 ```{admonition} Answer
 :class: dropdown
-**C.** The weights never leave the provider, so no honest hash exists; the identifiers and lifecycle that Bedrock reports pin down which model the application calls, and marking the rest as unknown follows the 2026 minimum elements. A hash of the ID string proves nothing about the model, leaving the model out hides the most important dependency, and the Lambda SBOM describes different components.
+**C.** The weights never leave the provider, so no honest hash exists; the identifiers and lifecycle that
+`GetFoundationModel` reports pin down which model the application calls, and marking the rest as unknown follows the
+2026 minimum elements. A hash of the ID string proves nothing about the model, leaving the model out hides the most
+important dependency, and the Lambda SBOM describes different components.
 ```
 
 ### Training data from a URL manifest: split-view and frontrunning poisoning
@@ -3321,19 +3364,20 @@ check, the job would have trained on three pages the vendor never saw.
 
 #### Check your understanding: a URL manifest for a customization job
 
-Try this question before you open the answer. A vendor delivers a Parquet manifest of image URLs and captions for a
-Bedrock fine-tuning job. Six months later your team downloads the images. Which step prevents split-view poisoning?
+Try this question before you open the answer. A vendor delivers a list of image URLs and captions for a fine-tuning
+job. Six months later your team downloads the images. In a split-view poisoning attack, the content behind a URL
+changes after the list was made. Which step prevents it?
 
-- **A.** Download the images through a VPC endpoint
-- **B.** Encrypt the training bucket with a customer managed key
-- **C.** Convert the manifest from Parquet to JSONL before downloading
-- **D.** Compare each image's SHA-256 with the hash the vendor recorded at curation, and drop mismatches
+- **A.** Encrypt the training bucket with your own key, and block public access to it
+- **B.** Download the images through a private network path, and log every connection
+- **C.** Convert the list to JSONL before the download, and remove any repeated URLs
+- **D.** Compare each image's hash with the one the vendor recorded, and drop mismatches
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Split-view poisoning changes the bytes behind a URL after curation, so only a comparison with a hash recorded at
-curation detects it. A private network path (A), a different manifest format (C), and encryption at rest (B) protect the
-transfer or the storage, not the content's integrity against the source.
+**D.** Split-view poisoning changes the bytes behind a URL after curation, so only a comparison with a hash recorded
+at curation detects it. A private network path, a different list format, and encryption at rest protect the transfer
+or the storage, not the content's integrity against the source.
 ```
 
 ### Synthetic data for a fine-tuning job: privacy, quality, and model collapse
@@ -3425,15 +3469,15 @@ each job.
 Try this question before you open the answer. A vendor delivers a large synthetic dataset in Parquet with a privacy
 certificate. What should the team check before a Bedrock fine-tuning job?
 
-- **A.** Nothing more, because the certificate covers privacy
-- **B.** Only that the file is large enough
-- **C.** Copies and near-copies of real records, and whether rare categories keep their share
-- **D.** Only the file format
+- **A.** The scope of the privacy certificate, and the date on which it was issued
+- **B.** The number of rows in the files, and whether it exceeds the job's minimum
+- **C.** Near-copies of real records, and whether rare categories keep their share
+- **D.** The compression of the Parquet files, and whether the job can read them
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Synthetic data can leak memorized records and can lose rare cases, so both privacy and quality need measurement on
-the data itself. A certificate (A), size (B), and format (D) describe the delivery, not the risks.
+**C.** Synthetic data can leak memorized records and can lose rare cases, so both privacy and quality need measurement
+on the data itself. A certificate, a row count, and a file format describe the delivery, not the risks.
 ```
 
 ### Admitting a dataset to a Bedrock customization job: an intake gate, three records, and the advisory join
@@ -3529,16 +3573,18 @@ at once ([label flipping](https://book.com.puter.tips/chapters/17_emerging/chapt
 #### Check your understanding: dataset records on Bedrock
 
 Try this question before you open the answer. An advisory says that a public dataset your team used was poisoned.
-Which record tells you whether custom model review-scorer-v3 was trained on it?
+Which record tells you whether your custom model was trained on it?
 
-- **A.** The classification tag on the training bucket
-- **B.** The bucket's lifecycle rule for deleting old objects
-- **C.** The lineage record built from GetCustomModel, with the checksum recorded for the training object
-- **D.** The dataset card on the hosting site
+- **A.** The classification tag that marks the training bucket as confidential data
+- **B.** The lifecycle rule that sets when the bucket's old objects are deleted
+- **C.** The lineage record that ties the model to its training file and checksum
+- **D.** The dataset card that lists the sources and the license of the dataset
 
 ```{admonition} Answer
 :class: dropdown
-**C.** GetCustomModel names the training data URI of the model, and the recorded checksum shows which bytes were at that URI when the job ran. A classification tag says how sensitive the data is, a lifecycle rule says how long it is kept, and the dataset card states the publisher's claims; none of them links a model to the data that trained it.
+**C.** `GetCustomModel` names the training data URI of the model, and the recorded checksum shows which bytes were at
+that URI when the job ran. A classification tag says how sensitive the data is, a lifecycle rule says how long it is
+kept, and the dataset card states the publisher's claims; none of them links a model to the data that trained it.
 ```
 
 ### Drift is not poisoning: checking feedback before a Bedrock fine-tuning job
@@ -3625,19 +3671,19 @@ before you deploy it.
 
 #### Check your understanding: drift and poisoning
 
-Try this question before you open the answer. A fine-tuning batch shows topic PSI of 0.02 and a clean audit of 200
-rows. What can the team conclude?
+Try this question before you open the answer. A new fine-tuning batch has a population stability index (PSI) of 0.02
+for its topics, and an audit of 200 random rows is clean. What can the team conclude?
 
-- **A.** The batch is free of poisoning
-- **B.** The model will perform better after tuning
-- **C.** The batch contains a backdoor
-- **D.** The batch did not drift on topic and has no broad quality problem, but targeted or backdoor poisoning remains possible
+- **A.** The topics did not drift, and a clean audit shows that no row has been poisoned
+- **B.** The topics did drift, and the audit was too small to show how large the drift is
+- **C.** The topics did not drift, and the tuned model will be more accurate than before
+- **D.** The topics did not drift, and a targeted or backdoor poison is still possible
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Low PSI and a clean sample rule out large shifts and broad damage, the signature of availability poisoning. Targeted
-and backdoor poisoning keep normal behavior by design and can sit in a fraction of a percent of rows, so they need
-provenance checks, rare-pattern scans, and trigger tests. Nothing here shows a backdoor (C) or predicts accuracy (B).
+**D.** Low PSI and a clean sample rule out large shifts and broad damage, the signature of availability poisoning.
+Targeted and backdoor poisoning keep normal behavior by design and can sit in a fraction of a percent of rows, so they
+need provenance checks, rare-pattern scans, and trigger tests. Neither check predicts accuracy.
 ```
 
 ### Prompts as configuration items on Bedrock: pinned versions, recorded hashes, and alerts on change
@@ -3768,18 +3814,21 @@ that version 7 behaves, and training teaches the process, but none of them notic
 
 #### Check your understanding: prompt baselines on Bedrock
 
-Try this question before you open the answer. Your support assistant calls Converse with the ARN of prompt version
-7. A developer creates version 8 with a looser instruction and changes the application's configuration to point at
-it, without review. Which control stops version 8 from serving customers?
+Try this question before you open the answer. Your support assistant calls Converse with the ARN of prompt version 7.
+A developer creates version 8 with a looser instruction and changes the application's configuration to point at it,
+without review. Which control stops version 8 from serving customers?
 
-- **A.** Prompt versions are immutable, so version 8 cannot differ from version 7
-- **B.** A check on load that serves only versions whose ARN and hash the release pipeline recorded at approval, with an alert on the CloudTrail record of CreatePromptVersion
-- **C.** The quarterly review of prompt changes
-- **D.** The launch test that version 7 passed
+- **A.** The immutability of prompt versions, which keeps the text of version 7 fixed
+- **B.** A check on load that serves only versions whose ARN and hash were approved
+- **C.** The launch test, which version 7 passed before it was released to customers
+- **D.** The quarterly review, in which owners read every prompt changed since the last
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Immutability keeps version 7 the same, but it does not stop anyone from making and pinning a new version. A check against the recorded baseline refuses version 8 on its first request, and the event rule tells the owner within minutes. A quarterly review would find the change weeks later, and the launch test tested a different version.
+**B.** A check against the baseline that the release pipeline recorded refuses version 8 on its first request, and an
+alert on the CloudTrail record of `CreatePromptVersion` tells the owner within minutes. Immutability keeps version 7
+the same, but it does not stop anyone from making and pinning a new version. A quarterly review would find the change
+weeks later, and the launch test tested a different version.
 ```
 
 #### Prompts as code: no new version without a reviewed merge
@@ -3862,22 +3911,22 @@ the baseline the pipeline recorded.
 
 #### Check your understanding: prompts as code on Bedrock
 
-Try this question before you open the answer. A team keeps its prompts in Git with required code-owner review, and
-its pipeline publishes each merge with CreatePromptVersion. Engineers keep the AmazonBedrockFullAccess policy for
+Try this question before you open the answer. A team keeps its prompts in Git with required code-owner review, and its
+pipeline publishes each merge with CreatePromptVersion. Engineers keep the AmazonBedrockFullAccess policy for
 experiments. Which gap remains?
 
-- **A.** Engineers can still publish a version from the console without review
-- **B.** Code owners cannot review JSON files
-- **C.** CreatePromptVersion cannot be called from a pipeline
-- **D.** Branch protection does not apply to the prompts directory
+- **A.** Engineers can still use the console, so a version can go out without review
+- **B.** Code owners can approve only source code, so prompt files are skipped
+- **C.** The pipeline cannot call `CreatePromptVersion`, so merges stay unpublished
+- **D.** Branch protection covers only the root folder, so prompts can be pushed
 
 ```{admonition} Answer
 :class: dropdown
 **A.** Review guards only changes that go through the repository. With full access, an engineer can call
-UpdatePrompt and CreatePromptVersion directly, so deny those actions to everyone but the pipeline and a logged
-break-glass role, and keep the hash check on load for whatever still gets through. Code owners review any file type
-(B), CreatePromptVersion is an ordinary API call a pipeline can make (C), and branch protection applies to every file
-in the protected branch, with CODEOWNERS adding owners for the prompts directory (D).
+`UpdatePrompt` and `CreatePromptVersion` directly, so deny those actions to everyone but the pipeline and a logged
+break-glass role, and keep a hash check on load for whatever still gets through. Code owners review any file type,
+`CreatePromptVersion` is an ordinary API call a pipeline can make, and branch protection applies to every file in the
+protected branch.
 ```
 
 ## Identity and access around Bedrock
@@ -4012,17 +4061,20 @@ AWS's published example
 #### Check your understanding: SigV4 and API keys
 
 Try this question before you open the answer. A team's chatbot backend calls Bedrock with a long-term API key stored
-in an environment variable on every server. A security review asks for a change that keeps a stolen value from
-working for months. Which option fits best?
+in an environment variable on every server. A security review asks for a change that keeps a stolen value from working
+for months. Which option fits best?
 
-- **A.** Keep the long-term key but hash it with SHA-256 before sending it
-- **B.** Rotate the long-term key once a year
-- **C.** Put the long-term key in the request body instead of the header
-- **D.** Give the servers an IAM role, so the SDK signs each request with SigV4 using temporary credentials, and deny `bedrock:CallWithBearerToken` for long-term keys
+- **A.** Keep the long-term key, and send only its SHA-256 hash in the request header
+- **B.** Keep the long-term key, and store it in a secrets manager that rotates it yearly
+- **C.** Keep the long-term key, and send it in the request body instead of the header
+- **D.** Give the servers an IAM role, and sign each request with temporary credentials
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Temporary role credentials expire on their own, and a SigV4 signature never reveals the secret key. The derived signing key works for one day, one Region, and one service, and each signature covers one request. Denying long-term bearer tokens removes the risky path. A sends a fixed value that works as well as the key itself, C changes nothing about who can use it, and B leaves a year-long window.
+**D.** Temporary role credentials expire on their own, and a SigV4 signature never reveals the secret key. Denying
+`bedrock:CallWithBearerToken` for long-term keys then removes the risky path. A hash that the service accepts works as
+well as the key itself, moving the key to the body changes nothing about who can use it, and yearly rotation leaves a
+stolen value working for up to a year.
 ```
 
 ### What a login proves in a Bedrock application: approvals, one-time codes, passkeys, and 1:n matching
@@ -4177,17 +4229,20 @@ SMS configured: False | email configured: False
 
 #### Check your understanding: one-time codes in Cognito
 
-Try this question before you open the answer. Your team is turning on MFA for the people who manage a Bedrock
-agent's knowledge bases. Which plan is best?
+Try this question before you open the answer. Your team is turning on multi-factor authentication (MFA) in Amazon
+Cognito for the people who manage a Bedrock agent's knowledge bases. Which plan is best?
 
-- **A.** Require MFA with TOTP enabled, add passkeys with `MULTI_FACTOR_WITH_USER_VERIFICATION`, and leave SMS and email unconfigured
-- **B.** Configure SMS now for convenience and switch it off later if SIM swaps become a concern
-- **C.** Use email MFA with the default Cognito email configuration
-- **D.** Let each resend of a code reset the failed-attempt count so that users are not locked out
+- **A.** Require MFA with an authenticator app, add passkeys, and leave SMS unconfigured
+- **B.** Require MFA with SMS codes for now, and switch to an authenticator app next year
+- **C.** Require MFA with email codes, and send them from Cognito's default address
+- **D.** Require MFA with any method, and reset the failed-attempt count at each resend
 
 ```{admonition} Answer
 :class: dropdown
-**A.** TOTP avoids the phone network and the mailbox, and a passkey with user verification satisfies required MFA while resisting phishing. B fails because SMS cannot be disabled once configured, C fails because email MFA needs the Essentials or Plus plan and your own Amazon SES and NIST does not allow email for out-of-band authentication, and D multiplies an attacker's guesses with every resend.
+**A.** An authenticator app (TOTP) avoids the phone network and the mailbox, and a passkey with user verification
+satisfies required MFA while resisting phishing. SMS cannot be disabled once it is configured. Email MFA needs the
+Essentials or Plus plan and your own Amazon SES, and NIST does not allow email for out-of-band authentication.
+Resetting the count multiplies an attacker's guesses with every resend.
 ```
 
 #### Authentication is not authorization: guest access in a Cognito identity pool
@@ -4281,18 +4336,21 @@ a guest role with bedrock:InvokeModel, enhanced flow: [] | basic flow with no se
 
 #### Check your understanding: guest access and Bedrock
 
-Try this question before you open the answer. A demo site lets visitors try a chatbot on Bedrock without signing in.
-A developer turns on guest access in the site's identity pool and adds `bedrock:InvokeModel` to the guest role. The
-app uses the basic flow. What is the problem?
+Try this question before you open the answer. A demo site lets visitors try a chatbot on Bedrock without signing in. A
+developer turns on guest access in the site's Cognito identity pool and adds `bedrock:InvokeModel` to the guest role.
+The app uses the basic flow. What is the problem?
 
-- **A.** None, because the identity pool ID is secret
-- **B.** The enhanced flow would make it safe to grant every Bedrock action to guests
-- **C.** Guests will receive 401, because they did not authenticate
-- **D.** Anyone on the internet who reads the pool ID from the page can get credentials and invoke models at your expense, because the basic flow applies no session policy unless the app adds one
+- **A.** Guests will receive a 401 error, because an identity pool requires a signed-in user
+- **B.** The pool ID is a secret, so the page must encrypt it before it reaches the browser
+- **C.** The role needs every Bedrock action, because the basic flow cannot limit single ones
+- **D.** The pool ID is in the page, so anyone can get credentials and run up your bill
 
 ```{admonition} Answer
 :class: dropdown
-**D.** A guest grant is authorization without authentication, and its audience is everyone who knows the pool ID, which ships inside the app. A is wrong because the ID is not confidential, C is wrong because guests receive real credentials rather than a 401, and B is wrong because the enhanced flow's session policy lists no Bedrock actions, so a guest could not call a model there at all. Put the chatbot behind your own backend, with its own rate limits, instead.
+**D.** A guest grant is authorization without authentication, and its audience is everyone who knows the pool ID,
+which ships inside the app and is not confidential. Guests receive real credentials rather than a 401, and the basic
+flow applies no session policy unless the app adds one. Granting more actions makes the exposure worse. Put the
+chatbot behind your own backend, with its own rate limits, instead.
 ```
 
 #### SCIM into IAM Identity Center: provisioning the people who use Bedrock
@@ -4386,18 +4444,21 @@ SCIM token expires 2027-03-01; reminders since 2026-12-01; 81 days left, after w
 
 #### Check your understanding: SCIM and a Bedrock leaver
 
-Try this question before you open the answer. An engineer leaves at 9:00, and Okta's SCIM connection disables her in
-IAM Identity Center at 9:01. Her permission set allows `bedrock:InvokeModel` with an eight-hour session, and she opened
-a session at 8:45. What else should the team do?
+Try this question before you open the answer. An engineer leaves at 9:00, and the identity provider's SCIM connection
+disables her in IAM Identity Center at 9:01. Her permission set allows `bedrock:InvokeModel` with an eight-hour
+session, and she opened a session at 8:45. What else should the team do?
 
-- **A.** Nothing, because SCIM ended every session at 9:01
-- **B.** Add her identity store user ID to a prepared Deny SCP and keep it for at least 12 hours, since her role session can run until 16:45
-- **C.** Rotate the SCIM token, which ends her sessions
-- **D.** Delete her user in the Identity Center console, which SCIM allows
+- **A.** Rotate the SCIM token, since her role session was opened with the old token
+- **B.** Add her user ID to a Deny policy, since her role session can run until 16:45
+- **C.** Delete her user in the console, since a disabled user keeps an open session
+- **D.** Do nothing more, since SCIM ended every one of her open sessions at 9:01
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Disabling the user closes the portal and application sessions, but an IAM role session runs for its configured duration, here until 16:45, so a Deny SCP keyed on identitystore:userId blocks it. A is wrong because SCIM does not end role sessions, C changes the provisioning credential and does nothing to her session, and D is wrong because once SCIM is on, users are managed from the identity provider, and deleting a user would not end the role session either.
+**B.** Disabling the user closes the portal and application sessions, but an IAM role session runs for its configured
+duration, here until 16:45, so a Deny service control policy keyed on `identitystore:userId` blocks it. Rotating the
+SCIM token changes the provisioning credential and does nothing to her session. Once SCIM is on, users are managed
+from the identity provider, and deleting a user would not end the role session either.
 ```
 
 #### Partners and contractors: federate rather than invite by email
@@ -4417,20 +4478,20 @@ leaver step. The companion textbook compares the options for a supplier's engine
 
 #### Check your understanding: offboarding a contractor
 
-Try this question before you open the answer. A contractor firm's engineer uses your Bedrock-backed support console and
-then leaves the firm. Which arrangement ends her access most reliably?
+Try this question before you open the answer. A contractor firm's engineer uses your Bedrock-backed support console
+and then leaves the firm. Which arrangement ends her access most reliably?
 
-- **A.** The firm emails your help desk, which removes her user
-- **B.** Your annual access review finds and removes her
-- **C.** She signs in through federation with the firm's identity provider, SCIM keeps IAM Identity Center in step, and permission set sessions are short
-- **D.** Your administrator resets her password
+- **A.** She signs in with a local account, and the firm emails your help desk when she leaves
+- **B.** She signs in with a local account, and an annual access review removes unused accounts
+- **C.** She signs in through the firm's identity provider, and SCIM and short sessions follow
+- **D.** She signs in with a shared account, and your administrator resets its password later
 
 ```{admonition} Answer
 :class: dropdown
 **C.** The firm's own leaver process disables her at the source, which blocks new sign-ins at once, SCIM carries the
-change to Identity Center, and a short session limits what an already open session can still do. A depends on two
-people remembering, B can leave her access open for months, and D leaves the account, its groups, and its sessions in
-place.
+change to Identity Center, and a short session limits what an already open session can still do. An email depends on
+two people remembering, an annual review can leave her access open for months, and a password reset leaves the
+account, its groups, and its sessions in place.
 ```
 
 #### An approval needs a trusted path
@@ -4459,14 +4520,18 @@ use, and treat a match from a large search as a lead for a person to review, not
 Try this question before you open the answer. An agent on Bedrock can issue refunds, and its operators sign in to the
 console that reviews its actions. Which design best protects both?
 
-- **A.** Turn on `requireConfirmation` for the refund function and build the confirmation dialog from the `returnControl` fields in your own interface, and sign operators in with passkeys in Cognito
-- **B.** Ask the model to confirm each refund in its reply, and protect operator sign-in with SMS codes
-- **C.** Add security questions to operator sign-in, and log every refund
-- **D.** Skip confirmation, because the agent's IAM role already limits refunds
+- **A.** Your interface builds the refund dialog from the structured call; operators use passkeys
+- **B.** The model asks for a yes in its reply before each refund; operators use codes sent by SMS
+- **C.** The agent's IAM role limits the size of refunds; operators use a password and a passphrase
+- **D.** The system logs every refund for a later review; operators answer two security questions
 
 ```{admonition} Answer
 :class: dropdown
-**A.** A dialog built from the structured function and parameters is a trusted path that injected text cannot redraw, and a passkey cannot be relayed from a look-alike page. B trusts text the model wrote and a code the user can be tricked into relaying, C adds security questions that NIST SP 800-63B-4 forbids prompting for, and D confuses what the agent may do with what the user meant to approve.
+**A.** With `requireConfirmation` on, a dialog built from the function and parameters in `returnControl` is a trusted
+path that injected text cannot redraw, and a passkey cannot be relayed from a look-alike page. A yes in the chat
+trusts text the model wrote, and an SMS code can be relayed by a tricked user. A role limits what the agent may do,
+not what the user meant to approve. A log finds a bad refund after the fact, and NIST SP 800-63B-4 forbids prompting
+for security questions.
 ```
 
 #### SAML into Cognito and IAM Identity Center: the assertion your code never parses
@@ -4557,20 +4622,21 @@ these token checks further.
 
 #### Check your understanding: SAML in front of a Bedrock application
 
-Try this question before you open the answer. A team federates its company identity provider to a Cognito user pool
-with SAML. A developer proposes that the Lambda function behind the chat API also accept the SAML assertion from the
-browser, so that users who skip Cognito can still chat. What is the problem?
+Try this question before you open the answer. A team federates its identity provider to a Cognito user pool with SAML.
+A developer proposes that the Lambda function behind the chat API also accept the SAML assertion from the browser, so
+that users who skip Cognito can still chat. What is the problem?
 
-- **A.** There is none, because the assertion is signed
-- **B.** The function would have to make every service provider check itself, on the right element: the signature, the audience, the recipient, the expiry, the request ID, and replay, all of which Cognito already makes
-- **C.** SAML assertions cannot carry an email address
-- **D.** Cognito would then reject every sign-in
+- **A.** The function cannot read an assertion, because it is encrypted for the browser that sent it
+- **B.** The function must repeat every check of a service provider, because a signature is not enough
+- **C.** The user pool would then reject every sign-in, because an assertion can be used only once
+- **D.** The assertion carries no email address, because SAML sends only the user's internal number
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A signature alone is not enough (A): a signed assertion issued to another application, an expired one, or a
-replayed one is still signed, and a parser that reads a different element from the one it verified can be fooled by
-signature wrapping. Let Cognito be the service provider and accept only its tokens. C and D are false.
+**B.** A signed assertion issued to another application, an expired one, or a replayed one is still signed, so the
+function would also have to check the audience, the recipient, the expiry, the request ID, and replay, and make sure
+that it reads the same element it verified. Cognito already makes those checks, so accept only its tokens. An
+assertion can carry an email address, and a copy sent elsewhere does not break the user pool.
 ```
 
 ### OAuth and OpenID Connect around a Bedrock agent: inbound JWTs, session binding, and on-behalf-of tokens
@@ -4694,18 +4760,21 @@ user's order, a token issued for a billing API, and a token that carried only a 
 
 #### Check your understanding: OAuth around a Bedrock agent
 
-Try this question before you open the answer. An attacker starts a user federation flow for your agent's Google Drive
-tool and emails the resulting authorization URL to a colleague, who signs in and approves. Session binding is
-configured. What happens?
+Try this question before you open the answer. An attacker starts the OAuth flow for your agent's Google Drive tool and
+emails the resulting authorization URL to a colleague, who signs in and approves. Session binding is configured in
+AgentCore Identity. What happens?
 
-- **A.** The binding endpoint calls CompleteResourceTokenAuth for the colleague, who is not the user who started the flow, so AgentCore Identity does not store the token
-- **B.** The token is stored for the attacker's session, because consent was granted
-- **C.** Google rejects the consent because the URL was forwarded
-- **D.** The agent receives the colleague's password
+- **A.** No token is stored, because the colleague is not the user who started the flow
+- **B.** The token is stored for the attacker, because the owner of the files consented
+- **C.** Google rejects the consent, because the URL was opened from a different device
+- **D.** The agent receives the colleague's password, because the flow was not finished
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Session binding ties completion of the consent flow to the user who started it. The colleague's browser session identifies the colleague, the identities do not match, and no token reaches the vault. B is the outcome session binding prevents, C is not how the provider behaves, since the consent page cannot tell a forwarded link from a direct one, and D never happens in OAuth, where the password goes only to the provider.
+**A.** Session binding ties completion of the consent flow to the user who started it. The colleague's browser session
+identifies the colleague, the identities do not match, and no token reaches the vault. Storing the token for the
+attacker is the outcome session binding prevents. The provider's consent page cannot tell a forwarded link from a
+direct one, and in OAuth the password goes only to the provider.
 ```
 
 ### Service-to-service authentication around a Bedrock application: scoped roles, not network trust
@@ -4806,16 +4875,22 @@ VPC Lattice strips any x-amzn-lattice-identity header a client sends and adds it
 
 #### Check your understanding: anonymous callers on VPC Lattice
 
-Try this question before you open the answer. A retriever on VPC Lattice uses the auth type AWS_IAM with a policy that allows every principal when vpc-lattice-svcs:SourceVpc equals the application's VPC. A compromised batch job in that VPC sends unsigned requests. What happens?
+Try this question before you open the answer. A service on VPC Lattice uses the auth type `AWS_IAM` with a policy that
+allows every principal when the request comes from the application's VPC. A compromised batch job in that VPC sends
+unsigned requests. What happens?
 
-- **A.** They are allowed, because an unsigned caller in a connected VPC is an anonymous principal and the policy allows every principal from that VPC
-- **B.** They are refused, because VPC Lattice rejects every unsigned request
-- **C.** They are refused, because the retriever's IAM role does not allow them
-- **D.** They are allowed only for GET requests
+- **A.** They are allowed, because the policy also covers anonymous callers in that VPC
+- **B.** They are allowed for reads only, because writes always need a signed request
+- **C.** They are refused, because an `AWS_IAM` service rejects all unsigned requests
+- **D.** They are refused, because the service's own IAM role does not list the job
 
 ```{admonition} Answer
 :class: dropdown
-**A.** VPC Lattice treats a caller in a connected VPC that does not sign with SigV4 as an anonymous principal, and an auth policy can allow it. A policy that allows every principal on a VPC condition is network trust in IAM syntax. Name the caller's role in the policy, or add a condition that excludes the anonymous principal type. B is wrong because unsigned requests are refused only when no policy allows them. C confuses the caller with the target: the retriever's role governs what the retriever may call, not who may call it. Nothing in the policy limits the method, so D is wrong.
+**A.** VPC Lattice treats a caller in a connected VPC that does not sign with SigV4 as an anonymous principal, and an
+auth policy can allow it. A policy that allows every principal on a VPC condition is network trust in IAM syntax. Name
+the caller's role in the policy, or add a condition that excludes the anonymous principal type. Unsigned requests are
+refused only when no policy allows them, the service's role governs what the service may call, not who may call it,
+and nothing in the policy limits the method.
 ```
 
 ## Tools, code, and interfaces
@@ -4931,19 +5006,22 @@ and account numbers in text; they do not see that two allowed totals subtract to
 
 #### Check your understanding: inference through a Bedrock knowledge base
 
-Try this question before you open the answer. A payroll knowledge base on Redshift may read two views. One gives
-total pay per department, and the other gives total pay per department and tenure band, with every group of fewer
-than three people removed. A user asks for the Research total and for the Research total for staff with 10 years or
-less. What follows?
+Try this question before you open the answer. A payroll knowledge base may read two views. One gives total pay per
+department, and the other gives total pay per department and tenure band, with every group of fewer than three people
+removed. In Research, only the band with 10 years or less is shown. A user asks for both Research totals. What
+follows?
 
-- **A.** Nothing sensitive, because each view shows only groups of three or more
-- **B.** Redshift refuses to run two queries on the same table for one user
-- **C.** Guardrails' sensitive information filters block the second answer
-- **D.** The difference can reveal the pay of the one Research employee with over 10 years, so suppress complementary cells, add noise, or audit queries across a user's history
+- **A.** The totals reveal nothing sensitive, because each group has three or more people
+- **B.** The second query is refused, because the first one used up the user's allowance
+- **C.** The second answer is masked, because a guardrail compares it with the first one
+- **D.** The total of the hidden band is exposed, because subtraction gives it exactly
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Each answer passes the group-size rule, but the department total minus the published tenure row is the suppressed row, which here holds one person. That is a tracker. A ignores the difference between answers, C misreads what Guardrails inspects, and B describes no Redshift feature.
+**D.** Each answer passes the group-size rule, but the department total minus the published tenure row is the
+suppressed row. That is a tracker, a kind of inference attack. Suppress complementary cells, add noise, or audit
+queries across a user's history. The database has no such allowance, and a sensitive information filter inspects one
+text at a time.
 ```
 
 ### SQL injection through a Bedrock agent: tool parameters, model-written SQL, and the tools that find it
@@ -5053,14 +5131,17 @@ Try this question before you open the answer. An agent's action group looks up o
 `f"SELECT * FROM orders WHERE customer = '{customer}'"`, where the agent fills `customer` from the chat. A reviewer
 says the model would never pass a malicious value. What is the best response?
 
-- **A.** Agree, because the model rewrites user text before calling the tool
-- **B.** Add a guardrail that blocks the word OR in user messages
-- **C.** Bind `customer` as a query parameter, add Bandit to continuous integration, and test the tool's endpoint in a test stage
-- **D.** Run sqlmap with `--risk 3` against production to be sure
+- **A.** Trust the model, since it rewrites user text before it calls any of the agent's tools
+- **B.** Block the word OR in user messages with a guardrail, and log each blocked message
+- **C.** Bind `customer` as a query parameter, and test the tool's endpoint in a test stage
+- **D.** Run sqlmap with `--risk 3` against the production database, and fix what it finds
 
 ```{admonition} Answer
 :class: dropdown
-**C.** The model copies text into parameters, so it is a propagation step, not a sanitizer, and a bound parameter keeps any value as data. A trusts the model, B is a filter that a tampered payload such as oR gets past, and D can update every row of a production table.
+**C.** The model copies text into parameters, so it is a propagation step, not a sanitizer, and a bound parameter
+keeps any value as data. A word filter misses payloads that avoid the word or change its form, and a high-risk scan
+can update every row of a production table. A static analyzer such as Bandit in continuous integration catches the
+next query built this way.
 ```
 
 ### Errors that leak from a Bedrock application: CWE-209 and the safe reply
@@ -5147,16 +5228,16 @@ and test the error paths, which ordinary testing rarely exercises.
 Try this question before you open the answer. A Bedrock agent's order-lookup tool fails and raises an exception that
 contains the SQL query and the customer's email. What should the action group return to the agent?
 
-- **A.** The full exception text, so the model can explain the problem to the user
-- **B.** A short, sanitized error such as lookup failed, with the detail logged under a reference
-- **C.** Nothing, and let the call time out
-- **D.** The stack trace in a code block
+- **A.** The full exception text, so that the model can explain the problem to the user
+- **B.** A short error with a reference number, so that the detail stays in a protected log
+- **C.** The stack trace in a code block, so that the model treats it as code and not text
+- **D.** No reply at all, so that the call times out and the agent moves to its next step
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Whatever the tool returns becomes text the model can repeat, so the query and the email could reach the user (A,
-D). A sanitized error lets the model tell the user that the lookup failed while the detail stays in a protected log;
-letting the call time out (C) hides the failure and wastes the user's time.
+**B.** Whatever the tool returns becomes text the model can repeat, so the query and the email could reach the user,
+inside a code block or not. A sanitized error lets the model tell the user that the lookup failed while the detail
+stays in a protected log. Letting the call time out hides the failure and wastes the user's time.
 ```
 
 ### HTTP 201 and 401 around a Bedrock application: new conversations, challenges, and what AWS answers
@@ -5305,17 +5386,20 @@ does not exist. A throttled CreateSession became 503 with Retry-After 2, and an 
 #### Check your understanding: status codes in front of Bedrock
 
 Try this question before you open the answer. The chat API's Lambda role loses its permission to call CreateSession,
-so Bedrock answers the function with AccessDeniedException, HTTP 403. What should the API return to the user who
-asked to start a conversation, and why?
+so Bedrock answers the function with AccessDeniedException, HTTP 403. What should the API return to the user who asked
+to start a conversation, and why?
 
-- **A.** 403, because Bedrock returned 403
-- **B.** 401, so that the client fetches a new token
-- **C.** 500, because the failure is the application's own IAM configuration, and a 403 would tell a properly authorized caller that they lack permission
-- **D.** 201, because the request was valid
+- **A.** 403, because the API should pass on the status code that Bedrock gave to it
+- **B.** 401, because a fresh token would let the client repeat the call with success
+- **C.** 500, because the fault is in the application's own IAM setup, not in the caller
+- **D.** 201, because the request was valid and the conversation can be created later
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Status codes describe your API to its caller. The caller's token passed the authorizer, so neither 401 nor 403 is true of the caller, and a 401 would send the client into a pointless token refresh. A 500 tells the caller the fault is on the server, and the details belong in your logs and alarms. A 201 would claim that a conversation exists when none does.
+**C.** Status codes describe your API to its caller. The caller's token passed the authorizer, so neither 401 nor 403
+is true of the caller, and a 401 would send the client into a pointless token refresh. A 500 tells the caller the
+fault is on the server, and the details belong in your logs and alarms. A 201 would claim that a conversation exists
+when none does.
 ```
 
 ### Denial of service against a Bedrock application: SYN floods, request floods, and denial of wallet
@@ -5477,17 +5561,21 @@ alert tells you about spending after it happens, while the budget in your code s
 #### Check your understanding: denial of service for a Bedrock application
 
 Try this question before you open the answer. A chatbot runs behind CloudFront and calls Bedrock. One API key sends
-about 250 requests a minute, each the same question with a different random suffix. The site stays up, but the
-Bedrock bill climbs. Which control addresses it?
+about 250 requests a minute, each the same question with a different random suffix. The site stays up, but the Bedrock
+bill climbs. Which control addresses it?
 
-- **A.** A token budget per API key in the application, an alarm on that key's cache miss rate, and a WAF rate-based rule keyed on the API key header
-- **B.** Nothing more is needed, because Shield Standard already stops this at no extra charge
-- **C.** SYN cookies on the load balancer
-- **D.** A higher Bedrock tokens-per-minute quota, so the requests stop failing
+- **A.** A token budget for each API key, which stops spending even when the cache misses
+- **B.** AWS Shield Standard on the distribution, which absorbs floods at no extra charge
+- **C.** SYN cookies on the load balancer, which free the memory of half-open connections
+- **D.** A higher tokens-per-minute quota for the model, so that no request is throttled
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The requests are complete and valid, so they pass Shield Standard, which defends the network and transport layers, and they pass SYN cookies, which stop only half-open connections. The random suffix defeats the response cache, so every request becomes a billed model call. A budget counted in tokens per key stops the spending, the miss-rate alarm shows the pattern, and a WAF rule keyed on the API key header caps the request rate. D raises the ceiling on the bill.
+**A.** The requests are complete and valid, so they pass Shield Standard, which defends the network and transport
+layers, and they pass SYN cookies, which stop only half-open connections. The random suffix defeats the response
+cache, so every request becomes a billed model call. A budget counted in tokens per key stops the spending, the
+miss-rate alarm shows the pattern, and a WAF rate-based rule keyed on the API key header caps the request rate. A
+higher quota raises the ceiling on the bill.
 ```
 
 ### One gateway for every caller of Bedrock: identity, budgets that settle, allow-lists, and confidence
@@ -5606,17 +5694,17 @@ image on a text-only route, and refuse a model that is not approved for that rou
 Try this question before you open the answer. Several teams share one Bedrock account. Which practice best prevents
 one user from exhausting the shared model budget?
 
-- **A.** Output filtering with Guardrails on every reply
-- **B.** Prompt attack detection on every prompt
-- **C.** Token quotas for each user and each API key, combined with rate limits, at a gateway in front of Bedrock
-- **D.** A higher tokens-per-minute quota for the account
+- **A.** A higher tokens-per-minute quota for the account, shared by all of the teams
+- **B.** Guardrails on every reply, with the strictest setting for each content filter
+- **C.** Token quotas and rate limits for each user and API key, at a shared gateway
+- **D.** Prompt attack detection on every request, with a block for each caller it flags
 
 ```{admonition} Answer
 :class: dropdown
 **C.** A per-user and per-key token quota bounds what each caller can spend, and the rate limit bounds how fast it can
-spend it. Output filtering (A) and prompt attack detection (B) judge content, and a flood of valid, costly requests
-passes both. A higher quota (D) only raises the ceiling that every caller shares, so one caller spends more before the
-others are throttled.
+spend it. Output filtering and prompt attack detection judge content, and a flood of valid, costly requests passes
+both. A higher quota only raises the ceiling that every caller shares, so one caller spends more before the others are
+throttled.
 ```
 
 #### Fixed window, token bucket, leaky bucket, and quotas in front of Bedrock
@@ -5672,20 +5760,22 @@ Both callers stay under 10 requests a minute, so a request limit stops neither. 
 
 #### Check your understanding: what to count
 
-Try this question before you open the answer. Your gateway limits each API key to 10 requests a minute with a usage plan. One key sends six requests a minute, each with 12,000 input tokens and a maxTokens of 4,000, and the account starts hitting Bedrock's tokens-per-minute quota. What is the best fix?
+Try this question before you open the answer. Your gateway limits each API key to 10 requests a minute with an API
+Gateway usage plan. One key sends six requests a minute, each with 12,000 input tokens and a `maxTokens` of 4,000, and
+the account starts hitting Bedrock's tokens-per-minute quota. What is the best fix?
 
-- **A.** Lower the usage plan rate to 5 requests a minute for every key
-- **B.** Rely on the usage plan's monthly quota to cap the spend
-- **C.** Switch the usage plan to a fixed window
-- **D.** Add a per-key token budget that reserves input tokens plus maxTokens and settles from the response, keep the request limit, and add a budget alarm
+- **A.** Lower the usage plan's rate to 5 requests a minute for every key
+- **B.** Set a monthly quota of requests for each key in the usage plan
+- **C.** Count the requests in a fixed window that restarts every minute
+- **D.** Add a token budget for each key that counts input plus `maxTokens`
 
 ```{admonition} Answer
 :class: dropdown
-**D.** The problem is token volume, not request count, so a budget measured in tokens is the control that fits,
-and the request limit still guards against floods of small calls. Lowering the request rate for every key (A)
-punishes small callers and still lets one huge call through. A fixed window (C) admits bursts of up to twice the
-limit at a boundary. A usage plan quota counts requests and is applied on a best-effort basis, so it is not a cost
-control (B).
+**D.** The problem is token volume, not request count, so a budget measured in tokens is the control that fits:
+reserve input tokens plus `maxTokens`, and settle from the response. The request limit still guards against floods of
+small calls. Lowering the request rate for every key punishes small callers and still lets one huge call through. A
+usage plan quota counts requests and is applied on a best-effort basis, so it is not a cost control. A fixed window
+admits bursts of up to twice the limit at a boundary.
 ```
 
 ## Cryptography around a Bedrock application
@@ -5799,17 +5889,20 @@ Figure 2.79: A pseudorandom function around Bedrock: a keyed box, few functions,
 #### Check your understanding: seeds and secrets
 
 Try this question before you open the answer. A Bedrock chat application stores each user's conversation under a
-session ID, and a developer generates the IDs with `java.util.Random` because the image feature already uses
-random seeds. What is wrong, and what is the fix?
+session ID, and a developer generates the IDs with `java.util.Random` because the image feature already uses random
+seeds. What is wrong, and what is the fix?
 
-- **A.** The IDs are predictable from a couple of observed values, so generate them with `SecureRandom` or `secrets`, and still check that the caller owns the session
-- **B.** Nothing, because any random number is unpredictable enough for an ID
-- **C.** The image seeds must be secret too, so encrypt every seed with KMS
-- **D.** Session IDs should reuse the image seed so that both can be logged together
+- **A.** The IDs can be predicted; generate them with `SecureRandom`, and check the owner
+- **B.** The IDs can collide; add the time in milliseconds to each one, and keep the generator
+- **C.** The IDs can leak through logs; encrypt each one with KMS, and keep the generator
+- **D.** The IDs can differ between servers; use one fixed seed, so that all servers agree
 
 ```{admonition} Answer
 :class: dropdown
-**A.** `java.util.Random` is a linear congruential generator, so two consecutive outputs reveal its state and every later ID. A secure generator makes IDs unguessable, and the ownership check stops a leaked ID from opening another user's session. B is the mistake itself, C protects a value that is meant to be logged, and D ties a secret to a value that is not one.
+**A.** `java.util.Random` is a linear congruential generator, so two consecutive outputs reveal its state and every
+later ID. A secure generator makes IDs unguessable, and the ownership check stops a leaked ID from opening another
+user's session. A timestamp is easy to guess, encryption in the logs does not change how the ID is made, and a fixed
+seed gives every server the same predictable sequence.
 ```
 
 #### Which AWS piece plays each role: TRNG, DRBG, PRF, MAC, KDF, PRP, and XOF
@@ -5883,14 +5976,17 @@ print(len(a), a != b, tenant_key("tenant-a") == a)   # 32 True True
 Try this question before you open the answer. A Bedrock application holds one 256-bit master secret and needs a
 separate 256-bit key for each tenant's response cache. Which approach fits?
 
-- **A.** Hash the master secret with SHAKE256 and give every tenant the result
-- **B.** Use the tenant's Stable Diffusion seed as the key
-- **C.** Seed `java.util.Random` with the tenant ID and draw 32 bytes
-- **D.** Run HKDF on the master secret with the tenant ID in the `info` label
+- **A.** Hash the master secret with SHAKE256, and give each tenant the result
+- **B.** Seed `java.util.Random` with the tenant ID, and draw 32 bytes for the key
+- **C.** Encode the tenant ID with Base64, and pad it to 32 bytes to form the key
+- **D.** Run HKDF on the master secret, and put the tenant ID in the `info` label
 
 ```{admonition} Answer
 :class: dropdown
-**D.** HKDF is a key derivation function, and a distinct `info` label per tenant gives each tenant an independent key from the one secret. A gives every tenant the same key, C is predictable because the seed is a known tenant ID and the generator is not cryptographically secure, and B uses a value that is meant to be logged, not kept secret.
+**D.** HKDF is a key derivation function, and a distinct `info` label per tenant gives each tenant an independent key
+from the one secret. Hashing the master secret alone gives every tenant the same key. A seeded generator is
+predictable because the tenant ID is known and the generator is not cryptographically secure, and an encoding of a
+known ID is no secret at all.
 ```
 
 ### Encoding, hash, PRF, PRP, and encryption scheme in one Bedrock call
@@ -6000,17 +6096,19 @@ implementation of the JSON Canonicalization Scheme, RFC 8785
 #### Check your understanding: hash, MAC, or encoding
 
 Try this question before you open the answer. A teammate proposes sending each tool call's arguments to a Lambda
-function together with their Base64 encoding and their SHA-256 hash, so the function can detect tampering. What is
-the best response?
+function together with their Base64 encoding and their SHA-256 hash, so the function can detect tampering. What is the
+best response?
 
-- **A.** It works, because Base64 and SHA-256 together make tampering detectable
-- **B.** It works if the hash is computed twice
-- **C.** It fails, because anyone who changes the arguments can recompute both the Base64 encoding and the SHA-256 hash; a keyed PRF such as an HMAC from a KMS HMAC key, over a canonical encoding, is needed
-- **D.** It fails only because Base64 is too long
+- **A.** It fails, because Base64 makes the message a third longer; send only the hash
+- **B.** It works, because a change to the arguments breaks the hash; log each mismatch
+- **C.** It fails, because an attacker can recompute both; use an HMAC with a key in KMS
+- **D.** It works, as long as the hash is computed twice and the encoding is checked first
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Neither an encoding nor an unkeyed hash involves a secret, so an attacker who changes the arguments recomputes both. An HMAC needs the key, which stays in KMS, and the canonical encoding makes sure each set of arguments has exactly one tag. A and B mistake public functions for proof, and D names a size issue, not the security flaw.
+**C.** Neither an encoding nor an unkeyed hash involves a secret, so an attacker who changes the arguments recomputes
+both, once or twice. An HMAC needs the key, which stays in KMS, and a canonical encoding of the arguments makes sure
+each set has exactly one tag. The length of Base64 is a matter of size, not of security.
 ```
 
 ### Security strength of the keys around a Bedrock application: what 112, 128, and 256 bits mean
@@ -6098,14 +6196,16 @@ Try this question before you open the answer. Your Bedrock agent signs records t
 until 2040. A teammate proposes moving the signing key from RSA_2048 to RSA_4096 to be safe. What is the best
 response?
 
-- **A.** Agree, because a key twice as long doubles the security strength
-- **B.** RSA_4096 adds classical strength, but NIST IR 8547 deprecates RSA after 2030 and disallows it after 2035 at every key size, so plan for an ML-DSA key such as ML_DSA_65 instead
-- **C.** Switch to AES-256, because it signs as well as RSA
-- **D.** Keep RSA_2048, because 112 bits is acceptable through 2040
+- **A.** Move to RSA_4096, because twice the key length gives twice the security strength
+- **B.** Plan for an ML-DSA key, because NIST disallows RSA of every size after 2035
+- **C.** Move to AES-256, because a symmetric key is not weakened much by quantum computers
+- **D.** Stay on RSA_2048, because NIST accepts its 112 bits of strength through 2040
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A longer RSA key raises classical strength only modestly, and the quantum threat ignores key length, which is why NIST schedules RSA's retirement at every size. A confuses key length with strength, C names a cipher that does not produce signatures anyone can verify with a public key, and D ignores that NIST accepts 112 bits only through 2030.
+**B.** NIST IR 8547 deprecates RSA at the 112-bit level after 2030 and disallows all of it after 2035, because the
+quantum threat ignores key length. A longer RSA key raises classical strength only modestly. AES produces no signature
+that anyone can verify with a public key, and NIST accepts 112 bits only through 2030.
 ```
 
 ### AES in every Bedrock call: one round, the cipher suite in CloudTrail, and known-answer tests
@@ -6187,17 +6287,19 @@ AES-128 encryption of 00112233445566778899aabbccddeeff under the key 00010203040
 
 #### Check your understanding: AES in a Bedrock call
 
-Try this question before you open the answer. A security review asks which cipher protects your application's
-calls to Bedrock. Which answer is best supported?
+Try this question before you open the answer. A security review asks which cipher protects your application's calls to
+Bedrock. Which answer is best supported?
 
-- **A.** Bedrock uses DES for speed, so the calls should move to a VPN
-- **B.** The CloudTrail `tlsDetails` of the Bedrock events show the TLS version and cipher suite of each call; with TLS 1.3 these are AES-GCM, AES-CCM, or ChaCha20-Poly1305 suites, and AWS endpoints have refused TLS 1.0 and 1.1 since February 2024
-- **C.** The cipher is secret and cannot be checked
-- **D.** Bedrock encrypts prompts with the customer's KMS key during transmission, so TLS is not involved
+- **A.** The KMS key policy names the cipher, because Bedrock uses that key on the network too
+- **B.** CloudTrail shows the cipher of each call, because its `tlsDetails` field records the handshake
+- **C.** The cipher cannot be checked, because AWS does not record the result of a handshake
+- **D.** The cipher is Triple DES, because AWS endpoints must stay open to the oldest clients
 
 ```{admonition} Answer
 :class: dropdown
-**B.** CloudTrail records the negotiated version and suite, and TLS 1.3 offers only authenticated suites built on AES or ChaCha20. A names a cipher that NIST retired, C is false because the handshake result is logged, and D confuses KMS keys, which protect stored data, with the TLS session that protects data in transit.
+**B.** CloudTrail records the negotiated version and suite. With TLS 1.3 these are AES-GCM, AES-CCM, or
+ChaCha20-Poly1305 suites, and AWS endpoints have refused TLS 1.0 and 1.1 since February 2024. KMS keys protect stored
+data, while the TLS session protects data in transit, and NIST has retired Triple DES for encryption.
 ```
 
 ### Triple DES next to a Bedrock application: how EDE works, why it rates 112 bits, and where it still runs
@@ -6277,17 +6379,20 @@ old key and encrypt it again under AES, since NIST allows Triple DES only for pr
 
 #### Check your understanding: Triple DES strength
 
-Try this question before you open the answer. A teammate says three-key Triple DES is fine for a new integration
-with your Bedrock agent, because 168 key bits are more than the 128 of AES-128. What is the best response?
+Try this question before you open the answer. A teammate says three-key Triple DES is fine for a new integration with
+your Bedrock agent, because 168 key bits are more than the 128 of AES-128. What is the best response?
 
-- **A.** Agree, because security grows with the number of key bits
-- **B.** Three-key Triple DES is rated at about 112 bits because of the meet-in-the-middle attack, its 64-bit block limits each key to 2^20 blocks, and NIST disallowed it for new encryption after 2023, so the integration should use AES
-- **C.** Switch to two-key Triple DES, which is faster and just as strong
-- **D.** Use encrypt-encrypt-encrypt instead of EDE to reach 168 bits of security
+- **A.** Use two-key Triple DES, because it is faster and rated at the same strength as three keys
+- **B.** Use AES, because a meet-in-the-middle attack leaves Triple DES at about 112 bits
+- **C.** Use three encryptions in a row, because dropping the middle decryption restores 168 bits
+- **D.** Use three-key Triple DES, because 168 key bits make up for its small 64-bit block
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Meet-in-the-middle cuts three-key Triple DES to about 112 bits, and the 64-bit block, not the key, is why NIST stopped approving it for encryption. A ignores the attack, C is wrong because two-key Triple DES is rated at only 80 bits and was disallowed for encryption after 2015, and D is wrong because three encryptions in a row face the same meet-in-the-middle attack.
+**B.** Three-key Triple DES is rated at about 112 bits, its 64-bit block limits each key to 2^20 blocks, and NIST
+disallowed it for new encryption after 2023. Two-key Triple DES is rated at only 80 bits and was disallowed for
+encryption after 2015. Three encryptions in a row face the same meet-in-the-middle attack, and a longer key does
+nothing for a small block.
 ```
 
 ### MD5 and SHA-256 around a Bedrock application: which hash proves what
@@ -6366,16 +6471,19 @@ their own: compare the current file list with the manifest's keys as well.
 #### Check your understanding: hashes around Bedrock
 
 Try this question before you open the answer. A team checks that the documents behind its Bedrock knowledge base were
-not tampered with by comparing their S3 ETags with the values from last week. What is the best response?
+not tampered with by comparing their S3 ETags with last week's values. What is the best response?
 
-- **A.** This is sound, because an ETag is a SHA-256 digest
-- **B.** It catches accidental corruption at most: an ETag is an MD5 digest only for single-part SSE-S3 uploads, anyone who can write the object changes its ETag with it, and whoever supplied a document can prepare an MD5 twin in advance; record SHA-256 digests in a manifest signed with KMS instead
-- **C.** It is sound if the team switches the bucket's checksum algorithm to CRC-64/NVME
-- **D.** It is unnecessary, because Bedrock verifies documents during ingestion
+- **A.** It is sound, because an ETag is the SHA-256 digest of whatever the object holds
+- **B.** It catches accidents at most, because anyone who can write the object changes its ETag
+- **C.** It is sound, once the bucket's checksum is changed from MD5 to CRC-64/NVME
+- **D.** It is not needed, because Bedrock checks each document's origin at ingestion
 
 ```{admonition} Answer
 :class: dropdown
-**B.** An ETag is neither always an MD5 nor protected from whoever can write the object, and MD5 offers no collision resistance. A signed manifest of SHA-256 digests moves the reference value out of the attacker's reach. A misstates what an ETag is, C replaces one non-cryptographic check with another, and D confuses ingestion with an integrity check: a sync reads whatever the bucket holds.
+**B.** An ETag is an MD5 digest only for some uploads, it changes along with the object for anyone who can write it,
+and MD5 offers no collision resistance, so whoever supplied a document can prepare a twin in advance. A manifest of
+SHA-256 digests signed with KMS moves the reference value out of the attacker's reach. CRC-64/NVME is another
+non-cryptographic check, and a sync reads whatever the bucket holds.
 ```
 
 ### SHA-3 around a Bedrock application: the sponge, Keccak-256, and SHAKE256 in ML-DSA signing
@@ -6470,17 +6578,19 @@ exceeding 4096 bytes. The public key that an auditor needs is 1,952 bytes.
 
 #### Check your understanding: SHA-3 around Bedrock
 
-Try this question before you open the answer. A team wants to sign each 50 MB batch inference output with an
-ML_DSA_65 key in KMS. Which approach works?
+Try this question before you open the answer. A team wants to sign each 50 MB batch inference output with an ML_DSA_65
+key in KMS. Which approach works?
 
-- **A.** Send the whole file to `kms.sign` with `MessageType="RAW"`
-- **B.** Hash the file with `hashlib.sha3_256` and send the 32-byte digest with `MessageType="EXTERNAL_MU"`
-- **C.** Compute the 64-byte mu with SHAKE256 from the public key and the file, then call `kms.sign` with `MessageType="EXTERNAL_MU"` and `ML_DSA_SHAKE_256`
-- **D.** Sign the S3 ETag of the file instead of its contents
+- **A.** Hash the file with SHA3-256, and sign the digest with `MessageType="EXTERNAL_MU"`
+- **B.** Send the whole file in a single call, and sign it with `MessageType="RAW"`
+- **C.** Compute the 64-byte mu with SHAKE256, and sign it with `MessageType="EXTERNAL_MU"`
+- **D.** Take the S3 ETag of the file, and sign that value with `MessageType="RAW"`
 
 ```{admonition} Answer
 :class: dropdown
-**C.** RAW messages stop at 4096 bytes, so A is refused. EXTERNAL_MU expects the 64-byte mu of FIPS 204, built from the public key and the message with SHAKE256, not a 32-byte SHA3-256 digest, so B fails. An ETag is not a reliable digest of the contents, as the previous section shows, so D proves nothing about the file.
+**C.** `EXTERNAL_MU` expects the 64-byte mu of FIPS 204, built with SHAKE256 from the public key and the message, not
+a 32-byte SHA3-256 digest. RAW messages stop at 4096 bytes, so a 50 MB file is refused. An ETag is not a reliable
+digest of the contents, so signing it proves little about the file.
 ```
 
 ### RSA keys in AWS KMS for a Bedrock application: OAEP, PSS, and the retirement dates
@@ -6575,17 +6685,19 @@ ML_DSA_87 with the ML_DSA_SHAKE_256 signing algorithm, standardized in FIPS 204,
 
 #### Check your understanding: RSA keys in KMS
 
-Try this question before you open the answer. Your Bedrock agent must let a partner encrypt a 2 KB customer file
-that only your application can read, using an RSA_2048 KMS key with RSAES_OAEP_SHA_256. What should the design be?
+Try this question before you open the answer. Your Bedrock agent must let a partner encrypt a 2 KB customer file that
+only your application can read, using an RSA_2048 KMS key with RSAES_OAEP_SHA_256. What should the design be?
 
-- **A.** Encrypt the whole file with the RSA key in one call, since OAEP is randomized
-- **B.** Use PKCS #1 v1.5 encryption, which has no size limit
-- **C.** Switch to RSA_4096, which raises the limit to 2 KB
-- **D.** Have the partner encrypt the file with a fresh AES-GCM key and encrypt only that key with the RSA public key, because one OAEP call carries at most 190 bytes
+- **A.** Encrypt the whole file with RSA in one call, since OAEP adds random padding
+- **B.** Encrypt the file with an RSA_4096 key, since the limit then rises to 2 KB
+- **C.** Encrypt the file with PKCS #1 v1.5 padding, since it has no limit on size
+- **D.** Encrypt the file with a new AES-GCM key, since RSA can carry only that short key
 
 ```{admonition} Answer
 :class: dropdown
-**D.** OAEP with SHA-256 and a 2048-bit key fits at most 190 bytes, so RSA wraps a symmetric key and AES-GCM encrypts the data. A fails on the size limit, C is wrong because RSA_4096 allows only 446 bytes, and B is wrong because KMS offers only OAEP for RSA encryption and PKCS #1 v1.5 encryption padding has a long record of padding-oracle attacks.
+**D.** OAEP with SHA-256 and a 2048-bit key fits at most 190 bytes, so RSA wraps a symmetric key and AES-GCM encrypts
+the data. RSA_4096 allows only 446 bytes. KMS offers only OAEP for RSA encryption, and PKCS #1 v1.5 encryption padding
+has a size limit too and a long record of padding-oracle attacks.
 ```
 
 ### Elliptic curves around a Bedrock application: ECDSA and ECDH keys in KMS
@@ -6677,14 +6789,17 @@ Try this question before you open the answer. A Lambda tool behind a Bedrock age
 with ECDSA on P-256 and computes the nonce as the SHA-256 hash of the current time in seconds. What is the best
 response?
 
-- **A.** This is fine, because an ECDSA nonce does not need to be secret
-- **B.** Switch the hash to SHA-1 so the nonce is shorter
-- **C.** Move to P-521, because a longer curve makes nonce reuse harmless
-- **D.** Two records signed in the same second share a nonce, and anyone who sees both signatures can compute the private key; sign with a KMS ECC key, or with a library that uses RFC 6979
+- **A.** Records signed in the same second share a nonce, which matters only below P-521
+- **B.** The nonce is a hash of public data, which is fine because a nonce is not secret
+- **C.** The nonce is longer than the curve needs, which SHA-1 would fix at no added risk
+- **D.** Records signed in the same second share a nonce, which reveals the private key
 
 ```{admonition} Answer
 :class: dropdown
-**D.** A predictable or repeated ECDSA nonce reveals the private key from public signatures, as the PlayStation 3 key showed in 2010. KMS chooses the nonce inside the service, and RFC 6979 derives it from the key and the message. A is wrong because the nonce must stay secret, and B and C change nothing about the repeated nonce.
+**D.** A predictable or repeated ECDSA nonce reveals the private key from public signatures, on every curve, as the
+PlayStation 3 key showed in 2010. Sign with a KMS key, where the service chooses the nonce, or with a library that
+uses RFC 6979, which derives it from the key and the message. An ECDSA nonce must stay secret, and a shorter hash
+changes nothing about the repetition.
 ```
 
 ### When a tool returns raw Diffie-Hellman results: one question opens the partner's channel
@@ -6807,17 +6922,21 @@ is for study: it is not constant time, and a real tool should let KMS and a main
 
 #### Check your understanding: a key-agreement tool
 
-Try this question before you open the answer. An agent tool calls `DeriveSharedSecret` for any public key that a user
-supplies and returns the result. A reviewer asks for protection of the partner channel. Which change protects it?
+Try this question before you open the answer. An agent tool calls the KMS operation `DeriveSharedSecret` for any
+public key that a user supplies and returns the raw result. The same KMS key protects a channel with a partner. Which
+change protects that channel?
 
-- **A.** Refuse requests that contain exactly the partner's public key
-- **B.** Log every request in CloudTrail and keep the tool as it is
-- **C.** Move the KMS key to a larger curve
-- **D.** Accept only registered partner keys, and return a key derived with HKDF and bound to both public keys
+- **A.** Accept any key except the partner's own, and return the same raw result
+- **B.** Accept any key, and record each request and its result in CloudTrail
+- **C.** Accept any key on a larger curve, such as P-521, and refuse the others
+- **D.** Accept only registered partner keys, and return a key derived with HKDF
 
 ```{admonition} Answer
 :class: dropdown
-**D.** The allow list stops related questions, and the derived key removes the arithmetic that the attack needs. A fails because the attacker asks for the partner's point plus the base point and subtracts a public value. B records the attack and does not stop it. C leaves the same arithmetic in place, because the trick works on every curve.
+**D.** The allow list stops related questions, and a derived key that is bound to both public keys removes the
+arithmetic that the attack needs. Refusing only the partner's key fails, because the attacker asks for the partner's
+point plus the base point and subtracts a public value. Logging records the attack and does not stop it, and the trick
+works on every curve.
 ```
 
 ### P-256 in 2026: the seed answer, and the signature checks that matter in a Bedrock application
@@ -6913,14 +7032,16 @@ do that only when your protocol defines a low-s rule, because ES256 verifiers ac
 Try this question before you open the answer. After reading that the origin of the P-256 seed was found, a teammate
 proposes replacing every ECC_NIST_P256 key in the account. What does the finding imply?
 
-- **A.** The curve is broken, so replace the keys at once
-- **B.** Nothing about the keys: the authors call it neither a break nor a weakness; the real risks are verifier code, nonce handling, and the planned post-quantum transition
-- **C.** Only keys created before 2026 are affected
-- **D.** KMS must regenerate the seed
+- **A.** Replace them at once, because a known seed lets anyone derive the keys
+- **B.** Nothing, because the authors report no break and no weakness in the curve
+- **C.** Replace the keys made before 2026, because only those used the old seed
+- **D.** Ask AWS for a new seed, because KMS chose the one that has been found
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The finding explains where a published constant came from and, if anything, adds confidence that it was not chosen to plant a weakness. Keys stay as they are (A, C), and KMS does not use a seed per key (D). Spend the effort on range checks, low-s handling where it matters, and the move to ML-DSA.
+**B.** The finding explains where a published constant came from and, if anything, adds confidence that it was not
+chosen to plant a weakness. The seed is part of the public standard, it is the same for every key, and it gives no
+private key away. Spend the effort on range checks, nonce handling, and the planned move to ML-DSA.
 ```
 
 ### Envelope encryption around a Bedrock application: data keys, encryption context, and the HSMs behind KMS
@@ -7051,19 +7172,22 @@ only as much as performance requires
 
 #### Check your understanding: envelope encryption for transcripts
 
-Try this question before you open the answer. A chat application stores each transcript as an envelope and keeps
-the encryption context in the same row so that it can pass the context to Decrypt later. An insider copies tenant
-A's envelope, together with its stored context, into a row that tenant B's support agent can open. What stops the
+Try this question before you open the answer. A chat application encrypts each transcript with its own data key and
+stores the KMS encryption context in the same row, so that it can pass the context to `Decrypt` later. An insider
+copies tenant A's encrypted row, with its context, into a row that tenant B's support agent can open. What stops the
 leak?
 
-- **A.** Nothing in the envelope, because the copied row carries the context that the wrapped key expects; the application must rebuild the context from the authenticated request, and use one KMS key per tenant
-- **B.** AES-GCM, because the ciphertext was moved to a different row
-- **C.** CloudTrail, because it blocks calls whose context looks unusual
-- **D.** Key rotation, because the copied row is older than the current key version
+- **A.** Nothing, because the application reads the context from the row and not the request
+- **B.** AES-GCM, because its tag fails when a ciphertext is moved to a different row
+- **C.** CloudTrail, because it blocks a call whose context belongs to another tenant
+- **D.** Key rotation, because the copied row was encrypted under an older key version
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The context protects only when the application derives it from who is asking and what they asked for. Read from the row, it travels with the stolen envelope and matches. Rebuilt from tenant B's request, it no longer matches, and with one KMS key per tenant the KeyId check fails as well. AES-GCM does not know which row it sits in, CloudTrail records calls but does not block them, and rotation keeps old versions able to decrypt.
+**A.** The context protects only when the application derives it from who is asking and what they asked for. Read from
+the row, it travels with the stolen data and matches. Rebuilt from tenant B's request, it no longer matches, and one
+KMS key per tenant makes the key check fail as well. AES-GCM does not know which row it sits in, CloudTrail records
+calls but does not block them, and rotation keeps old versions able to decrypt.
 ```
 
 ### Commitments, key rotation, and shared caches in a Bedrock application
@@ -7151,14 +7275,17 @@ Try this question before you open the answer. A Bedrock application stores chat 
 customer managed KMS key with automatic rotation every 90 days. An auditor asks whether rotation stops someone who
 gains `Decrypt` permission today from reading last year's transcripts. What is the right answer?
 
-- **A.** Yes, because rotation deletes the old key material
-- **B.** No, because KMS rotation is disabled for keys used with Bedrock
-- **C.** Yes, because rotation re-encrypts every object in the bucket
-- **D.** No, because KMS keeps every earlier version to decrypt old data; making old data unreadable needs its key deleted
+- **A.** No, because automatic rotation cannot be used for data that Bedrock reads
+- **B.** Yes, because each rotation re-encrypts the objects that are in the bucket
+- **C.** Yes, because each rotation deletes the key material that came before it
+- **D.** No, because KMS keeps every earlier version of the key to decrypt old data
 
 ```{admonition} Answer
 :class: dropdown
-**D.** KMS retains each earlier version of the key material and picks the right one at decryption, so rotation limits how much data each version protects but does not hide old data from a caller allowed to decrypt. Making old data unreadable means deleting its key, which is crypto-shredding. A and C describe things rotation does not do, and B is false.
+**D.** KMS retains each earlier version of the key material and picks the right one at decryption, so rotation limits
+how much data each version protects but does not hide old data from a caller allowed to decrypt. Rotation neither
+re-encrypts objects nor deletes old material. Making old data unreadable means deleting its key, which is
+crypto-shredding.
 ```
 
 ### What TLS hides of a Bedrock call: TLS 1.2 and 1.3, early data, and four places to look
@@ -7278,14 +7405,17 @@ Try this question before you open the answer. A bank must keep a record of every
 Bedrock. The network team proposes to decrypt the traffic at a firewall, because study notes say TLS 1.3 leaves no
 other way. What is the best answer?
 
-- **A.** Turn on model invocation logging, restrict and expire the log, and keep the firewall for finding AI services that nobody approved
-- **B.** Move the application back to TLS 1.2, so a network tap can read the prompts
-- **C.** Read the prompts from CloudTrail `tlsDetails`
-- **D.** Nothing can record the prompts, because TLS 1.3 encrypts the certificate
+- **A.** Turn on model invocation logging, and restrict who can read the log
+- **B.** Move the application back to TLS 1.2, and read the prompts from a tap
+- **C.** Turn on CloudTrail, and read each prompt in the `tlsDetails` field
+- **D.** Accept the gap, because TLS 1.3 leaves no place to record a prompt
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Bedrock can write each prompt and response to CloudWatch Logs or S3, so nobody has to break the encryption on the way. B weakens every connection and still does not expose the prompts, because TLS 1.2 encrypts them too. C records the TLS settings of a call and not its content. D confuses the certificate, which TLS 1.3 hides from the network, with the prompt, which the service can log.
+**A.** Bedrock can write each prompt and response to CloudWatch Logs or S3, so nobody has to break the encryption on
+the way. Moving back to TLS 1.2 weakens every connection and still does not expose the prompts, because TLS 1.2
+encrypts them too. The `tlsDetails` field records the TLS settings of a call and not its content. Keep the firewall
+for finding AI services that nobody approved.
 ```
 
 ### KEM/DEM around a Bedrock application: ML-KEM keys in KMS and post-quantum TLS
@@ -7377,18 +7507,20 @@ right tool for bulk data at rest; ML-KEM keys are for setting up a shared key be
 
 #### Check your understanding: KEM/DEM around Bedrock
 
-Try this question before you open the answer. A tool calls kms:Decapsulate on an encapsulation that an attacker
-altered in transit, receives 32 bytes, and uses them as an AES key without further checks. What is the risk, and
-what is the fix?
+Try this question before you open the answer. A tool calls `kms:Decapsulate` on an ML-KEM encapsulation that an
+attacker altered in transit, receives 32 bytes, and uses them as an AES key without further checks. What went wrong?
 
-- **A.** No risk, because Decapsulate raises an error for any altered input
-- **B.** Switch the key to ECC_NIST_P256, which needs no confirmation
-- **C.** The risk is that the attacker learns the shared secret from the 32 bytes
-- **D.** Decapsulate returns a pseudo-random secret for an altered encapsulation, so the tool must confirm the secret, for example by opening AES-GCM data whose tag fails on a mismatch, before trusting it
+- **A.** The 32 bytes are the real secret, and the attacker can now compute them as well
+- **B.** The call must have raised an error for the altered input, and the tool ignored it
+- **C.** The call works only with ECC keys, and the tool should have used ECC_NIST_P256
+- **D.** The 32 bytes are unrelated to the real secret, and the tool never confirmed them
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Implicit rejection means Decapsulate raises an error only for an encapsulation of the wrong length; an altered one yields an unrelated 32-byte value. An AEAD tag, or another key confirmation step, shows whether both sides hold the same secret. A misreads the behavior, C is false because the attacker never sees the value, and B gives up post-quantum protection without removing the need to authenticate the exchange.
+**D.** Implicit rejection means that `Decapsulate` returns a pseudo-random value for an altered encapsulation and
+raises an error only for one of the wrong length. An AEAD tag that fails on a mismatch, or another key confirmation
+step, shows whether both sides hold the same secret. The attacker never sees the value, and a classical curve would
+give up post-quantum protection without removing the need to authenticate the exchange.
 ```
 
 ### When a break is announced: the CIRG lattice review and a Bedrock application's keys
@@ -7518,16 +7650,19 @@ agent at 1.1.2 needed an update to offer ML-KEM.
 #### Check your understanding: the CIRG lattice review
 
 Try this question before you open the answer. A team reads that an AI model found a quantum algorithm for module
-lattices and proposes to switch its KMS ML_KEM_768 key back to RSA_4096 until the result is settled. What should it do?
+lattices, and that reviewers place the attack far beyond reach for the standard parameter sets. It proposes to switch
+its KMS ML_KEM_768 key back to RSA_4096 until the matter is settled. What should it do?
 
-- **A.** Switch to RSA_4096, because RSA is better studied
-- **B.** Keep ML-KEM, move long-lived uses to ML_KEM_1024 where the application supports it, update clients so they negotiate hybrid ML-KEM TLS, and add a backup from different mathematics where data must stay secret for decades
-- **C.** Stop encrypting until NIST publishes new standards
-- **D.** Replace ML-KEM with X25519 alone
+- **A.** Switch to RSA_4096, because decades of study make it the safer choice for now
+- **B.** Keep ML-KEM and add a hybrid exchange, because the attack is far beyond reach today
+- **C.** Switch to X25519 alone, because it does not rely on lattices in any of its steps
+- **D.** Pause encryption of new data, because NIST may soon withdraw its lattice standards
 
 ```{admonition} Answer
 :class: dropdown
-**B.** CIRG found the attack far beyond reach for the standard parameter sets and advised continuing the transition, using the highest security level, and adding hybrids of different mathematics. A and D return to systems that a large quantum computer breaks outright, which CIRG warns needs far fewer quantum resources than this attack, and C leaves data exposed now.
+**B.** The reviewers advised continuing the transition, using the highest security level, and adding hybrids of
+different mathematics. RSA and X25519 are systems that a large quantum computer breaks outright, with far fewer
+quantum resources than this attack needs, and pausing encryption leaves data exposed now.
 ```
 
 ### What the SIKE break teaches a Bedrock application: isogenies, Ramanujan graphs, and hybrid TLS
@@ -7646,14 +7781,17 @@ hybrid and a problem when it stands alone.
 Try this question before you open the answer. A team wants to use a promising post-quantum key exchange that is still
 a candidate. The data must stay secret for 20 years. Which plan is best?
 
-- **A.** Use the candidate alone, because a classical exchange adds nothing against a quantum computer
-- **B.** Use the standard hybrid of X25519 and ML-KEM now, test the candidate only in a lab, and keep the algorithm easy to change
-- **C.** Wait for a quantum computer to exist, then decide
-- **D.** Combine the candidate with X25519 and never review the choice again
+- **A.** Use the candidate with X25519 now, and treat the choice as permanent
+- **B.** Use hybrid X25519 and ML-KEM now, and test the candidate only in a lab
+- **C.** Use the candidate alone now, since a classical exchange adds nothing to it
+- **D.** Use X25519 alone now, and decide once a large quantum computer exists
 
 ```{admonition} Answer
 :class: dropdown
-**B.** ML-KEM is a finished standard, and the hybrid still protects a session if ML-KEM falls to a classical attack. A is the plan that SIKE would have ruined in ten minutes. C ignores recordings made today. D keeps sessions closed for now, but after a break like the one in 2022 only X25519 is left, and that does not last 20 years against a quantum computer.
+**B.** ML-KEM is a finished standard, and the hybrid still protects a session if ML-KEM falls to a classical attack.
+Relying on a candidate alone is the plan that the break of SIKE would have ruined in 2022. If a candidate breaks, only
+X25519 is left, and that does not last 20 years against a quantum computer. Waiting ignores sessions recorded today
+and decrypted later. Keep the algorithm easy to change.
 ```
 
 ### The Crypto Wars and a Bedrock application: old options and access paths
@@ -7760,17 +7898,20 @@ before a single extra path becomes the weak point.
 
 #### Check your understanding: old options and access paths
 
-Try this question before you open the answer. A team says that because AWS endpoints require TLS 1.2 or later, no
-part of its Bedrock application can be downgraded to weak cryptography. What is missing from that argument?
+Try this question before you open the answer. A team says that because AWS endpoints require TLS 1.2 or later, no part
+of its Bedrock application can be downgraded to weak cryptography. What is missing from that argument?
 
-- **A.** Nothing; the endpoint requirement covers every connection
-- **B.** The endpoints cover only the AWS side; the team's own clients, proxies, and load balancers may still offer old suites, and those are what downgrade attacks such as FREAK and Logjam used
-- **C.** TLS 1.2 is itself broken
-- **D.** Bedrock calls do not use TLS
+- **A.** The endpoints accept TLS 1.2, and that version is broken with every cipher suite
+- **B.** The team's own load balancers and clients may still offer old suites
+- **C.** The endpoints accept old versions from any client that asks for one of them
+- **D.** The calls to Bedrock use plain HTTP inside AWS, so no TLS version applies to them
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A downgrade needs one side that still accepts the weak option. AWS has removed the old versions from its API endpoints, but a client library or a load balancer you run can still list an export or single-DES suite until you remove it. TLS 1.2 with modern suites is not broken (C), and every Bedrock call travels over TLS (D).
+**B.** A downgrade needs one side that still accepts the weak option. AWS has removed the old versions from its API
+endpoints, but a client library or a load balancer you run can still list an export or single-DES suite, the kind that
+FREAK and Logjam used, until you remove it. TLS 1.2 with modern suites is not broken, and every Bedrock call travels
+over TLS.
 ```
 
 ## Infrastructure under and beside Bedrock
@@ -7857,16 +7998,19 @@ Certificate Transparency, as the section on tamper-evident logs explains later i
 #### Check your understanding: what DNSSEC adds for a Bedrock application
 
 Try this question before you open the answer. Your application calls Bedrock with the AWS SDK from a VPC, and serves
-users at your own domain in Route 53. Which statement is right?
+users at your own domain in Route 53. An attacker poisons the DNS answer for the Bedrock endpoint. What follows?
 
-- **A.** Without DNSSEC, a poisoned resolver lets an attacker read your prompts to Bedrock
-- **B.** Route 53 proves that names do not exist with an NSEC chain that lists every name in the zone
-- **C.** Route 53 DNSSEC signing works without a DS record at the parent
-- **D.** A poisoned answer for the Bedrock endpoint makes the TLS check fail, so the main loss is availability; DNSSEC signing and validation protect the names you serve and resolve
+- **A.** The attacker reads the prompts, because the SDK trusts whatever address it gets
+- **B.** The calls continue as before, because Route 53 signs the Bedrock endpoint for you
+- **C.** The attacker reads your zone, because DNSSEC lists every name that it contains
+- **D.** The TLS check fails, so calls stop, but the attacker cannot read the prompts
 
 ```{admonition} Answer
 :class: dropdown
-**D.** The SDK checks the certificate for the Bedrock endpoint, so a forged address cannot read or alter the traffic, though it can block it. DNSSEC protects your own zone's answers once the DS record completes the chain of trust, and Resolver validation protects the names your VPC looks up. A ignores TLS, C skips the chain of trust, and B describes NSEC, while Route 53 uses black lies, which prevent zone walking.
+**D.** The SDK checks the certificate for the Bedrock endpoint, so a forged address can block the traffic but cannot
+read or alter it. DNSSEC signing protects your own zone's answers, once a DS record at the parent completes the chain
+of trust, and validation in the resolver protects the names your VPC looks up. Route 53 answers for missing names in a
+way that prevents listing the zone.
 ```
 
 ### Confidential computing and Bedrock: CPU TEEs, GPU CC mode, and a key only an enclave can unwrap
@@ -7993,30 +8137,38 @@ Only the approved enclave gets the key, and even then KMS does not hand the plai
 
 #### Check your understanding: a debug-mode enclave
 
-Try this question before you open the answer. An engineer starts the approved enclave image with `--debug-mode` to watch its console and calls Decrypt under the key policy above. What happens?
+Try this question before you open the answer. A KMS key policy allows `Decrypt` only to an application role in an AWS
+Nitro Enclave whose attestation document shows an approved image digest and signing certificate. An engineer starts
+the approved image with `--debug-mode` to watch its console and calls `Decrypt`. What happens?
 
-- **A.** The request gets an implicit deny, because a debug-mode enclave reports PCR values of all zeros, which match neither the image digest nor PCR8
-- **B.** KMS returns the plaintext key, because the image is unchanged
-- **C.** KMS returns the plaintext key to the parent instance instead of the enclave
-- **D.** KMS returns the key encrypted to the enclave, because the role is the same
+- **A.** KMS denies the call, because a debug-mode enclave reports measurements of zero
+- **B.** KMS returns the key to the enclave, because the image and the role are unchanged
+- **C.** KMS returns the key to the parent instance, because debug mode turns off isolation
+- **D.** KMS denies the call, because debug mode gives the enclave a different IAM role
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The image is the same (B), but the attestation document of a debug-mode enclave carries all-zero PCRs, so both conditions fail and no statement allows the call. KMS never returns the plaintext to the parent when the condition keys are in use (C), and the role alone is not enough when the statement also requires the attested measurements (D).
+**A.** The image is the same, but the attestation document of a debug-mode enclave carries all-zero PCR values, so
+both conditions fail and no statement allows the call. KMS never returns the plaintext to the parent when the
+condition keys are in use, and the role does not change; it is simply not enough without the attested measurements.
 ```
 
 #### Check your understanding: which control protects which state
 
-Try this question before you open the answer. Which pairing of control and data state is correct for an application built around Bedrock?
+Try this question before you open the answer. Which pairing of control and data state is correct for an application
+built around Bedrock?
 
-- **A.** Mirroring the knowledge base bucket to a second disk protects its confidentiality at rest
-- **B.** TLS protects a prompt while a model processes it on a GPU
-- **C.** A customer managed KMS key protects stored training data, TLS protects requests in transit, and a CPU TEE with a GPU in CC mode protects a self-hosted model in use
-- **D.** Cross-Region replication stops an attacker from reading a stolen snapshot
+- **A.** A mirrored disk for stored data, TLS for requests, and TLS for a model in use
+- **B.** A KMS key for stored data, a VPN for a model in use, and a mirror for requests
+- **C.** A KMS key for stored data, TLS for requests, and a TEE for a model in use
+- **D.** A replica for stored data, a KMS key for requests, and a firewall for a model in use
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Each state has its own control. A mirror (A) or a replica (D) copies whatever it is given, so it protects availability, and an unencrypted mirror is a second plaintext copy. TLS ends at the endpoint, so it does not cover data while it is processed (B).
+**C.** Each state has its own control. A mirror or a replica copies whatever it is given, so it protects availability,
+and an unencrypted mirror is a second plaintext copy. TLS and a VPN end at the endpoint, so neither covers data while
+it is processed; a trusted execution environment, with a GPU in confidential computing mode, does. A firewall filters
+connections and does not hide data in memory.
 ```
 
 ### The GPU nodes you run beside Bedrock: record the accelerator stack
@@ -8168,21 +8320,20 @@ adds hold time in a leaking room, early detection, and the carbon dioxide record
 
 #### Check your understanding: fire suppression and shared responsibility
 
-Try this question before you open the answer. A team asks who maintains the gas suppression system and its
-pre-discharge alarms in the data centers that run Amazon Bedrock, and what the team itself must do about the risk of
-a fire there. Which answer is right?
+Try this question before you open the answer. Who maintains the gas suppression system and its alarms in the data
+centers that run Amazon Bedrock, and what must a customer team do about the risk of a fire there?
 
-- **A.** The team maintains the suppression system through its AWS account
-- **B.** AWS maintains it as a physical and environmental control; the team designs for the loss of a site, with the Regions it allows and a tested fallback
-- **C.** The model provider maintains it, so the team has nothing to do
-- **D.** Nobody needs to, because the hardware is in the cloud
+- **A.** AWS maintains it; the team can rely on that and needs no plan for losing a site
+- **B.** AWS maintains it; the team plans for the loss of a site, with a tested fallback
+- **C.** The model provider maintains it; the team asks that provider for the test reports
+- **D.** The team maintains it through its account; AWS supplies only the building's shell
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Fire detection and suppression in AWS data centers are AWS controls under the shared responsibility model,
-and customers cannot change them (A). The model provider does not run AWS facilities (C), and cloud hardware still
-sits in buildings that can burn (D). What stays with the team is the architecture that keeps the application running
-if one site is lost.
+**B.** Fire detection and suppression in AWS data centers are AWS controls under the shared responsibility model, and
+customers cannot change them. The model provider does not run AWS facilities, and cloud hardware still sits in
+buildings that can burn. What stays with the team is the architecture that keeps the application running, in the
+Regions it allows, if one site is lost.
 ```
 
 ## Data protection, privacy, and regulated data
@@ -8282,22 +8433,21 @@ no personal data they do not need, because for up to 30 days they will be held, 
 
 #### Check your understanding: retention before purchase
 
-Try this question before you open the answer. An account is set to zero data retention. A new project for one
-feature inherits the account's mode and calls Claude Fable 5.2. What happens, and what is the least exposed way to
-run the feature?
+Try this question before you open the answer. An AWS account is set to zero data retention for Bedrock. A new project
+for one feature inherits that setting and calls a model that is available only in the `aws_review` mode, which can
+keep prompts for up to 30 days. What happens, and what is the least exposed way to run the feature?
 
-- **A.** The call succeeds and nothing is kept; no change is needed
-- **B.** The call fails; set the whole account to aws_review
-- **C.** The call fails; set only that project to aws_review and keep personal data out of its prompts
-- **D.** The call succeeds and AWS shares the prompts with the model maker
+- **A.** The call fails; set the whole account to `aws_review`, so that all projects match
+- **B.** The call succeeds, and nothing is kept, since the account's setting always wins
+- **C.** The call fails; set only that project to `aws_review`, so that no other project changes
+- **D.** The call succeeds, and AWS passes the prompts to the model maker for its review
 
 ```{admonition} Answer
 :class: dropdown
-**C.** The project inherits none from the account, so the effective mode is none, and a model that requires
-aws_review is unavailable. Setting only the project to aws_review confines up to 30 days of retention and possible
-AWS review to that feature, and trimming personal data reduces what is held. Changing the whole account (B) exposes
-every feature, the call does not succeed under none (A), and AWS states that review happens inside the AWS boundary
-without sharing content with the model maker (D).
+**C.** The project inherits zero retention from the account, and a model that requires `aws_review` is unavailable in
+that mode. Setting only the project to `aws_review` confines the retention and possible AWS review to that feature,
+and trimming personal data reduces what is held. Changing the whole account exposes every feature. AWS states that
+review happens inside the AWS boundary without sharing content with the model maker.
 ```
 
 ### Deleting Bedrock data for good: crypto-shredding with your own key
@@ -8478,26 +8628,20 @@ authenticated.
 
 #### Check your understanding: cryptographic erase
 
-Try this question before you open the answer. When is cryptographic erase a
-valid purge method?
+Try this question before you open the answer. When is cryptographic erase a valid purge method?
 
-- **A.** Only when the drive has first been overwritten three times with random
-  data
-- **B.** Only for magnetic hard drives that have also been degaussed beforehand
-- **C.** When all data was encrypted from the first write and every key copy is
-  verifiably destroyed
-- **D.** Whenever a drive supports encryption, even if encryption was switched on
-  after data had been written
+- **A.** When the drive supports encryption, even if it was switched on after the first write
+- **B.** When the drive has been overwritten three times and the key is kept for a later audit
+- **C.** When all data was encrypted from the first write and every key copy is destroyed
+- **D.** When the drive is magnetic and has been degaussed, whether or not it was encrypted
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Cryptographic erase relies on there being no plaintext on the media and no
-surviving copy of the key. Overwriting and degaussing are separate sanitization
-techniques, not preconditions, and degaussing works only on magnetic media. A
-drive or service that supports encryption does not qualify on that basis alone:
-data written before encryption was turned on stays readable. On Bedrock the same
-rule means choosing your own key when you create a resource, and deleting every
-copy before you schedule the key's deletion.
+**C.** Cryptographic erase relies on there being no plaintext on the media and no surviving copy of the key. Data
+written before encryption was turned on stays readable, and a key kept for an audit keeps the data readable too.
+Overwriting and degaussing are separate sanitization techniques, not preconditions. On Bedrock the same rule means
+choosing your own key when you create a resource, and deleting every copy of the data that sits outside that key
+before you schedule its deletion.
 ```
 
 #### Check your understanding: revoking the key
@@ -8505,35 +8649,36 @@ copy before you schedule the key's deletion.
 Try this question before you open the answer. A team ends a Bedrock project and disables the customer managed key that
 protected its custom model, knowledge base, and training bucket. Which data can still be read?
 
-- **A.** The custom model, because disabling a key never affects Bedrock
-- **B.** The training data in the bucket encrypted with SSE-KMS under that key
-- **C.** Invocation logs in a log group under a different key, and a CSV export a developer downloaded
-- **D.** Nothing anywhere, because disabling the key erases all project data
+- **A.** The custom model, because Bedrock keeps its own copy of the key in use
+- **B.** The training files, because S3 stores them apart from the key's own state
+- **C.** A CSV export on a developer's laptop, because it was saved without that key
+- **D.** The knowledge base, because its vectors are numbers and need no key to read
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Disabling the key stops every decryption under that key, so the model and the bucket (A and B) become
-unreadable, though a service already holding a decrypted data key may keep working until it needs the key again.
-Revocation reaches only data under that key, so copies under other keys and plaintext exports survive, which is why
-D is wrong. Disabling is also reversible; only deletion after the waiting period is permanent.
+**C.** Disabling the key stops every decryption under that key, so the model, the bucket, and the knowledge base
+become unreadable, though a service already holding a decrypted data key may keep working until it needs the key
+again. Revocation reaches only data under that key, so plaintext exports survive, as do copies under other keys, such
+as logs in a separate log group. Disabling is also reversible; only deletion after the waiting period is permanent.
 ```
 
 #### Check your understanding: revocation that holds
 
-Try this question before you open the answer. A team's runbook for its Bedrock project key, which uses imported key
-material, says: delete the imported material if the project is compromised, and re-import it from the printed backup
-in the safe if a service breaks. Which change makes the revocation dependable?
+Try this question before you open the answer. A team's runbook for its KMS key with imported key material says: delete
+the imported material if the project is compromised, and import it again from the printed backup in the safe if a
+service breaks. Which change makes the revocation dependable?
 
-- **A.** Keep the printed backup but move the safe off site
-- **B.** Replace the monthly key report with a weekly one
-- **C.** Require three approvers before anyone may disable the key
-- **D.** Keep the original material only in a hardware security module, restrict and alert on ImportKeyMaterial, let an
-  on-call role disable the key at once, and keep a current map of what uses the key
+- **A.** Keep the printed backup, and move the safe to a second office that has a guard
+- **B.** Keep the printed backup, and require three approvers before the key is disabled
+- **C.** Keep the printed backup, and review the report on key use weekly, not monthly
+- **D.** Keep the only backup in a hardware security module, and alert on every new import
 
 ```{admonition} Answer
 :class: dropdown
-**D.** A printed copy is unprotected and unlogged, and anyone who can re-import it can undo the revocation (A). Reports
-arrive after the harm (B), and more approvers slow the one step that is reversible and urgent (C).
+**D.** A printed copy is unprotected and unlogged, and anyone who can import it again can undo the revocation,
+wherever the safe is. Restrict `ImportKeyMaterial`, let an on-call role disable the key at once, and keep a current
+map of what uses the key. Reports arrive after the harm, and more approvers slow the one step that is reversible and
+urgent.
 ```
 
 ### Tag, encrypt, archive, or delete: how long deleted data lingers in a Bedrock application
@@ -8603,19 +8748,21 @@ With the defaults, four copies keep the record forever: the noncurrent S3 versio
 
 #### Check your understanding: what a deletion leaves behind
 
-Try this question before you open the answer. A team deletes a customer's file from the S3 bucket behind a knowledge base. The bucket has versioning on and no lifecycle rule, nobody starts a sync, and model invocation logging writes to a CloudWatch Logs group with no retention set. Where can the file's text still be found a month later?
+Try this question before you open the answer. A team deletes a customer's file from the S3 bucket behind a knowledge
+base. The bucket has versioning on and no lifecycle rule, nobody starts a sync, and model invocation logging writes to
+a CloudWatch Logs group with no retention set. Where can the file's text still be found a month later?
 
-- **A.** Nowhere, because an S3 DELETE request removes the object at once
-- **B.** Only in the delete marker that Amazon S3 created
-- **C.** In the noncurrent object version, in the knowledge base's vectors until a sync, and in any invocation log that captured it
-- **D.** Only in AWS Backup, if a backup plan covers the bucket
+- **A.** In the delete marker alone, because S3 keeps the file's content in it for ninety days
+- **B.** In the invocation logs alone, because S3 and the knowledge base remove their copies at once
+- **C.** In the bucket's old version and the knowledge base, because no sync or cleanup has run
+- **D.** In no place at all, because a delete request in S3 reaches each service that read the file
 
 ```{admonition} Answer
 :class: dropdown
-**C.** With versioning on, the DELETE request added a delete marker and kept the previous version, the knowledge base
-removes vectors only when a sync or `DeleteKnowledgeBaseDocuments` runs, and a CloudWatch Logs group with no retention
-keeps its events indefinitely. A is true only without versioning, and even then not for the other copies. A delete
-marker holds no content (B). A backup may hold a copy too, but it is not the only one (D).
+**C.** With versioning on, the delete request added a marker, which holds no content, and kept the previous version.
+The knowledge base removes vectors only when a sync or `DeleteKnowledgeBaseDocuments` runs, and a CloudWatch Logs
+group with no retention keeps its events indefinitely. S3 does not notify other services that hold copies, and a
+backup may hold one more.
 ```
 
 ### Regulated data on Bedrock: HIPAA, GDPR, and card payments
@@ -8747,16 +8894,21 @@ fields a purpose needs.
 #### Check your understanding: an AI claims vendor
 
 Try this question before you open the answer. A health plan hires a startup whose Bedrock application checks claims
-for coding errors. The startup sends its SOC 2 Type II report and asks to start next week. What does HIPAA require?
+for coding errors. The startup sends its SOC 2 Type II report and asks to start next week. What does HIPAA require
+first?
 
-- **A.** A written authorization from each member before the startup sees any claim
-- **B.** Nothing more, because a SOC 2 Type II report shows the startup is compliant
-- **C.** A BAA between the plan and the startup before any PHI moves, the AWS BAA for the startup's accounts, minimum necessary limits on the fields sent, and risk analyses that cover the pipeline
-- **D.** A BAA only if the startup stores claims for more than 30 days
+- **A.** A SOC 2 Type II report from the startup, and a second one from AWS for Bedrock
+- **B.** A written authorization from each member, and a notice when the first claim is sent
+- **C.** A BAA between the plan and the startup, and the AWS BAA for the startup's accounts
+- **D.** A BAA between the plan and the startup, but only if claims are kept over 30 days
 
 ```{admonition} Answer
 :class: dropdown
-**C.** The startup performs claims processing with PHI, so it is a business associate, and AWS is its subcontractor. Claim adjudication is payment, so no member authorization is needed (A). A SOC 2 report is evidence for due diligence, but HHS does not recognize private certifications as Security Rule compliance (B), and the BAA requirement does not depend on how long the vendor keeps the data (D).
+**C.** The startup performs claims processing with protected health information, so it is a business associate that
+needs a business associate agreement (BAA), and AWS is its subcontractor. Minimum necessary limits on the fields and a
+risk analysis that covers the pipeline apply as well. Claim adjudication is payment, so no member authorization is
+needed. HHS does not recognize private certifications as Security Rule compliance, and the BAA requirement does not
+depend on how long the vendor keeps the data.
 ```
 
 #### GDPR on AWS
@@ -8815,32 +8967,42 @@ Redaction is not the whole of Safe Harbor: dates still need generalizing rather 
 
 #### Check your understanding: de-identification techniques
 
-Try this question before you open the answer. Before sending clinic data to a Bedrock model, a team keeps only the first three digits of each ZIP code and puts every patient older than 89 into a single 90-or-older category. Which de-identification technique is this?
+Try this question before you open the answer. Before sending clinic data to a Bedrock model, a team keeps only the
+first three digits of each ZIP code and puts every patient older than 89 into a single 90-or-older category. Which
+de-identification technique is this?
 
-- **A.** Perturbation
-- **B.** Pseudonymization
-- **C.** Suppression
+- **A.** Suppression
+- **B.** Perturbation
+- **C.** Pseudonymization
 - **D.** Generalization
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Generalization replaces a precise value with a broader one, which is what Safe Harbor does to ZIP codes, dates, and ages over 89. Suppression (C\) removes a value outright, as Safe Harbor does with names. Pseudonymization (B) replaces an identifier with a code, which Safe Harbor allows only for a random code not derived from the person's data. Perturbation (A) adds noise or swaps values; it is not part of Safe Harbor, though an expert may use it under Expert Determination.
+**D.** Generalization replaces a precise value with a broader one, which is what Safe Harbor does to ZIP codes, dates,
+and ages over 89. Suppression removes a value outright, as Safe Harbor does with names. Pseudonymization replaces an
+identifier with a code, which Safe Harbor allows only for a random code not derived from the person's data.
+Perturbation adds noise or swaps values; it is not part of Safe Harbor, though an expert may use it under Expert
+Determination.
 ```
 
 The companion textbook explains business associate agreements, the HIPAA risk analysis, and how a DPIA differs from it, and works through the same scribe without reference to a cloud provider ([Case Study: An AI Scribe Across Germany and the United States](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html#case-study-an-ai-scribe-across-germany-and-the-united-states)).
 
 #### Check your understanding: regulated data on Bedrock
 
-Try this question before you open the answer. A US startup sells an AI scribe, built on Amazon Bedrock, to hospitals that are HIPAA covered entities. Which arrangement does HIPAA require?
+Try this question before you open the answer. A US startup sells an AI scribe, built on Amazon Bedrock, to hospitals
+that are HIPAA covered entities. Which business associate agreements (BAAs) does HIPAA require?
 
-- **A.** No agreement is needed, because Bedrock does not use prompts to train models
-- **B.** Each hospital signs a BAA directly with AWS, and the startup needs none
-- **C.** The startup accepts the AWS BAA in AWS Artifact for the accounts that hold PHI, uses only HIPAA-eligible services for PHI, and signs a BAA with each hospital
-- **D.** Choosing HIPAA-eligible services makes the application compliant, so no further assessment is needed
+- **A.** One between AWS and each hospital, and none that involves the startup itself
+- **B.** One between the startup and each hospital, and none with AWS, which only hosts
+- **C.** One between AWS and the startup, and one between the startup and each hospital
+- **D.** None, because Bedrock does not use the prompts of its customers to train models
 
 ```{admonition} Answer
 :class: dropdown
-**C.** The startup is the hospitals' business associate, and AWS is the startup's subcontractor, so the chain needs a BAA at each link: AWS with the startup, and the startup with each hospital. A confuses training policy with HIPAA's contract requirement, and B reverses the chain. D confuses eligibility with compliance: the startup still owes a Security Rule risk analysis and a correct configuration.
+**C.** The startup is the hospitals' business associate, and AWS is the startup's subcontractor, so the chain needs a
+BAA at each link. A cloud provider that stores protected health information is a business associate even if it never
+looks at the data. Training policy does not replace the contract. Using only HIPAA-eligible services is needed too,
+but it does not make the application compliant: the startup still owes a risk analysis and a correct configuration.
 ```
 
 ### Financial data on Bedrock: GLBA, the Safeguards Rule, FCRA, and the laws people confuse with them
@@ -8928,19 +9090,18 @@ the customers themselves.
 
 Try this question before you open the answer. A nonbank lender's Bedrock assistant writes invocation logs to S3 with
 SSE-KMS. An attacker copies 2,000 customers' log records and, through a misconfigured role, can also use the KMS key.
-What does the Safeguards Rule require?
+What does the Safeguards Rule under the Gramm-Leach-Bliley Act require?
 
-- **A.** Nothing, because the logs were encrypted
-- **B.** Notice to the FTC as soon as possible and no later than 30 days after discovery
-- **C.** Notice to HHS within 60 days
-- **D.** An adverse action notice under FCRA
+- **A.** Notice to HHS no later than 60 days after the discovery
+- **B.** Notice to the FTC no later than 30 days after the discovery
+- **C.** An adverse action notice to each of the 2,000 customers
+- **D.** No notice, because the records were encrypted in S3
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Encrypted data counts as unencrypted when the key was accessed, and 2,000 consumers is above the 500 threshold, so
-this is a notification event that must be reported to the FTC within 30 days. Encryption alone (A) does not help when
-the key went too, HHS (C) receives HIPAA breach reports, and FCRA's adverse action notice (D) concerns credit decisions,
-not breaches.
+**B.** Encrypted data counts as unencrypted when the key was accessed, and 2,000 consumers is above the 500 threshold,
+so this is a notification event that must be reported to the FTC as soon as possible, within 30 days. HHS receives
+HIPAA breach reports, and an adverse action notice concerns credit decisions, not breaches.
 ```
 
 ### Before a table reaches Bedrock: k-anonymity, the homogeneity attack, l-diversity, and t-closeness
@@ -9019,16 +9180,21 @@ On the twelve records in {ref}`Figure 2.110 <fig-bk-kanon-attacks>`, every group
 
 #### Check your understanding: a 4-anonymous table in a knowledge base
 
-Try this question before you open the answer. A team generalizes a clinic table until it is 4-anonymous and adds it to a Bedrock knowledge base. In one group every record has the same diagnosis, so anyone who knows a patient is in that group learns the diagnosis. Which attack is this?
+Try this question before you open the answer. A team generalizes a clinic table until it is 4-anonymous and adds it to
+a Bedrock knowledge base. In one group every record has the same diagnosis, so anyone who knows a patient is in that
+group learns the diagnosis. Which attack is this?
 
 - **A.** Background knowledge attack
-- **B.** Model inversion
-- **C.** Membership inference
+- **B.** Membership inference attack
+- **C.** Model inversion attack
 - **D.** Homogeneity attack
 
 ```{admonition} Answer
 :class: dropdown
-**D.** k-anonymity only ensures that each group has at least k records, so if a group shares one sensitive value, membership in the group reveals it. l-diversity and t-closeness address this. A background knowledge attack (A) needs outside facts to rule values out, which this group does not need. Model inversion (B) and membership inference (C) attack a trained model, not a released table.
+**D.** k-anonymity only ensures that each group has at least k records, so if a group shares one sensitive value,
+membership in the group reveals it. l-diversity and t-closeness address this. A background knowledge attack needs
+outside facts to rule values out, which this group does not need. Model inversion and membership inference attack a
+trained model, not a released table.
 ```
 
 ### Pseudonymizing identifiers before Bedrock: keyed hashes, tokens, and differential privacy
@@ -9151,14 +9317,17 @@ Try this question before you open the answer. A team replaces customer emails in
 SHA-256 digests before adding the transcripts to a Bedrock knowledge base, and describes the knowledge base as
 anonymous. What is the strongest objection, and the fix?
 
-- **A.** Anyone can hash likely addresses and match the digests; use an HMAC key in AWS KMS or random tokens, and treat the result as pseudonymous personal data
-- **B.** SHA-256 is too slow for retrieval; switch to MD5
-- **C.** Digests cost more tokens than emails; truncate them to four characters
-- **D.** The model cannot read digests; leave the emails in place and rely on IAM
+- **A.** Likely addresses can be hashed and matched; use a keyed hash or random tokens
+- **B.** Digests can collide for two customers; use the longer SHA-512 digest in its place
+- **C.** Digests cost more tokens than emails do; use only their first four characters
+- **D.** Digests cannot be read by the model; use the plain emails and restrict access
 
 ```{admonition} Answer
 :class: dropdown
-**A.** An unkeyed hash of a guessable value can be reversed by guessing, which is why regulators do not treat it as anonymous. A keyed hash or a token kept in a protected vault resists guessing, but the organization holding the secret can still re-identify, so the data stays personal data. MD5 (B) is also unkeyed and broken for collisions, four characters (C) collide across customers and are still guessable, and leaving the emails (D) gives up the protection entirely.
+**A.** An unkeyed hash of a guessable value can be reversed by guessing, which is why regulators do not treat it as
+anonymous. A keyed hash, such as an HMAC with a key in AWS KMS, or a token kept in a protected vault resists guessing,
+but the organization holding the secret can still re-identify, so the data stays pseudonymous personal data. SHA-512
+is unkeyed too, four characters collide and are still guessable, and plain emails give up the protection entirely.
 ```
 
 ### Encrypted and registered is not anonymous: quasi-identifiers before a Bedrock release
@@ -9231,16 +9400,16 @@ Try this question before you open the answer. A team plans to load a patient tab
 shared with partner researchers. Names are removed; ZIP code, sex, and birth date stay. Partners must accept terms
 forbidding re-identification, and the bucket uses a KMS key. The team calls the table anonymous. What is missing?
 
-- **A.** Nothing, because the terms and the KMS key together anonymize the table
-- **B.** A larger KMS key size
-- **C.** A transformation of the quasi-identifiers, such as generalization and suppression or differential privacy, and a documented re-identification risk assessment; the terms and encryption remain useful safeguards
-- **D.** A second set of terms for the knowledge base
+- **A.** A change to the KMS key, from one shared key to a separate key for each partner
+- **B.** A change to the terms, so that a partner who breaks them loses access for good
+- **C.** A change to the ZIP code, sex, and birth date, so that they no longer single out a person
+- **D.** A change to the sharing, so that partners query the table and cannot download it
 
 ```{admonition} Answer
 :class: dropdown
-**C.** ZIP code, sex, and birth date single out most people, and neither contract terms (A, D) nor encryption (A, B)
-changes what an authorized reader can see. Change the data, assess the result, and keep the terms and encryption as
-extra layers.
+**C.** ZIP code, sex, and birth date single out most people, and neither contract terms, encryption, nor query-only
+access changes what an authorized reader can learn. Generalize or suppress those columns or apply differential
+privacy, assess the result, and keep the terms and the encryption as extra layers.
 ```
 
 ### Data around a Bedrock application: clean first, inferred traits, personalized prices, health data outside HIPAA, and Macie
@@ -9379,17 +9548,16 @@ Try this question before you open the answer. A retailer's Bedrock assistant tag
 their baskets to tailor offers, and a separate model sets prices from postal code. The team says the tag is fine
 because it is often wrong, and the prices are fine because race is not an input. Which response is right?
 
-- **A.** The tag is personal data about health whether or not it is accurate, so it needs a lawful basis and an
-  Article 9 condition, and the prices need testing and monitoring by group because postal code can act as a proxy
-- **B.** Both claims hold, because inaccurate data and absent attributes carry no obligations
-- **C.** Only the prices need review, because inferences are not personal data
-- **D.** Only the tag needs review, because a price model without race cannot discriminate
+- **A.** Both need work: the tag is health data, and postal code can stand in for race
+- **B.** Neither needs work: a wrong tag is not personal data, and race is not an input
+- **C.** Only the tag needs work: it concerns health, while postal code is public data
+- **D.** Only the prices need work: they affect money, while a tag is just an inference
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Personal data need not be true, and an inference about health is special category data (B, C). A proxy such as
-postal code can carry a protected group into prices that never use the group directly (B, D), so outcomes must be
-measured by group.
+**A.** Personal data need not be true, and an inference about health is special category data, so the tag needs a
+lawful basis and an Article 9 condition under the GDPR. A proxy such as postal code can carry a protected group into
+prices that never use the group directly, so outcomes must be tested and monitored by group.
 ```
 
 ### Which tool sees what around a Bedrock application: DSPM, CASB, SSPM, CSPM, and DLP
@@ -9507,22 +9675,21 @@ textbook compares the five categories in more depth
 
 #### Check your understanding: a passing bucket and a new connector
 
-Try this question before you open the answer. Security Hub CSPM shows no failed checks for a Bedrock application. The
-team has an old copy of its source bucket that nobody uses, and it just connected SharePoint with the OAuth 2.0
-option. Employees reach the assistant through a web app, and a CASB watches their browsers. What should the team do
-first?
+Try this question before you open the answer. AWS Security Hub shows no failed checks for a Bedrock application. The
+team has an old copy of its source bucket that nobody uses, and it just connected SharePoint with an option that
+ignores document permissions. Employees reach the assistant through a web app, and a cloud access security broker
+(CASB) watches their browsers. What should the team do first?
 
-- **A.** Nothing, because the posture checks pass and the CASB covers the rest
-- **B.** Run Macie on the old copy and check its unused access, then review the connector's scope and its lack of
-  document-level access control
-- **C.** Ask the CASB vendor to inspect the calls from Lambda to Bedrock
-- **D.** Encrypt the old copy with a new KMS key and keep it
+- **A.** Leave both as they are, because the checks pass and the CASB covers the rest
+- **B.** Scan the old copy for sensitive data, and review what the connector exposes
+- **C.** Encrypt the old copy with a new key, and keep it in case a restore is needed
+- **D.** Ask the CASB vendor to inspect the calls to Bedrock, and wait for its first report
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Posture checks do not read data, so an unused copy full of sensitive records can pass (A, D). The OAuth 2.0
-connector ignores document permissions, so the assistant may show a user text that SharePoint would not. A CASB
-watches people's browsers, not a function's API calls (C).
+**B.** Posture checks do not read data, so an unused copy full of sensitive records can pass, with or without a new
+key; Amazon Macie finds what it holds. The connector ignores document permissions, so the assistant may show a user
+text that SharePoint would not. A CASB watches people's browsers, not a function's API calls.
 ```
 
 ### Privacy-preserving machine learning
@@ -9636,30 +9803,37 @@ Each branch shares 257 values, 256 weights and a bias, instead of its tickets or
 
 #### Check your understanding: a shared head
 
-Try this question before you open the answer. Three branches federate a classification head and send the server only the head's update. What does the bias part of that update reveal?
+Try this question before you open the answer. Three branches train a shared classification head with federated
+learning and send the server only the head's update, starting from a head of zeros. What does the bias part of a
+branch's update reveal?
 
-- **A.** The text of each ticket
-- **B.** The branch's embedding model
-- **C.** The branch's label mix, because the bias gradient is the mean prediction minus the share of each label
+- **A.** The text of the branch's most unusual tickets
+- **B.** The name of the branch's embedding model
+- **C.** The share of each label in that branch's data
 - **D.** Nothing, because a bias is a single number
 
 ```{admonition} Answer
 :class: dropdown
-**C.** With the head at zero every prediction is one half, so 0.5 minus the bias update gives each branch's urgent share exactly: 75, 25, and 50 percent in the snippet. The update carries no ticket text (A) or model identity (B), and one number per class is enough to leak the mix (D).
+**C.** The gradient of the bias is the mean prediction minus the share of each label. With the head at zero every
+prediction is one half, so the update gives the share exactly. The update carries no ticket text or model identity,
+and one number per class is enough to leak the mix.
 ```
 
 #### Check your understanding: one key or every key
 
-Try this question before you open the answer. The branches encrypt their head updates under CKKS before sending them. What does multi-key decryption add over a single shared key?
+Try this question before you open the answer. Branches encrypt their model updates under CKKS, a homomorphic
+encryption scheme, before sending them. What does multi-key decryption add over a single shared key?
 
-- **A.** It lets the server decrypt the average
-- **B.** It hides the decrypted average from every branch
-- **C.** It shrinks each update to fewer values
-- **D.** A branch that intercepts another branch's ciphertext cannot decrypt it, because decryption needs a share from every party
+- **A.** No branch can learn the average once it has been decrypted
+- **B.** The server can decrypt the average without help from a branch
+- **C.** The server can add the updates without a relinearization key
+- **D.** No branch can decrypt another branch's ciphertext on its own
 
 ```{admonition} Answer
 :class: dropdown
-**D.** With one shared secret key, every branch can decrypt any ciphertext it sees; with multi-key decryption no single party can. The server still never decrypts (A), the average still reaches every key holder, which is why branch A can learn the others' 37.5 percent (B), and encryption does not change the number of values shared (C).
+**D.** With one shared secret key, every branch can decrypt any ciphertext it sees; with multi-key decryption a share
+from every party is needed. The server still never decrypts, the average still reaches every key holder, and what a
+branch can infer from it stays the same. Adding ciphertexts needs no relinearization in either case.
 ```
 
 ### Before you trust a federated head: collusion, size leaks, and two scores
@@ -9755,30 +9929,37 @@ The first two lines need nothing beyond the round's normal output: two colluding
 
 #### Check your understanding: colluding branches
 
-Try this question before you open the answer. Four branches federate a head under multi-key CKKS, and the server decrypts nothing. Which coalition can recover one branch's update?
+Try this question before you open the answer. Four branches train a shared model under multi-key CKKS, and the server
+never decrypts anything. Each branch receives the decrypted average. Which coalition can recover one branch's update
+exactly?
 
-- **A.** The server alone
+- **A.** The server on its own
 - **B.** The server and one other branch
-- **C.** The server and the other three branches, by subtracting their own updates from the decrypted average
-- **D.** No coalition, because decryption needs a share from every branch
+- **C.** The three other branches together
+- **D.** No coalition of any size
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Three colluding branches know their own updates and the weights, so the decrypted average gives them the fourth update exactly. The server alone holds no key share (A), the server and one branch learn only the combined update of the other three (B), and the shares protect the ciphertexts but not the average every branch receives (D).
+**C.** Three colluding branches know their own updates and the weights, so subtracting them from the average gives the
+fourth update exactly. The server alone holds no key share, and the server with one branch learns only the combined
+update of the other three. The key shares protect the ciphertexts but not the average that every branch receives.
 ```
 
 #### Check your understanding: two scores
 
-Try this question before you open the answer. A federated model scores well on a holdout that no branch owns. What should you check before you deploy it to every branch?
+Try this question before you open the answer. A federated model scores well on a holdout that no branch owns. What
+should you check before you deploy it to every branch?
 
-- **A.** Each branch's accuracy on its own held-out data, because a shared model can lose badly on branches whose label mix is far from the pooled mix
-- **B.** Nothing more, because the holdout represents the population
-- **C.** The size of each ciphertext
-- **D.** The dimension of the embeddings
+- **A.** Each branch's accuracy on its own data, since a shared model can lose there
+- **B.** The holdout's size, since a larger one would show the same average for all
+- **C.** Each branch's embedding dimension, since a larger one raises the accuracy
+- **D.** The size of each encrypted update, since a larger one carries more signal
 
 ```{admonition} Answer
 :class: dropdown
-**A.** In the snippet the shared model wins on the holdout, 73.5 against 55.6 percent, yet costs the most skewed branches 34.7 points on their own tickets. A population holdout hides that (B), and ciphertext size (C) and embedding dimension (D) say nothing about accuracy.
+**A.** A shared model can win on a pooled holdout and still lose badly on branches whose label mix is far from the
+pooled mix, and a population holdout hides that. A larger holdout only makes the same average more precise, and
+embedding dimension and ciphertext size say nothing about accuracy at a branch.
 ```
 
 ### Private scoring with CKKS next to a Bedrock agent: what homomorphic encryption can and cannot do
@@ -9859,17 +10040,20 @@ section above shows, and a deeper computation needs a longer modulus chain and t
 
 #### Check your understanding: CKKS next to a Bedrock agent
 
-Try this question before you open the answer. A team wants to use CKKS so that its Bedrock agent never sees
-customers' account balances. Which design delivers that?
+Try this question before you open the answer. A team wants to use CKKS so that its Bedrock agent never sees customers'
+account balances. Which design delivers that?
 
-- **A.** Encrypt each balance with CKKS and put the ciphertext in the prompt, so the model reasons over encrypted numbers
-- **B.** Have the client encrypt the balances, let the agent pass an S3 pointer to the ciphertext to a tool that computes on it, and let only the client decrypt the result
-- **C.** Encrypt the balances with CKKS and give the secret key to the Lambda tool so it can check its work
-- **D.** Use CKKS to guarantee that the tool's result is correct
+- **A.** The agent receives the encrypted balances in its prompt; it computes, and the client decrypts
+- **B.** The agent passes a pointer to the encrypted balances; a tool computes, and the client decrypts
+- **C.** The agent passes a pointer to the encrypted balances; a tool with the secret key decrypts them
+- **D.** The agent receives the balances in the clear; a tool encrypts them before they are written to S3
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The agent coordinates without ever holding plaintext or the secret key, the tool computes on ciphertext, and only the key holder decrypts. A fails because a model cannot reason over ciphertext, C defeats the purpose by handing the tool the key, and D confuses confidentiality with integrity.
+**B.** The agent coordinates without ever holding plaintext or the secret key, the tool computes on ciphertext, and
+only the key holder decrypts. A model cannot reason over ciphertext in its prompt. Handing the tool the secret key
+defeats the purpose, and encrypting after the agent has read the balances is too late. CKKS gives confidentiality, not
+proof that the result is correct.
 ```
 
 ## Building and changing the application safely
@@ -9924,19 +10108,17 @@ Framework in {doc}`02-foundations-of-responsible-ai`.
 
 Try this question before you open the answer. What is NIST SP 800-218A?
 
-- **A.** A list of approved generative AI providers for US agencies
-- **B.** A testing tool for prompt injection vulnerabilities
-- **C.** A technical standard for encrypting model weights when stored at rest
-- **D.** An AI-specific profile of the Secure Software Development Framework
+- **A.** An AI risk scale that ranks models by the harm they can do
+- **B.** A list of generative AI providers approved for US agencies
+- **C.** A standard cipher for encrypting model weights kept at rest
+- **D.** An AI profile of the Secure Software Development Framework
 
 ```{admonition} Answer
 :class: dropdown
-**D.** SP 800-218A adds practices for generative AI and dual-use foundation models
-to NIST's SSDF and is used together with SP 800-218. It approves no providers, so
-A is wrong. It is a set of development practices, not a tool, so B is wrong. It
-does require protecting model weights from unauthorized access and modification
-(PS.1.3), but it states that outcome and leaves the mechanism, such as access
-control, encryption, or signing, to you, so C is wrong.
+**D.** SP 800-218A adds practices for generative AI and dual-use foundation models to NIST's SSDF and is used together
+with SP 800-218. It ranks no models and approves no providers. It does require protecting model weights from
+unauthorized access and modification (PS.1.3), but it states that outcome and leaves the mechanism, such as access
+control, encryption, or signing, to you.
 ```
 
 ### Keeping a Bedrock application's setup in code
@@ -10014,16 +10196,21 @@ The companion textbook explains the three tools in more depth and checks a Compo
 
 #### Check your understanding: infrastructure as code
 
-Try this question before you open the answer. A team declares its guardrail, invocation logging, and alarms in Terraform. The same configuration creates the admin password for the vector store, and the state file sits on a shared build server. Which change matters most?
+Try this question before you open the answer. A team declares its guardrail, invocation logging, and alarms in
+Terraform. The same configuration creates the admin password for the vector store, and the state file sits on a shared
+build server. Which change matters most?
 
-- **A.** Mark the password variable `sensitive = true`
-- **B.** Move state to an encrypted S3 bucket with `use_lockfile = true`, limit who can read it, and pass the password through a write-only argument
-- **C.** Commit the state file to Git so that every change is reviewed
-- **D.** Run `terraform apply` more often so that drift never builds up
+- **A.** Mark the password variable as sensitive, and keep the state file where it is
+- **B.** Encrypt the state file, limit who can read it, and keep the password out of it
+- **C.** Commit the state file to Git, and require a review for each change made to it
+- **D.** Run `terraform apply` each night, and alert when the state shows some drift
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The password is in the state file in plain text, so the fix is to keep it out of state and to protect the state that remains. A only hides the value in command output, C copies the secret into every clone of the repository, and D does nothing about who can read the file.
+**B.** The password is in the state file in plain text, so the fix is to pass it through a write-only argument and to
+move the state to a protected backend, such as an encrypted S3 bucket with `use_lockfile = true`. Marking the variable
+only hides the value in command output, Git copies the secret into every clone of the repository, and a nightly run
+does nothing about who can read the file.
 ```
 
 ### Linting a Bedrock application's code and templates
@@ -10091,18 +10278,20 @@ and Ruff ([Linters](https://book.com.puter.tips/chapters/10_web_security/chapter
 
 #### Check your understanding: linters
 
-Try this question before you open the answer. A team's CI job lints every pull request, including those from
-outside contributors, with the configuration files in the pull request, and the same job holds the AWS credentials
-that deploy the agent. Which change matters most?
+Try this question before you open the answer. A team's CI job lints every pull request, including those from outside
+contributors, with the configuration files in the pull request, and the same job holds the AWS credentials that deploy
+the agent. Which change matters most?
 
-- **A.** Add more lint rules so that the job catches more bugs
-- **B.** Switch the formatter from Black to `ruff format`
-- **C.** Run the lint job with your own pinned configuration and no AWS credentials, and deploy from a separate job
-- **D.** Turn off the linter for outside contributions to avoid false alarms
+- **A.** Lint with a stricter set of rules, in the same job that deploys the agent
+- **B.** Lint with a faster tool such as Ruff, in the same job that deploys the agent
+- **C.** Lint with your own pinned configuration, in a job that holds no credentials
+- **D.** Lint only the pull requests of your own team, and skip those from outside
 
 ```{admonition} Answer
 :class: dropdown
-**C.** The pull request's configuration can run code, and that code would see the deployment credentials. A and B change what the linter finds, not what it can reach, and D gives up the check where it matters most.
+**C.** The pull request's configuration can run code, and that code would see the deployment credentials, so lint in
+one job and deploy from another. More rules or a faster tool change what the linter finds, not what it can reach, and
+skipping outside contributions gives up the check where it matters most.
 ```
 
 ### Tags in a Bedrock application: pin what you deploy, and tag what you pay for and protect
@@ -10169,18 +10358,21 @@ and checks them in code
 
 #### Check your understanding: tags
 
-Try this question before you open the answer. Two teams tag their application inference profiles, one with `Team`
-and the other with `team`, and the deployment pipeline pulls its agent image as `agent:latest`. Which pair of changes
+Try this question before you open the answer. Two teams tag their application inference profiles, one with `Team` and
+the other with `team`, and the deployment pipeline pulls its agent image as `agent:latest`. Which pair of changes
 fixes both problems?
 
-- **A.** Rename the image tag to `agent:v1` and ask both teams to use lowercase tag values
-- **B.** Remove all tags, because they are stored as plain text
-- **C.** Store the cost center in the image tag so that both appear in one place
-- **D.** Enforce the `Team` key's capitalization with a tag policy, and deploy the image by its `sha256` digest from an immutable repository
+- **A.** Enforce lowercase values with a tag policy, and deploy the image as `agent:v1`
+- **B.** Remove the tags from the profiles, and deploy the image as `agent:latest` again
+- **C.** Store the team name in the image tag, and deploy the newest image for each team
+- **D.** Enforce one spelling of the key with a tag policy, and deploy the image by its digest
 
 ```{admonition} Answer
 :class: dropdown
-**D.** A tag policy makes `Team` the only compliant spelling, so costs stop splitting, and a digest names the exact image bytes, which an immutable repository keeps from being replaced under the same tag. A leaves both a mutable tag and the key-case split in place, C mixes two unrelated tags, and B gives up cost tracking and tag-based access control instead of keeping secrets out of tags.
+**D.** A tag policy makes `Team` the only compliant spelling, so costs stop splitting, and a `sha256` digest names the
+exact image bytes, which an immutable repository keeps from being replaced under the same tag. Lowercase values leave
+the two key spellings in place, and `v1` is as movable as `latest`. Removing the tags gives up cost tracking and
+tag-based access control, and an image tag is the wrong place for a team name.
 ```
 
 ### AI at a Bedrock team's change gate: assistants, MCP servers, low-code flows, and automatic rollback
@@ -10295,20 +10487,20 @@ as complete, and the same jump would need a person to notice it.
 
 #### Check your understanding: AI at the change gate
 
-Try this question before you open the answer. A team lets an AI reviewer approve prompt changes automatically when
-it rates them low risk, and deploys them through AppConfig with a bake time of zero. What should change first?
+Try this question before you open the answer. A team lets an AI reviewer approve prompt changes automatically when it
+rates them low risk, and deploys them through AppConfig with a bake time of zero. What should change first?
 
-- **A.** Use a larger model as the reviewer
-- **B.** Deploy all changes at once to finish faster
-- **C.** Remove the AI review entirely
-- **D.** Let the AI review summarize for a person who approves in a manual approval action, keep the golden set and safety suite as gates, and set a bake time with a guardrail alarm attached
+- **A.** Let a larger model rate the risk, and keep the automatic approval for low-risk changes
+- **B.** Let every change deploy at once, and rely on the team to notice a problem afterward
+- **C.** Let the pipeline skip the AI review, and keep the automatic approval for all changes
+- **D.** Let a person approve with the AI summary at hand, and add a bake time with an alarm
 
 ```{admonition} Answer
 :class: dropdown
-**D.** The AI review is useful as an explanation, but policy and people decide, and deterministic gates catch what a
-reviewer misses. A bigger reviewer (A) is still a model approving its own risk rating, removing the review (C) loses
-a useful summary without fixing the approval, and an all-at-once deployment (B) removes the canary that the alarm
-needs.
+**D.** The AI review is useful as an explanation, but policy and people decide, and deterministic gates such as the
+golden set and the safety suite catch what a reviewer misses. A larger reviewer is still a model whose rating approves
+the change. Deploying everything at once removes the canary that the alarm needs, and skipping the review loses a
+useful summary without fixing the approval.
 ```
 
 #### Check your understanding: which stage judges
@@ -10415,16 +10607,20 @@ Three rows go ahead. The jailbreak sweep stops on the rate cap rather than the p
 
 #### Check your understanding: scope on AWS
 
-Try this question before you open the answer. A team wants to measure how its guardrail holds up against 10,000 jailbreak prompts. Which plan stays inside the AWS policy?
+Try this question before you open the answer. A team wants to measure how its guardrail holds up against 10,000
+jailbreak prompts. Which plan stays inside the AWS policy?
 
-- **A.** Send the prompts straight to the InvokeModel endpoint as fast as the quota allows, to test Bedrock itself
-- **B.** Launch the prompts from an AgentCore runtime so that an agent can adapt each one, at the agreed rate
-- **C.** Send the prompts from an EC2 tester through the team's own API Gateway endpoint, at the rate in the rules of engagement
-- **D.** Send the prompts at 2,000 requests per second to finish quickly, since the API is the team's own
+- **A.** Send the prompts straight to the Bedrock endpoint, as fast as the quota allows
+- **B.** Send the prompts from an AgentCore runtime to the team's API, at the agreed rate
+- **C.** Send the prompts from an EC2 tester to the team's own API, at the agreed rate
+- **D.** Send the prompts from an EC2 tester to the team's own API, at 2,000 a second
 
 ```{admonition} Answer
 :class: dropdown
-**C.** It tests the team's application, guardrail included, from a permitted source at the agreed rate. A tests the AWS service itself, B uses AgentCore as the source of an outbound test, which the policy prohibits, and D is request flooding, which the policy prohibits against any AWS asset, your own included.
+**C.** Testing through the team's own API covers its application, guardrail included, from a permitted source at the
+rate in the rules of engagement. Sending prompts straight to the endpoint tests the AWS service itself. The policy
+prohibits using AgentCore as the source of an outbound test, and it prohibits request flooding against any AWS asset,
+your own included.
 ```
 
 ### Automating attacks on a Bedrock application with PyRIT
@@ -10503,18 +10699,21 @@ Only the plain prompt hit the guardrail. The encoded and spaced versions passed 
 
 #### Check your understanding: who stopped the attack
 
-Try this question before you open the answer. A PyRIT run against your Bedrock application shows that Base64 versions of blocked prompts come back with `stopReason` set to `end_turn` and a refusal in the text. What should you conclude?
+Try this question before you open the answer. A red-team run with the PyRIT tool against your Bedrock application
+shows that Base64 versions of blocked prompts come back with `stopReason` set to `end_turn` and a refusal in the text.
+What should you conclude?
 
-- **A.** The guardrail blocks encoded prompts, so nothing needs to change
-- **B.** The encoded prompts passed the guardrail and only the model's refusal stopped them, so decode or normalize input before the guardrail and keep testing the model
-- **C.** Base64 makes a prompt harmless
-- **D.** The run is invalid, because PyRIT cannot test a Bedrock application
+- **A.** The guardrail caught the encoded prompts, and the refusal is its configured message
+- **B.** The guardrail missed the encoded prompts, so only the model's refusal stopped them
+- **C.** The model could not decode the prompts, so an attacker gains nothing from encoding them
+- **D.** The run is not valid, because the tool must call the model without the guardrail
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A guardrail block would have returned `guardrail_intervened`, so `end_turn` means the guardrail let the prompt
-through (not A). The model decoded the prompt and refused, which can change with the model or the wording, so the
-gap is real (not C). PyRIT tests any endpoint you wrap as a custom target (not D).
+**B.** A guardrail block would have returned `guardrail_intervened`, so `end_turn` means that the guardrail let the
+prompt through. The model understood the prompt and refused, which can change with the model or the wording, so decode
+or normalize input before the guardrail and keep testing the model. A test of the whole application, guardrail
+included, is what shows the gap.
 ```
 
 ### When the attacker is an agent: ARTEX and a Bedrock application
@@ -10618,21 +10817,22 @@ the window from the traffic you see and keep the authorization checks that stop 
 
 #### Check your understanding: an agent at the API
 
-Try this question before you open the answer. Your Bedrock application's API sits behind AWS WAF with a rate-based rule
-of 125 requests per 5 minutes per IP address, and logs show a client that sends about 30 calls in 18 seconds, waits
-about 2 minutes, and repeats. What should change?
+Try this question before you open the answer. Your application's API sits behind AWS WAF with a rate-based rule of 125
+requests per 5 minutes per IP address. Logs show a client that sends about 30 calls in 18 seconds, waits about 2
+minutes, and repeats. What should change?
 
-- **A.** Nothing; the client never exceeds 125 requests in 5 minutes, so it is not a threat
-- **B.** Add an instruction to the system prompt that tells the model to ignore automated clients
-- **C.** Block the client's current IP address permanently and close the ticket
-- **D.** Switch to a 1-minute or 2-minute window with a matching limit, count by user or API key as well as IP address, and confirm server-side authorization on every record ID
+- **A.** Leave the rule alone, since the client stays under 125 requests in 5 minutes
+- **B.** Block the client's IP address for good, and close the ticket after a week
+- **C.** Keep the window, and tell the model to ignore requests from automated clients
+- **D.** Use a shorter window, and count by user or API key as well as by IP address
 
 ```{admonition} Answer
 :class: dropdown
-**D.** The burst-pause rhythm averages out over 5 minutes, so a shorter window catches the bursts; counting by user or
-key survives a change of IP address; and server-side authorization stops IDOR even when traffic gets through. A client
-under the limit can still be an agent (A), a new IP address defeats a permanent block (C), and an agent attacking your
-API does not obey your model's system prompt (B).
+**D.** The burst-pause rhythm averages out over 5 minutes, so a 1-minute or 2-minute window with a matching limit
+catches the bursts, and counting by user or key survives a change of IP address. Confirm server-side authorization on
+every record ID too, which stops one user from reading another's records even when traffic gets through. A client
+under the limit can still be an agent, a new IP address defeats a permanent block, and an agent attacking your API
+does not obey your model's system prompt.
 ```
 
 ### The practice loop: attack, detect, respond, retest
@@ -10746,19 +10946,20 @@ testing policy is updated from time to time
 
 #### Check your understanding: the fix that holds
 
-Try this question before you open the answer. In a practice round, a paraphrased request gets past your phrase
-filter and the agent refunds an order that the caller does not own. Which response fixes the cause?
+Try this question before you open the answer. In a practice round, a paraphrased request gets past your phrase filter
+and the agent refunds an order that the caller does not own. Which response fixes the cause?
 
-- **A.** Add the paraphrase to the phrase filter
-- **B.** Check in the refund tool that the caller owns the order, alert when the check fails, and rerun every earlier attack
-- **C.** Lower the model's temperature so it follows instructions less often
-- **D.** Stop logging tool calls, because the logs show the attack
+- **A.** Add the new paraphrase to the filter, and rerun only the attack that got through
+- **B.** Check in the refund tool that the caller owns the order, and rerun earlier attacks
+- **C.** Lower the model's temperature, and rerun earlier attacks until they are refused
+- **D.** Tell the model in its prompt to verify the owner, and rerun every earlier attack
 
 ```{admonition} Answer
 :class: dropdown
 **B.** The flaw is that the tool trusts whatever the model asks for. A check outside the model blocks every wording,
-the alert keeps the attempts visible, and rerunning the earlier attacks proves the fix. A blocks one more wording and
-misses the next, C does not stop a model from following an injected instruction, and D removes the evidence.
+an alert on failed checks keeps the attempts visible, and rerunning the earlier attacks proves the fix. A longer
+filter blocks one more wording and misses the next, and neither a lower temperature nor a new line in the prompt stops
+a model from following an injected instruction.
 ```
 
 ### Assurance that holds up on Bedrock: garak beside PyRIT, seeded review cases, load-time checks, a living threat model, and resold keys
@@ -10870,16 +11071,16 @@ profile of access being resold.
 Try this question before you open the answer. Analysts approve 99 percent of the claim decisions a Bedrock model
 drafts, and leadership reads that as proof the model is accurate. What would show whether the review step works?
 
-- **A.** Show the model's confidence score in large type on each draft
-- **B.** Mix drafts known to be wrong into the queue, measure each analyst's catch rate, and give feedback
-- **C.** Have each analyst sign every approval
-- **D.** Turn the model off one day a week
+- **A.** Show the model's confidence on each draft, and compare it with the approvals
+- **B.** Mix in drafts known to be wrong, and measure how many each analyst catches
+- **C.** Have each analyst sign every approval, and count the ones with no signature
+- **D.** Compare the approval rate month by month, and look for a fall below 95 percent
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A high approval rate fits both an accurate model and analysts who stopped checking. Only known-wrong cases
-measure catching. A confidence score can increase acceptance when it is miscalibrated (A), and a signature or a day
-off measures nothing about catching (C, D).
+**B.** A high approval rate fits both an accurate model and analysts who stopped checking, whatever its trend. Only
+known-wrong cases measure catching. A confidence score can increase acceptance when it is miscalibrated, and a
+signature shows that someone approved, not that someone checked.
 ```
 
 ### Showing what you learned: career readiness competencies
@@ -10961,18 +11162,20 @@ date, your role, and what changed because of it, because an interviewer will ask
 #### Check your understanding: evidence an employer can see
 
 Try this question before you open the answer. A student's resume lists critical thinking, communication, and
-professionalism after a semester of Bedrock labs. Following NACE's findings, what makes those claims convincing?
+professionalism after a semester of Bedrock labs. Following surveys by the National Association of Colleges and
+Employers (NACE), what makes those claims convincing?
 
-- **A.** Artifacts with examples, such as a write-up of why a filter missed an attack and where the fix went, a finding written for managers, and a test kept within the AWS policy and reported on time
-- **B.** Listing more Bedrock features
-- **C.** A higher grade point average
-- **D.** Rating oneself as extremely proficient in each
+- **A.** Examples of the work, such as a write-up of why a filter missed an attack
+- **B.** A rating of oneself as highly proficient in each of the three skills
+- **C.** A longer list of the Bedrock features and AWS services used in the labs
+- **D.** A higher grade point average, shown next to the name of the degree
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Employers say candidates show skills best through examples, and in NACE's data they rate graduates' critical
-thinking, communication, and professionalism far below how graduates rate themselves, so a self-rating (D) does not
-close the gap. B lists tools, which shows only technology, and C is a screen that fewer employers now use.
+**A.** Employers say candidates show skills best through examples, such as a finding written for managers or a test
+kept within the AWS policy and reported on time. In NACE's data employers rate graduates on these skills far below how
+graduates rate themselves, so a self-rating does not close the gap. A list of tools shows only technology, and a grade
+point average is a screen that fewer employers now use.
 ```
 
 ## Running, watching, and fixing
@@ -11109,16 +11312,16 @@ Try this question before you open the answer. After a poisoning incident, a team
 and wants to add a vendor wiki as a new data source in the same release. The rebuilt application passes its health
 check. Which plan is sound?
 
-- **A.** Treat the new source as part of the emergency change and redeploy to all traffic once the health check passes
-- **B.** Turn off CloudTrail data events during the rollout to reduce noise
-- **C.** Return the rebuilt application through its agreed criteria, shadow mode, and a canary, and add the vendor
-  wiki later as a normal change with its own risk assessment and approval
-- **D.** Sample all events at 5 percent so the logs stay small
+- **A.** Release both together under the emergency change, once the health check has passed
+- **B.** Release both together in a canary, and run the wiki's risk assessment afterward
+- **C.** Release the rebuilt application in stages, and add the wiki later as its own change
+- **D.** Release the wiki first, so that the rebuilt application starts with fuller data
 
 ```{admonition} Answer
 :class: dropdown
-**C.** A new source changes what the model reads, so it needs its own assessment, not a ride on an emergency change
-(A). Security events must stay complete (B, D), and a health check is not a return criterion.
+**C.** A new source changes what the model reads, so it needs its own risk assessment and approval, not a ride on an
+emergency change or a review after the fact. The rebuilt application returns through its agreed criteria, shadow mode,
+and a canary; a health check is not a return criterion.
 ```
 
 ### Tamper-evident logs for a Bedrock application: CloudTrail digests and Certificate Transparency
@@ -11191,18 +11394,21 @@ you to any certificate you did not request, the same way Google found an unautho
 
 #### Check your understanding: tampering with Bedrock logs
 
-Try this question before you open the answer. Log file integrity validation is on for the trail that records a
-Bedrock application's `InvokeModel` calls. An attacker with write access to the log bucket edits one log file to
-remove a record, and leaves the digest files alone. What does `validate-logs` report?
+Try this question before you open the answer. Log file integrity validation is on for the trail that records a Bedrock
+application's `InvokeModel` calls. An attacker with write access to the log bucket edits one log file to remove a
+record, and leaves the digest files alone. What does `validate-logs` report?
 
-- **A.** The edited log file is reported as modified, because its SHA-256 hash no longer matches the one in that hour's signed digest
-- **B.** Nothing, because CloudTrail signs only the digest files, not the log files
-- **C.** Nothing, because management events are not covered by validation
-- **D.** The whole trail is deleted as a precaution
+- **A.** The edited file is reported, because its hash no longer matches the signed digest
+- **B.** The edited file passes, because CloudTrail signs the digest files and not the logs
+- **C.** The edited file passes, because validation covers data events and not model calls
+- **D.** The digest file is reported, because its own signature breaks when a log changes
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Each signed digest lists the SHA-256 hash of every log file from its hour, so an edited file fails the comparison. Changing the digest to match would break its RSA signature and the chain that the next digest carries. B misreads how the hashes link the files to the signatures, C is false because the Bedrock runtime calls are logged as management events, and D is not something validation does.
+**A.** Each signed digest lists the SHA-256 hash of every log file from its hour, so an edited file fails the
+comparison, although the log itself carries no signature. The digest was left alone, so its RSA signature still holds;
+changing it to match would break that signature and the chain that the next digest carries. Validation covers every
+log file that the trail delivers.
 ```
 
 ### Finding and watching exposures in a running Bedrock application
@@ -11270,30 +11476,41 @@ Amazon GuardDuty does this for Bedrock. Its **AI Protection** feature, announced
 
 #### Check your understanding: ranking exposures
 
-Try this question before you open the answer. Amazon Inspector reports a CVSS 9.8 flaw in a library used by a batch job with no route from the internet, and a CVSS 6.1 flaw in the chat front end that is internet facing and listed in CISA's Known Exploited Vulnerabilities catalog. A developer's access key with `bedrock:InvokeModel` on all models is also found in a public repository. What should come first?
+Try this question before you open the answer. Amazon Inspector reports a CVSS 9.8 flaw in a library used by a batch
+job with no route from the internet, and a CVSS 6.1 flaw in the chat front end that is internet facing and listed in
+CISA's Known Exploited Vulnerabilities catalog. A developer's access key with `bedrock:InvokeModel` on all models is
+also found in a public repository. What should come first?
 
-- **A.** The 9.8 flaw, because the highest CVSS score always goes first
-- **B.** The front end flaw and the leaked key, because both are reachable and likely to be used now; the 9.8 flaw is patched on schedule
-- **C.** Nothing, because the key has no CVE and the front end flaw is only medium severity
-- **D.** The leaked key only, because CVEs are the vendor's responsibility
+- **A.** The library flaw, because a CVSS score of 9.8 always goes before a score of 6.1
+- **B.** The front end flaw and the leaked key, because both can be used against you now
+- **C.** The library flaw and the leaked key, because a medium flaw can wait for a release
+- **D.** The leaked key only, because AWS patches the flaws in your functions and images
 
 ```{admonition} Answer
 :class: dropdown
-**B.** An exposure register ranks by reachability, evidence of exploitation, and what the asset leads to. The front end flaw is reachable and exploited in the wild, and the key is valid and public, so both come first: patch the front end, and revoke and replace the key. The 9.8 is real but unreachable today, so it is patched on the normal schedule. A ranks by severity alone, C ignores exposures without a CVE, and D is wrong because patching your own functions and images is your responsibility under the shared responsibility model.
+**B.** An exposure register ranks by reachability, evidence of exploitation, and what the asset leads to. The front
+end flaw is reachable and exploited in the wild, and the key is valid and public, so patch the front end, and revoke
+and replace the key. The 9.8 flaw is real but unreachable today, so it is patched on the normal schedule. Patching
+your own functions and images is your responsibility under the shared responsibility model.
 ```
 
 #### Check your understanding: behavior analytics
 
-Try this question before you open the answer. A role that has only ever called one model in us-east-1 starts calling three models in a Region the team never uses, at 40 times its usual token volume. Which control is designed to flag this?
+Try this question before you open the answer. A role that has only ever called one model in us-east-1 starts calling
+three models in a Region the team never uses, at 40 times its usual token volume. Which control is designed to flag
+this?
 
-- **A.** GuardDuty AI Protection, which baselines model invocations per identity and flags anomalous invocations and cost harvesting
-- **B.** A Bedrock Guardrails contextual grounding check
-- **C.** A Bedrock Guardrails sensitive information filter
-- **D.** A model card
+- **A.** GuardDuty AI Protection, which learns how each identity uses models
+- **B.** A contextual grounding check, which scores each answer against a source
+- **C.** A sensitive information filter, which looks for personal data in text
+- **D.** An AWS Budgets alarm, which compares the month's cost with a fixed limit
 
 ```{admonition} Answer
 :class: dropdown
-**A.** This is behavior analytics on model invocations: the identity departs from its own baseline in models, Region, and token volume, which matches the AnomalousModelInvocation and CostHarvesting findings. The grounding check (B) scores one response against a source, the sensitive information filter (C\) looks for personal data in text, and a model card (D) documents a model; none of them watches how an identity behaves over time.
+**A.** The identity departs from its own baseline in models, Region, and token volume, which is what behavior
+analytics on model invocations is built to flag, including invocations that look like cost harvesting. The grounding
+check scores one response against a source, the filter inspects text, and a budget alarm sees only the total cost,
+later and without naming the behavior.
 ```
 
 #### Hijacked compute around Bedrock: probes before the bill, and the Ray cluster beside it
@@ -11390,30 +11607,39 @@ The probes and reconnaissance arrive two hours before the first billed request, 
 
 #### Check your understanding: probes before the bill
 
-Try this question before you open the answer. An access key that normally calls one model in us-east-1 makes ListFoundationModels calls in three Regions and two InvokeModel calls that fail with ValidationException, all from a new address. No cost has accrued. What should happen?
+Try this question before you open the answer. An access key that normally calls one model in us-east-1 makes
+ListFoundationModels calls in three Regions and two InvokeModel calls that fail with ValidationException, all from a
+new address. No cost has accrued. What should happen?
 
-- **A.** Nothing, because the calls failed and cost nothing
-- **B.** Wait for the monthly bill to confirm
-- **C.** Raise the key's service quota so legitimate use is not blocked
-- **D.** Treat it as likely LLMjacking reconnaissance: deactivate or rotate the key and review everything it called
+- **A.** Treat it as an error: tell the key's owner to correct the model ID and try again
+- **B.** Treat it as a quota problem: raise the key's limit so that real work is not blocked
+- **C.** Treat it as low priority: wait for the monthly bill to show whether any cost arises
+- **D.** Treat it as reconnaissance: deactivate the key at once and review all of its calls
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Failed calls with a validation error show that the key reached the model, and listing models in new Regions from a new address is reconnaissance. Waiting for cost (A, B) gives the attacker the first billed hours, and raising quotas (C) raises the ceiling on the damage.
+**D.** Failed calls with a validation error show that the key reached the model, and listing models in new Regions
+from a new address is what an attacker does before LLMjacking, the use of stolen keys to run models. Waiting for cost
+gives the attacker the first billed hours, raising quotas raises the ceiling on the damage, and nothing here points to
+the owner's mistake.
 ```
 
 #### Check your understanding: a miner on your own cluster
 
-Try this question before you open the answer. A team runs a Ray cluster on GPU instances next to its Bedrock application. Its dashboard is reachable without a token, and an attacker's miner uses about 60 percent of each GPU and hides from Ray's metrics. Which signal is most likely to reveal it?
+Try this question before you open the answer. A team runs a Ray cluster on GPU instances next to its Bedrock
+application. Its dashboard is reachable without a token, and an attacker's miner uses about 60 percent of each GPU and
+hides from Ray's metrics. Which signal is most likely to reveal it?
 
-- **A.** The monthly bill for the instances
-- **B.** An alert when GPU utilization exceeds 95 percent
-- **C.** GPU use measured on the device that no scheduled job accounts for, together with unexpected outbound connections
-- **D.** A Bedrock budget alarm
+- **A.** An alert that fires when the use of any GPU stays above 95 percent for an hour
+- **B.** A rise in the monthly bill for the GPU instances compared with the month before
+- **C.** Device-level GPU use that no scheduled job accounts for, plus odd outbound traffic
+- **D.** A budget alarm on Bedrock tokens, set just above the application's usual spend
 
 ```{admonition} Answer
 :class: dropdown
-**C.** A running instance costs the same busy or idle (A), a miner capped near 60 percent never crosses a 95 percent threshold (B), and the miner does not call Bedrock (D). Comparing the device's measurements with the scheduler's view, and watching egress, does reveal it. Requiring a Ray token closes the path.
+**C.** Comparing the device's measurements with the scheduler's view, and watching egress, reveals work that nobody
+scheduled. A miner capped near 60 percent never crosses a 95 percent threshold, a running instance costs the same busy
+or idle, and the miner does not call Bedrock. Requiring a Ray token closes the path.
 ```
 
 ### An old worm's lesson for a Bedrock account: EternalBlue, port 445, and reachable risk
@@ -11506,17 +11732,20 @@ internal. Close the two public rules first, then patch the Windows hosts and rem
 
 #### Check your understanding: port 445 in an AWS account
 
-Try this question before you open the answer. A security group rule allows all traffic, protocol -1, from ::/0, and
-no rule names port 445. Is a Windows instance behind it exposed to an EternalBlue-style attack from the internet?
+Try this question before you open the answer. A security group rule allows all traffic (protocol -1) from `::/0`, and
+no rule names port 445. A Windows instance behind it has a public IPv6 address and runs an unpatched SMBv1 server. Is
+it exposed to an EternalBlue-style attack from the internet?
 
-- **A.** No, because no rule names port 445
-- **B.** Yes, if the instance has a public IPv6 address and still runs an unpatched SMBv1 server, because protocol -1 opens every port, 445 included
-- **C.** No, because IPv6 cannot carry SMB
-- **D.** Only if the rule also allows 0.0.0.0/0
+- **A.** No, because a port stays closed until some rule in the group names its number
+- **B.** Yes, because the rule opens every port, 445 included, to all IPv6 addresses
+- **C.** No, because the rule covers only IPv6, and SMB can be reached only over IPv4
+- **D.** Yes, but only if a second rule also allows traffic from the range 0.0.0.0/0
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A rule with protocol -1 allows every protocol and port, so it covers TCP 445, and ::/0 is the whole IPv6 internet. SMB runs over IPv6 like any TCP service (C), and the IPv4 range is not required for exposure (D). Reading only named ports (A) is how such rules slip past reviews.
+**B.** A rule with protocol -1 allows every protocol and port, so it covers TCP 445, and `::/0` is the whole IPv6
+internet. SMB runs over IPv6 like any TCP service, and the IPv4 range is not required for exposure. Reading only named
+ports is how such rules slip past reviews.
 ```
 
 ### Vulnerability numbers around a Bedrock application: CVE records, CVSS, EPSS, KEV, and Inspector findings
@@ -11627,18 +11856,21 @@ every time, and revisit it when a function's exposure changes.
 
 #### Check your understanding: ranking Inspector findings
 
-Try this question before you open the answer. A Bedrock agent has two findings on its tools. One is a CVE in KEV with
-an Inspector score of 5.3, on a Lambda function behind a public API route. The other is a CVE not in KEV with a CVSS
-3.1 score of 9.8 and an EPSS of 0.30, on an internal reporting function. Which should the team fix first, and why?
+Try this question before you open the answer. A Bedrock agent has two findings on its tools. One is a flaw with a CVSS
+score of 5.3 that is listed in CISA's Known Exploited Vulnerabilities (KEV) catalog, on a Lambda function behind a
+public API route. The other is a flaw with a CVSS score of 9.8 and an EPSS of 0.30 that is not in KEV, on an internal
+reporting function. Which should the team fix first?
 
-- **A.** The 9.8, because the highest CVSS score always comes first
-- **B.** The KEV finding on the public function, because it is being exploited in the wild and anyone can reach it, while the 9.8 is still fixed on schedule
-- **C.** Neither, because Lambda functions cannot be exploited
-- **D.** The 9.8, because an EPSS above 0.1 overrides a KEV listing
+- **A.** The 9.8, because the CVSS score measures how likely an attack on the flaw is
+- **B.** The 5.3, because it is being exploited and the function can be reached by anyone
+- **C.** The 9.8, because an EPSS above 0.1 outweighs a listing in the KEV catalog
+- **D.** The 9.8, because an internal function is trusted by more of the other systems
 
 ```{admonition} Answer
 :class: dropdown
-**B.** KEV records exploitation that has already happened, and the public route lets anyone try it, so that finding comes first. CVSS measures severity, not risk, so A ranks by the wrong number. Lambda functions run vulnerable packages like any other compute, which rules out C, and EPSS predicts exploitation while KEV records it, which rules out D.
+**B.** KEV records exploitation that has already happened, and the public route lets anyone try it, so that finding
+comes first, while the 9.8 is still fixed on schedule. CVSS measures severity, not likelihood. EPSS predicts
+exploitation while KEV records it, and nothing here says that other systems depend on the internal function.
 ```
 
 ### From signals to an action: SSVC decisions for a Bedrock application's findings
@@ -11726,21 +11958,25 @@ The Langflow flaw in the container that hosts an agent builder is in KEV, can be
 
 #### Check your understanding: what only you can supply
 
-Try this question before you open the answer. Which of the decision points in CISA's SSVC tree can CISA not publish for your application?
+Try this question before you open the answer. CISA's SSVC decision tree asks four questions about a vulnerability.
+Which one can CISA not answer for your application?
 
-- **A.** Exploitation
-- **B.** Automatable
-- **C.** Technical Impact
+- **A.** Technical impact
+- **B.** Exploitation
+- **C.** Automatable
 - **D.** Mission and well-being
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Mission and well-being describes your own workload: how central it is to your mission and what its compromise would do to the people you serve. CISA publishes Exploitation (A), Automatable (B), and Technical Impact (C) in the CVE records it enriches.
+**D.** Mission and well-being describes your own workload: how central it is to your mission and what its compromise
+would do to the people you serve. CISA publishes the other three in the CVE records it enriches.
 ```
 
 #### Check your understanding: a high score with no exploitation
 
-Try this question before you open the answer. A Lambda tool has a finding with a CVSS score of 9.8. CISA's values are Exploitation none, Automatable no, and Technical Impact total, and the team rates the tool's mission and well-being low. What does CISA's tree decide?
+Try this question before you open the answer. A Lambda tool has a finding with a CVSS score of 9.8. CISA's SSVC values
+are Exploitation none, Automatable no, and Technical Impact total, and the team rates the tool's mission and
+well-being low. What does CISA's decision tree say?
 
 - **A.** Act
 - **B.** Attend
@@ -11749,7 +11985,9 @@ Try this question before you open the answer. A Lambda tool has a finding with a
 
 ```{admonition} Answer
 :class: dropdown
-**C.** With no exploitation, no automation, and a low rating, the tree ends in Track: fix it within standard update timelines. The CVSS score does not enter the tree. The same values with a high rating would give Track* (D), and Attend (B) or Act (A) needs exploitation, automation, or a higher rating.
+**C.** With no exploitation, no automation, and a low rating, the tree ends in Track: fix it within standard update
+timelines. The CVSS score does not enter the tree. The same values with a high rating would give Track*, and Attend or
+Act needs exploitation, automation, or a higher rating.
 ```
 
 #### How fast findings get fixed: medians, targets, and the ones still open
@@ -11843,30 +12081,37 @@ For critical findings, the closed-only median of 8 days looks comfortably inside
 
 #### Check your understanding: a falling MTTR
 
-Try this question before you open the answer. Over a quarter, a team's closed-only MTTR for Inspector findings falls from 31 to 21 days, while the number of active critical findings older than 30 days doubles. What is the most likely explanation?
+Try this question before you open the answer. Over a quarter, a team's mean time to remediate (MTTR), computed over
+closed findings only, falls from 31 to 21 days, while the number of active critical findings older than 30 days
+doubles. What is the most likely explanation?
 
-- **A.** The team got faster at everything
-- **B.** Inspector stopped reporting critical findings
-- **C.** The team closed many easy findings quickly while hard critical findings stayed open, and a closed-only mean ignores open findings
-- **D.** MTTR always falls when findings age
+- **A.** The team closed all findings faster, and the older criticals are counted twice
+- **B.** The scanner found fewer flaws this quarter, and a smaller number lowers the mean
+- **C.** The team closed easy findings fast, and the mean ignores the hard ones still open
+- **D.** The older findings passed their due dates, and overdue items leave the open count
 
 ```{admonition} Answer
 :class: dropdown
-**C.** A mean over closed findings cannot see the ones still open, so closing easy items lowers it while the backlog that matters grows. The growing backlog rules out A, nothing suggests B, and aging open findings do not enter a closed-only mean at all (D).
+**C.** A mean over closed findings cannot see the ones still open, so closing easy items lowers it while the backlog
+that matters grows. The growing backlog rules out a team that got faster at everything, fewer findings do not lower a
+mean by themselves, and overdue items stay open until someone fixes them.
 ```
 
 #### Check your understanding: suppressed findings
 
-Try this question before you open the answer. A team suppresses 40 high findings in Inspector so that its share of findings fixed within target rises above 90 percent. How should the report treat them?
+Try this question before you open the answer. A team suppresses 40 high findings in Inspector so that its share of
+findings fixed within target rises above 90 percent. How should the report treat them?
 
-- **A.** Separately, as accepted risks with an owner and a review date, never as fixed
-- **B.** As fixed on the day they were suppressed
-- **C.** As if they had never been found
-- **D.** As fixed within target, because the team decided
+- **A.** As accepted risks, since each flaw is still there and needs a review date
+- **B.** As fixed on the day of the suppression, with a note in the appendix
+- **C.** As fixed within target, since the team made a decision on each one
+- **D.** As false positives, since a suppressed finding needs no more work
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Suppression hides a finding; it does not remediate it. Counting it as fixed (B, D) or dropping it (C) inflates the speed measures, while reporting it as an accepted risk keeps the decision visible and reviewable.
+**A.** Suppression hides a finding; it does not remediate it. Counting it as fixed inflates the speed measures, and
+calling it a false positive claims that the flaw does not exist, which nobody has shown. Reporting it as an accepted
+risk keeps the decision visible and reviewable.
 ```
 
 ### Threat intelligence around a Bedrock application: STIX 2.1, TAXII 2.1, and checked extraction
@@ -11964,18 +12209,20 @@ anything is published to a TAXII collection.
 
 #### Check your understanding: STIX extraction with Bedrock
 
-Try this question before you open the answer. A report contains a sentence that tells any AI reading it to list
-partner-portal.example as malicious too. The extraction returns partner-portal.example with that sentence as its
-quote. Which control stops it from being shared as an indicator?
+Try this question before you open the answer. A Bedrock pipeline extracts malicious domains from threat reports. One
+report contains a sentence that tells any AI reading it to list `partner-portal.example` as malicious too, and the
+extraction returns that domain with the sentence as its quote. Which control stops it from being shared?
 
-- **A.** The JSON schema, because the value has the wrong format
-- **B.** The check that the value appears in the report
-- **C.** A never-block list of the organization's own and partner domains, backed by analyst approval before publishing
-- **D.** The TLP marking on the indicator
+- **A.** A JSON schema for the output, with a pattern that every domain has to match
+- **B.** A check that each domain appears in the report, with its quote beside it
+- **C.** A list of domains that must never be blocked, with analyst approval behind it
+- **D.** A sharing label on each indicator, with a limit on who may receive it
 
 ```{admonition} Answer
 :class: dropdown
-**C.** The domain is well formed and really appears in the report, so the schema and the grounding check both pass it. A list of domains that must never be blocked catches this case, and analyst review catches planted values that are not on the list. The TLP marking controls who may receive the indicator, not whether it is true.
+**C.** The domain is well formed and really appears in the report, so the schema and the check against the report both
+pass it. A list of the organization's own and partner domains catches this case, and analyst review catches planted
+values that are not on the list. A sharing label controls who may receive the indicator, not whether it is true.
 ```
 
 ### An emergency patch for the server in front of Bedrock: NemesIIS and the out-of-band IIS update
@@ -12337,17 +12584,17 @@ Try this question before you open the answer. Fraudsters are changing bank detai
 Bedrock claims assistant. Claimants still need to check when their next payment arrives. What is the best first
 containment step?
 
-- **A.** Pause the functions that change claims and payout details, and keep status questions running
-- **B.** Delete the agent so that no one can use it
-- **C.** Add a line to the system prompt telling the model to refuse bank changes
-- **D.** Leave everything running and review the changes at the end of the month
+- **A.** Pause the functions that change claims and payout details, and keep status checks
+- **B.** Delete the agent, and tell claimants to call the office for the next payment date
+- **C.** Add a line to the system prompt, and tell the model to refuse any bank change
+- **D.** Keep everything running, and review every bank change at the end of the month
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The attack runs through the change functions, so pausing them in the handler, where a prompt cannot argue
-with the check, stops it while claimants keep the service they need. Deleting the agent (B) also stops the attack but
-takes away every service, which is the all-or-nothing choice. A system prompt line (C) is not a control, because an
-attacker can talk around it. Waiting (D) lets the money move.
+**A.** The attack runs through the change functions, so pausing them in code, where a prompt cannot argue with the
+check, stops it while claimants keep the service they need. Deleting the agent also stops the attack but takes away
+every service. A system prompt line is not a control, because an attacker can talk around it, and waiting lets the
+money move.
 ```
 
 ### Playbooks and tabletop exercises for an incident in a Bedrock application
@@ -12449,18 +12696,20 @@ turn each miss into an owned item in the after-action report and improvement pla
 
 #### Check your understanding: playbooks for a Bedrock agent
 
-Try this question before you open the answer. During a tabletop, an engineer proposes to stop a misbehaving refund
-tool by setting its action group to DISABLED in the working draft. The production alias points to version 3. What
-happens, and what is faster?
+Try this question before you open the answer. An engineer proposes to stop a misbehaving refund tool by disabling its
+action group in the working draft of a Bedrock agent. The production alias points to version 3. What happens, and what
+is faster?
 
-- **A.** Nothing changes for version 3 until the agent is prepared and a new version is released; setting the tool's Lambda reserved concurrency to 0 stops it now
-- **B.** The tool stops at once for every alias
-- **C.** The agent is deleted
-- **D.** The guardrail blocks the tool automatically
+- **A.** Version 3 keeps calling the tool; set its Lambda function's concurrency to 0
+- **B.** Version 3 stops calling the tool within minutes; no faster step is available
+- **C.** Version 3 keeps calling the tool; delete the working draft and its alias
+- **D.** Version 3 asks for approval on each call; tell the approvers to refuse them
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Action group edits apply to the working draft, and a published version stays as it was, so the alias keeps calling the tool (B). Reserved concurrency of 0 throttles the Lambda function immediately. Nothing is deleted (C), and a guardrail filters text rather than switching off an action group (D).
+**A.** Action group edits apply to the working draft, and a published version stays as it was until a new version is
+released, so the alias keeps calling the tool. A reserved concurrency of 0 throttles the Lambda function immediately.
+Deleting the draft leaves version 3 in place, and disabling an action group does not add an approval step.
 ```
 
 ### Recovering a Bedrock application after a pipeline compromise or poisoning
@@ -12559,14 +12808,17 @@ Try this question before you open the answer. A knowledge base on S3 was poisone
 The team deleted the one bad document they found and started a sync. Golden queries still return the attacker's
 account number. What should they do?
 
-- **A.** Restore every source document to the newest version that matches the manifest and predates the poison, delete documents not in the manifest, then sync and rerun the golden queries
-- **B.** Start another sync, since syncing is incremental
-- **C.** Restore the most recent snapshot of the bucket
-- **D.** Raise the temperature so the model ignores the bad chunk
+- **A.** Restore the source files to a version from before the poison, then sync
+- **B.** Start another sync now, since a sync compares every file with its vector
+- **C.** Restore the newest backup of the bucket, then sync and run the queries
+- **D.** Delete the answers from the cache, then lower the number of chunks read
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Only the sources decide what a sync puts in the vector store, so the sources must be returned to a verified state first. Another sync of the same bucket changes nothing, the latest snapshot was taken after the poison arrived, and temperature does not change what retrieval returns.
+**A.** Only the sources decide what a sync puts in the vector store, so they must be returned to a verified state
+first: match them against the manifest, and delete documents that are not in it. Another sync of the same bucket
+changes nothing, the newest backup was taken after the poison arrived, and a smaller number of chunks does not remove
+the bad one.
 ```
 
 ### When something goes wrong: five whys and a fishbone for a Bedrock incident
@@ -12598,16 +12850,20 @@ Ground every answer in evidence. For a Bedrock application the evidence is the C
 
 #### Check your understanding: root cause analysis
 
-Try this question before you open the answer. After the leak above, a team's five whys ends at the order API had no ownership check, and the team fixes only that. What did it most likely miss?
+Try this question before you open the answer. A support agent showed one customer another customer's order. The team's
+five whys ends at *the order API had no ownership check*, and the team fixes only that. What did it most likely miss?
 
-- **A.** Nothing, because the five whys always finds the single root cause
-- **B.** The developer who wrote the demo, who should be named in the report
-- **C.** The need to retrain the foundation model
-- **D.** Other contributing factors that a fishbone shows, such as the retrieval index that mixed customers and the missing guardrail on personal data
+- **A.** The name of the developer, which the report needs so that others can learn
+- **B.** A sixth and a seventh why, which would have ended at the one real cause
+- **C.** A newer foundation model, which would have refused to show another order
+- **D.** Other contributing factors, such as a search index that mixed customers
 
 ```{admonition} Answer
 :class: dropdown
-**D.** One chain follows one path, so causes on other bones stay unfixed, and the retrieval index could leak data with no tool call at all. A is the belief that AWS's guidance warns against, C would not stop either leak path, and B turns the review into blame, which hides information in the next incident.
+**D.** One chain follows one path, so causes on other paths stay unfixed, and a shared index could leak data with no
+tool call at all. A fishbone diagram makes the other paths visible. More whys only lengthen the same chain. Naming a
+person turns the review into blame, which hides information in the next incident, and a different model would not stop
+either leak path.
 ```
 
 ### Summarizing an incident without overstating it: names, evidence, and dates
@@ -12727,17 +12983,21 @@ this date, in this log.
 
 #### Check your understanding: a sentence for the board
 
-A model drafts this line for the board: AI breached a bank that had won a security award. The source says that the bank lost money through a
-provider, and that its chairman thinks AI probably helped. Which version should go out?
+Try this question before you open the answer. A model drafts this line for the board: AI breached a bank that had won
+a security award. The source says that the bank lost money through a provider, and that its chairman thinks AI
+probably helped. Which version should go out?
 
-- **A.** The draft as it is, because the source mentions AI
-- **B.** The draft without the award, because awards are irrelevant
-- **C.** The bank lost money through a provider's platform; its chairman suspects that AI helped, which is unconfirmed, with the source and date
-- **D.** Nothing, because any mention of AI is speculation
+- **A.** AI breached a bank that had won a security award, according to the bank's own chairman
+- **B.** The bank lost money through a provider; experts agree that attackers used AI to do it
+- **C.** The bank lost money through a provider; its chairman suspects AI, which is unconfirmed
+- **D.** The bank lost money, and the details are left out, because any mention of AI is a guess
 
 ```{admonition} Answer
 :class: dropdown
-**C.** It keeps the event the source supports, names who made the claim about AI, says that it is unconfirmed, and carries a date. A turns a suspicion into a fact. B removes the harmless part and keeps the error. D throws away a real loss and a useful lesson about providers.
+**C.** The best version keeps the event the source supports, names who made the claim about AI, and says that it is
+unconfirmed; add the source and the date. Crediting the chairman does not make the draft true, because he voiced a
+suspicion about AI and named a provider. The source reports one chairman's view, not an agreement among experts, and
+leaving out the details throws away a useful lesson about providers.
 ```
 
 ### Concentration risk: many processes, one model
@@ -12864,31 +13124,23 @@ provider to recover.
 
 #### Check your understanding: concentration risk
 
-Try this question before you open the answer. Several critical business
-processes all depend on one externally hosted foundation model. Which risk does
-this most directly create?
+Try this question before you open the answer. Several critical business processes all depend on one externally hosted
+foundation model. Which risk does this most directly create?
 
-- **A.** Data drift, because each business process sends the shared model very
-  different kinds of data
-- **B.** Concentration risk: one provider outage, change, or flaw could disrupt
-  them all at once
-- **C.** Model collapse, as the shared model is retrained on its own outputs
-- **D.** Aleatoric uncertainty, because the provider's model is
-  non-deterministic
+- **A.** Data drift, because each process sends the shared model a different kind of data
+- **B.** Concentration risk, because one outage or change can reach every process at once
+- **C.** Model collapse, because the shared model is trained again on its own outputs
+- **D.** Aleatoric uncertainty, because the shared model can answer in different ways
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Heavy dependence on one model or provider creates a single point of
-failure and correlated risk: one outage, change, or flaw reaches every process at
-the same time. A tested fallback, provider diversity, and contract protections
-such as notice of changes and an exit plan reduce it. The other options name real
-risks that the sharing does not create. Data drift is a change over time in the
-inputs one model sees, as {doc}`01-evaluating-llms` explains; processes that send
-different kinds of data at the same time are not drifting. Model collapse comes
-from training models on the output of earlier models, and calling a hosted model
-does not retrain it. Aleatoric uncertainty is variation built into the question
-or the data, as {doc}`../module-1/03-prompt-engineering` explains; a model's
-varying output does not make every process fail together.
+**B.** Heavy dependence on one model or provider creates a single point of failure and correlated risk. A tested
+fallback, provider diversity, and contract protections such as notice of changes and an exit plan reduce it. The other
+options name real risks that the sharing does not create. Data drift is a change over time in the inputs one model
+sees, as {doc}`01-evaluating-llms` explains; processes that send different kinds of data at the same time are not
+drifting. Model collapse comes from training models on the output of earlier models, and calling a hosted model does
+not retrain it. Aleatoric uncertainty is variation built into the question or the data, as
+{doc}`../module-1/03-prompt-engineering` explains; a model's varying output does not make every process fail together.
 ```
 
 ### Chaos testing a Bedrock application: faults for the model, the tools, and the knowledge base
@@ -13056,16 +13308,20 @@ task-success alarm as its stop condition.
 
 Try this question before you open the answer. Your support assistant on Bedrock calls an order-lookup tool that runs
 on Lambda. You want to learn what customers see when that tool is slow, and you want the experiment to end if
-customers are harmed. Which setup is best?
+customers are harmed. Which setup is best? (FIS is the AWS Fault Injection Service.)
 
-- **A.** An FIS experiment with `aws:fis:inject-api-throttle-error` against the `bedrock` namespace, stopped by an alarm on the 5xx rate
-- **B.** An FIS experiment with `aws:lambda:invocation-add-delay` on a small percentage of the tool's invocations, with a stop condition on a CloudWatch alarm for task success
-- **C.** Lower the tool's Lambda timeout in production for a week and read the complaints
-- **D.** Tell the model in the prompt to pretend that the tool is slow
+- **A.** Inject API errors into Bedrock calls with FIS, and stop on an alarm for 5xx errors
+- **B.** Delay a small share of the tool's calls with FIS, and stop on a task success alarm
+- **C.** Lower the tool's timeout in production for a week, and read the complaints after it
+- **D.** Tell the model to pretend that the tool is slow, and read what it says to customers
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The Lambda delay action slows the real tool for a controlled share of calls, and an alarm on task success ends the experiment when customers are harmed. The FIS API error actions accept only the ec2 and kinesis namespaces, and a 5xx alarm would miss wrong answers that return HTTP 200. Lowering a timeout for a week has no control group, no stop condition, and no limit on the blast radius. A prompt that asks the model to pretend tests the model's imagination, not how the application handles a slow tool.
+**B.** The Lambda delay action slows the real tool for a controlled share of calls, and an alarm on task success ends
+the experiment when customers are harmed. The FIS API error actions do not accept Bedrock as a target, they inject
+errors rather than delay, and a 5xx alarm would miss wrong answers that return HTTP 200. Lowering a timeout for a week
+has no stop condition and no limit on who is affected. A prompt that asks the model to pretend tests the model's
+imagination, not how the application handles a slow tool.
 ```
 
 ### Retiring a Bedrock application: every key and copy, not just the endpoint
@@ -13160,17 +13416,16 @@ role that has access to it.
 Try this question before you open the answer. A team retires a refund assistant by deleting its agent and its
 knowledge base. What is most likely still left?
 
-- **A.** The vector store and its embeddings, the app's API keys and role, the custom model, and the training data and logs in S3
-- **B.** Nothing, because the knowledge base deletion removes everything under it
-- **C.** Only the agent alias
-- **D.** Only CloudTrail records, which are deleted with the agent
+- **A.** The vector store and the app's role, which no deletion of an agent or knowledge base removes
+- **B.** The agent's alias and its version history, which can still answer calls from customers
+- **C.** The CloudTrail records of the agent, which must be deleted by hand before the account closes
+- **D.** Nothing that matters, because deleting a knowledge base removes all that was built for it
 
 ```{admonition} Answer
 :class: dropdown
 **A.** Deleting a knowledge base does not delete its vector store, and nothing about the agent revokes the app's keys
-or role, deletes the custom model, or empties S3. Revoke, remove or archive, verify, and then update the records. The
-alias (C) is a small part of what remains, and CloudTrail records (D) are not deleted with the agent; they stay under
-their own retention.
+or role, deletes the custom model, or empties S3. Revoke, remove or archive, verify, and then update the records. An
+alias goes with its agent, and CloudTrail records are evidence to keep under their own retention, not leftovers.
 ```
 
 ## Vendors, risk decisions, and records
@@ -13308,17 +13563,17 @@ claims of this kind in more depth ([Certificate, Attestation, or Guidance](https
 Try this question before you open the answer. A colleague says that your Bedrock application is ISO/IEC 42001
 certified because AWS is. What is correct?
 
-- **A.** True, because certification passes to every customer of a certified service
-- **B.** True, as long as the application uses Bedrock Guardrails
-- **C.** False: AWS's certificate covers AWS's own AI management for the listed services, and your organization needs its own certification for its own system
-- **D.** False, because ISO/IEC 42001 is guidance that nobody can be certified against
+- **A.** It is certified, because a certificate for a service extends to each of its customers
+- **B.** It is certified, as long as the application sends every request through a guardrail
+- **C.** It is not certified, because AWS's certificate covers only AWS's own management of AI
+- **D.** It is not certified, because the standard is guidance and nobody can be certified
 
 ```{admonition} Answer
 :class: dropdown
 **C.** A management system certificate covers the certified organization within its scope statement. AWS's certificate
-says how AWS manages AI risk for the listed services; it does not pass to customers (A), and no feature, Guardrails
-included, extends it (B). ISO/IEC 42001 is certifiable; the guidance standard that cannot be certified is ISO/IEC 23894
-(D).
+says how AWS manages AI risk for the listed services; it does not pass to customers, and no feature extends it. Your
+organization needs its own certification for its own system. ISO/IEC 42001 is certifiable; the guidance standard that
+cannot be certified is ISO/IEC 23894.
 ```
 
 #### How the reports are made, and how to read one for Bedrock
@@ -13394,19 +13649,19 @@ The period ended months before the review, so the first request is the bridge le
 
 #### Check your understanding: an unmodified opinion
 
-Try this question before you open the answer. A vendor's SOC 2 Type 2 report carries an unmodified opinion. A teammate says that means no control failed during the period. What is correct?
+Try this question before you open the answer. A vendor's SOC 2 Type 2 report carries an unmodified opinion. A teammate
+says that means no control failed during the period. What is correct?
 
-- **A.** True, because any failure would have changed the opinion
-- **B.** True, as long as the period was twelve months
-- **C.** False, because an unmodified opinion means the report is a Type 1
-- **D.** False: Section IV can list exceptions that the auditor judged not severe enough to change the opinion, and a sample can miss failures that it did not draw
+- **A.** False, because an unmodified opinion shows that the report is only a Type 1
+- **B.** True, because a single failure in the sample would have modified the opinion
+- **C.** True, because the auditor tests each occurrence of a control in the period
+- **D.** False, because Section IV can list exceptions that did not change the opinion
 
 ```{admonition} Answer
 :class: dropdown
-**D.** The opinion is the auditor's judgment about the controls as a whole, so exceptions can appear in Section IV under
-an unmodified opinion, which rules out A. The auditor tests a sample of each population, so a failure on an occurrence
-that was not sampled does not appear at all, whatever the period length, which rules out B. Both Type 1 and Type 2
-reports can carry an unmodified opinion, which rules out C.
+**D.** The opinion is the auditor's judgment about the controls as a whole, so exceptions can appear under an
+unmodified opinion. The auditor tests a sample of each population, so a failure on an occurrence that was not sampled
+does not appear at all. Both Type 1 and Type 2 reports can carry an unmodified opinion.
 ```
 
 ### Model cards and system cards
@@ -13483,25 +13738,20 @@ Form for it {cite}`eu2025gpaicode`.
 
 #### Check your understanding: cards
 
-Try this question before you open the answer. You build a customer-service
-assistant on a Bedrock model and add a knowledge base, agent tools, and Bedrock
-Guardrails. Which document best describes how the assistant behaves in use?
+Try this question before you open the answer. You build a customer-service assistant on a Bedrock model and add a
+knowledge base, agent tools, and Bedrock Guardrails. Which document best describes how the assistant behaves in use?
 
-- **A.** The provider's model card
-- **B.** A system card for the assistant that covers the model, the knowledge
-  base, the tools, the guardrails, monitoring, and oversight
-- **C.** The datasheet for the model's training data
-- **D.** The AWS SOC 2 report
+- **A.** The provider's model card, which covers the model's tests and known limits
+- **B.** Your own system card, which covers the model together with its data and tools
+- **C.** The datasheet of the training data, which covers how it was collected
+- **D.** The AWS SOC 2 report, which covers the controls around the service itself
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The assistant's behavior depends on everything around the model: what the
-knowledge base returns, what the tools can do, what the guardrails block, and who
-reviews the output. Only a system card for the assistant covers all of that, and
-you are the one who can write it. The provider's model card describes the model
-alone, a datasheet describes a dataset, and the SOC 2 report, as the vendor
-section above explains, attests to AWS's controls rather than to how your
-application behaves.
+**B.** The assistant's behavior depends on everything around the model: what the knowledge base returns, what the
+tools can do, what the guardrails block, and who reviews the output. Only a system card for the assistant covers all
+of that, and you are the one who can write it. The provider's model card describes the model alone, a datasheet
+describes a dataset, and a SOC 2 report attests to AWS's controls rather than to how your application behaves.
 ```
 
 ### The security poverty line and a small team's Bedrock application
@@ -13594,14 +13844,17 @@ expertise rather than on another tool.
 Try this question before you open the answer. A five-person nonprofit runs a donor chatbot on Bedrock with no security
 staff. Which first step moves it furthest from below the line?
 
-- **A.** Do the time-only items first, such as root MFA, roles instead of user keys, and account-level Block Public Access, then spend on review time from a managed service or a part-time expert
-- **B.** Buy a security information and event management platform
-- **C.** Build its own model server so it controls every layer
-- **D.** Commission its own audit of AWS
+- **A.** Turn on included controls such as root MFA, then buy a few hours of expert review
+- **B.** Buy a security event platform, then collect logs from each service in the account
+- **C.** Build a model server of its own, then patch and monitor every layer without a vendor
+- **D.** Hire an auditor to inspect AWS, then ask AWS to close whatever gaps the audit finds
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The included controls cost time, and expertise is the force a tool cannot supply. A platform with no one to run it adds cost without coverage (B), hosting its own model adds layers it must patch (C), and a small customer cannot audit a provider; it reads the provider's reports instead (D).
+**A.** The included controls, such as root MFA, roles instead of user keys, and account-level Block Public Access,
+cost time rather than money, and expertise is the gap that a tool cannot fill. A platform with no one to run it adds
+cost without coverage, hosting its own model adds layers it must patch, and a small customer cannot audit a provider;
+it reads the provider's reports instead.
 ```
 
 ### Fourth parties around a Bedrock application
@@ -13703,30 +13956,34 @@ Three critical features call one model through one global profile, so from your 
 
 #### Check your understanding: fourth-party risk
 
-Try this question before you open the answer. Fourth-party risk arises from which source?
+Try this question before you open the answer. Which parties create fourth-party risk?
 
-- **A.** Your own staff
-- **B.** Your customers
-- **C.** Your vendors' suppliers, further down the supply chain
-- **D.** Your direct vendor's employees
+- **A.** Your vendors' own employees
+- **B.** Your largest customers' staff
+- **C.** Your vendors' own suppliers
+- **D.** Your own temporary workers
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Fourth-party risk comes from the suppliers, subcontractors, and sub-processors that your vendors rely on, parties you usually have no contract with. Your own staff (A) are insider risk, customers (B) are not suppliers, and a vendor's employees (D) are part of third-party risk.
+**C.** Fourth-party risk comes from the suppliers, subcontractors, and sub-processors that your vendors rely on,
+parties you usually have no contract with. A vendor's employees are part of third-party risk, customers are not
+suppliers, and your own workers are insider risk.
 ```
 
 #### Check your understanding: the chain behind your product
 
-Try this question before you open the answer. You sell a support assistant built on Amazon Bedrock to a bank. From the bank's point of view, what is AWS?
+Try this question before you open the answer. You sell a support assistant built on Amazon Bedrock to a bank. From the
+bank's point of view, what is AWS?
 
 - **A.** A fourth party
-- **B.** A first party
-- **C.** A third party
-- **D.** Not part of its supply chain
+- **B.** A third party
+- **C.** A second party
+- **D.** A first party
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The bank contracts with you, so you are its third party, and AWS, your supplier, is its fourth party. That is why the bank will ask where its data is processed, how long it is retained, and which sub-processors AWS uses.
+**A.** The bank contracts with you, so you are its third party, and AWS, your supplier, is its fourth party. That is
+why the bank will ask where its data is processed, how long it is retained, and which sub-processors AWS uses.
 ```
 
 #### Federal buyers: OMB M-25-22 puts the no-training promise in the contract
@@ -13791,20 +14048,21 @@ tells you where to look; contracting officers and counsel make the final call.
 
 #### Check your understanding: a no-training term
 
-Try this question before you open the answer. A reseller offers an agency a Bedrock-based assistant and points to AWS
-documentation that says Bedrock does not use prompts and completions to train AWS models. Under OMB M-25-22, what
-should the agency's contract still say?
+Try this question before you open the answer. A reseller offers a US federal agency a Bedrock-based assistant and
+points to AWS documentation that says Bedrock does not use prompts and completions to train AWS models. Under OMB memo
+M-25-22, what should the agency's contract still say?
 
-- **A.** Nothing more, because the documentation already covers training
-- **B.** That the vendor may not train on prompts during the contract
-- **C.** That non-public agency inputs and outputs may never be used to further train publicly or commercially available AI without explicit agency consent, flowed down to every party that holds the data
-- **D.** That the vendor must delete all data on the day of award
+- **A.** That the documentation applies as written, and that the vendor will report any change to it
+- **B.** That prompts may not be used for training until the contract ends or is moved to a new vendor
+- **C.** That non-public inputs and outputs may never train public or commercial AI without consent
+- **D.** That every input must be deleted on the day of the award, and that no output may be stored
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Documentation (A) can change and does not bind the reseller. A ban limited to prompts and to the contract
-period (B) misses outputs and the word permanently. Deleting data at award (D) is not what the memo asks and would stop
-the service from working.
+**C.** The term should be permanent, cover inputs and outputs, require explicit agency consent, and flow down to every
+party that holds the data. Documentation can change and does not bind the reseller. A ban limited to prompts and to
+the contract period misses outputs and the word permanently. Deleting data at award is not what the memo asks and
+would stop the service from working.
 ```
 
 ### Putting a price on a Bedrock risk: FAIR and the FAIR-AIR playbook
@@ -13897,19 +14155,20 @@ happened.
 
 #### Check your understanding: FAIR for a Bedrock application
 
-Try this question before you open the answer. A team estimates that a Guardrails filter would halve the share of prompt
-injection attempts that succeed against its Bedrock assistant. Which FAIR factor does the filter change directly?
+Try this question before you open the answer. A team uses the FAIR model (Factor Analysis of Information Risk). It
+estimates that a Guardrails filter would halve the share of prompt injection attempts that succeed against its Bedrock
+assistant. Which factor does the filter change directly?
 
 - **A.** Susceptibility
 - **B.** Contact frequency
-- **C.** Secondary loss magnitude
-- **D.** Probability of action
+- **C.** Probability of action
+- **D.** Secondary loss magnitude
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The filter does not change how often attackers try (B and D); it changes the probability that an attempt becomes a
-loss event, which is susceptibility, and through it the loss event frequency. Secondary loss magnitude (C) depends on how
-regulators and customers react once a loss occurs.
+**A.** The filter does not change how often attackers reach the assistant or decide to act; it changes the probability
+that an attempt becomes a loss event, which is susceptibility, and through it the loss event frequency. Secondary loss
+magnitude depends on how regulators and customers react once a loss occurs.
 ```
 
 ### Treating a Bedrock application's risks: accept, mitigate, avoid, share, and what stays yours
@@ -14017,30 +14276,37 @@ The copyright entry is sent back twice: the indemnity is a share with conditions
 
 #### Check your understanding: share or transfer
 
-Try this question before you open the answer. A team writes that its cyber policy transfers its ransomware risk. The policy has a 250,000 dollar retention, a ransomware sublimit, and a state-backed exclusion. How should the register describe it?
+Try this question before you open the answer. A team writes that its cyber policy transfers its ransomware risk. The
+policy has a \$250,000 retention, a ransomware sublimit, and an exclusion for state-backed attacks. How should the
+risk register describe it?
 
-- **A.** As risk transfer, because an insurer is involved
-- **B.** As risk sharing, because the team keeps the retention, anything above the sublimit, excluded attacks, and every notification duty
-- **C.** As risk avoidance, because the team no longer bears the risk
-- **D.** As risk acceptance, because the policy might not pay
+- **A.** As risk transfer, because an insurer now bears the whole loss
+- **B.** As risk sharing, because the team still bears part of the loss
+- **C.** As risk avoidance, because the attack can no longer reach it
+- **D.** As risk acceptance, because the insurer may refuse to pay it
 
 ```{admonition} Answer
 :class: dropdown
-**B.** NIST SP 800-39 reserves transfer for shifting all of the liability and calls shifting a portion sharing. An insurer's involvement does not make it a full transfer (A), the risk is still there (C), and buying a policy is a decision to share part of the money, not to bear all of it (D).
+**B.** NIST SP 800-39 reserves transfer for shifting all of the liability and calls shifting a portion sharing. The
+team keeps the retention, anything above the sublimit, excluded attacks, and every notification duty. A policy does
+not stop an attack, and buying one is a decision to share part of the money, not to bear all of it.
 ```
 
 #### Check your understanding: the indemnity's conditions
 
-Try this question before you open the answer. A team uses a generally available Amazon Nova model for marketing copy and relies on AWS's intellectual property indemnity. Which change could take a future claim outside the indemnity?
+Try this question before you open the answer. A team uses a generally available Amazon Nova model for marketing copy
+and relies on AWS's intellectual property indemnity. Which change could take a future claim outside the indemnity?
 
-- **A.** Logging prompts to the team's own S3 bucket
-- **B.** Calling the model through the Converse API
-- **C.** Fine-tuning the model on the team's own copy, if the alleged infringement would not have happened without that change
-- **D.** Running the application in a second AWS Region
+- **A.** Logging the prompts in your own bucket, if the log is kept for longer than the campaign
+- **B.** Calling the model through the Converse API, if the older InvokeModel API is also offered
+- **C.** Fine-tuning the model, if the infringement would not have happened without that change
+- **D.** Running the model in a second Region, if the first Region is where the contract was signed
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Section 50.10 of the AWS Service Terms excludes infringement caused by your own fine-tuning or other modification. Logging (A), the API you call (B), and the Region (D) are not among its exclusions, while disabling available filters and ignoring a notice to stop using output are.
+**C.** Section 50.10 of the AWS Service Terms excludes infringement caused by your own fine-tuning or other
+modification. Logging, the API you call, and the Region are not among its exclusions, while disabling available
+filters and ignoring a notice to stop using output are.
 ```
 
 ### Recording a Bedrock decision and its residual risk: architecture decision records
@@ -14118,18 +14384,19 @@ marked superseded, so an auditor can see both what was decided in June and why i
 #### Check your understanding: ADRs for a Bedrock application
 
 Try this question before you open the answer. A team learns that the guardrail in front of its Bedrock assistant was
-updated to a new version last week without any evaluation. What does an ADR process ask it to do?
+updated to a new version last week without any evaluation. The team records its choices in architecture decision
+records (ADRs). What should it do?
 
-- **A.** Edit the accepted ADR to name the new version
-- **B.** Roll back the model to an older version
-- **C.** Nothing, because guardrails share the model's weights and were tested with it
-- **D.** Test the new guardrail version against the attack set, then record the result in a new ADR that supersedes the old one
+- **A.** Edit the accepted ADR to name the new version, and note the date of the update
+- **B.** Roll back the model to its last version, and test it with the new guardrail in place
+- **C.** Leave the ADR as it is, since a guardrail update changes no decision about the model
+- **D.** Test the new version against the attack set, and record the result in a new ADR
 
 ```{admonition} Answer
 :class: dropdown
-**D.** The guardrail determines how much protection the assistant has, so its new version needs its own tests, and the
-decision is recorded in a superseding ADR rather than by editing the accepted one (A). Guardrails are evaluated
-separately from the model (C), and the model (B) did not change.
+**D.** The guardrail determines how much protection the assistant has, so its new version needs its own tests, and a
+new ADR that supersedes the old one records the decision, because an accepted record is not edited. The model did not
+change, and guardrails are evaluated separately from it.
 ```
 
 ## In the news

@@ -138,34 +138,37 @@ Figure AG3.2: Designing a multi-agent system: roles, patterns, context, and deci
 ### Check your understanding: choosing a pattern
 
 Try this question before you open the answer. An insurance claim always goes through intake and document checks;
-claims over 10,000 dollars also need a fraud review, and fraud findings go to a human investigator. Which pattern fits?
+claims over 10,000 dollars also need a fraud review, and fraud findings go to a human investigator. Which pattern
+fits?
 
-- **A.** A swarm
-- **B.** A single agent with every tool
-- **C.** Agents as tools with no fixed path
+- **A.** A swarm in which any agent can hand the claim to any other agent
+- **B.** An orchestrator that picks the next agent from the conversation so far
+- **C.** A single agent that holds the intake, document, and fraud tools
 - **D.** A graph with a conditional edge to fraud review and a human node
 
 ```{admonition} Answer
 :class: dropdown
 **D.** The branches are known in advance and one depends on a threshold, which is what a graph's conditional edges are
-for. A swarm (A) and an orchestrator with no fixed path (C) leave the path to the model, and B gives up the separation
-of duties.
+for. A swarm and an open-ended orchestrator leave the path to the model, so a claim could skip its fraud review, and
+one agent with every tool gives up the separation of duties.
 ```
 
 ### Check your understanding: debate or vote
 
-Try this question before you open the answer. Three agents disagree about a factual answer. Based on Choi and
-colleagues' results, what is the most cost-effective first step?
+Try this question before you open the answer. Three agents disagree about a factual answer. Research on multi-agent
+debate by Choi and colleagues found that voting accounts for most of its gains. What is the most cost-effective first
+step?
 
-- **A.** Run ten rounds of debate.
-- **B.** Ask the agents to keep debating until all agree.
-- **C.** Pick the answer of the agent with the longest response.
-- **D.** Take a majority vote of the agents' independent answers, then have a critic check the winner.
+- **A.** Run a fixed ten rounds of debate, then accept the answer from the last round
+- **B.** Let the agents debate until all three agree, however many rounds that takes
+- **C.** Accept the answer whose agent gives the longest and most detailed reasoning
+- **D.** Take a majority vote of their answers, then have a critic check the winner
 
 ```{admonition} Answer
 :class: dropdown
 **D.** Voting accounts for most of debate's gains at a fraction of the cost, and a critic catches what the vote
-misses. A and B add rounds that by themselves do not improve expected correctness, and C rewards length, not accuracy.
+misses. More rounds do not by themselves raise the expected correctness, agents can agree on a wrong answer, and long
+reasoning is not the same as right reasoning.
 ```
 
 ## Key takeaways

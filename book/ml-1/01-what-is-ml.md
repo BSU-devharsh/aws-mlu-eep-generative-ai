@@ -168,32 +168,32 @@ images already exist, and a model that is right most of the time already helps i
 Try this question before you open the answer. A bookseller has no record of which listings were fraudulent but wants
 to flag listings that look unlike the rest. Which type of ML problem is this?
 
-- **A.** Regression
-- **B.** Classification with labeled fraud cases
-- **C.** Anomaly detection or clustering, which need no labels
-- **D.** Ranking
+- **A.** Classification, which predicts a category
+- **B.** Regression, which predicts a number
+- **C.** Anomaly detection, which needs no labels
+- **D.** Ranking, which orders items by relevance
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Without labels, supervised regression (A) and classification (B) have nothing to learn from. Anomaly detection
-or clustering looks for listings that do not fit the patterns of the rest. Ranking (D) orders items by relevance and
-does not flag outliers.
+**C.** Without labels, classification and regression have nothing to learn from. Anomaly detection, or clustering,
+looks for listings that do not fit the patterns of the rest. Ranking orders items by relevance to a query and does not
+say which ones are unusual.
 ```
 
 ### Check your understanding: when not to use ML
 
 Try this question before you open the answer. Which requirement is the strongest sign that ML is the wrong tool?
 
-- **A.** The problem has many interacting factors
-- **B.** The system must handle millions of cases
-- **C.** Every decision must be exactly right and fully explainable
-- **D.** The data changes over time
+- **A.** The outcome depends on many factors that interact
+- **B.** The system must handle millions of cases every day
+- **C.** Every decision must be exactly right and fully explained
+- **D.** The patterns in the data change from month to month
 
 ```{admonition} Answer
 :class: dropdown
 **C.** ML models make some errors and are often hard to explain fully, so a requirement of perfect accuracy and full
-interpretability points to rules or a traditional algorithm. Complexity (A), scale (B), and changing data (D) are
-reasons to consider ML.
+explanation points to rules or a traditional algorithm. Complex interactions, scale, and changing data are reasons to
+consider ML.
 ```
 
 ## Key takeaways

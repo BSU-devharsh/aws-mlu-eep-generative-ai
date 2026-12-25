@@ -149,19 +149,19 @@ learns two intermediate features that a straight line can then separate, and the
 
 ### Check your understanding: why nonlinear activations
 
-Try this question before you open the answer. A network has three hidden layers, all with the identity activation,
-and a sigmoid output. What can it represent?
+Try this question before you open the answer. A network has three hidden layers, all with the identity activation, and
+a sigmoid output. What can it represent?
 
-- **A.** Any function, because it has three hidden layers
-- **B.** Only what logistic regression can, because a stack of linear layers is one linear function
-- **C.** Only constant functions
-- **D.** XOR, but nothing more complex
+- **A.** Any continuous function, because three hidden layers are enough for that
+- **B.** Only what logistic regression can, because stacked linear layers act as one
+- **C.** Any function that is piecewise linear, with one bend for each hidden unit
+- **D.** Exclusive or, because the hidden layers can combine two linear boundaries
 
 ```{admonition} Answer
 :class: dropdown
 **B.** Composing linear functions gives a linear function, so the hidden layers add nothing and the model is logistic
-regression. Nonlinear activations such as ReLU are what let depth add expressive power, so A is wrong, and the model
-is not limited to constants (C) or able to solve XOR (D).
+regression. Nonlinear activations such as ReLU are what let depth add expressive power, bend the function, or solve
+exclusive or.
 ```
 
 ### Check your understanding: choosing the output activation
@@ -169,16 +169,16 @@ is not limited to constants (C) or able to solve XOR (D).
 Try this question before you open the answer. A network classifies product photos into 12 categories, exactly one per
 photo. Which output layer fits?
 
-- **A.** One sigmoid neuron
-- **B.** Twelve neurons with a softmax, giving 12 probabilities that sum to 1
-- **C.** Twelve neurons with ReLU
-- **D.** One linear neuron that outputs the category number
+- **A.** Twelve neurons with a sigmoid each, which gives 12 independent probabilities
+- **B.** Twelve neurons with a softmax, which gives 12 probabilities that sum to 1
+- **C.** Twelve neurons with a ReLU each, which gives 12 scores of zero or more
+- **D.** One linear neuron, which gives the number of the category from 1 to 12
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Softmax turns 12 scores into a probability distribution over the 12 mutually exclusive classes. One sigmoid (A)
-handles only two classes, ReLU outputs (C) are not probabilities, and a single number for the category (D) imposes a
-false order on the classes, the same problem as ordinal codes for unordered categories.
+**B.** Softmax turns 12 scores into one probability distribution over the 12 mutually exclusive classes. Independent
+sigmoids suit photos that can have several labels, ReLU outputs are not probabilities, and one number for the category
+imposes a false order on the classes.
 ```
 
 ## Key takeaways

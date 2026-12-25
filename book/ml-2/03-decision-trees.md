@@ -213,15 +213,15 @@ nothing about new deliveries; that is the job of the validation methods in the t
 Try this question before you open the answer. A node holds 8 examples, 4 of each of two classes. What is its Gini
 impurity?
 
-- **A.** 0
-- **B.** 0.25
+- **A.** 0.25
+- **B.** 0.75
 - **C.** 0.5
-- **D.** 1
+- **D.** 1.0
 
 ```{admonition} Answer
 :class: dropdown
-**C.** $1 - (4/8)^2 - (4/8)^2 = 1 - 0.25 - 0.25 = 0.5$, the maximum for two classes. A pure node scores 0 (A).
-Entropy, not Gini impurity, reaches 1 bit at an even two-class split (D).
+**C.** $1 - (4/8)^2 - (4/8)^2 = 1 - 0.25 - 0.25 = 0.5$, the maximum for two classes. The value 0.25 is one squared
+share, and 0.75 subtracts only one of the two. Entropy, not Gini impurity, reaches 1 bit at an even two-class split.
 ```
 
 ### Check your understanding: ID3 and scikit-learn
@@ -229,16 +229,15 @@ Entropy, not Gini impurity, reaches 1 bit at an even two-class split (D).
 Try this question before you open the answer. Which statement about scikit-learn's `DecisionTreeClassifier` is
 correct?
 
-- **A.** It implements ID3, with one branch per category
+- **A.** It implements an optimized ID3, with one branch per category and entropy by default
 - **B.** It implements an optimized CART, with binary splits and Gini impurity by default
-- **C.** It can only use entropy
-- **D.** It needs scaled features
+- **C.** It implements an optimized CART, with multiway splits and log loss by default
+- **D.** It implements an optimized C4.5, with binary splits and gain ratio by default
 
 ```{admonition} Answer
 :class: dropdown
 **B.** scikit-learn uses an optimized version of CART, which makes binary splits and uses Gini impurity by default,
-with entropy or log loss as options (not C). ID3 (A) builds multiway trees with entropy. Trees compare one feature at
-a time with a threshold, so scaling (D) does not change them.
+with entropy or log loss as options. ID3 builds multiway trees with entropy, and C4.5 extends ID3 with the gain ratio.
 ```
 
 ### Check your understanding: a perfect training score
@@ -246,16 +245,16 @@ a time with a threshold, so scaling (D) does not change them.
 Try this question before you open the answer. A fully grown decision tree scores 100 percent on its training data and
 71 percent on validation data. Which change is most likely to help?
 
-- **A.** Set `max_depth`, `min_samples_leaf`, or `ccp_alpha`, chosen on validation data, to limit or prune the tree
-- **B.** Remove `max_depth` so the tree can grow further
-- **C.** Standardize the features
-- **D.** Switch the criterion from Gini impurity to entropy
+- **A.** Limit the depth or the smallest leaf, so the tree cannot memorize rows
+- **B.** Remove the maximum depth, so the tree can keep splitting until it is pure
+- **C.** Standardize all the features, so no single column dominates the splits
+- **D.** Switch from Gini impurity to entropy, so the splits generalize better
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The gap between training and validation scores is overfitting, and limiting depth, requiring larger leaves, or
-pruning makes the tree simpler. Growing it further (B) makes the gap worse, scaling (C) does not change a tree, and
-the two criteria (D) usually choose similar splits.
+**A.** The gap between training and validation scores is overfitting, and `max_depth`, `min_samples_leaf`, or
+cost-complexity pruning with `ccp_alpha` makes the tree simpler. Growing it further makes the gap worse, scaling does
+not change a tree, and the two criteria usually choose similar splits.
 ```
 
 ## Key takeaways

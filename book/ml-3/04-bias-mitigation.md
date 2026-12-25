@@ -170,15 +170,15 @@ approved one group far less often, while the features are measured fairly. Which
 most directly?
 
 - **A.** Reweighing, so that group and label become independent in the training data
-- **B.** Suppressing the sensitive attribute
-- **C.** Group-specific thresholds
-- **D.** Scaling the features
+- **B.** Suppression, so that the sensitive attribute is removed from the training data
+- **C.** Repair, so that every feature has the same distribution in both of the groups
+- **D.** Thresholding, so that each group gets its own cutoff on the model's score
 
 ```{admonition} Answer
 :class: dropdown
 **A.** Reweighing corrects a dependence between group and label, which is what biased historical labels create.
-Suppression (B) leaves proxies in place, thresholds (C) act after training rather than before it, and scaling (D) does
-not touch the label bias.
+Suppression leaves proxies in place, repair changes features that were measured fairly, and thresholds act after
+training rather than before it.
 ```
 
 ### Check your understanding: post-processing
@@ -186,33 +186,33 @@ not touch the label bias.
 Try this question before you open the answer. What is the main practical constraint of setting a separate decision
 threshold for each group?
 
-- **A.** It requires retraining the model
-- **B.** It always lowers accuracy to chance
-- **C.** It only works for regression
-- **D.** It requires the sensitive attribute at prediction time, which some domains restrict
+- **A.** It needs the model to be retrained whenever one of the thresholds changes
+- **B.** It needs a model that outputs classes, because scores cannot be thresholded
+- **C.** It needs groups of equal size, because each threshold is set by a rank
+- **D.** It needs the sensitive attribute for each decision, because the cutoff depends on it
 
 ```{admonition} Answer
 :class: dropdown
 **D.** The threshold depends on the group, so the group must be known for every prediction, and using it at decision
-time can be restricted by law. It needs no retraining (A), it is used for classification (C), and it usually costs
-some accuracy, not all of it (B).
+time can be restricted by law. The method needs no retraining, it works on scores rather than classes, and groups can
+have different sizes.
 ```
 
 ### Check your understanding: the disparate impact remover
 
-Try this question before you open the answer. What does a repair level of 1.0 do in Feldman and colleagues'
-disparate impact remover?
+Try this question before you open the answer. What does a repair level of 1.0 do in Feldman and colleagues' disparate
+impact remover?
 
-- **A.** It maps every group's values onto the same median distribution, keeping each person's rank within the group
-- **B.** It deletes the feature
-- **C.** It adds noise until the model's accuracy falls to 50 percent
-- **D.** It copies the favored group's labels to the unfavored group
+- **A.** It maps every group onto one shared distribution and keeps each person's rank in the group
+- **B.** It deletes the feature from every group and keeps only the columns with no link to the group
+- **C.** It adds random noise to every group and keeps doing so until the feature predicts nothing
+- **D.** It copies the favored group's labels to the other group and keeps the features unchanged
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Full repair makes the feature's distribution the same for every group while preserving order within each
-group, so the feature no longer reveals the group. Deleting it (B) is suppression, adding noise (C) is not the method,
-and copying labels (D) would be relabeling.
+**A.** Full repair maps each group's values onto the same median distribution while preserving order within each
+group, so the feature no longer reveals the group. Deleting the feature is suppression, adding noise is not the
+method, and copying labels would be relabeling.
 ```
 
 ## Key takeaways

@@ -141,18 +141,18 @@ pairs and triples are added.
 
 ### Check your understanding: stop words in sentiment analysis
 
-Try this question before you open the answer. You remove scikit-learn's English stop words before training a
-review sentiment model. Which problem should you expect?
+Try this question before you open the answer. You remove scikit-learn's English stop words before training a review
+sentiment model. Which problem should you expect?
 
-- **A.** The model can no longer read capital letters
-- **B.** Negations such as *not* and *no* are deleted, so *not good* and *good* become the same features
-- **C.** The vocabulary grows larger
-- **D.** TF-IDF can no longer be computed
+- **A.** Product names disappear, so reviews of different products look the same
+- **B.** Negations such as *not* disappear, so *not good* and *good* look the same
+- **C.** The vocabulary grows, so the model needs many more reviews to train on
+- **D.** Word counts all become zero or one, so TF-IDF can no longer be computed
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The list includes *not*, *no*, *against*, and *very*, which carry sentiment. Lowercasing is a separate step
-(A), removing words shrinks the vocabulary (C), and TF-IDF works on whatever words remain (D).
+**B.** The list includes *not*, *no*, *against*, and *very*, which carry sentiment. Product names are not stop words,
+removing words shrinks the vocabulary, and TF-IDF works on whatever words remain.
 ```
 
 ### Check your understanding: term frequency in scikit-learn
@@ -160,33 +160,33 @@ review sentiment model. Which problem should you expect?
 Try this question before you open the answer. A document has 5 words, and *the* appears twice. What does
 `TfidfVectorizer(use_idf=False)` give for *the* with its default settings?
 
-- **A.** 0.4, the count divided by the number of words
-- **B.** A value scaled so the whole row has unit length, which is 0.756 here
-- **C.** 2, the raw count
-- **D.** 0, because *the* is a stop word
+- **A.** 0.4, because the count is divided by the word total
+- **B.** 0.756, because the row is scaled to unit length
+- **C.** 2, because the raw count is kept when IDF is off
+- **D.** 0, because *the* is removed as an English stop word
 
 ```{admonition} Answer
 :class: dropdown
 **B.** The default `norm='l2'` scales each row to unit length, so the value is 2 divided by the square root of 7.
-The course's 0.4 (A) needs `norm='l1'`, raw counts (C) come from `CountVectorizer`, and stop words are kept unless you
-pass `stop_words` (D).
+Dividing by the number of words needs `norm='l1'`, raw counts come from `CountVectorizer`, and stop words are kept
+unless you pass `stop_words`.
 ```
 
 ### Check your understanding: smoothed IDF
 
-Try this question before you open the answer. Why does scikit-learn give a word that appears in every document an
-IDF of 1 rather than 0?
+Try this question before you open the answer. Why does scikit-learn give a word that appears in every document an IDF
+of 1 rather than 0?
 
-- **A.** Its smoothed formula adds 1 after the logarithm, so such words keep a small weight instead of vanishing
-- **B.** It treats every word as rare
-- **C.** It skips IDF for common words
-- **D.** It uses a base-10 logarithm
+- **A.** Its smoothed formula adds 1 after the logarithm, so such words keep a small weight
+- **B.** Its smoothed formula adds 1 before the logarithm, which turns every zero into a one
+- **C.** It skips the IDF step for any word that appears in more than half of the documents
+- **D.** It divides by the largest IDF in the corpus, so the most common words end up at 1
 
 ```{admonition} Answer
 :class: dropdown
 **A.** With `smooth_idf=True`, the IDF is the natural log of (1 + n) over (1 + df), plus 1, and for a word in every
-document the log term is 0. It does not treat words as rare (B) or skip any (C), and it uses the natural logarithm,
-not base 10 (D).
+document the log term is 0. The ones inside the logarithm avoid division by zero and leave that term at 0. No word
+skips the step, and IDF values are not scaled by the largest one.
 ```
 
 ## Key takeaways

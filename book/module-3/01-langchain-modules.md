@@ -269,32 +269,33 @@ environment such as a SageMaker AI notebook, never on a machine that holds crede
 Try this question before you open the answer. In Strands, what tells the model when to call a function decorated with
 `@tool`?
 
-- **A.** The tool specification built from the function's name, docstring, and type hints
-- **B.** The function's body, which the model reads before each call
-- **C.** A chain that lists the order of tool calls
-- **D.** Nothing; Strands calls every tool on every turn
+- **A.** The function's name and docstring, which go into the tool's specification
+- **B.** The function's body, which the model reads line by line before it makes a call
+- **C.** The order in which the tools were registered, which sets the order of the calls
+- **D.** The return value of the last call, which the model compares with each tool's name
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The model sees the specification, not the code, so the docstring must say what the tool does. The model never
-reads the body (B), Strands has no fixed chain of tools (C), and the model chooses which tools to call (D).
+**A.** The model sees the specification, not the code, so the docstring must say what the tool does and when to use
+it. The model never reads the body, the order of registration sets no order of calls, and earlier results inform the
+model but do not describe the tool.
 ```
 
 ### Check your understanding: memory in a Strands agent
 
-Try this question before you open the answer. You call the same `Agent` object twice: *Hi, I'm Andy.* and then
-*What is my name?* Why can it answer?
+Try this question before you open the answer. With the Strands library, you call the same `Agent` object twice: *Hi,
+I'm Andy.* and then *What is my name?* Why can it answer?
 
-- **A.** The model remembers every user it has met
-- **B.** It cannot; Strands agents are stateless
-- **C.** Strands stores names in a database by default
-- **D.** The agent object keeps the conversation in `agent.messages` and sends it with the second call
+- **A.** The model stores the names of users it has met in its weights between calls
+- **B.** The library writes each name to a local database and looks it up on demand
+- **C.** The model provider keeps the session open and remembers the first message
+- **D.** The agent object keeps the conversation and sends it with the second call
 
 ```{admonition} Answer
 :class: dropdown
-**D.** The model is stateless, but the agent carries the history, managed by a sliding window by default. Models do
-not remember users (A), no database is involved by default (C), and the course's *stateless* claim (B) applies to the
-model, not the agent object.
+**D.** The model is stateless, but the agent carries the history in `agent.messages`, managed by a sliding window by
+default. A call does not change a model's weights, no database is involved unless you add one, and each request to the
+model stands on its own.
 ```
 
 ## In the news

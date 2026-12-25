@@ -129,21 +129,22 @@ Try this question before you open the answer. A hiring dataset uses the past dec
 and those interviewers favored one group. Which kind of bias is this?
 
 - **A.** Measurement bias
-- **B.** Historical bias in the labels
+- **B.** Historical bias
 - **C.** Confirmation bias
-- **D.** Class imbalance
+- **D.** Survivorship bias
 
 ```{admonition} Answer
 :class: dropdown
 **B.** The labels record past decisions, not fair outcomes, so they carry the interviewers' preferences into any model
-trained on them. Measurement bias (A) comes from different instruments, confirmation bias (C) from discarding
-inconvenient data, and class imbalance (D) describes group sizes, not label quality.
+trained on them. Measurement bias comes from different or faulty instruments, confirmation bias from discarding
+inconvenient data, and survivorship bias from seeing only the cases that lasted.
 ```
 
 ### Check your understanding: CI and DPL
 
 Try this question before you open the answer. A dataset has 500 applicants in group A and 500 in group B. Group A has
-300 approvals and group B has 150. What are CI and DPL?
+300 approvals and group B has 150. What are the class imbalance (CI) and the difference in proportions of labels
+(DPL)?
 
 - **A.** CI 0, DPL 0.30
 - **B.** CI 0.30, DPL 0

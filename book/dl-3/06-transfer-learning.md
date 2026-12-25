@@ -131,15 +131,15 @@ digits against 0.929 for raw pixels, which is why the course recommends large, d
 Try this question before you open the answer. You fine-tune an ImageNet model on 10,000 photos labeled *cat* or *not
 cat*. Which is the target dataset?
 
-- **A.** ImageNet
+- **A.** The ImageNet photos, which the model saw first
 - **B.** The 10,000 cat and not-cat photos
-- **C.** Both
-- **D.** Neither, because fine-tuning has no target dataset
+- **C.** The part of ImageNet that shows cats
+- **D.** The ImageNet photos and the cat photos together
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The target dataset defines the new problem; ImageNet (A) is the source. The course's slide calls the cat
-photos a source dataset, which its own definitions contradict.
+**B.** The target dataset defines the new problem, and the source dataset is what the model was pretrained on.
+ImageNet, or any part of it, is the source here, and mixing both would no longer separate the two roles.
 ```
 
 ### Check your understanding: what to train
@@ -147,16 +147,16 @@ photos a source dataset, which its own definitions contradict.
 Try this question before you open the answer. You have 300 labeled images in six classes and little compute. Which
 option fits best?
 
-- **A.** Train ConvNeXt-T from scratch
-- **B.** Use the 1,000-class model as is, though your classes are not in ImageNet
-- **C.** Fine-tune every layer with a large learning rate for many epochs
-- **D.** Freeze the pretrained body and train only a new output layer, a few thousand weights
+- **A.** Train a small ConvNeXt from scratch with strong augmentation
+- **B.** Fine-tune every layer with a large learning rate for many epochs
+- **C.** Keep the pretrained output layer and map its 1,000 classes to yours
+- **D.** Freeze the pretrained body and train only a new output layer
 
 ```{admonition} Answer
 :class: dropdown
-**D.** With little data and compute, a frozen feature extractor and a small head is the cheapest option that learns
-the new classes. Training from scratch (A) needs far more data, aggressive fine-tuning (C) risks overfitting and
-destroying the pretrained features, and the fixed model (B) cannot output classes it never learned.
+**D.** With little data and compute, a frozen feature extractor and a small new head is the cheapest option that
+learns the new classes. Training from scratch needs far more than 300 images, aggressive fine-tuning risks overfitting
+and destroying the pretrained features, and the old output layer cannot name classes it never learned.
 ```
 
 ### Check your understanding: preprocessing
@@ -164,16 +164,16 @@ destroying the pretrained features, and the fixed model (B) cannot output classe
 Try this question before you open the answer. Why should a fine-tuned torchvision ConvNeXt see images normalized with
 the ImageNet mean and standard deviation?
 
-- **A.** The ImageNet values make training faster on any model
-- **B.** The pretrained weights were learned on inputs normalized that way, so other scales shift every input away
-  from what the network expects
-- **C.** PyTorch requires those values for all images
-- **D.** They convert images to grayscale
+- **A.** The values make training converge faster for any network and any dataset
+- **B.** The pretrained weights were learned on inputs scaled that way
+- **C.** The values are required by PyTorch before it accepts an image tensor
+- **D.** The values convert the three color channels to one shared gray scale
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Pretrained weights assume the training preprocessing, and torchvision publishes it with each set of weights.
-The values are not universal (A, C), and normalization keeps all three channels (D).
+**B.** Pretrained weights assume the preprocessing used in training, and torchvision publishes it with each set of
+weights. A model trained from scratch can use its own dataset's values, PyTorch accepts tensors of any scale, and
+normalization keeps all three channels.
 ```
 
 ## Key takeaways

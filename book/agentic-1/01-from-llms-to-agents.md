@@ -140,18 +140,19 @@ message in the user's name is an action the user should approve; the next chapte
 
 ### Check your understanding: tools and facts
 
-Try this question before you open the answer. Why does the rescheduling agent call a date tool instead of letting the
-model state today's date?
+Try this question before you open the answer. Why does an agent that reschedules appointments call a date tool instead
+of letting the model state today's date?
 
-- **A.** The model's knowledge stops at its training cutoff, so it does not know today's date.
-- **B.** Date tools are cheaper than model tokens.
-- **C.** The calendar API rejects dates written by a model.
-- **D.** ReAct forbids the model from writing dates.
+- **A.** The model's knowledge ends at its training cutoff, and it can only guess
+- **B.** The model knows the date but charges more tokens to state it than a tool does
+- **C.** The calendar API accepts dates only when a registered tool signs them
+- **D.** The agent loop blocks the model from writing any date into its reasoning
 
 ```{admonition} Answer
 :class: dropdown
 **A.** The model knows only what it saw in training. Current facts, such as the date, the user's identity, and the
-calendar, must come from tools at run time. B, C, and D are not reasons.
+state of the calendar, must come from tools at run time. Token price, API signatures, and loop rules are not the
+reason: a model can write a date, but the date would be a guess.
 ```
 
 ## When an agent is the right design
@@ -209,16 +210,16 @@ fields of a structured output, not the exact text.
 
 Try this question before you open the answer. Which task is the best fit for an agent?
 
-- **A.** Send every form whose *country* field is *US* to the US queue.
-- **B.** Answer questions from a 40-page employee handbook.
-- **C.** Read a customer's email, look up the order, decide between a refund, a replacement, or a question back to
-  the customer, and draft the reply.
-- **D.** Produce a nightly report whose file must be identical when the data has not changed.
+- **A.** Read the *country* field of every form, copy it to a log, and send *US* forms to one queue
+- **B.** Answer staff questions from one 40-page handbook that changes about once a year
+- **C.** Read a customer's email, look up the order, and choose a refund or a replacement
+- **D.** Produce a nightly report whose file must be identical whenever the data has not changed
 
 ```{admonition} Answer
 :class: dropdown
-**C.** It needs branching decisions, several tools, and unstructured input. A is a rule, B is retrieval with a good
-prompt, and D needs repeatable output.
+**C.** Handling the email needs branching decisions, several tools, and unstructured input. Routing on a field is one
+rule, the handbook needs retrieval with a good prompt, and the nightly report needs repeatable output, which plain
+code gives.
 ```
 
 ## Key takeaways

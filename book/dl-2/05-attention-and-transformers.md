@@ -152,16 +152,16 @@ encoder, with 12 attention heads of 64 dimensions per layer, stays frozen.
 
 Try this question before you open the answer. What problem did attention solve for RNN encoder-decoders?
 
-- **A.** It made the vocabulary smaller
-- **B.** It made the RNN run faster on a CPU
-- **C.** It removed the need for training data
-- **D.** The decoder no longer depends on one fixed-length context vector; at each step it weighs every encoder state
+- **A.** The decoder had to wait for the whole vocabulary to load before each output step
+- **B.** The encoder had to read the input in both directions, which doubled its weights
+- **C.** The encoder had to be trained on its own before the decoder could be added to it
+- **D.** The decoder had to work from one fixed-length vector for any input
 
 ```{admonition} Answer
 :class: dropdown
 **D.** Attention lets the decoder look back at all encoder states with learned weights, so long inputs are no longer
-squeezed into one vector. It does not change the vocabulary (A) or the need for data (C), and an attention RNN still
-runs step by step (B).
+squeezed into one vector. It does not change the vocabulary, bidirectional encoders are a separate choice, and encoder
+and decoder were already trained together.
 ```
 
 ### Check your understanding: positional encodings
@@ -169,33 +169,33 @@ runs step by step (B).
 Try this question before you open the answer. Why does the transformer need positional encodings, and how does the
 2017 paper combine them with the embeddings?
 
-- **A.** To shrink the vocabulary; it multiplies them
-- **B.** Self-attention by itself ignores word order, so the paper adds encodings of the same width to the
-  embeddings
-- **C.** To speed up the softmax; it concatenates them
-- **D.** To mask future tokens; it replaces the embeddings
+- **A.** Self-attention ignores word order by itself; the encodings are concatenated to the embeddings
+- **B.** Self-attention ignores word order by itself; the encodings are added to the embeddings
+- **C.** Self-attention reads only nearby words; the encodings are multiplied with the embeddings
+- **D.** Self-attention sees future words by default; the encodings replace those embeddings
 
 ```{admonition} Answer
 :class: dropdown
 **B.** Shuffling the inputs of plain self-attention only shuffles its outputs, so position must be injected, and the
-paper sums the encodings with the embeddings. The course's *concatenated* (C) is not what the paper does; masking (D)
-is a separate mechanism in the decoder.
+paper sums encodings of the same width with the embeddings rather than concatenating them. Self-attention can reach
+any position, and hiding future words is the job of a separate mask in the decoder.
 ```
 
 ### Check your understanding: what Lab 5 trains
 
-Try this question before you open the answer. Lab 5 freezes every DistilBERT parameter whose name does not contain
-*classifier*. What does training update?
+Try this question before you open the answer. A script that fine-tunes DistilBERT for sentiment freezes every
+parameter whose name does not contain *classifier*. What does training update?
 
-- **A.** Only the `pre_classifier` and `classifier` layers on top of the frozen encoder, about 592,000 weights
-- **B.** All 12 attention heads in every layer
-- **C.** Only the token embeddings
-- **D.** Nothing, because every weight is frozen
+- **A.** The `pre_classifier` and `classifier` layers on top, about 592,000 weights
+- **B.** The last transformer block and the `classifier` layer, about 7 million weights
+- **C.** The token embeddings and the `classifier` layer, about 23 million weights
+- **D.** The `classifier` output layer alone, which holds about 1,500 weights
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The name match keeps both classifier layers trainable, so the encoder acts as a fixed feature extractor. The
-attention heads (B) and embeddings (C) are frozen, and the classifier layers do train (D).
+**A.** Both classifier layers contain the word in their names, so both stay trainable, and the frozen encoder acts as
+a fixed feature extractor. The transformer blocks and the embeddings do not match the name. The output layer alone
+would be about 1,500 weights, but `pre_classifier` matches too and holds most of the total.
 ```
 
 ## Key takeaways

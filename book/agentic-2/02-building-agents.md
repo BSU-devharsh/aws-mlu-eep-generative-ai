@@ -213,29 +213,31 @@ report.* Which kind of memory holds what the agent needs?
 - **A.** Short-term memory
 - **B.** Episodic memory
 - **C.** Procedural memory
-- **D.** No memory; the model knows it from training
+- **D.** Semantic memory
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Last week's report is a past event, recorded in episodic memory. Short-term memory (A) holds only the current
-session. Procedural memory (C) holds standing rules, not a record of what was done. D is wrong because the model never
-saw the report.
+**B.** Last week's report is a past event, recorded in episodic memory. Short-term memory holds only the current
+session. Procedural memory holds standing rules, and semantic memory holds general facts, such as the names of the
+regions, not a record of what was done in one session.
 ```
 
 ### Check your understanding: the MCP lifecycle
 
-Try this question before you open the answer. Your MCP server implements the July 28, 2026 revision. A client sends a
-`tools/call` request on a connection where it sent no earlier request. What should the server do?
+Try this question before you open the answer. An MCP server implements the July 28, 2026 revision of the Model Context
+Protocol. A client sends a `tools/call` request on a connection where it sent no earlier request. What should the
+server do?
 
-- **A.** Reject it, because the client never sent `initialize`.
-- **B.** Process it using the protocol version and capabilities in the request's own metadata.
-- **C.** Process it using the capabilities from the client's last connection.
-- **D.** Ask the client to open a session first.
+- **A.** Reject it with an error, because the client never sent an `initialize` request
+- **B.** Process it with the protocol version and capabilities in the request's own metadata
+- **C.** Process it with the capabilities that the client declared on its last connection
+- **D.** Hold it and ask the client to open a session before the call goes ahead
 
 ```{admonition} Answer
 :class: dropdown
-**B.** In the current revision each request is self-contained, and servers must not rely on earlier requests on the
-same connection. A and D describe the older, stateful lifecycle. C relies on state the protocol says not to infer.
+**B.** In the July 2026 revision each request is self-contained, and servers must not rely on earlier requests on the
+same connection. Requiring `initialize` or a session describes the older, stateful lifecycle, and reusing the last
+connection's capabilities relies on state that the protocol says not to infer.
 ```
 
 ## Key takeaways

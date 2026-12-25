@@ -124,18 +124,19 @@ Figure AG1.2: Responsible agents: risks, autonomy, human checkpoints, and evalua
 
 ### Check your understanding: autonomy per action
 
-Try this question before you open the answer. An agent can read order history and issue refunds of any amount. What
-is the best autonomy design?
+Try this question before you open the answer. An agent can read order history and issue refunds of any amount. What is
+the best autonomy design?
 
-- **A.** Full autonomy for both actions, with weekly log review.
-- **B.** A person approves both actions every time.
-- **C.** The agent reads order history on its own; a person approves each refund.
-- **D.** Remove the refund tool and tell users to call support.
+- **A.** The agent acts alone on both actions, and a person reviews the logs weekly
+- **B.** A person approves each history lookup and each refund before it runs
+- **C.** The agent reads order history on its own, and a person approves each refund
+- **D.** The agent reads order history, and customers call support for every refund
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Score each action. Reading is low risk; a refund is likely to be misused and costly when wrong. A ignores the
-refund's risk, B adds review where it buys nothing, and D gives up the task instead of controlling it.
+**C.** Score each action on its own. Reading is low risk, while a refund is likely to be misused and costly when
+wrong. A weekly log review finds bad refunds after the money has left, approval of every lookup adds review where it
+buys nothing, and sending refunds to support gives up the task instead of controlling it.
 ```
 
 ## Measuring an agent
@@ -203,15 +204,16 @@ from traces, so log every model call and tool call with its inputs, outputs, and
 Try this question before you open the answer. An agent's tool selection accuracy is 98 percent, but its tool call
 success rate is 70 percent. What is the most likely problem?
 
-- **A.** The tools or their parameters fail, so look at parameter accuracy and the tools' reliability.
-- **B.** The agent picks the wrong tools.
-- **C.** The model is too large.
-- **D.** The success criteria are too strict.
+- **A.** The tools fail or get bad arguments, so check both on the failed calls
+- **B.** The agent often picks the wrong tool, so rewrite the tool descriptions and add examples
+- **C.** The model runs out of context during the call, so move to one with a longer window
+- **D.** The success criteria are too strict, so relax them until the two rates agree
 
 ```{admonition} Answer
 :class: dropdown
 **A.** The agent chooses well, so the failures happen after the choice: bad arguments or unreliable tools. Parameter
-accuracy tells you which. B contradicts the 98 percent, and C and D do not explain failing calls.
+accuracy tells you which. Wrong choices would contradict the 98 percent, nothing here points to context length, and
+relaxed criteria would hide the failed calls rather than fix them.
 ```
 
 ## Key takeaways

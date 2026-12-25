@@ -132,35 +132,35 @@ percent of units that survive by $1/0.8$ keeps the mean activation at 1.000, the
 
 ### Check your understanding: batch size
 
-Try this question before you open the answer. A training set has 10,000 rows and the batch size is 50. How many
-weight updates happen in one epoch?
+Try this question before you open the answer. A training set has 10,000 rows and the batch size is 50. How many weight
+updates happen in one epoch?
 
-- **A.** 1
-- **B.** 50
+- **A.** 50
+- **B.** 500
 - **C.** 200
 - **D.** 10,000
 
 ```{admonition} Answer
 :class: dropdown
-**C.** One update per batch, and $10{,}000 / 50 = 200$ batches. Full-batch gradient descent would make 1 update (A),
-and stochastic gradient descent with one row per update would make 10,000 (D).
+**C.** There is one update per batch, and $10{,}000 / 50 = 200$ batches. The batch size itself is not the number of
+updates, and 10,000 updates would need one row per update, which is stochastic gradient descent.
 ```
 
 ### Check your understanding: dropout conventions
 
-Try this question before you open the answer. The course asks for a retention probability of 0.8 in a hidden layer.
-What is the PyTorch layer?
+Try this question before you open the answer. A hidden layer should keep each unit with probability 0.8 during
+training. Which PyTorch code does that?
 
-- **A.** `nn.Dropout(p=0.8)`
-- **B.** No dropout layer; scale the weights by 0.8 instead
-- **C.** `nn.Dropout(p=0.8)` during training and `nn.Dropout(p=0.2)` during evaluation
-- **D.** `nn.Dropout(p=0.2)`, because PyTorch's p is the probability of zeroing a unit
+- **A.** `nn.Dropout(p=0.8)` during training, with dropout switched off by `model.eval()`
+- **B.** `nn.Dropout(p=0.8)` during training, with `nn.Dropout(p=0.2)` during evaluation
+- **C.** `nn.Dropout(p=0.2)` during training, with all weights scaled by 0.8 at evaluation
+- **D.** `nn.Dropout(p=0.2)` during training, with dropout switched off by `model.eval()`
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Keeping 80 percent of units means zeroing 20 percent, and PyTorch's `p` is the zeroing probability. A would
-drop 80 percent of the units. Dropout is turned off at evaluation by `model.eval()`, not by changing `p` (C), and
-PyTorch's inverted dropout scales during training, so no weight rescaling is needed (B).
+**D.** Keeping 80 percent of units means zeroing 20 percent, and PyTorch's `p` is the probability of zeroing a unit,
+so `p=0.8` would drop most of the layer. Dropout is turned off at evaluation by `model.eval()`, and PyTorch's inverted
+dropout already scales during training, so no weight rescaling is needed.
 ```
 
 ### Check your understanding: early stopping
@@ -168,16 +168,16 @@ PyTorch's inverted dropout scales during training, so no weight rescaling is nee
 Try this question before you open the answer. Training loss falls steadily for 300 epochs, while validation loss is
 lowest at epoch 40 and rises after it. Which model should you keep?
 
-- **A.** The model after epoch 300, because its training loss is lowest
-- **B.** The average of all 300 models
-- **C.** The model at epoch 1, before any overfitting
-- **D.** The model at epoch 40, where validation loss is lowest
+- **A.** The model at epoch 300, where the training loss is lowest
+- **B.** The model at epoch 170, halfway between the two minima
+- **C.** The average of the weights from epoch 40 to epoch 300
+- **D.** The model at epoch 40, where the validation loss is lowest
 
 ```{admonition} Answer
 :class: dropdown
 **D.** Rising validation loss with falling training loss is overfitting, so the best generalizing model is the one
-with the lowest validation loss. The epoch 300 model (A) has memorized noise, and the epoch 1 model (C) has barely
-learned.
+with the lowest validation loss. Every epoch after 40 fits more noise, so a later model, or an average over later
+models, gives that advantage away.
 ```
 
 ## Key takeaways

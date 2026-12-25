@@ -145,8 +145,9 @@ Try this question before you open the answer. Which EARS template fits *If the p
 
 ```{admonition} Answer
 :class: dropdown
-**D.** It handles a failure condition, written IF *condition*, THEN THE *system* SHALL *action*. Event-driven (B)
-covers normal triggers, state-driven (C) behavior while in a state, and ubiquitous (A) behavior that always applies.
+**D.** The sentence handles a failure condition, written IF *condition*, THEN THE *system* SHALL *action*.
+Event-driven requirements cover normal triggers, state-driven ones cover behavior while in a state, and ubiquitous
+ones cover behavior that always applies.
 ```
 
 ### Check your understanding: skill descriptions
@@ -154,15 +155,16 @@ covers normal triggers, state-driven (C) behavior while in a state, and ubiquito
 Try this question before you open the answer. An agent has a well-written returns skill that it never activates. What
 is the most likely cause?
 
-- **A.** The skill's description does not say when to use it, so the agent cannot match requests to it.
-- **B.** The instructions are too detailed.
-- **C.** The references folder is missing.
-- **D.** Skills must be loaded on every request.
+- **A.** The description does not say when to use the skill, so requests never match it
+- **B.** The instructions are too long, so the agent stops reading them before the end
+- **C.** The references folder is empty, so the agent treats the skill as incomplete
+- **D.** The skill was not pasted into the system prompt, so the agent cannot see it
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Before activation the agent sees only names and descriptions. The body (B) and references (C) are read only
-after activation, and D contradicts how progressive disclosure works.
+**A.** Before activation the agent sees only names and descriptions. It reads the body and the references only after
+activation, so their length or absence cannot prevent it, and progressive disclosure exists so that skills do not have
+to sit in the system prompt.
 ```
 
 ## Key takeaways

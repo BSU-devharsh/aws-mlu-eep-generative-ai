@@ -312,15 +312,14 @@ Try this question before you open the answer. A column has first quartile $Q_1 =
 Does the 1.5 IQR rule flag a value of 95 as a potential outlier?
 
 - **A.** Yes, because the upper fence is 80
-- **B.** No, because the upper fence is 125
-- **C.** No, because only values more than three standard deviations from the mean are outliers
-- **D.** Yes, because every value above $Q_3$ is an outlier
+- **B.** Yes, because the upper fence is 70
+- **C.** No, because the upper fence is 125
+- **D.** No, because the upper fence is 110
 
 ```{admonition} Answer
 :class: dropdown
 **A.** $\text{IQR} = 50 - 30 = 20$, so the upper fence is $Q_3 + 1.5 \times 20 = 50 + 30 = 80$, and $95 > 80$ is
-flagged. B multiplies by the wrong factor, C describes a different rule that assumes a roughly normal distribution,
-and D would flag a quarter of every column.
+flagged. A fence of 70 adds one IQR, 110 adds three, and 125 multiplies $Q_3$ by 1.5 instead of the IQR.
 ```
 
 ### Check your understanding: accuracy on imbalanced data
@@ -328,17 +327,16 @@ and D would flag a quarter of every column.
 Try this question before you open the answer. In a fraud dataset, 2 percent of transactions are fraud. A new model
 reports 98 percent accuracy. What should you check first?
 
-- **A.** Whether the model finds any fraud at all, by looking at recall and precision for the fraud class
-- **B.** Nothing; 98 percent accuracy is excellent
-- **C.** Whether the training set has more rows than the test set
-- **D.** Whether the features were scaled
+- **A.** Whether it catches any fraud, using recall and precision for the fraud class
+- **B.** Whether the training set has at least four times as many rows as the test set
+- **C.** Whether all numeric features were scaled to the same range before training
+- **D.** Whether the accuracy stays at 98 percent when the random seed is changed
 
 ```{admonition} Answer
 :class: dropdown
-**A.** A model that labels every transaction as legitimate also scores 98 percent accuracy and catches no fraud, so
-accuracy alone says nothing about the rare class. Per-class recall and precision show whether the model finds fraud
-and how often its alarms are right. The split sizes (C) and scaling (D) do not explain an accuracy equal to the share
-of the common class.
+**A.** A model that labels every transaction as legitimate also scores 98 percent and catches no fraud, so accuracy
+alone says nothing about the rare class. Recall and precision for fraud show whether the model finds it and how often
+its alarms are right. The split, the scaling, and the seed would not reveal a model that never predicts fraud.
 ```
 
 ### Check your understanding: filling with the mode
@@ -346,17 +344,16 @@ of the common class.
 Try this question before you open the answer. A column `color` has 40 missing values, none of them in row 0. After
 `df["color"] = df["color"].fillna(df["color"].mode())`, how many values are missing?
 
-- **A.** 40, because `mode()` returns a Series and `fillna` fills by matching index labels
-- **B.** 0, because every gap gets the most frequent color
-- **C.** 39, because only the first gap is filled
-- **D.** The call raises an error
+- **A.** 40, because `fillna` with a Series fills only gaps whose index labels match
+- **B.** 0, because `fillna` puts the most frequent color into every gap
+- **C.** 39, because `fillna` with a Series stops after it fills the first gap
+- **D.** 40, because `mode()` returns nothing when a column has missing values
 
 ```{admonition} Answer
 :class: dropdown
-**A.** `mode()` returns a Series whose index starts at 0, and `fillna` with a Series fills a gap only where the index
-labels match, so only a gap in row 0, or in the first few rows if there are several modes, could be filled. None of
-the 40 gaps is in row 0, so all 40 remain, with no warning. `df["color"].mode()[0]` takes the single most frequent
-value and fills all 40.
+**A.** `mode()` ignores missing values and returns a Series whose index starts at 0, and `fillna` with a Series fills
+a gap only where the index labels match. None of the 40 gaps is in row 0, so all 40 remain, with no warning.
+`df["color"].mode()[0]` takes the single most frequent value and fills all 40.
 ```
 
 ## Key takeaways

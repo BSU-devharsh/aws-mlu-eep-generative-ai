@@ -162,34 +162,37 @@ Figure AG4.1: The RAG pipeline in depth: parse, chunk, embed, index, and retriev
 
 ### Check your understanding: chunk size
 
-Try this question before you open the answer. A support bot answers precise questions such as *What is the warranty
-on model X200?* from long manuals. Which chunking choice fits best?
+Try this question before you open the answer. A support bot answers precise questions such as *What is the warranty on
+model X200?* from long manuals. Which chunking choice fits best?
 
-- **A.** No chunking, so each manual is one chunk.
-- **B.** Random splits.
-- **C.** Chunks of 5,000 tokens.
-- **D.** Small chunks, or hierarchical chunking with small children, so a match lands on the exact passage.
+- **A.** One chunk per manual, so the model always sees the full context of the product
+- **B.** Chunks of about 5,000 tokens, so each one holds a complete section of the manual
+- **C.** Chunks that split at a fixed character count, so all embeddings cover equal text
+- **D.** Small chunks grouped under larger parent chunks, so a match lands on the exact passage
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Precise lookups need small, focused chunks; hierarchical chunking adds the parent for context. A and C bury
-the fact in a long chunk, and B splits ideas arbitrarily.
+**D.** Precise lookups need small, focused chunks, and hierarchical chunking adds the parent for context. A whole
+manual or a 5,000-token chunk buries one fact among many, so its embedding matches the question poorly, and a fixed
+character count cuts sentences and tables apart.
 ```
 
 ### Check your understanding: the recall dial
 
-Try this question before you open the answer. Your IVFFlat index returns fast results, but users report that obvious
-matches are missing. What should you check first?
+Try this question before you open the answer. A vector search uses an IVFFlat index, which groups vectors into
+clusters and searches only some of them. Results come back fast, but users report that obvious matches are missing.
+What should you check first?
 
-- **A.** How many clusters each query searches, and measured recall against exact search
-- **B.** The model's temperature
-- **C.** The chunk overlap only
-- **D.** Nothing; approximate search always finds the best match
+- **A.** How many clusters each query searches, compared with an exact search
+- **B.** Whether the model's temperature is low enough for it to use every passage
+- **C.** Whether the chunk overlap is large enough to repeat each sentence twice
+- **D.** Whether the embedding dimension matches the context window of the model
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Searching too few clusters misses neighbors that sit in the next cluster over, as the snippet showed. B affects
-generation, not retrieval, C may matter but is not the first suspect, and D is false by definition.
+**A.** Searching too few clusters misses neighbors that sit in the next cluster over. Temperature affects generation,
+not retrieval. Overlap can matter, but it does not explain why an exact match in the index is skipped, and embedding
+dimension and context window are unrelated.
 ```
 
 ## Key takeaways

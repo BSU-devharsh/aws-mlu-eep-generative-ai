@@ -172,16 +172,16 @@ as *the* and *walks*; real embeddings train on billions of tokens.
 Try this question before you open the answer. Why can a model not learn that *car* and *automobile* are similar from
 their one-hot vectors alone?
 
-- **A.** One-hot vectors are too short
-- **B.** Every pair of different one-hot vectors has a cosine similarity of 0, so the vectors carry no similarity
-  between words
-- **C.** One-hot vectors only work for nouns
-- **D.** One-hot vectors are random
+- **A.** One-hot vectors are assigned at random each time training starts
+- **B.** Any two different one-hot vectors have a cosine similarity of 0
+- **C.** One-hot vectors are too short to hold more than one meaning
+- **D.** Any two synonyms receive the same one-hot vector in a vocabulary
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Each one-hot vector has its single 1 in a different position, so all pairs are orthogonal. One-hot vectors are
-as long as the vocabulary (A), work for any word (C), and are fixed by vocabulary position, not random (D).
+**B.** Each one-hot vector has its single 1 in a different position, so all pairs are orthogonal and *car* is as far
+from *automobile* as from *banana*. The vectors are fixed by vocabulary position, they are as long as the vocabulary,
+and synonyms get separate positions.
 ```
 
 ### Check your understanding: skip-gram and CBOW
@@ -189,32 +189,32 @@ as long as the vocabulary (A), work for any word (C), and are fixed by vocabular
 Try this question before you open the answer. In the window *the queen rules the kingdom*, with *rules* as the center
 word, what does each word2vec architecture predict?
 
-- **A.** Skip-gram predicts *queen*, *the*, and *kingdom* from *rules*; CBOW predicts *rules* from those context
-  words
-- **B.** Both predict the next word only
-- **C.** Skip-gram predicts *rules* from its context; CBOW predicts the context from *rules*
-- **D.** Both predict a sentiment label
+- **A.** Skip-gram predicts the context from *rules*; CBOW predicts *rules* from the context
+- **B.** Skip-gram predicts *rules* from the context; CBOW predicts the context from *rules*
+- **C.** Skip-gram predicts the word after *rules*; CBOW predicts the word before *rules*
+- **D.** Skip-gram predicts a masked word at random; CBOW predicts the order of the words
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Skip-gram goes from the center word to its context, and CBOW from the context to the center word. Option C
-swaps them, and neither architecture predicts only the next word (B) or a label (D).
+**A.** Skip-gram goes from the center word to its context, here *the*, *queen*, *the*, and *kingdom*, and CBOW goes
+from the context to the center word. Predicting only the next word is a language model's task, and masking words at
+random is how BERT is trained.
 ```
 
 ### Check your understanding: GloVe's weighting
 
 Try this question before you open the answer. What does GloVe's weighting function $f(X_{ij})$ do?
 
-- **A.** Gives rare co-occurrences the most weight
-- **B.** Gives rare co-occurrences less weight, because they are noisy, and caps frequent ones at 1 so they do not
-  dominate
-- **C.** Removes stop words
-- **D.** Chooses the number of dimensions
+- **A.** It gives rare, informative co-occurrences the most weight and frequent ones none
+- **B.** It gives rare, noisy co-occurrences less weight and caps frequent ones at 1
+- **C.** It gives every co-occurrence the same weight after removing the stop words
+- **D.** It gives each dimension of the vector its own weight and drops the smallest
 
 ```{admonition} Answer
 :class: dropdown
-**B.** $f$ rises with the count up to $x_{\max}$ and then stays at 1. The course's notes state A, which the paper
-contradicts; stop words (C) and the dimension (D) are separate choices.
+**B.** $f$ rises with the count up to $x_{\max}$ and then stays at 1, so rare pairs count for little and very frequent
+pairs cannot dominate. The function does not favor rare pairs, treat all pairs alike, or act on vector dimensions,
+which are a separate choice.
 ```
 
 ### Check your understanding: out-of-vocabulary words
@@ -222,15 +222,16 @@ contradicts; stop words (C) and the dimension (D) are separate choices.
 Try this question before you open the answer. A product review contains *unboxable*, a word not in the training
 corpus. Which embedding method can still give it a vector?
 
-- **A.** One-hot encoding
-- **B.** word2vec
-- **C.** fastText, because it builds the vector from the word's character n-grams
-- **D.** GloVe
+- **A.** word2vec, which averages the vectors of the words around it
+- **B.** GloVe, which falls back on the co-occurrence counts of similar words
+- **C.** fastText, which builds a word's vector from its character n-grams
+- **D.** One-hot encoding, which adds a new position for each unseen word
 
 ```{admonition} Answer
 :class: dropdown
-**C.** fastText sums the vectors of pieces such as *unb*, *box*, and *ble* that appear in other words. One-hot (A),
-word2vec (B), and GloVe (D) have a vector only for words in their vocabulary.
+**C.** fastText sums the vectors of pieces such as *unb*, *box*, and *ble* that appear in other words. word2vec and
+GloVe have a vector only for words in their training vocabulary, and a new one-hot position would change the input
+size and carry no meaning.
 ```
 
 ## Key takeaways

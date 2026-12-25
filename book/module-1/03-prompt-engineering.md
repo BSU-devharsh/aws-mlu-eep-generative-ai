@@ -262,16 +262,15 @@ adds the entropy check and what this means for confidence scores in security too
 Try this question before you open the answer. Two candidate tokens have logits 4 and 1. You set the temperature to
 0.5. What happens to the gap between them, and to the top token's share?
 
-- **A.** The gap halves to 1.5, and the top token's share falls
-- **B.** The gap doubles to 6, and the second token may become the top token
-- **C.** The gap stays 3, and only the sampling speed changes
+- **A.** The gap doubles to 6, and the top token's share falls
+- **B.** The gap halves to 1.5, and the top token's share falls
+- **C.** The gap stays at 3, and the top token's share stays the same
 - **D.** The gap doubles to 6, and the top token's share rises
 
 ```{admonition} Answer
 :class: dropdown
 **D.** Dividing both logits by 0.5 doubles every gap, from 3 to 6, so the softmax gives the top token a larger share.
-Halving the gap (A) is what a temperature of 2 does. Temperature changes the distribution, not the speed (C), and
-dividing by a positive number never changes the order of the tokens (B).
+Halving the gap is what a temperature of 2 does. A gap that stays at 3 belongs to a temperature of 1.
 ```
 
 ### Top-k, top-p, and min-p
@@ -525,18 +524,21 @@ model it claims.
 
 #### Check your understanding: temperature 0 on Bedrock
 
-Try this question before you open the answer. A nightly test sends the same prompt to the same model ID on Bedrock
-at temperature 0 and compares the reply byte for byte with a stored copy. About 1 run in 20 fails, although the model
-ID, the prompt, and the settings never change. What should the team do?
+Try this question before you open the answer. A nightly test sends the same prompt to the same model ID on Bedrock at
+temperature 0 and compares the reply byte for byte with a stored copy. About 1 run in 20 fails, although the model ID,
+the prompt, and the settings never change. What should the team do?
 
-- **A.** Open a security incident, since the reply must have been tampered with
-- **B.** Add a seed to `inferenceConfig`
-- **C.** Assert the property the test exists for, such as the label or the schema, keep logged replies as the record, and track the failure rate over repeated runs
-- **D.** Retry the call until the reply matches the stored copy
+- **A.** Add a fixed `seed` to `inferenceConfig`, and keep the byte-for-byte comparison as it is
+- **B.** Retry each failed call until the reply matches the stored copy, and count that as a pass
+- **C.** Check the property the test exists for, such as the label, and track the failure rate
+- **D.** Treat every mismatch as tampering, and open a security incident for each one of them
 
 ```{admonition} Answer
 :class: dropdown
-**C.** The batch a request joins changes the order of floating-point additions, so temperature 0 can still return different text, and nothing here points to tampering (A). `inferenceConfig` has no seed field, and a seed would not fix the order of additions anyway (B). Retrying until the bytes match (D) hides real regressions instead of testing for them.
+**C.** The batch a request joins changes the order of floating-point additions, so temperature 0 can still return
+different text, and nothing here points to tampering. `inferenceConfig` has no seed field, and a seed would not fix
+the order of additions anyway. Retrying until the bytes match hides real regressions instead of testing for them. Keep
+the logged replies as the record of what the model said.
 ```
 
 ### Temperature elsewhere in machine learning
@@ -926,16 +928,22 @@ The same logic protects your own service. When your application fronts Bedrock, 
 
 #### Check your understanding: Bedrock throttling
 
-Try this question before you open the answer. A team's Converse calls send about 2,000 input tokens and get about 400 output tokens back, but the team set `maxTokens` to 32,000 to be safe. At peak they see frequent `ThrottlingException` errors, although the tokens they actually use stay well below the model's TPM quota. What is the most likely cause, and the first fix?
+Try this question before you open the answer. A team's Converse calls send about 2,000 input tokens and get about 400
+output tokens back, but the team set `maxTokens` to 32,000 to be safe. At peak they see frequent `ThrottlingException`
+errors, although the tokens they use stay well below the model's tokens-per-minute quota. What is the most likely
+cause, and the first fix?
 
-- **A.** Bedrock reserves the input tokens plus `maxTokens` when it admits each call, so each call holds about 34,000 tokens of quota; lower `maxTokens` to fit the expected answer
-- **B.** The Region is short of capacity, so they should switch Regions at once
-- **C.** Output tokens are billed at the burndown rate, so the account ran out of budget
-- **D.** The SDK retries too slowly, so `total_max_attempts` should be raised to 50
+- **A.** Each call reserves input plus `maxTokens` from the quota; lower `maxTokens` to fit the answer
+- **B.** Each call is billed for all 32,000 output tokens, which ends the budget; raise the budget
+- **C.** The Region has no free capacity at peak hours for that model; move the traffic to a new Region
+- **D.** The SDK gives up on each throttled call too early; raise `total_max_attempts` to about 50
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Admission counts the reservation, not the tokens finally used, so a large `maxTokens` throttles calls that would fit easily. B describes a 503, which signals capacity rather than a quota. C confuses the quota with the bill: the burndown rate affects only the quota, and billing counts actual tokens. D adds load without adding quota, and each extra attempt can be throttled again.
+**A.** Admission counts the reservation, about 34,000 tokens per call, not the tokens finally used, so a large
+`maxTokens` throttles calls that would fit easily. Billing counts actual tokens. A lack of capacity shows up as a 503
+error rather than as throttling against a quota. More retries add load without adding quota, and each extra attempt
+can be throttled again.
 ```
 
 #### A 200 is not always an answer, and a 403 is about policy
@@ -994,16 +1002,21 @@ Read the error message before changing permissions. It names the action and the 
 
 #### Check your understanding: 200 and 403 from Bedrock
 
-Try this question before you open the answer. A support assistant shows users the `output` text of every Converse response that returns HTTP 200. Its dashboards report a 100 percent success rate, yet users keep seeing the sentence Sorry, I can't help with that request. What is the most likely explanation?
+Try this question before you open the answer. A support assistant shows users the `output` text of every Converse
+response that returns HTTP 200. Its dashboards report a 100 percent success rate, yet users keep seeing the sentence
+Sorry, I can't help with that request. What is the most likely explanation?
 
-- **A.** Bedrock returned 403 AccessDeniedException, which the SDK converts to 200
-- **B.** The model access page has not been enabled for the account
-- **C.** The model ran out of `maxTokens` before it could answer
-- **D.** The guardrail blocked those requests; the calls succeeded with `stopReason` set to `guardrail_intervened` and the configured blocked message in `output`, which the application never checked
+- **A.** The model hit its `maxTokens` limit, and the code showed the text it had so far
+- **B.** Bedrock returned a 403 error, and the SDK turned it into a normal response
+- **C.** The account lacks access to the model, and Bedrock sent a default message
+- **D.** A guardrail blocked those requests, and the code never checked `stopReason`
 
 ```{admonition} Answer
 :class: dropdown
-**D.** A guardrail intervention is a successful call that returns the blocked message you configured, so an application that ignores `stopReason` counts it as an answer. A is wrong because a 403 raises an exception and never becomes a 200. C would end with `stopReason` set to `max_tokens` and a truncated answer, not a fixed refusal sentence. B describes a page that was retired on October 15, 2025.
+**D.** A guardrail intervention is a successful call that returns the blocked message you configured, with
+`stopReason` set to `guardrail_intervened`, so an application that ignores that field counts it as an answer. Hitting
+the token limit sets `stopReason` to `max_tokens` and cuts the answer short instead of giving a fixed sentence. A 403
+or a missing permission raises an exception and never becomes a 200.
 ```
 
 ## Best practices in prompt engineering
@@ -1272,14 +1285,16 @@ response to the wrong fix: coaching for piggybacking, door hardware for tailgati
 Try this question before you open the answer. A team labels door incidents with a Bedrock model and structured
 outputs. Every response parses and matches the schema. Which risk remains?
 
-- **A.** JSON that fails to parse
-- **B.** A response that omits a required field
-- **C.** A label or evidence that the note does not support
+- **A.** A reply that is not valid JSON at all
+- **B.** A reply that leaves out a required field
+- **C.** A label that the note does not support
 - **D.** A property that the schema does not allow
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Structured outputs constrain the shape of the response, so A, B, and D are what they prevent. The content can still be wrong: a model can choose the wrong label or cite evidence that is not in the note, which is why the pipeline checks the evidence in code and leaves the decision to a person.
+**C.** Structured outputs constrain the shape of the response, so broken JSON, missing fields, and extra properties
+are what they prevent. The content can still be wrong: a model can choose the wrong label or cite evidence that is not
+in the note, which is why the pipeline should check the evidence in code and leave the decision to a person.
 ```
 
 ## A chatbot's word is the company's word
@@ -1385,19 +1400,21 @@ varying answers to their causes.
 
 ### Check your understanding: chatbot limits
 
-Try this question before you open the answer. A support assistant on Bedrock
-sometimes promises refunds that the policy forbids. Its system prompt already
-says to follow the refund policy, and its temperature is 0.2. What change
+Try this question before you open the answer. A support assistant on Bedrock sometimes promises refunds that the
+policy forbids. Its system prompt already says to follow the refund policy, and its temperature is 0.2. What change
 guarantees it stops?
 
-- **A.** Repeat the policy three times in the system prompt
-- **B.** Set the temperature to 0
-- **C.** Let code decide refund eligibility and validate each reply against that decision before it is sent
-- **D.** Add a disclaimer that the chatbot is a separate service
+- **A.** Set the temperature to 0, and keep the same model version and system prompt
+- **B.** Repeat the refund policy three times in the system prompt, with two examples
+- **C.** Let code decide who gets a refund, and check each reply against that decision
+- **D.** Tell users that the chatbot can be wrong, and link each reply to the policy page
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Only a check outside the model holds every time. A and B make a wrong promise less likely but do not rule it out, since a prompt is guidance and temperature 0 does not make output fixed or correct. D did not work for Air Canada: the tribunal held the airline responsible for everything on its website, chatbot included.
+**C.** Only a check outside the model holds every time. A repeated policy and a temperature of 0 make a wrong promise
+less likely but do not rule it out, since a prompt is guidance and temperature 0 does not make output correct. A
+notice did not protect Air Canada: the tribunal held the airline responsible for everything on its website, chatbot
+included.
 ```
 
 ## In the news

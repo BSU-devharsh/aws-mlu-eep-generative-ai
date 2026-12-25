@@ -139,34 +139,33 @@ and the embeddings, recurrent networks, and transformers of the coming chapters 
 
 ### Check your understanding: why a word list fails
 
-Try this question before you open the answer. In the snippet, why does *Patient tested positive; no adverse events.*
-come out positive?
+Try this question before you open the answer. A sentiment scorer counts words from a positive list and a negative
+list. It rates the clinical note *Patient tested positive; no adverse events.* as positive. What explains the mistake?
 
-- **A.** The scorer cannot read semicolons
-- **B.** The scorer counts the word *positive* as praise, but in a clinical note it reports a test result, so the
-  word's meaning depends on its domain
-- **C.** The sentence is too short to score
-- **D.** The word *adverse* is on the negative list
+- **A.** The word *adverse* is on the negative list, and the word *no* reverses its score
+- **B.** The word *positive* reports a test result here, and the list treats it as praise
+- **C.** The semicolon joins two clauses, and the scorer reads only the first of them
+- **D.** The sentence has only seven words, and short texts score high by default
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Domain vocabulary changes meaning: *positive* is praise in a review and a finding in a medical record. The
-snippet strips the semicolon (A), length does not matter to a count (C), and *adverse* is not on the list (D).
+**B.** Domain vocabulary changes meaning: *positive* is praise in a review and a finding in a medical record. A word
+counter has no rule for negation, it ignores punctuation, and length does not matter to a count of listed words.
 ```
 
 ### Check your understanding: NLU and NLG
 
 Try this question before you open the answer. Which task is natural language generation rather than understanding?
 
-- **A.** Finding drug names in clinical notes
-- **B.** Labeling a review as positive or negative
-- **C.** Writing a short summary of a long support ticket
-- **D.** Detecting the language of a message
+- **A.** Finding the names of drugs in a set of clinical notes
+- **B.** Labeling a product review as positive or negative
+- **C.** Writing a one-paragraph summary of a support ticket
+- **D.** Detecting which language a customer message is in
 
 ```{admonition} Answer
 :class: dropdown
-**C.** A summary is new text the system writes, which is NLG. Entity recognition (A), sentiment analysis (B), and
-language detection (D) extract information from existing text, which is NLU.
+**C.** A summary is new text that the system writes, which is generation. Entity recognition, sentiment analysis, and
+language detection extract information from existing text, which is understanding.
 ```
 
 ## Key takeaways

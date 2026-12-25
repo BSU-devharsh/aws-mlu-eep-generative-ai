@@ -362,20 +362,20 @@ works through a clinical exception and a training evaluation in more depth.
 
 ### Check your understanding: reassessment triggers
 
-Try this question before you open the answer. To cut cost, a team moves its Bedrock application from a US
-geographic cross-Region inference profile to a global profile. The model is the same. What should happen?
+Try this question before you open the answer. To cut cost, a team moves its Bedrock application from a US geographic
+cross-Region inference profile to a global profile. The model is the same. What should happen?
 
-- **A.** Reopen the risk and impact assessment, because requests may now be processed in Regions outside the US, and check any data residency commitments
-- **B.** Nothing, because the model did not change
-- **C.** Ask AWS for a new ISO/IEC 42001 certificate for the application
-- **D.** Wait for the next annual review
+- **A.** Reopen the risk assessment, because requests may now be processed outside the US
+- **B.** Leave the assessment as it is, because the model and the prompts are unchanged
+- **C.** Ask AWS for a new ISO/IEC 42001 certificate, because the inference profile changed
+- **D.** Note the change for the next annual review, because cost changes carry no risk
 
 ```{admonition} Answer
 :class: dropdown
-**A.** A global profile can route requests to supported commercial Regions worldwide, so where prompts and outputs
-are processed changes even though the model does not (B). AWS's ISO/IEC 42001 certificate covers its AI management
-system, not your application (C), and an event that changes the data flow should reopen the assessment now rather
-than at the next scheduled review (D).
+**A.** A global profile can route requests to supported commercial Regions worldwide, so where prompts and outputs are
+processed changes even though the model does not, and data residency commitments need a check. AWS's ISO/IEC 42001
+certificate covers its AI management system, not your application, and an event that changes the data flow should
+reopen the assessment now rather than at the next scheduled review.
 ```
 
 ### Four ISO management systems, and what AWS's certificates cover
@@ -407,17 +407,16 @@ covers the recovery objectives and the full ISO family.
 Try this question before you open the answer. A customer's vendor review asks for evidence that your Bedrock-based
 claims assistant has a business continuity plan. What answers it?
 
-- **A.** AWS's ISO 22301:2019 certificate, because Bedrock is in its scope
-- **B.** AWS's ISO/IEC 42001 certificate, because the assistant uses AI
-- **C.** AWS's ISO 9001:2015 certificate
-- **D.** Your own business impact analysis, recovery objectives, and the record of a tested failover to a second
-  Region or model
+- **A.** AWS's ISO 22301 certificate, which lists Bedrock among the services in scope
+- **B.** AWS's ISO/IEC 42001 certificate, which covers its management system for AI
+- **C.** Your architecture diagram, which shows that the service runs in three zones
+- **D.** Your record of a tested failover, which shows how long the recovery took
 
 ```{admonition} Answer
 :class: dropdown
-**D.** AWS's certificates cover AWS's own management systems for its services, not your application (A, C, B). The
-review needs evidence about the assistant itself: what an outage would cost, how fast it must recover, and proof that
-the fallback works.
+**D.** AWS's certificates cover AWS's own management systems for its services, not your application. A diagram shows a
+design, not a plan or a test. The review needs evidence about the assistant itself: what an outage would cost, how
+fast it must recover, and proof that the fallback works.
 ```
 
 ## Social scoring: the Article 5 line for Bedrock apps
@@ -475,16 +474,22 @@ The companion textbook traces the Chinese Social Credit System, the Dutch SyRI r
 
 #### Check your understanding: social scoring
 
-Try this question before you open the answer. A rental platform in the EU uses an AI model to score applicants from their restaurant reviews and social media activity, and rejects those with low scores. Under the EU AI Act, how is this best classified?
+Try this question before you open the answer. A rental platform in the EU uses an AI model to score applicants from
+their restaurant reviews and social media activity, and rejects those with low scores. Under the EU AI Act, how is
+this best classified?
 
-- **A.** Prohibited social scoring, because data from unrelated social contexts leads to detrimental treatment
-- **B.** Allowed, because the ban on social scoring covers only public authorities
-- **C.** High-risk credit scoring that needs only a conformity assessment
-- **D.** Outside the Act, because the platform is a private company
+- **A.** Prohibited, because data from unrelated contexts leads to detrimental treatment
+- **B.** High-risk, because it is credit scoring that needs a conformity assessment first
+- **C.** Allowed, because the ban on social scoring applies to public authorities only
+- **D.** Limited risk, because telling applicants that an AI system scored them is enough
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Restaurant reviews and social media posts were created in contexts that have nothing to do with renting a home, and a rejection is detrimental treatment, so the unrelated-context test in Article 5(1)(c\) is met. B is the 2021 draft, not the enacted Act, which covers public and private actors alike, so D is wrong for the same reason. C does not fit because this is not a creditworthiness assessment built from financial data, and no conformity assessment can make a prohibited practice lawful.
+**A.** Restaurant reviews and social media posts were created in contexts that have nothing to do with renting a home,
+and a rejection is detrimental treatment, so the unrelated-context test in the social scoring ban of Article 5(1) is
+met. Limiting the ban to public authorities was in the 2021 draft, not in the enacted Act. This is not a
+creditworthiness assessment built from financial data, and neither a conformity assessment nor a notice can make a
+prohibited practice lawful.
 ```
 
 ## The EU AI Act: Article 50 versus Article 15
@@ -640,16 +645,21 @@ Three changes move the provider role to your team, and only the vendor's terms d
 
 #### Check your understanding: Article 25
 
-Try this question before you open the answer. A team uses a vendor's general-purpose chatbot, which runs on Bedrock, to rank loan applicants, a use listed in Annex III. The vendor's terms say nothing about high-risk uses. Who is the provider of the high-risk system, and what does the vendor owe?
+Try this question before you open the answer. Under the EU AI Act, a team uses a vendor's general-purpose chatbot to
+rank loan applicants, a use that Annex III lists as high-risk. The vendor's terms say nothing about high-risk uses.
+Who is the provider of the high-risk system, and what does the vendor owe?
 
-- **A.** The vendor, because it built the chatbot
-- **B.** The team, under Article 25(1)(c), and the vendor must cooperate with information, documentation, and technical access under Article 25(2)
-- **C.** No one, because general-purpose systems are exempt
-- **D.** The team, and the vendor owes nothing in any case
+- **A.** The team is the provider, and the vendor owes nothing once the contract is signed
+- **B.** The team is the provider, and the vendor must cooperate with information and access
+- **C.** The vendor is the provider, and the team must only follow the instructions for use
+- **D.** The vendor and the team are both exempt, because the chatbot is general-purpose
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Changing the intended purpose of a non-high-risk system, including a general-purpose one, so that it becomes high-risk makes the team its provider. The vendor stops being the provider of that system (A) but must cooperate, because it did not clearly exclude high-risk use (D). General-purpose systems are not exempt from this rule (C).
+**B.** Changing the intended purpose of a system so that it becomes high-risk makes the team its provider under
+Article 25(1). The vendor stops being the provider of that system but must still supply information, documentation,
+and technical access under Article 25(2), because it did not clearly exclude high-risk use. General-purpose systems
+are not exempt from this rule.
 ```
 
 ## What a model provider must publish: Article 53 for Bedrock teams
@@ -843,17 +853,21 @@ the template, and parser pitfalls in more depth ([Article 53](https://book.com.p
 #### Check your understanding: Article 53
 
 Try this question before you open the answer. Your team fine-tunes a Nova model on Amazon Bedrock with a few thousand
-support transcripts and serves it in an EU product. What does Article 53 ask of your team for the training-content
-summary?
+support transcripts and serves it in an EU product. Article 53 of the EU AI Act asks providers of general-purpose
+models to publish a summary of their training content. What does it ask of your team?
 
-- **A.** Publish the support transcripts so that rights holders can inspect them
-- **B.** Publish a full summary of the Nova model's training data on the template
-- **C.** Nothing for the summary, because a modification this small does not make you the provider of the model; Amazon, as the provider, keeps the summary duty
-- **D.** Nothing, because Article 53 applies only to open-source models
+- **A.** No summary, because Article 53 applies only to models with open weights
+- **B.** A summary of the Nova model's training data, written on the official template
+- **C.** No summary, because so small a change does not make you the model's provider
+- **D.** A copy of the support transcripts, published so that rights holders can check
 
 ```{admonition} Answer
 :class: dropdown
-**C.** A downstream modifier becomes the provider of the modified model only when the change is significant, with more than one third of the original training compute as the indicative sign, so a small fine-tune leaves the duties with Amazon. Even a modifier that crosses the threshold reports only its own modification data, never the base model's (B), and no provider has to publish the training data itself (A). Article 53 applies to every general-purpose model provider, and open-source providers are exempt only from the documentation duties, not from the summary (D).
+**C.** A downstream modifier becomes the provider of the modified model only when the change is significant, with more
+than one third of the original training compute as the indicative sign, so a small fine-tune leaves the duty with
+Amazon. Even a modifier that crosses the threshold reports only its own modification data, never the base model's, and
+no provider has to publish the training data itself. Article 53 applies to every general-purpose model provider, and
+the open-source exemption does not cover the summary.
 ```
 
 ## Open, fair, and secret: open source AI, fair use, and trade secrets for Bedrock teams
@@ -932,20 +946,20 @@ the record that access stayed limited, and a rule with a control against pasting
 ### Check your understanding: open weights
 
 Try this question before you open the answer. A team imports an open-weight model into Bedrock with Custom Model
-Import. Its license is Apache-2.0, and the publisher released neither training code nor a description of the training
-data. Which statement is accurate?
+Import. Its license is Apache 2.0, and the publisher released neither the training code nor a description of the
+training data. Which statement is accurate?
 
-- **A.** The model is open weights; without the training code and data information it does not meet the OSI definition, and the team cannot trace its training data
-- **B.** The model is open source AI under the OSI definition, because the license is OSI-approved
-- **C.** Importing it into Bedrock makes AWS responsible for its license
-- **D.** Open weights cannot be imported into Bedrock
+- **A.** The model has open weights, but it is not open source AI under the OSI definition
+- **B.** The model is open source AI under the OSI definition, because its license is approved
+- **C.** The model is open source AI only while it is used without any commercial purpose
+- **D.** The model is closed, because Bedrock takes over the license of every imported model
 
 ```{admonition} Answer
 :class: dropdown
 **A.** The OSI definition needs the parameters, the complete training and inference code, and data information, all
-under OSI-approved terms, so an approved license on the weights alone is not enough (B). AWS tells customers to make
-sure their import and use comply with the model's terms (C), and Custom Model Import exists to bring such weights into
-Bedrock (D).
+under OSI-approved terms, so an approved license on the weights alone is not enough, and the team cannot trace the
+training data. The definition allows commercial use. AWS tells customers to make sure that their import and use comply
+with the model's terms, so the license stays the team's responsibility.
 ```
 
 ## Where the copy came from: shadow libraries and a data provenance gate
@@ -1063,21 +1077,21 @@ meet the conditions of the statute, so treat them as a reason to check the sourc
 
 #### Check your understanding: a source that fails the gate
 
-Try this question before you open the answer. A team finds that 5 percent of the documents in a knowledge base came from a
-shadow library. A colleague says that nothing needs to change, because answering questions with short quotes is fair use.
-What should the team do first?
+Try this question before you open the answer. A team finds that 5 percent of the documents in a knowledge base came
+from a shadow library. A colleague says that nothing needs to change, because answering questions with short quotes is
+fair use. What should the team do first?
 
-- **A.** Nothing, because a fair use covers every copy behind it
-- **B.** Buy the books now, which removes any problem with the earlier download
-- **C.** Stop using the source, use the lineage record to list the chunks, indexes, and models built from it, and ask counsel what to preserve and what to delete
-- **D.** Delete the source files at once and keep the vector index, because vectors are not copies of text
+- **A.** Delete the files at once, and keep the index, because vectors are not copies of the text
+- **B.** Buy the books now, and keep the files, because a purchase settles the earlier download
+- **C.** Stop using the source, and trace what it fed, because copies remain in the index
+- **D.** Keep the files, and limit the quotes, because a fair use covers every copy behind it
 
 ```{admonition} Answer
 :class: dropdown
-**C.** How the copy was obtained is a separate question from how it is used, so a good use does not settle it (A). In
-*Bartz* the court said that a later purchase does not remove liability for the first download, although it may lower the
-damages (B). Deleting in a hurry can destroy evidence that you must keep, and a vector index stores the text of each chunk
-next to its vector so that the model can read it (D).
+**C.** How the copy was obtained is a separate question from how it is used, so a good use does not settle it. In
+*Bartz* the court said that a later purchase does not remove liability for the first download, although it may lower
+the damages. Ask counsel what to preserve and what to delete, because deleting in a hurry can destroy evidence that
+you must keep, and a vector index stores the text of each chunk next to its vector so that the model can read it.
 ```
 
 ## Four routes from a book to a model: what the record shows about three model makers
@@ -1177,19 +1191,20 @@ to check and not as a final answer.
 
 #### Check your understanding: a claim about a vendor
 
-Try this question before you open the answer. A colleague writes in a vendor review that a model was illegally trained on
-pirated books, and links to a news story about a lawsuit. What should the review say?
+Try this question before you open the answer. A colleague writes in a vendor review that a model was illegally trained
+on pirated books, and links to a news story about a lawsuit. What should the review say?
 
-- **A.** The same sentence, because a lawsuit shows that the claim is true
-- **B.** Nothing, because training on books is always fair use
-- **C.** What a court has recorded, what is still only claimed, what has been decided, and the date, with a link to each document
-- **D.** That the model is safe to use, because the vendor settled the case
+- **A.** The same sentence, because the lawsuit shows that the claim has a legal basis
+- **B.** No sentence about it, because courts have ruled that all training on books is fair use
+- **C.** What a court has found and what is only claimed, because a lawsuit is not a ruling
+- **D.** That the model is safe to use, because a settlement clears its future use
 
 ```{admonition} Answer
 :class: dropdown
-**C.** A lawsuit contains claims, and a judge may accept some and reject others (A). Fair use is decided for each use on
-its own record, and courts have ruled both ways (B). A settlement ends a dispute between the parties for the past acts it
-names. It decides nothing about future use, about other owners, or about whether the model fits your purpose (D).
+**C.** A lawsuit contains claims, and a judge may accept some and reject others, so give the date and link each
+document. Fair use is decided for each use on its own record, and courts have ruled both ways. A settlement ends a
+dispute between the parties for the past acts it names. It decides nothing about future use, about other owners, or
+about whether the model fits your purpose.
 ```
 
 ## What may change next: copyright rules for AI data on a dated register
@@ -1293,19 +1308,19 @@ rule needs.
 
 #### Check your understanding: a bill in the news
 
-Try this question before you open the answer. On December 24, 2026 a manager reads that the CLEAR Act requires a notice of
-training data, and asks the team to file one this week. What is the best answer?
+Try this question before you open the answer. On December 24, 2026 a manager reads that a bill in Congress, the CLEAR
+Act, requires a notice of training data, and asks the team to file one this week. What is the best answer?
 
-- **A.** File it today, because the bill has a number
-- **B.** Explain that the bill has not passed and creates no duty, show that sources are already recorded, and set a review date after the new Congress begins
-- **C.** Delete the source records, because they could be used against the company
-- **D.** Stop using every model until Congress votes
+- **A.** The bill has a number and a sponsor, so it applies now; file the notice before the year ends
+- **B.** The bill has not passed, so it creates no duty; keep the source records and watch its progress
+- **C.** The bill may pass next year, so delete the source records before they can be requested
+- **D.** The bill covers every model, so stop using all of them until Congress has voted on it
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A bill has no legal effect until it becomes law, and this one expires on January 3, 2027 unless it passes first
-(A). The record is what makes any later rule easy to meet, and deleting records that a court case may need can be an
-offense by itself (C). Pending bills are a reason to watch, and they are no reason to stop lawful work (D).
+**B.** A bill has no legal effect until it becomes law, and this one expires on January 3, 2027 unless it passes
+first. The records are what make any later rule easy to meet, and deleting records that a court case may need can be
+an offense by itself. Pending bills are a reason to watch, and they are no reason to stop lawful work.
 ```
 
 ## In the news

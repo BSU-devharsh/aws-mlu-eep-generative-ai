@@ -217,16 +217,16 @@ Try this question before you open the answer. An HR assistant answers that an em
 filed form HR-101 is eligible for parental leave and may carry over 20 unused days. Automated Reasoning checks return
 VALID, and the policy has no variable for carry-over. What does the result tell you about the carry-over claim?
 
-- **A.** It is correct, because the whole answer was found VALID
-- **B.** It is correct, because the foundation model that translated it is reliable
-- **C.** It is wrong, because unchecked claims are treated as INVALID
-- **D.** Nothing, because a VALID result covers only the parts of the answer captured by policy variables
+- **A.** It is correct, because the answer as a whole was found valid
+- **B.** It is wrong, because claims left unchecked count as invalid
+- **C.** It is likely correct, because the eligibility part was correct
+- **D.** Nothing, because the policy has no variable that captures it
 
 ```{admonition} Answer
 :class: dropdown
 **D.** The check is exact for what it translates and silent about the rest, so the carry-over claim needs a policy
-variable, another guardrail, or a person. Nothing marks unchecked text as INVALID (C), and the translation is done by
-foundation models, which is the step that can go wrong, not a guarantee (B).
+variable, another guardrail, or a person. A VALID result covers only the parts of the answer that policy variables
+capture. Nothing marks unchecked text as invalid, and one correct claim says nothing about its neighbor.
 ```
 
 ### Checking a model's mathematics: recompute the numbers, then test the definitions
@@ -334,21 +334,20 @@ no inverse. The last claim is about a source, and this program cannot judge it, 
 
 #### Check your understanding: the correct arithmetic
 
-Try this question before you open the answer. A study assistant answers with six correct calculations and one sentence that
-says RSA works in a finite field. Your application recomputes the calculations and publishes the answer because all six
-match. What should change?
+Try this question before you open the answer. A study assistant answers with six correct calculations and one sentence
+that says RSA works in a finite field. Your application recomputes the calculations and publishes the answer because
+all six match. What should change?
 
-- **A.** Raise the number of calculations to ten before publishing
-- **B.** Ask the same model whether it is sure about the sentence
-- **C.** Check the sentence against the definition of a field and give it its own verdict
-- **D.** Add a contextual grounding check that uses the model's answer as the source
+- **A.** Check ten calculations instead of six before publishing the answer
+- **B.** Ask the same model a second time whether it is sure of the sentence
+- **C.** Check the sentence on its own, against the definition of a field
+- **D.** Run a grounding check that uses the model's own answer as the source
 
 ```{admonition} Answer
 :class: dropdown
-**C.** The calculations say nothing about the sentence, so it needs a check of its own, and one number with no inverse is
-enough to reject it. More calculations (A) test the part that was already right. Asking again (B) repeats the same
-source of error. A grounding check compares an answer with a reference you trust, and the answer cannot be its own
-reference (D).
+**C.** The calculations say nothing about the sentence, so it needs a check of its own, and one number with no inverse
+is enough to reject it. More calculations test the part that was already right. Asking again repeats the same source
+of error. A grounding check compares an answer with a reference you trust, and the answer cannot be its own reference.
 ```
 
 ### Ranking the sources behind a model's answer: the host of a file is not its author
@@ -476,21 +475,21 @@ domain list: it keeps the uploaded file.
 
 #### Check your understanding: the official address
 
-Try this question before you open the answer. Your agent supports a claim about cryptography with a PDF at an address of a
-state health agency. The folder name is random, and the title is that of a commercial textbook. The agent may search only
-government and university domains. What is the best next step?
+Try this question before you open the answer. Your agent supports a claim about cryptography with a PDF at an address
+of a state health agency. The folder name is random, and the title is that of a commercial textbook. The agent may
+search only government and university domains. What is the best next step?
 
-- **A.** Accept it, because the domain is on the allow list
-- **B.** Hold it, and look for the same claim in the paper or from the book's publisher
-- **C.** Accept it if a contextual grounding check against the PDF passes
-- **D.** Remove all government domains from the list
+- **A.** Accept it, because the address belongs to a state agency on the allow list
+- **B.** Hold it, and look for the claim in the paper or with the book's publisher
+- **C.** Accept it, if a contextual grounding check against that same PDF passes
+- **D.** Hold it, and remove every government domain from the agent's allow list
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The address says who runs the server. It does not say who wrote the file, and a mathematics textbook in a random
-folder of a health agency does not fit. The allow list (A) checks only the address. A grounding check (C) shows that the
-answer agrees with the PDF, which does not make the PDF reliable. Removing every government site (D) loses good sources
-such as NIST and still accepts files uploaded elsewhere.
+**B.** The address says who runs the server. It does not say who wrote the file, and a mathematics textbook in a
+random folder of a health agency does not fit. The allow list checks only the address. A grounding check shows that
+the answer agrees with the PDF, which does not make the PDF reliable. Removing every government site loses good
+sources such as NIST and still accepts files uploaded elsewhere.
 ```
 
 ## Fairness and safety
@@ -676,22 +675,25 @@ in-processing, and post-processing mitigations described above, which makes the 
 Try this question before you open the answer. A screening model has 92 percent overall accuracy and an impact ratio of
 0.55 for one group. Is it fine to deploy?
 
-- **A.** Yes, because accuracy above 90 percent shows the model works for everyone
-- **B.** No, not yet: 0.55 is below the 0.80 threshold, a flag that calls for the review in {ref}`Figure 2.24 <fig-bk-four-fifths>` before use
-- **C.** Yes, because the impact ratio matters only when accuracy is below 80 percent
-- **D.** No, because any impact ratio below 1.0 is illegal
+- **A.** Not ever, because any impact ratio below 1.0 is unlawful by itself
+- **B.** Not yet, because a ratio below 0.80 calls for a review before use
+- **C.** Yes, because accuracy above 90 percent holds for all of the groups
+- **D.** Yes, because the impact ratio matters only for less accurate models
 
 ```{admonition} Answer
 :class: dropdown
-**B.** High overall accuracy can hide serious harm to one group, as {ref}`Table 2.11 <tbl-2-fairness-confusion>` shows with accuracies of 0.80 and 0.78
-beside a 0.20 gap in true-positive rates. A ratio of 0.55 is evidence of adverse impact that starts a review:
-significance, job relatedness, and a less discriminatory alternative. Accuracy and the impact ratio measure different
-things, so neither excuses the other (C), and a ratio below 1.0 is a screen, not a finding of illegality (D).
+**B.** High overall accuracy can hide serious harm to one group, as {ref}`Table 2.11 <tbl-2-fairness-confusion>` shows
+with accuracies of 0.80 and 0.78 beside a 0.20 gap in true-positive rates. A ratio of 0.55 is evidence of adverse
+impact that starts a review: significance, job relatedness, and a less discriminatory alternative. Accuracy and the
+impact ratio measure different things, so neither excuses the other, and a ratio below 1.0 is a screen, not a finding
+of illegality.
 ```
 
 #### Check your understanding: the four-fifths rule
 
-Try this question before you open the answer. An auditor compares the share of applicants a Bedrock screening tool advances in each demographic group and flags any group whose rate is below 80 percent of the highest group's rate. Which test is this?
+Try this question before you open the answer. An auditor compares the share of applicants a Bedrock screening tool
+advances in each demographic group and flags any group whose rate is below 80 percent of the highest group's rate.
+Which test is this?
 
 - **A.** The four-fifths rule test
 - **B.** The motivated intruder test
@@ -700,35 +702,49 @@ Try this question before you open the answer. An auditor compares the share of a
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The four-fifths rule compares selection rates across groups to screen for adverse impact. The other three are data protection tests. The motivated intruder test asks whether a reasonably competent person with ordinary resources could re-identify people in data said to be anonymous. The compatibility test asks whether a new purpose for personal data fits the purpose it was collected for (GDPR Article 6(4)). The balancing test is the last step of a legitimate interests assessment, which weighs the organization's interest against the person's rights.
+**A.** The four-fifths rule compares selection rates across groups to screen for adverse impact. The other three are
+data protection tests. The motivated intruder test asks whether a reasonably competent person with ordinary resources
+could re-identify people in data said to be anonymous. The compatibility test asks whether a new purpose for personal
+data fits the purpose it was collected for (GDPR Article 6(4)). The balancing test is the last step of a legitimate
+interests assessment, which weighs the organization's interest against the person's rights.
 ```
 
 #### Check your understanding: counterfactual fairness
 
-Try this question before you open the answer. A team swaps only the applicant's name in 500 otherwise identical resumes and finds that the model's scores never change. Which conclusion is justified?
+Try this question before you open the answer. A team swaps only the applicant's name in 500 otherwise identical
+resumes and finds that the model's scores never change. Which conclusion is justified?
 
-- **A.** The model is counterfactually fair, so no group test is needed
-- **B.** The model passes a name-swap probe, but it can still treat groups differently through proxies such as ZIP code or school
-- **C.** The model meets the four-fifths rule
-- **D.** The model has equal error rates for every group
+- **A.** It is counterfactually fair, so a test on groups would add nothing new
+- **B.** It passes a name-swap test, but proxies such as ZIP code may still matter
+- **C.** It meets the four-fifths rule, since a name no longer affects the score
+- **D.** It is free of proxies, since a proxy would have changed at least one score
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A name swap tests counterfactual token fairness, which is narrower than counterfactual fairness: it changes the identity term but not the things the protected attribute causes, such as where a person lives or studied. A model that relies on those proxies passes the swap and can still fail a group test, so A is wrong. The swap measures neither selection rates (C\) nor error rates (D).
+**B.** A name swap tests counterfactual token fairness, which is narrower than counterfactual fairness: it changes the
+identity term but not the things the protected attribute causes, such as where a person lives or studied. A model that
+relies on those proxies passes the swap and can still fail a group test. The swap measures neither selection rates nor
+error rates.
 ```
 
 #### Check your understanding: aggregation or representation bias
 
-Try this question before you open the answer. A Bedrock assistant that flags risky orders was evaluated on thousands of orders from both a retail and a wholesale business line. It does well for retail and poorly for wholesale, and doubling the wholesale examples changes nothing. What is the most likely cause, and what is the fix?
+Try this question before you open the answer. A Bedrock assistant that flags risky orders was evaluated on thousands
+of orders from both a retail and a wholesale business line. It does well for retail and poorly for wholesale, and
+doubling the wholesale examples changes nothing. What is the most likely cause, and what is the fix?
 
-- **A.** Representation bias; add more wholesale examples
-- **B.** Aggregation bias; give the model the business line, through the prompt, separate examples, or a separate model, and evaluate each line
-- **C.** Measurement bias; relabel the orders
-- **D.** Historical bias; remove the business-line field
+- **A.** Representation bias; collect more wholesale orders, and evaluate them again
+- **B.** Aggregation bias; tell the model the business line, and evaluate each line
+- **C.** Measurement bias; relabel the wholesale orders, and evaluate them again
+- **D.** Historical bias; remove the business-line field, and evaluate both together
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Both lines are well sampled, and more wholesale data did not help, so scarcity (A) is not the cause. The model treats a large order the same way for both lines, while a large order means something different for wholesale. That is aggregation bias, and the fix is to let the business line reach the model, then check each line against its own baseline. Nothing points to a bad proxy label (C\), and removing the business-line field (D) would make the problem worse.
+**B.** Both lines are well sampled, and more wholesale data did not help, so scarcity is not the cause. The model
+treats a large order the same way for both lines, while a large order means something different for wholesale. The fix
+is to let the business line reach the model, through the prompt, separate examples, or a separate model, then check
+each line against its own baseline. Nothing points to a bad label, and removing the business-line field would make the
+problem worse.
 ```
 
 ### Leaving the group out does not remove the bias: proxies and measuring skew
@@ -855,18 +871,17 @@ Try this question before you open the answer. A team removes every demographic f
 loan assistant, deletes those fields from its data store, and reports that the assistant is now fair. What is wrong
 with this plan?
 
-- **A.** Nothing; a model cannot discriminate on fields it never sees
-- **B.** The fields should have been encrypted instead, which removes the bias
-- **C.** The prompts are now too short for the model to answer well
-- **D.** ZIP code, purchase history, and names can still carry the group, and with the fields deleted the team cannot measure the gap
+- **A.** The deleted fields should have been encrypted, which would have removed the bias
+- **B.** The shorter prompts give the model less context, which makes its answers less exact
+- **C.** The change came after launch, and fairness can be fixed only during model training
+- **D.** Proxies such as ZIP code still carry the group, and the gap can no longer be measured
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Leaving the attribute out is fairness through unawareness, and proxies defeat it: in the snippet, ZIP region
-alone guesses the group with a balanced error rate of 0.15, and the decisions still differ by 0.16 between the groups.
-Deleting the fields also deletes the ability to compute that 0.16, so keep them in an access-controlled audit table for
-testing. A model can discriminate through correlated inputs it does see (A), prompt length is not the issue (C), and
-encryption protects the fields without changing what the model does with the proxies (B).
+**D.** Leaving the attribute out is fairness through unawareness, and proxies defeat it: ZIP code, purchase history,
+and names can let a model guess the group. Deleting the fields also deletes the ability to measure the gap, so keep
+them in an access-controlled audit table for testing. Encryption protects the fields without changing what the model
+does with the proxies, prompt length is not the issue, and several fairness methods work after training.
 ```
 
 ## Transparency and explainability
@@ -1055,7 +1070,9 @@ An explanation of a phishing score tells whoever reads it which field to change 
 
 #### Check your understanding: Shapley values for an LLM
 
-Try this question before you open the answer. A team explains a Bedrock phishing triage call by marking each of six prompt fields unknown, alone and in every combination, and it scores each distinct input once. How many Converse calls give exact Shapley values for one email?
+Try this question before you open the answer. A team explains a Bedrock phishing triage call by marking each of six
+prompt fields unknown, alone and in every combination, and it scores each distinct input once. How many Converse calls
+give exact Shapley values for one email?
 
 - **A.** 6
 - **B.** 12
@@ -1064,7 +1081,11 @@ Try this question before you open the answer. A team explains a Bedrock phishing
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Each subset of the six fields is one distinct input, and there are 2 to the 6, or 64, subsets. Six calls (A) give only the effect of removing one field at a time, which is not a Shapley value, and 12 (B) counts each field twice, alone and with all the others, which still misses most subsets. 720 (D) is the number of orders of six fields; the order form of the formula averages over them, but orders that reach the same subset reuse its score, so a cache brings the cost back to 64.
+**C.** Each subset of the six fields is one distinct input, and there are 2 to the 6, or 64, subsets. Six calls give
+only the effect of removing one field at a time, which is not a Shapley value, and 12 counts each field twice, alone
+and with all the others, which still misses most subsets. The number of orders of six fields is 720; one form of the
+formula averages over orders, but orders that reach the same subset reuse its score, so a cache brings the cost back
+to 64.
 ```
 
 ### SHAP, LIME, and partial dependence: pick the method by the question
@@ -1152,9 +1173,9 @@ it caches each distinct input. How many Converse calls does one explanation need
 ```{admonition} Answer
 :class: dropdown
 **B.** Five fields have 2 to the 5, or 32, subsets, and every sample is one of them, so the cache scores at most 32
-distinct inputs; with 5,000 samples all 32 appear. Five calls (A) would only remove one field at a time. 5,000 (C) is
-the cost without a cache, and 10,000 (D) double-counts. Because 32 calls also give exact Shapley values, SHAP is the
-better choice here; LIME saves calls only when the fields are many.
+distinct inputs; with 5,000 samples all 32 appear. Five calls would only remove one field at a time, 5,000 is the cost
+without a cache, and 10,000 double-counts. Because 32 calls also give exact Shapley values, SHAP is the better choice
+here; LIME saves calls only when the fields are many.
 ```
 
 ### Interpretable by design: measure the gap before choosing a black box
@@ -1287,19 +1308,19 @@ combination a board should see first.
 
 #### Check your understanding: the program around a Bedrock account
 
-Try this question before you open the answer. The inventory built from the Bedrock APIs shows a tier 1 agent with
-no owner tag and no impact review. What should the program do?
+Try this question before you open the answer. The inventory built from the Bedrock APIs shows a tier 1 agent with no
+owner tag and no impact review. What should the program do?
 
-- **A.** Record it as a finding, assign one accountable owner, schedule the impact review, and track the coverage indicators against the board's thresholds
-- **B.** Delete the agent at once
-- **C.** Nothing, because the agent is running
-- **D.** Raise the account's quotas
+- **A.** Record a finding, assign one accountable owner, and schedule the review
+- **B.** Delete the agent today, and record that it had no owner or review
+- **C.** Lower the agent to tier 3, and record that no review is needed there
+- **D.** Wait for the next yearly inventory, and check whether an owner appears
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The inventory exists to find exactly this gap. Deleting the agent (B) destroys a running service and its
-evidence without a decision, ignoring it (C) leaves a tier 1 system with no one accountable, and quotas (D) are
-unrelated.
+**A.** The inventory exists to find exactly this gap, and the program should track its coverage against the board's
+thresholds. Deleting the agent destroys a running service and its evidence without a decision. A tier follows from the
+risk, so lowering it to avoid a review hides the gap, and waiting leaves a tier 1 system with no one accountable.
 ```
 
 #### Who may accept the residual risk
@@ -1320,20 +1341,20 @@ program ([Security Roles, Responsibilities, and Accountability](https://book.com
 
 #### Check your understanding: who accepts residual risk
 
-Try this question before you open the answer. After guardrails and a human approval step, a Bedrock refund agent
-still carries a residual fraud risk above the board-approved appetite. The machine learning lead and the CISO both
-say the risk is acceptable. Who should accept it?
+Try this question before you open the answer. After guardrails and a human approval step, a Bedrock refund agent still
+carries a residual fraud risk above the board-approved appetite. The machine learning lead and the CISO both say the
+risk is acceptable. Who should accept it?
 
-- **A.** The CISO, because fraud through an agent is a security risk
-- **B.** The machine learning lead, who knows the model best
-- **C.** A senior business executive or the board, as the acceptance policy requires, with the CISO and the machine learning lead advising
-- **D.** The AWS account administrator, who can disable the agent
+- **A.** The CISO, because fraud that goes through an agent is a security risk
+- **B.** The machine learning lead, because that person knows the model best
+- **C.** A senior business executive or the board, because they set the risk appetite
+- **D.** The AWS account administrator, because that person can stop the agent
 
 ```{admonition} Answer
 :class: dropdown
-**C.** A residual risk above appetite needs acceptance at the level that set the appetite, by the business owner
-of the risk. The CISO (A) and the machine learning lead (B) assess and advise, and an acceptance they sign is not
-valid for a risk of this size. The administrator (D) can switch the agent off, which is a control, not an acceptance.
+**C.** A residual risk above appetite needs acceptance at the level that set the appetite, by the business owner of
+the risk. The CISO and the machine learning lead assess and advise, and an acceptance they sign is not valid for a
+risk of this size. The administrator can switch the agent off, which is a control, not an acceptance.
 ```
 
 ### Ethics washing: principles with no owner, metric, or effect
@@ -1402,16 +1423,16 @@ was applied.
 Try this question before you open the answer. A company publishes five responsible AI principles for its Bedrock
 assistants. Which evidence best shows that they are not ethics washing?
 
-- **A.** A press release, a logo, and a public web page listing the principles
-- **B.** For each principle, a named owner, a metric with a threshold, a release gate it can block, and records of launches it changed
-- **C.** An external advisory council with no mandate or budget
-- **D.** A longer list of principles that covers more topics
+- **A.** A public web page that explains every principle with a worked example
+- **B.** Records of launches that a principle's named owner delayed or changed
+- **C.** An external advisory council that publishes a statement every quarter
+- **D.** A second edition that covers twice as many topics as the first one did
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Ownership, measurement, and a decision point that has actually changed outcomes are what separate a control from
-a statement. Publicity (A), a council without authority (C), and more principles (D) are the patterns that critics of
-ethics washing describe.
+**B.** A named owner, a metric with a threshold, and a decision point that has actually changed outcomes are what
+separate a control from a statement. Publicity, a council without a mandate, and more principles are the patterns that
+critics of ethics washing describe.
 ```
 
 ## Controllability

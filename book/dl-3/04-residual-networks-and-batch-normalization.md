@@ -146,50 +146,51 @@ agree when one is 1 minus the other, and mixing them moves the running mean to 9
 Try this question before you open the answer. A 56-layer plain network has higher *training* error than a 20-layer
 one. What does the ResNet paper conclude?
 
-- **A.** The deeper network is overfitting
-- **B.** It is an optimization difficulty; with batch normalization the gradients were healthy, so vanishing gradients
-  are unlikely to be the cause
-- **C.** The deeper network needs more training data
-- **D.** Deep networks cannot represent the shallow network's function
+- **A.** It is overfitting, since the deeper network has more weights than the shallower one
+- **B.** It is an optimization difficulty, not overfitting, since the training error is what rose
+- **C.** It is vanishing gradients, since batch normalization was not yet in use in these networks
+- **D.** It is a limit of depth, since a deeper network cannot represent the shallower one's function
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Overfitting (A) would raise test error, not training error, and more data (C) does not fix training error. A
-deeper network can represent the shallower one by learning identity layers (D); the trouble is that a plain network
-finds this hard, which residual blocks fix.
+**B.** Overfitting would lower the training error and raise the test error. The networks used batch normalization and
+their gradients were healthy, so the paper considers vanishing gradients unlikely. A deeper network can represent the
+shallower one by learning identity layers; the trouble is that a plain network finds this hard, which residual blocks
+fix.
 ```
 
 ### Check your understanding: the residual block
 
 Try this question before you open the answer. Why does a residual block make adding depth safe?
 
-- **A.** It removes the activation function
-- **B.** Its output is $x + f(x)$, so with zero weights it is the identity, and the gradient has a direct path through
-  the skip connection
-- **C.** It halves the number of weights
-- **D.** It replaces convolution with pooling
+- **A.** With zero weights the block outputs zero, so the network drops the layers it does not need
+- **B.** With zero weights the block passes its input through, so extra depth can do no harm
+- **C.** The block halves the weights of each layer, so a deeper network costs no more to train
+- **D.** The block removes the activation functions, so gradients never shrink on the way back
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The skip connection means a block can do nothing at first and learn only the change it needs. Residual blocks
-keep their activations (A), add no weight savings (C), and still use convolutions (D).
+**B.** The output is $x + f(x)$, so a block can start as the identity and learn only the change it needs, and the
+gradient has a direct path through the skip connection. An output of zero would block the signal, a skip connection
+does not save weights, and residual blocks keep their activations.
 ```
 
 ### Check your understanding: batch normalization momentum
 
-Try this question before you open the answer. You port the course's batch normalization code, which uses
-`momentum=0.9` in `momentum * moving_mean + (1 - momentum) * mean`, to `nn.BatchNorm2d`. What momentum keeps the same
-behavior?
+Try this question before you open the answer. A tutorial updates its running mean with
+`momentum * moving_mean + (1 - momentum) * mean` and `momentum=0.9`. You move the model to `nn.BatchNorm2d`. Which
+momentum keeps the same behavior?
 
 - **A.** 0.9
-- **B.** 0.1, because PyTorch's momentum is the weight on the new batch
+- **B.** 0.1
 - **C.** 1.0
-- **D.** 0.0
+- **D.** 0.01
 
 ```{admonition} Answer
 :class: dropdown
-**B.** PyTorch computes `(1 - momentum) * running + momentum * batch`, so 0.1 matches the slide's 0.9. Passing 0.9
-(A) makes the running statistics follow each batch, 1.0 (C) keeps only the last batch, and 0.0 (D) never updates.
+**B.** PyTorch computes `(1 - momentum) * running + momentum * batch`, so its momentum is the weight on the new batch,
+and 0.1 matches 0.9 in the other convention. Passing 0.9 makes the running statistics follow each batch, 1.0 keeps
+only the last batch, and 0.01 updates ten times more slowly.
 ```
 
 ## Key takeaways

@@ -145,48 +145,47 @@ will see, a validation scheme that matches how the model will be used, and a per
 Try this question before you open the answer. A model scores 99 percent accuracy on its training set and 71 percent on
 its validation set. What is the most likely problem, and what is a reasonable first fix?
 
-- **A.** Underfitting; use a more complex model
-- **B.** Nothing; the training score shows the model works
-- **C.** The validation set is too large; move it into training
+- **A.** Underfitting; use a more complex model or train for more epochs
+- **B.** Data leakage; move part of the validation set into the training set
+- **C.** Class imbalance; replace accuracy with the area under the ROC curve
 - **D.** Overfitting; regularize, simplify the model, or add training data
 
 ```{admonition} Answer
 :class: dropdown
 **D.** A large gap between a high training score and a lower validation score means the model memorized the training
-data. Regularization, a simpler model, or more data narrows the gap. An underfit model (A) would score poorly on both
-sets, shrinking the validation set (C) hides the problem, and the training score (B) is not evidence of
-generalization.
+data. An underfit model would score poorly on both sets, leakage would push the validation score up rather than down,
+and nothing here says that the classes are imbalanced.
 ```
 
 ### Check your understanding: the test set
 
 Try this question before you open the answer. Why is the test set used only once, at the end?
 
-- **A.** Every decision made by looking at a data set tunes the model to it, so a test set used to choose models stops
-  giving an unbiased estimate of performance on new data
-- **B.** Testing is slow
-- **C.** The test set is smaller than the validation set
-- **D.** AutoGluon requires it
+- **A.** Choosing between models by test score would make that score too optimistic
+- **B.** Scoring the test set several times would use up its rows and shrink the set
+- **C.** Predicting on the test set would change the weights of the finished model
+- **D.** Loading the test set early would slow down each training run that follows
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Choosing among models by their test scores turns the test set into a second validation set, and the reported
-score becomes optimistic. Speed (B), size (C), and any tool's requirements (D) are not the reason.
+**A.** Every decision made by looking at a dataset tunes the model to it, so a test set used to choose models becomes
+a second validation set and stops giving an unbiased estimate. Scoring does not use up rows or change weights, and
+speed is not the reason.
 ```
 
 ### Check your understanding: what AutoML automates
 
-Try this question before you open the answer. Which step does `TabularPredictor.fit` not do for you?
+Try this question before you open the answer. Which step does AutoGluon's `TabularPredictor.fit` leave to you?
 
-- **A.** Detect each column's type and convert it to numbers
-- **B.** Decide whether the task is classification or regression
-- **C.** Train several models and combine them in an ensemble
-- **D.** Decide whether the business problem is worth solving with ML
+- **A.** Detecting each column's type and converting it to numbers
+- **B.** Deciding whether the task is classification or regression
+- **C.** Training several models and combining them in an ensemble
+- **D.** Deciding whether the business problem is worth solving with ML
 
 ```{admonition} Answer
 :class: dropdown
-**D.** AutoGluon automates preprocessing (A), problem-type detection (B), and model training and ensembling (C). Defining
-the problem and judging whether ML is the right tool remain a person's job, as in Chapter 1.
+**D.** AutoGluon automates preprocessing, problem-type detection, and model training and ensembling. Defining the
+problem and judging whether ML is the right tool remain a person's job.
 ```
 
 ## Key takeaways

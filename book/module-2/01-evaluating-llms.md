@@ -154,16 +154,20 @@ Model C leads the public test and drops to last on the 500-item private set, nea
 
 ### Check your understanding: a fair comparison
 
-Try this question before you open the answer. Your team must choose among three models on Bedrock for a claims assistant. Which plan gives the fairest comparison?
+Try this question before you open the answer. Your team must choose among three models on Bedrock for a claims
+assistant. Which plan gives the fairest comparison?
 
-- **A.** Rank them by the average of their published scores on five public leaderboards
-- **B.** Score them on 40 recent claims kept private, and pick the highest
-- **C.** Score them on several hundred representative claims kept private, with intervals, under a retention mode that keeps no prompts where the models allow it
-- **D.** Use the vendors' own benchmark reports
+- **A.** Score them on 40 recent private claims, and choose the one with the highest average
+- **B.** Average their published scores on five public leaderboards, and choose the highest one
+- **C.** Score them on several hundred private, representative claims, and compare the intervals
+- **D.** Compare the vendors' benchmark reports on insurance tasks, and choose the best of them
 
 ```{admonition} Answer
 :class: dropdown
-**C.** A private set the vendors never saw avoids contamination, enough items make the intervals narrow enough to separate the models, and the retention mode keeps the set from being kept. Public scores (A, D) can be contaminated or selected, and 40 items (B) leave intervals so wide that the ranking can be chance.
+**C.** A private set the vendors never saw avoids contamination, and enough items make the intervals narrow enough to
+separate the models. Where the models allow it, use a retention mode that keeps no prompts, so that the set stays
+private. Public scores and vendor reports can be contaminated or selected, and 40 items leave intervals so wide that
+the ranking can be chance.
 ```
 
 ### Feedback-based and human evaluation
@@ -275,33 +279,35 @@ Try this question before you open the answer. A team's bonus depends on cutting 
 assistant. Interventions fall 79 percent in a quarter, while the red-team attack success rate rises and staff report
 using personal AI accounts more often. What should the program owner do?
 
-- **A.** Treat it as Goodhart's law: review how the number improved, rely on the counter-metrics and qualitative checks, and redesign the incentive
-- **B.** Pay the bonus, because the metric improved
-- **C.** Raise the intervention target for next quarter
-- **D.** Stop the red-team tests, because they conflict with the metric
+- **A.** Redesign the incentive, since the other measures show that the risk did not fall
+- **B.** Pay the bonus, since the target was met, and set a stricter target for next quarter
+- **C.** Pause the red-team tests, since their results conflict with the metric under review
+- **D.** Remove the guardrail, since a fall of 79 percent shows that it is no longer needed
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The counter-metrics show that the improvement came from a weaker guardrail and from users moving to personal
-tools, so the risk did not fall. Paying for the number (B) or raising its target (C) rewards the gaming, and dropping
-the red-team suite (D) removes the measure that revealed it.
+**A.** This is Goodhart's law. The other measures show that the improvement came from a weaker guardrail and from
+users moving to personal tools, so the risk did not fall. Paying for the number or tightening its target rewards the
+gaming, dropping the red-team tests removes the measure that revealed it, and removing the guardrail finishes what the
+gaming began.
 ```
 
 ### Check your understanding: who should have caught it
 
 Try this question before you open the answer. Which governance gap did both the 2017 Wells Fargo board report and the
-2018 Federal Reserve action identify, and which applies to a Bedrock program that pays teams on a safety metric?
+2018 Federal Reserve action identify, one that also threatens a program that pays teams on a safety metric?
 
-- **A.** Too many people reviewed the sales numbers
-- **B.** Control functions held back by a decentralized structure, and compliance breakdowns that never reached the board, so a gamed number went unchallenged
-- **C.** The bank used the wrong database for account records
-- **D.** Employees were not given sales targets at all
+- **A.** Control functions were too strict, and sales teams could not meet demand
+- **B.** Control functions were weak, and serious problems did not reach the board
+- **C.** Sales targets were missing, and managers could not compare the branches
+- **D.** Account records were lost, and auditors could not rebuild the sales data
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The board report blamed a decentralized structure that constrained corporate control functions, and the Fed said
-serious compliance breakdowns were not escalated to the board. For a Bedrock program, risk, audit, and the board need
-the counter-metrics and a written escalation path. The other options contradict the record.
+**B.** The board report blamed a decentralized structure that constrained corporate control functions, and the Fed
+said serious compliance breakdowns were not escalated to the board. A program that pays teams on a safety metric needs
+risk, audit, and the board to see other measures and to have a written escalation path. The other statements
+contradict the record.
 ```
 
 ### Reporting attack success over repeated attempts
@@ -414,14 +420,17 @@ prompt version, the model, or the guardrail version.
 Try this question before you open the answer. A jailbreak against your Bedrock assistant succeeded 3 times in 50
 attempts at temperature 0.7. After a guardrail update it succeeded 0 times in 50 attempts. What should the report say?
 
-- **A.** The guardrail update fixed the jailbreak
-- **B.** The jailbreak was never real, since it no longer reproduces
-- **C.** The rate fell from 3 of 50 to 0 of 50 at the stated model, settings, and guardrail version; zero of 50 still allows a rate of about 6 percent, so more attempts are needed before calling it fixed
-- **D.** Rerun once at temperature 0 to get a definitive answer
+- **A.** The rate fell from 3 of 50 to 0 of 50, which proves that the update fixed the problem
+- **B.** The jailbreak no longer reproduces, so the first three successes were not real findings
+- **C.** The rate fell from 3 of 50 to 0 of 50, which still allows a rate of about 6 percent
+- **D.** The jailbreak needs one more run at temperature 0, which will give a definitive answer
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Zero of 50 bounds the rate at about 3/50, not at zero, and 3 of 50 against 0 of 50 is too few attempts to prove a change. A single rerun at temperature 0 tests a setting your users do not use and still proves nothing about the rate. Calling the finding unreal ignores the three successes already recorded.
+**C.** Zero of 50 bounds the rate at about 3/50, not at zero, and 3 of 50 against 0 of 50 is too few attempts to prove
+a change, so more attempts are needed at the stated model, settings, and guardrail version. Three recorded successes
+are real findings. A single rerun at temperature 0 tests a setting your users do not use and proves nothing about the
+rate.
 ```
 
 ### Behavioral tests: invariance, directional, and metamorphic pairs
@@ -489,18 +498,20 @@ Three of the four city swaps fail, and the fourth passes only because that revie
 
 #### Check your understanding: behavioral tests
 
-Try this question before you open the answer. Your Bedrock review classifier scores 94 percent on its test set. Swapping the city name in each review changes the label in 3 of 4 cases. What does this show?
+Try this question before you open the answer. Your Bedrock review classifier scores 94 percent on its test set.
+Swapping the city name in each review changes the label in 3 of 4 cases. What does this show?
 
-- **A.** Nothing, because the test-set accuracy is high
-- **B.** The model depends on a feature that should not matter, which an invariance test finds and accuracy on the test set does not; add the failures to the golden set
-- **C.** The model is poorly calibrated
-- **D.** The city swap is an adversarial attack, so it does not count
+- **A.** The model is poorly calibrated, so its confidence is set too high
+- **B.** The model depends on the city name, so it uses a feature that should not matter
+- **C.** The model is under attack, so the changed reviews do not count
+- **D.** The model is sound, since 94 percent accuracy outweighs four cases
 
 ```{admonition} Answer
 :class: dropdown
-**B.** A label-preserving edit that changes the label is an invariance failure, whatever the average accuracy
-(not A). Calibration is about confidence matching accuracy, which this test does not measure (not C). The edit was
-chosen in advance as a change that should not matter, which makes it a behavioral test, not an attack (not D).
+**B.** A label-preserving edit that changes the label is an invariance failure, whatever the average accuracy, and the
+failures belong in the golden set. Calibration is about confidence matching accuracy, which this test does not
+measure. The edit was chosen in advance as a change that should not matter, which makes it a behavioral test, not an
+attack.
 ```
 
 ## Hallucinations, grounding, and knowing when not to answer
@@ -537,16 +548,21 @@ Hallucinations can be weaponized. Code assistants sometimes suggest packages tha
 
 ### Check your understanding: kinds of hallucination
 
-Try this question before you open the answer. A Bedrock model summarizing a policy document adds a fee waiver that the document neither states nor contradicts. Which failure is this?
+Try this question before you open the answer. A Bedrock model summarizing a policy document adds a fee waiver that the
+document neither states nor contradicts. Which failure is this?
 
 - **A.** Intrinsic hallucination
 - **B.** Aleatoric uncertainty
-- **C.** Model collapse
+- **C.** Catastrophic forgetting
 - **D.** Extrinsic hallucination
 
 ```{admonition} Answer
 :class: dropdown
-**D.** The claim adds information the source cannot support, which is an extrinsic hallucination, and a strict contextual grounding check would score it as ungrounded even if the waiver happened to exist. An intrinsic hallucination (A) would contradict or distort the source, such as changing the fee from 2 to 3 percent. Aleatoric uncertainty (B) is ambiguity or noise in the data itself. Model collapse (C\) is the degradation of models trained, generation after generation, on the output of earlier models; it describes training, not one summary.
+**D.** The claim adds information the source cannot support, which is an extrinsic hallucination, and a strict
+contextual grounding check would score it as ungrounded even if the waiver happened to exist. An intrinsic
+hallucination would contradict or distort the source, such as changing the fee from 2 to 3 percent. Aleatoric
+uncertainty is ambiguity or noise in the data itself. Catastrophic forgetting is the loss of earlier skills during
+training, not a fault in one summary.
 ```
 
 (bk-rare-class-metrics)=
@@ -752,14 +768,17 @@ Try this question before you open the answer. A Bedrock assistant starts refusin
 no deployment. Its model ID and prompt version are pinned, and its knowledge base has a daily sync schedule. Where do
 you look first?
 
-- **A.** The knowledge base's ingestion job history, for a sync that changed what the assistant retrieves
-- **B.** The model lifecycle page, for a new model version
-- **C.** The training data of the foundation model, for model collapse
-- **D.** The class priors of the golden set, for label drift
+- **A.** The knowledge base's ingestion history, for a sync that changed its documents
+- **B.** The model lifecycle page, for a new version that replaced the pinned one
+- **C.** The foundation model's training data, for signs that the model has collapsed
+- **D.** The golden set's mix of cases, for a shift in how often each label appears
 
 ```{admonition} Answer
 :class: dropdown
-**A.** With the model and prompt pinned, the part that can change without a deployment is retrieval: a scheduled sync is an ingestion job that can add, modify, or delete documents, so the history shows what changed and when. A new model version (B) does not reach a pinned model ID, the assistant's operator does not retrain the foundation model (C), and a golden set's mix of cases (D) does not change between runs.
+**A.** With the model and prompt pinned, the part that can change without a deployment is retrieval: a scheduled sync
+is an ingestion job that can add, modify, or delete documents, so the history shows what changed and when. A new model
+version does not reach a pinned model ID, the assistant's operator does not retrain the foundation model, and a golden
+set's mix of cases does not change between runs.
 ```
 
 ### Knowing the mix: real and synthetic data in distillation and evaluation
@@ -838,17 +857,17 @@ Try this question before you open the answer. A distilled triage model scores 0.
 2,500 of them generated by the teacher model. On the 1,500 analyst-labeled examples alone it scores 0.89. Which number
 should the release report lead with?
 
-- **A.** 0.89, the score on held-out human data, with the synthetic score reported separately
-- **B.** 0.95, because the full test set is larger
-- **C.** The average of the two, 0.92
-- **D.** Neither, because test sets must be entirely synthetic
+- **A.** 0.89, because the human-labeled examples were not made by the teacher
+- **B.** 0.95, because the full test set is larger and its interval is narrower
+- **C.** 0.92, because the average gives equal weight to both kinds of examples
+- **D.** 0.99, because the generated examples alone show the best it can do
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The generated examples come from the same family of model that trained the student, and generators tend to
-write fewer of the hard cases that real tickets contain, so the mixed score overstates what users will see. A larger
-set (B) does not fix a biased mix, an average (C) still hides it, and an all-synthetic test set (D) would measure only
-the generator.
+**A.** The generated examples come from the model that trained the student, and generators tend to write fewer of the
+hard cases that real tickets contain, so the mixed score overstates what users will see. Report the synthetic score
+separately. A larger set does not fix a biased mix, an average still hides it, and the generated examples alone would
+measure how well the student copies its teacher.
 ```
 
 ### Drift between Regions: one application, two populations
@@ -980,19 +999,22 @@ intended, and run the EU's own golden set, with loyalty questions added, before 
 
 #### Check your understanding: drift between Regions
 
-Try this question before you open the answer. Your support assistant runs in us-east-1 and eu-central-1. Since launch,
-the EU language mix has differed from the US one with an index above 5. This month the EU's topic index against its
-own baseline is 2.0, with a new topic at 30 percent of requests and guardrail interventions up from 2 to 8 percent,
-while the US is unchanged. What should the team do?
+Try this question before you open the answer. A support assistant runs in us-east-1 and eu-central-1. A drift index
+compares two mixes of requests, and 0 means no difference. Since launch, the language index between the two Regions
+has been above 5. This month the EU's topic index against its own past is 2.0, a new topic makes up 30 percent of EU
+requests, and EU guardrail interventions rose from 2 to 8 percent. The US is unchanged. What should the team do?
 
-- **A.** Alert on the EU, find out what the new topic is, check whether the EU knowledge base covers it, and run the EU golden set, while treating the language difference as a standing difference
-- **B.** Nothing about the EU topics, since the EU has always differed from the US
-- **C.** Pool both Regions' logs into one baseline so that the alerts stop
-- **D.** Send the EU traffic to us-east-1 so that both Regions see the same inputs
+- **A.** Alert on the EU and look into the new topic, since the EU moved away from its own past
+- **B.** Alert on both Regions, since a language index above 5 shows that the US drifted too
+- **C.** Pool the logs of both Regions into one baseline, so that the EU alerts stop firing
+- **D.** Send the EU traffic to us-east-1, so that both Regions see the same mix of requests
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The topic index compares the EU with its own past, so it measures drift, and the new topic with rising interventions points at missing content. The language index compares two Regions, a difference that has existed since launch. Pooling would hide the EU change inside the larger US traffic, and moving EU traffic to another Region changes where data about EU users is processed without fixing the missing content.
+**A.** The topic index compares the EU with its own past, so it measures drift, and the new topic with rising
+interventions points at missing content; run the EU golden set as well. The language index compares two Regions, a
+difference that has existed since launch. Pooling would hide the EU change inside the US traffic, and moving EU
+traffic changes where data about EU users is processed without fixing the missing content.
 ```
 
 ### When drift passes tolerance: measure, then manage
@@ -1096,17 +1118,19 @@ and a date to check again, which is what an auditor or the next on-call engineer
 #### Check your understanding: measure, then manage
 
 Try this question before you open the answer. The topic index for your EU assistant passes its tolerance, and
-guardrail interventions double. An engineer proposes to fine-tune the model at once on last week's user feedback.
-What should happen first?
+guardrail interventions double. An engineer proposes to fine-tune the model at once on last week's user feedback. What
+should happen first?
 
-- **A.** Approve the fine-tuning job, since the drift is real
-- **B.** Raise the topic index tolerance so that the alarm stops while the team is busy
-- **C.** Reopen the risk assessment, check pipelines, CloudTrail, label sources, new topics, and the knowledge base, then choose and record a treatment
-- **D.** Switch to a newer model in the same family
+- **A.** Fine-tune on last week's feedback, since the index shows that the drift is real
+- **B.** Raise the tolerance of the index, so that the team can plan a fix without alarms
+- **C.** Find the cause before any change, since the index shows only that something moved
+- **D.** Switch to a newer model in the same family, since the old one no longer fits
 
 ```{admonition} Answer
 :class: dropdown
-**C.** The alarm shows that something moved, not why. Fine-tuning on unvetted feedback can teach the model drifted or poisoned data, raising the tolerance hides a change that is still there, and switching models without a golden-set run replaces one unknown with another.
+**C.** The alarm shows that something moved, not why, so reopen the risk assessment, then choose and record a
+treatment. Fine-tuning on unvetted feedback can teach the model drifted or poisoned data, raising the tolerance hides
+a change that is still there, and switching models without a golden-set run replaces one unknown with another.
 ```
 
 ## Evaluation on Amazon Bedrock

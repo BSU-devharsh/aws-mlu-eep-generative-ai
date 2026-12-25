@@ -364,14 +364,18 @@ datasets and accelerators, which is why most teams adapt a hosted foundation mod
 Try this question before you open the answer. Why did transformers largely replace recurrent networks for language
 tasks?
 
-- **A.** They need far less training data
-- **B.** They read tokens strictly one at a time, which keeps word order
-- **C.** They have no limit on context length
+- **A.** They need less training data and reach the same quality with it
+- **B.** They read tokens one at a time and keep the word order that way
+- **C.** They have no context limit and can read documents of any length
 - **D.** They train in parallel and capture long-range dependencies better
 
 ```{admonition} Answer
 :class: dropdown
-**D.** A self-attention layer handles every position at once, so training runs in parallel on GPUs, and any token reaches any other in one hop, which captures long-range dependencies that recurrent networks lose. Transformers need large datasets, not less data (A), they still have a finite context window because the pairs grow with the square of the length (C), and reading one token at a time (B) describes the recurrent networks they replaced; transformers keep word order with positional information instead.
+**D.** A self-attention layer handles every position at once, so training runs in parallel on GPUs, and any token
+reaches any other in one hop, which captures long-range dependencies that recurrent networks lose. Transformers need
+large datasets, not less data. They still have a finite context window, because the number of pairs grows with the
+square of the length. Reading one token at a time describes the recurrent networks they replaced; transformers keep
+word order with positional information instead.
 ```
 
 ### Check your understanding: the milestone
@@ -379,14 +383,17 @@ tasks?
 Try this question before you open the answer. Which milestone is most associated with the modern wave of large
 language models?
 
-- **A.** The 1997 introduction of the LSTM
-- **B.** The 2014 introduction of the gated recurrent unit
-- **C.** The 2017 introduction of the transformer architecture
-- **D.** The 2022 Chinchilla scaling study
+- **A.** The gated recurrent unit of 2014
+- **B.** The long short-term memory of 1997
+- **C.** The transformer architecture of 2017
+- **D.** The Chinchilla scaling study of 2022
 
 ```{admonition} Answer
 :class: dropdown
-**C.** The transformer, introduced in *Attention Is All You Need* in 2017, is the architecture behind today's large language models. The LSTM (A) and the gated recurrent unit (B) are recurrent designs that the transformer largely replaced for language, and the Chinchilla study (D) came later and refined how to train transformers, trading model size against training tokens.
+**C.** The transformer, introduced in *Attention Is All You Need* in 2017, is the architecture behind today's large
+language models. The LSTM and the gated recurrent unit are recurrent designs that the transformer largely replaced for
+language, and the Chinchilla study came later and refined how to train transformers, trading model size against
+training tokens.
 ```
 
 ## Three kinds of AI, attention in numbers, and answers that stay current
@@ -470,16 +477,17 @@ measures why the square-root scaling matters and compares a prompt summary as we
 Try this question before you open the answer. A user asks a question of an application built on a Bedrock knowledge
 base. What happens immediately before the relevant chunks are added to the prompt?
 
-- **A.** The model is fine-tuned on the chunks
-- **B.** A guardrail filters the model's answer
-- **C.** The knowledge base starts an ingestion job
-- **D.** The query is converted to a vector with the knowledge base's embedding model, and a similarity search runs against the vector index
+- **A.** The model is fine-tuned for a few steps on the most relevant chunks
+- **B.** The data source is synced so that the index holds the latest files
+- **C.** The guardrail checks the finished answer for topics that are denied
+- **D.** The query is turned into a vector and compared with the vector index
 
 ```{admonition} Answer
 :class: dropdown
-**D.** At runtime the query is embedded and the vector index is searched for similar chunks, and only then is the
-prompt augmented with them. Retrieval never changes the model's weights (A). Ingestion jobs run when the data
-source is synced, not on each query (C), and an output guardrail acts after the model answers (B).
+**D.** At runtime the query is embedded with the knowledge base's embedding model, the vector index is searched for
+similar chunks, and only then is the prompt augmented with them. Retrieval never changes the model's weights.
+Ingestion jobs run when the data source is synced, not on each query, and an output guardrail acts after the model
+answers.
 ```
 
 ## The hardware underneath: GPUs, accelerators, and memory
@@ -592,17 +600,20 @@ The memory nearest the arithmetic can leak too. In LeftoverLocals (CVE-2023-4969
 
 ### Check your understanding: what limits decode speed
 
-Try this question before you open the answer. A team serves an 8-billion-parameter model in BF16 on one GPU with
-3.35 TB/s of HBM bandwidth, at batch size 1. Which change raises the ceiling on tokens per second the most?
+Try this question before you open the answer. A team serves an 8-billion-parameter model in BF16 on one GPU with 3.35
+TB/s of HBM bandwidth, at batch size 1. Which change raises the ceiling on tokens per second the most?
 
-- **A.** A GPU with twice the arithmetic throughput and the same HBM bandwidth
-- **B.** Moving the model files in Amazon S3 to a faster storage class
-- **C.** A larger L2 cache that still cannot hold the weights
-- **D.** Quantizing the weights to INT4
+- **A.** Choosing a GPU with twice the arithmetic and the same HBM
+- **B.** Choosing a GPU with a larger L2 cache and the same HBM
+- **C.** Moving the model files to a faster class of S3 storage
+- **D.** Quantizing the model's weights from BF16 to INT4
 
 ```{admonition} Answer
 :class: dropdown
-**D.** At batch size 1 every token reads every weight from HBM, so the ceiling is bandwidth divided by the bytes of weights. INT4 cuts the weights from 16 GB to 4 GB and lifts the ceiling from about 209 to about 838 tokens per second. More arithmetic (A) does not help when memory is the limit, an L2 cache that cannot hold the weights (C) still has to refill from HBM for every token, and storage (B) matters only for loading the model, not for each token.
+**D.** At batch size 1 every token reads every weight from HBM, so the ceiling is bandwidth divided by the bytes of
+weights. INT4 cuts the weights from 16 GB to 4 GB and lifts the ceiling from about 209 to about 838 tokens per second.
+More arithmetic does not help when memory is the limit, an L2 cache cannot hold the weights and still has to refill
+from HBM for every token, and storage matters only for loading the model, not for each token.
 ```
 
 ### Comparing inference accelerators: the same ceiling on other chips, and where the batch stops
@@ -689,16 +700,17 @@ your own model on your own traffic before you commit to Provisioned Throughput o
 Try this question before you open the answer. Two accelerators have the same memory bandwidth, but one has twice the
 memory. You serve a 70B model at FP8 to thousands of users at once. What does the larger memory buy you?
 
-- **A.** A higher speed for a single sequence
-- **B.** Room for more sequences in each batch, so more total tokens per second, though each user's speed does not rise
-- **C.** Nothing, because decoding is limited only by bandwidth
-- **D.** Higher model accuracy
+- **A.** Faster decoding of each sequence, so every user waits less time
+- **B.** More sequences in each batch, so more tokens per second in total
+- **C.** More accurate answers, because the weights keep their full precision
+- **D.** Nothing, because decoding speed depends on the bandwidth alone
 
 ```{admonition} Answer
 :class: dropdown
-**B.** With equal bandwidth, one sequence decodes at the same ceiling on both chips (A). The extra memory holds more KV
-caches, so a larger batch shares each read of the weights (C ignores batching). Accuracy (D) depends on the weights and
-their precision, not on memory size.
+**B.** The extra memory holds more KV caches, so a larger batch shares each read of the weights, and total throughput
+rises while each user's speed does not. With equal bandwidth, one sequence decodes at the same ceiling on both chips.
+Accuracy depends on the weights and their precision, not on memory size, and looking at bandwidth alone ignores
+batching.
 ```
 
 ### How chips split the work: processor types, all-reduce, and expert routing
@@ -801,17 +813,16 @@ in the batch.
 Try this question before you open the answer. A mixture-of-experts layer gives each expert a fixed number of slots per
 batch and passes overflow tokens through unchanged. Why can another user's requests change the output you get?
 
-- **A.** The experts share weights, so the other user's tokens retrain them
-- **B.** It cannot, because each token is routed independently
-- **C.** The router reads the other user's prompt as part of yours
-- **D.** Tokens in the same batch compete for expert slots, so the other user's tokens can push yours out of the
-  expert the router chose
+- **A.** The other user's tokens can train the shared experts while they are served
+- **B.** The router reads all prompts in the batch as one long prompt with one route
+- **C.** The router picks one expert per batch, so the first prompt decides for all
+- **D.** The other user's tokens can fill the slots of the expert that yours needed
 
 ```{admonition} Answer
 :class: dropdown
-**D.** The router picks an expert from each token alone, but the capacity limit is shared by the whole batch, so the
-outcome for your token depends on the others (B misses the capacity limit). Serving does not train the weights (A), and
-the router does not merge prompts (C).
+**D.** The router picks an expert from each token alone, but the capacity limit is shared by the whole batch, so your
+token can be pushed out of the expert the router chose. Serving does not train the weights, and the router neither
+merges prompts nor makes one choice for the batch.
 ```
 
 ## Quantization
@@ -898,9 +909,10 @@ BF16. About how much storage do its weights need?
 
 ```{admonition} Answer
 :class: dropdown
-**C.** BF16 is a 16-bit format, 2 bytes per parameter, so 7 billion parameters take about 14 GB. A is the 4-bit
-figure, which Custom Model Import does not accept, B is 8-bit, and D is 32-bit. Check the actual parameter count and
-the published file sizes too, since a model named 7B can hold several hundred million more parameters.
+**C.** BF16 is a 16-bit format, 2 bytes per parameter, so 7 billion parameters take about 14 GB. The figure of 3.5 GB
+is for 4 bits, which Custom Model Import does not accept, 7 GB is for 8 bits, and 28 GB is for 32 bits. Check the
+actual parameter count and the published file sizes too, since a model named 7B can hold several hundred million more
+parameters.
 ```
 
 ### Trusting a quantized model
@@ -979,16 +991,21 @@ Model hubs scan pickle files for dangerous imports, but scanners have repeatedly
 
 #### Check your understanding: pickle model files
 
-Try this question before you open the answer. A team wants to import an open model into Bedrock, but the only published weights are a PyTorch `pytorch_model.bin` file, and the hub's scanner reports no issues. What should the team do?
+Try this question before you open the answer. A team wants to import an open model into Bedrock, but the only
+published weights are a PyTorch `pytorch_model.bin` file, and the hub's scanner reports no issues. What should the
+team do?
 
-- **A.** Load the file on a developer laptop to check it works, then upload it to S3 for import
-- **B.** Rename the file to `.safetensors` so that Custom Model Import accepts it
-- **C.** Convert it to safetensors in an isolated build with no network or credentials, using a current PyTorch with `weights_only=True`, record the hashes, and import only the converted files
-- **D.** Trust the scan result, since hub scanners detect all malicious pickles
+- **A.** Load it on a developer laptop to confirm that it works, then upload it to S3 for import
+- **B.** Rename it to `model.safetensors`, record the hashes, and import the renamed file from S3
+- **C.** Convert it to safetensors in an isolated build, record the hashes, and import that copy
+- **D.** Import it as it is, because the hub's scanner would have flagged any malicious pickle file
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Converting once in an isolated environment confines any payload to a disposable sandbox, and the output format cannot carry code. A runs untrusted code on a machine with credentials and network access. B changes the name, not the format, and the import would fail. D overstates scanners, which have been bypassed several times.
+**C.** Converting once in an isolated environment, with no network or credentials and a current PyTorch with
+`weights_only=True`, confines any payload to a disposable sandbox, and the output format cannot carry code. Loading it
+on a laptop runs untrusted code on a machine with credentials and network access. Renaming changes the name, not the
+format, and the import would fail. Scanners have been bypassed several times, so a clean report is not proof.
 ```
 
 #### Safe format and pinned digest: two controls, two failures
@@ -1049,17 +1066,17 @@ files tomorrow. The swapped shard is still valid safetensors, so only the digest
 Try this question before you open the answer. A team imports a model into Bedrock from safetensors files downloaded by
 the tag `v1.0`, without recording any file hashes. Which risk remains?
 
-- **A.** The tag can be moved to other files, so the team cannot show that the imported weights are the ones it reviewed
-- **B.** None, because safetensors cannot run code
-- **C.** Custom Model Import will reject the files because they came from a tag
-- **D.** The files will run code when Bedrock loads them
+- **A.** The tag can be moved, so nobody can show that the reviewed files were imported
+- **B.** The files can run code when Bedrock loads them, because the source was a tag
+- **C.** The import can fail later, because Bedrock checks that the tag still exists
+- **D.** The weights can lose precision, because a tag does not record their number format
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The format removes code execution on load (D is wrong), but it says nothing about which weights arrived. A tag
-can be repointed, so without a full commit hash and recorded SHA-256 values the team cannot prove the files match what
-it approved, which is why B overstates the format. Nothing in Custom Model Import depends on how the files were
-downloaded (C).
+**A.** Safetensors removes code execution on load, but it says nothing about which weights arrived. A tag can be
+repointed, so without a full commit hash and recorded SHA-256 values the team cannot prove that the files match what
+it approved. Nothing in Custom Model Import depends on how the files were downloaded, and the number format is stored
+in the files themselves.
 ```
 
 ### Recording how a model was built: in-toto and SLSA provenance
@@ -1321,16 +1338,18 @@ After 100 steps the tanh network passes back two hundred-thousandths of the sign
 
 ### Check your understanding: vanishing and exploding gradients
 
-Try this question before you open the answer. Which statement is accurate?
+Try this question before you open the answer. Which statement about vanishing and exploding gradients is accurate?
 
-- **A.** Gradient clipping fixes vanishing gradients
-- **B.** The LSTM cell state is updated by addition, so the gradient along it is a product of forget-gate values, and the forget gate was added to the LSTM in 2000
-- **C.** Transformers train one token at a time, like recurrent networks
-- **D.** A spectral radius above one makes gradients vanish
+- **A.** Gradient clipping rescales small gradients, which stops them from vanishing over time
+- **B.** An LSTM's cell state is updated by addition, which helps gradients survive many steps
+- **C.** A spectral radius above one makes gradients vanish, and one below one makes them explode
+- **D.** A transformer passes gradients back one token at a time, as a recurrent network does
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Clipping caps exploding gradients but cannot enlarge a vanished one (A), transformers process a whole sequence in parallel (C), and factors above one make gradients explode, not vanish (D).
+**B.** The gradient along the cell state is a product of forget-gate values, which can stay close to one. Clipping
+caps exploding gradients but cannot enlarge a vanished one, factors above one make gradients explode rather than
+vanish, and transformers process a whole sequence in parallel.
 ```
 
 ### Sizing a mixture-of-experts model
@@ -1380,44 +1399,52 @@ The number format sets the bytes per parameter. The Open Compute Project's micro
 
 ### Check your understanding: mixture-of-experts sizing
 
-Try this question before you open the answer. A mixture-of-experts model has 1.1 trillion parameters, of which 55 billion are active for each token. Which statement is right?
+Try this question before you open the answer. A mixture-of-experts model has 1.1 trillion parameters, of which 55
+billion are active for each token. Which statement is right?
 
-- **A.** Its weights need only about 28 GB at 4 bits
-- **B.** Its weights need about 553 GB at 4 bits, but each token costs about as much compute as a dense 55-billion-parameter model
-- **C.** Each token costs as much compute as a dense 1.1-trillion-parameter model
-- **D.** A mixture of experts cuts memory and compute by the same factor
+- **A.** It needs memory for 55 billion weights, because experts load on demand, and compute for 1.1 trillion
+- **B.** It needs memory for all 1.1 trillion weights, because any expert may be used, and compute for 55 billion
+- **C.** It needs memory and compute for about 55 billion weights, because the idle experts are never loaded
+- **D.** It needs memory and compute for all 1.1 trillion weights, because each token visits each expert in turn
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Every expert must be loaded, so 1,105.6 billion parameters at half a byte each take about 553 GB, while each token uses only the 55 billion active parameters, about 110 billion operations. Option A counts only the active parameters, C counts every parameter as active, and D ignores that memory follows the total while compute follows the active part.
+**B.** Every expert must be loaded, which takes about 550 GB at 4 bits, while each token uses only the 55 billion
+active parameters, about 110 billion operations. Memory follows the total and compute follows the active part, so the
+two do not shrink together, and idle experts still take up memory.
 ```
 
 ### Check your understanding: attention and state space models
 
 Try this question before you open the answer. Why does attention grow costly as the context reaches a million tokens?
 
-- **A.** It stores its weights in more bits than other models
-- **B.** It reads tokens one at a time, like a recurrent network
-- **C.** It compares every pair of tokens, so its work per layer grows with the square of the context, while a state space model updates a fixed-size state once per token
-- **D.** It cannot run on GPUs
+- **A.** It reads tokens one at a time, so its running time grows with each extra token
+- **B.** It stores each weight in more bits, so its memory grows with the context length
+- **C.** It compares every pair of tokens, so its work grows with the square of the length
+- **D.** It adds a new layer for each block of text, so its depth grows with the length
 
 ```{admonition} Answer
 :class: dropdown
-**C.** At 1 million tokens attention compares a trillion pairs in each layer, while a state space model with a 16-number state per channel updates 16 million numbers. Precision (A) is a separate choice, transformers process tokens in parallel rather than one at a time (B), and they run on GPUs (D).
+**C.** At 1 million tokens attention compares a trillion pairs in each layer, while a state space model updates a
+fixed-size state once per token. Transformers process tokens in parallel rather than one at a time, and neither the
+precision of the weights nor the number of layers depends on the context length.
 ```
 
 ### Check your understanding: MXFP4 size
 
-Try this question before you open the answer. In the MXFP4 format, each block of 32 four-bit values shares one 8-bit scale. How many bits does each weight take on average, and what does that give for Ergo-1.0's 1,105.6 billion parameters?
+Try this question before you open the answer. In the MXFP4 format, each block of 32 four-bit values shares one 8-bit
+scale. How many bits does each weight take on average, and about how much space do 1,105.6 billion weights need?
 
 - **A.** 4 bits, 553 GB
-- **B.** 8 bits, about 1,106 GB
-- **C.** 16 bits, about 2,211 GB
-- **D.** 4.25 bits, about 587 GB
+- **B.** 5 bits, 691 GB
+- **C.** 8 bits, 1,106 GB
+- **D.** 4.25 bits, 587 GB
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Each block holds 32 times 4 bits plus an 8-bit scale, 136 bits for 32 values, which is 4.25 bits a value; 1,105.6 billion times 4.25 bits is about 587 GB. Option A ignores the scales, and B and C come close to the 8-bit and 16-bit versions, whose published downloads are 1.17 TB and 2.22 TB.
+**D.** Each block holds 32 times 4 bits plus an 8-bit scale, 136 bits for 32 values, which is 4.25 bits a value;
+1,105.6 billion times 4.25 bits is about 587 GB. A figure of 4 bits ignores the scales, 5 bits adds a whole extra bit
+for each value, and 8 bits is a different format.
 ```
 
 ## Adapting a model cheaply: PEFT, LoRA, and QLoRA
@@ -1521,28 +1548,32 @@ Three security points follow. An adapter is a small file that changes behavior, 
 
 Try this question before you open the answer. What is QLoRA?
 
-- **A.** A file format for storing quantized models on disk
-- **B.** A method that trains every weight of a model in 4-bit precision
-- **C.** A retrieval method that replaces fine-tuning
-- **D.** LoRA fine-tuning applied to a quantized base model to cut memory use
+- **A.** Full fine-tuning that trains each weight of a model in 4 bits
+- **B.** A file format that stores the weights of a model in 4 bits
+- **C.** A retrieval method that stores the document vectors in 4 bits
+- **D.** LoRA fine-tuning on top of a frozen base model in 4 bits
 
 ```{admonition} Answer
 :class: dropdown
-**D.** QLoRA quantizes the frozen base model to 4 bits and trains LoRA adapters on top, so large models can be fine-tuned on modest hardware. It is not a file format (A), it trains only the small 16-bit adapters rather than every weight (B), and it changes weights, unlike retrieval (C).
+**D.** QLoRA quantizes the frozen base model to 4 bits and trains LoRA adapters on top, so large models can be
+fine-tuned on modest hardware. It trains only the small 16-bit adapters rather than every weight, it is not a file
+format, and it changes the model's behavior through training, unlike retrieval.
 ```
 
 ### Check your understanding: PEFT and its members
 
 Try this question before you open the answer. Which statement places PEFT, LoRA, and QLoRA correctly?
 
-- **A.** PEFT is the family of methods that update a small fraction of a model's parameters; LoRA is one PEFT method, and QLoRA is LoRA on a 4-bit base
-- **B.** PEFT is a single method, and LoRA and QLoRA are libraries that implement it
-- **C.** QLoRA is the umbrella family, and PEFT is one kind of QLoRA
-- **D.** LoRA updates every weight, while PEFT and QLoRA freeze them
+- **A.** PEFT is a family of methods; LoRA is a member, and QLoRA is LoRA on a 4-bit base
+- **B.** PEFT is a single method; LoRA and QLoRA are two libraries that implement it
+- **C.** QLoRA is a family of methods; LoRA is a member, and PEFT is LoRA on a 4-bit base
+- **D.** LoRA updates every weight; PEFT and QLoRA freeze the base and train an adapter
 
 ```{admonition} Answer
 :class: dropdown
-**A.** PEFT is the umbrella, popularized by Hugging Face's peft library; LoRA trains low-rank matrices beside frozen weights, and QLoRA does the same over a 4-bit base. PEFT is not a single method (B), the hierarchy is the other way round (C), and LoRA freezes the base weights too (D).
+**A.** PEFT covers the methods that update a small fraction of a model's parameters, and Hugging Face's peft library
+made the name popular. LoRA trains low-rank matrices beside frozen weights, and QLoRA does the same over a 4-bit base.
+PEFT is not a single method, QLoRA is not the family, and LoRA freezes the base weights too.
 ```
 
 ## Six basics behind a Bedrock choice: model type, size, epochs, compression, prompts, and data
@@ -1650,20 +1681,20 @@ validation would only test whether the model remembers them.
 ### Check your understanding: six basics on Bedrock
 
 Try this question before you open the answer. A team fine-tunes a model on Bedrock to label fraud reports. It
-oversamples the fraud rows, then splits the file into training and validation data, and reports validation recall
-of 100 percent. It also plans to save money by switching to a smaller model in the same family without retesting.
-What should change?
+oversamples the fraud rows, then splits the file into training and validation data, and reports validation recall of
+100 percent. It also plans to save money by switching to a smaller model in the same family without retesting. What
+should change?
 
-- **A.** Nothing, because 100 percent recall proves the model works
-- **B.** Split before oversampling and oversample only the training rows, and run the golden set and safety tests on the smaller model
-- **C.** Raise epochCount to its maximum
-- **D.** Turn off early stopping
+- **A.** Oversample the fraud rows further, and rerun only the latency tests on the smaller model
+- **B.** Split before oversampling, and rerun the golden set and safety tests on the smaller model
+- **C.** Raise the number of epochs to its maximum, and turn off early stopping for both of the models
+- **D.** Keep the data as it is, and move to the smaller model, since recall is already 100 percent
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Oversampling before the split copies fraud rows into validation, so the recall measures memory, not skill, and
-a smaller model is a different model that needs the same tests. More epochs (C) and no early stopping (D) make
-overfitting worse, not better.
+**B.** Oversampling before the split copies fraud rows into validation, so the recall measures memory, not skill. Only
+the training rows should be oversampled. A smaller model is a different model that needs the same tests, not only
+latency tests. More epochs and no early stopping make overfitting worse.
 ```
 
 ### Reading a customization job's loss curves
@@ -1850,36 +1881,37 @@ The context window caps how many tokens a model can consider at once, counting i
 
 ### Check your understanding: tokens and the window
 
-Try this question before you open the answer. Your Bedrock chat application sends the full conversation history on every turn. After a long session, users report that the assistant ignores the rule in your first message, and your logs show no errors. What is the most likely cause?
+Try this question before you open the answer. Your Bedrock chat application sends the full conversation history on
+every turn. After a long session, users report that the assistant ignores the rule in your first message, and your
+logs show no errors. What is the most likely cause?
 
-- **A.** Your own trimming code removes the oldest messages, and the rule was stored as a message instead of in the `system` field
-- **B.** Bedrock silently drops the oldest tokens of a long request
-- **C.** Catastrophic forgetting during the session changed the model's weights
-- **D.** The model collapsed after reading its own replies
+- **A.** Your trimming code drops the oldest messages, so the rule was removed
+- **B.** Bedrock drops the oldest tokens when a request is longer than the window
+- **C.** The long session changed the model's weights, so it forgot your first rule
+- **D.** The model read its own replies for so long that its quality collapsed
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Bedrock rejects an over-long request with a ValidationException rather than trimming it (not B), so text can
-only disappear in your own code. Moving the rule into the `system` field keeps it out of the trimmer's reach.
-Catastrophic forgetting and model collapse happen during training, and a conversation does not change the model's
-weights (not C or D).
+**A.** Bedrock rejects an over-long request with a `ValidationException` rather than trimming it, so text can only
+disappear in your own code. Putting the rule in the `system` field keeps it out of the trimmer's reach. Catastrophic
+forgetting and model collapse happen during training, and a conversation does not change the model's weights.
 ```
 
 ### Check your understanding: capping one request
 
-Try this question before you open the answer. Which control directly limits the cost of a single malicious request
-to your Bedrock-backed API?
+Try this question before you open the answer. Which control directly limits the cost of a single malicious request to
+your Bedrock-backed API?
 
 - **A.** A rate limit of 10 requests per minute for each caller
-- **B.** TLS on the API endpoint
-- **C.** A monthly AWS Budgets alarm
-- **D.** A maximum output token limit, `maxTokens`, set on every request, with a cap on input size
+- **B.** An AWS Budgets alarm at 80 percent of the monthly budget
+- **C.** A TLS policy on the API that allows only version 1.3
+- **D.** A `maxTokens` limit on output and a cap on input size
 
 ```{admonition} Answer
 :class: dropdown
-**D.** The output limit caps how much one request can make the model generate, and an input cap bounds the rest of
-its tokens. A rate limit (A) caps the number of requests, not the size of one; a budget alarm (C) fires after the
-money is spent; and TLS (B) protects the request in transit but does not limit it.
+**D.** The output limit caps how much one request can make the model generate, and an input cap bounds the rest of its
+tokens. A rate limit caps the number of requests, not the size of one; a budget alarm fires after the money is spent;
+and TLS protects the request in transit but does not limit it.
 ```
 
 ## In the news

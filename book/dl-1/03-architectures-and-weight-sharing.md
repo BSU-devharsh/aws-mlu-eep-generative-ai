@@ -104,35 +104,34 @@ it separately at each position.
 
 ### Check your understanding: weight sharing
 
-Try this question before you open the answer. Why does a convolutional layer need far fewer weights than a dense
-layer on the same image?
+Try this question before you open the answer. Why does a convolutional layer need far fewer weights than a dense layer
+on the same image?
 
-- **A.** It reuses one small set of filter weights at every position instead of a separate weight for each pixel and
-  neuron
-- **B.** It ignores two of the three color channels
-- **C.** It only looks at the center of the image
-- **D.** It stores its weights at lower precision
+- **A.** It reuses one small set of filter weights at every position in the image
+- **B.** It reads one color channel and leaves out the weights of the other two
+- **C.** It covers the center of the image and skips the pixels near the edges
+- **D.** It stores its weights in 8-bit precision instead of 32-bit precision
 
 ```{admonition} Answer
 :class: dropdown
 **A.** Weight sharing is the reason: a 3 by 3 filter is applied everywhere, so its weights do not grow with the image
-size. The layer still reads all three channels (B) and the whole image (C), and precision (D) changes bytes, not the
-number of weights.
+size. The layer still reads all three channels and the whole image, and precision changes the bytes, not the number of
+weights.
 ```
 
 ### Check your understanding: matching data and architecture
 
 Try this question before you open the answer. Which pairing of data and architecture builds in the right structure?
 
-- **A.** Customer records in a table, with a recurrent network over the columns
-- **B.** Sentences, with word order removed before a convolutional network
-- **C.** Photos, flattened into a row for a dense network
-- **D.** Sensor readings over time, with a recurrent network that shares weights across time steps
+- **A.** Customer records in a table, with a recurrent network that reads the columns in order
+- **B.** Photos of products, with each one flattened into a single row for a dense network
+- **C.** Customer reviews, with the words sorted alphabetically for a recurrent network
+- **D.** Sensor readings over time, with a recurrent network that shares weights across steps
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Time series are sequences, and an RNN keeps their order with the same weights at each step. Table columns (A)
-have no natural order, flattening photos (C) discards neighborhoods, and removing word order (B) discards the meaning
+**D.** Time series are sequences, and a recurrent network keeps their order with the same weights at each step. Table
+columns have no natural order, flattening photos discards neighborhoods, and sorting the words discards the meaning
 that order carries.
 ```
 

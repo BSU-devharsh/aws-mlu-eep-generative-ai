@@ -171,15 +171,15 @@ Figure AG4.2: Agentic RAG: plan the retrieval, check the answer, and measure bot
 
 Try this question before you open the answer. Which question most needs agentic RAG rather than one retrieval?
 
-- **A.** *What is the return window?*
-- **B.** *Summarize the employee handbook's leave policy.*
-- **C.** *Which of our suppliers in last quarter's late-delivery report also appear on the new compliance watchlist?*
-- **D.** *What does SKU stand for?*
+- **A.** *Summarize the parental leave section of the employee handbook in five bullet points.*
+- **B.** *How many days does a customer have to return an unopened item bought in a sale?*
+- **C.** *Which suppliers in last quarter's late-delivery report are also on the compliance watchlist?*
+- **D.** *Quote the paragraph of the supplier contract that covers penalties for late delivery.*
 
 ```{admonition} Answer
 :class: dropdown
-**C.** It needs two sources and a second retrieval that depends on the first. A and B are answered from one passage or
-document, and D from general knowledge.
+**C.** The supplier question needs two sources, and the second retrieval depends on the result of the first. The
+others are each answered from one passage or one document, so a single retrieval is enough.
 ```
 
 ### Check your understanding: rank-aware metrics
@@ -187,15 +187,16 @@ document, and D from general knowledge.
 Try this question before you open the answer. Two retrievers have the same recall at 5. Your agent passes only the top
 two chunks to the model. Which metric best predicts which retriever gives better answers?
 
-- **A.** Recall at 5
+- **A.** Recall at 5, which counts relevant chunks among the first five
 - **B.** NDCG or MRR, which reward relevant chunks ranked near the top
-- **C.** The number of chunks in the index
-- **D.** The embedding dimension
+- **C.** Precision at 20, which counts how many of twenty chunks are relevant
+- **D.** Average cosine similarity, which measures how close the chunks are
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Only the top two chunks reach the model, so position matters. Equal recall at 5 (A) hides that, and C and D do
-not measure retrieval quality.
+**B.** Only the top two chunks reach the model, so position matters. Recall at 5 is equal for both and hides the
+order, precision at 20 looks far below the cut, and a similarity score is the retriever's own opinion, not a measure
+of relevance.
 ```
 
 ## Key takeaways

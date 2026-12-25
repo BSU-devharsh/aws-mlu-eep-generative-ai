@@ -140,16 +140,16 @@ Figure ML3.1: Fairness checks at every stage of the ML lifecycle
 Try this question before you open the answer. A lender's model approves 40 percent of applicants in every age group,
 but two applicants with identical finances get different decisions. Which kind of fairness does the model fail?
 
-- **A.** Group fairness, because the approval rates differ
-- **B.** Individual fairness, because similar individuals are treated differently
-- **C.** Neither, because the approval rates match
-- **D.** Intersectional fairness, because age has many values
+- **A.** Group fairness, because the approval rate is the same in every age group
+- **B.** Individual fairness, because two similar people are treated differently
+- **C.** Demographic parity, because the approval rate is well below one half
+- **D.** Intersectional fairness, because age has more than two possible values
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Equal approval rates across age groups satisfy one form of group fairness (not A), but individual fairness
-asks that similar individuals get similar outcomes, and these two do not. Matching rates (C) say nothing about
-individuals, and intersectional fairness (D) concerns combinations of groups, not the number of values.
+**B.** Individual fairness asks that similar individuals get similar outcomes, and these two do not. Equal approval
+rates across age groups satisfy demographic parity, a form of group fairness, whatever the level of the rate.
+Intersectional fairness concerns combinations of groups, not the number of values.
 ```
 
 ### Check your understanding: intersections
@@ -157,15 +157,16 @@ individuals, and intersectional fairness (D) concerns combinations of groups, no
 Try this question before you open the answer. Approval rates are equal for men and women and equal for applicants
 under and over 40. What can you conclude about women over 40?
 
-- **A.** Nothing; the rates for single attributes do not determine the rates for their intersections
-- **B.** Their approval rate must equal the overall rate
-- **C.** Their approval rate is the average of the two attributes' rates
-- **D.** They must have the highest approval rate
+- **A.** Nothing, because rates for single attributes do not fix the rates for their combinations
+- **B.** Their rate equals the overall rate, because both of their groups match the overall rate
+- **C.** Their rate is the average of the two groups' rates, because they belong to both groups
+- **D.** Their rate cannot be zero, because women as a group and people over 40 are both approved
 
 ```{admonition} Answer
 :class: dropdown
-**A.** As the snippet shows, every single attribute can look balanced while an intersection is never approved. Only
-a cross-tabulation of the two attributes answers the question.
+**A.** Every single attribute can look balanced while a combination is never approved, for example when approved women
+are all under 40 and approved people over 40 are all men. Only a table that crosses the two attributes answers the
+question.
 ```
 
 ## Key takeaways

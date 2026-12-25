@@ -129,52 +129,51 @@ right when the label is among the five highest scores, so it is never lower than
 
 ### Check your understanding: what made AlexNet possible
 
-Try this question before you open the answer. According to the course and the AlexNet paper, which two factors were
-missing before 2012 and made AlexNet's result possible?
+Try this question before you open the answer. Which two developments, missing in the 1990s, made AlexNet's 2012 result
+possible?
 
-- **A.** Recurrent layers and attention
-- **B.** Hand-designed features and keypoint detectors
-- **C.** Batch normalization and residual connections
-- **D.** Large labeled datasets such as ImageNet, and GPUs fast enough to train a 60-million-parameter network
+- **A.** Batch normalization, and residual connections that allow more depth
+- **B.** Attention layers, and positional encodings for the image patches
+- **C.** Better hand-designed features, and support vector machines on top
+- **D.** Large labeled image datasets, and GPUs fast enough to train on them
 
 ```{admonition} Answer
 :class: dropdown
-**D.** ImageNet supplied the data and two GPUs supplied the compute. AlexNet had no recurrence or attention (A),
-batch normalization and residual connections (C) came in 2015, and it replaced hand-designed features (B) with learned
-ones.
+**D.** ImageNet supplied the data and two GPUs supplied the compute for a network of 60 million parameters. Batch
+normalization and residual connections came in 2015, attention over image patches later still, and AlexNet replaced
+hand-designed features with learned ones.
 ```
 
 ### Check your understanding: depthwise convolution
 
 Try this question before you open the answer. What does the 7 by 7 depthwise convolution in a ConvNeXt block do?
 
-- **A.** Applies one filter per channel, mixing information across space within each channel, while the 1 by 1
-  layers mix channels
-- **B.** Mixes information across channels only
-- **C.** Mixes neither space nor channels
-- **D.** Replaces the residual connection
+- **A.** It mixes information across space within each channel, one filter per channel
+- **B.** It mixes information across channels at each position, one filter per pixel
+- **C.** It mixes information across both space and channels, as a standard convolution does
+- **D.** It mixes neither space nor channels, and only widens the receptive field of the block
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Depthwise convolution is per channel and spatial; channel mixing is left to the 1 by 1 layers. The course's
-*avoids channel and spatial mixing* (C) is half right, B describes a 1 by 1 convolution, and the block keeps its
-residual connection (D).
+**A.** Depthwise convolution is spatial and per channel; channel mixing is left to the 1 by 1 layers. A standard
+convolution mixes both at once, which costs far more weights, and the receptive field grows only because the layer
+mixes space.
 ```
 
 ### Check your understanding: ImageNet numbers
 
 Try this question before you open the answer. Which description of the ILSVRC-2012 classification data is accurate?
 
-- **A.** 1,000 classes with exactly 1,000 images each
-- **B.** 1,000 classes with 1,281,167 training images, about 1,200 per class, plus 50,000 validation and 100,000 test
-  images
-- **C.** 14 million images in 1,000 classes
-- **D.** 21,841 classes with 50,000 images
+- **A.** 1,000 classes with 1 million training images, exactly 1,000 for every class
+- **B.** 1,000 classes with about 1.28 million training images, roughly 1,200 per class
+- **C.** 1,000 classes with about 14 million training images, roughly 14,000 per class
+- **D.** 21,841 classes with about 1.28 million training images, roughly 59 per class
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The 14 million images and 21,841 synsets (C, D) describe the full ImageNet, and the per-class counts vary
-rather than being exactly 1,000 (A).
+**B.** The set has 1,281,167 training images, plus 50,000 for validation and 100,000 for testing. The 14 million
+images and 21,841 categories describe the full ImageNet, and the counts per class vary rather than being exactly
+1,000.
 ```
 
 ## Key takeaways

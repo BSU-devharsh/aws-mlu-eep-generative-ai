@@ -119,8 +119,8 @@ integrations does it maintain without a shared protocol, and how many MCP compon
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Without a protocol, each application connects to each tool: 4 times 12 is 48. With MCP, each application runs
-a client and each tool is one server: 4 plus 12 is 16.
+**B.** Without a protocol, each application connects to each tool: 4 times 12 is 48. With MCP, each application runs a
+client and each tool is one server: 4 plus 12 is 16.
 ```
 
 ## Frameworks and platforms
@@ -168,16 +168,17 @@ and metrics to watch.
 Try this question before you open the answer. A help desk has separate agents for orders, billing, and returns, and
 each can answer the customer fully on its own. Which pattern fits best?
 
-- **A.** An orchestrator that calls all three agents for every request and merges the answers.
-- **B.** A router that hands each conversation to one specialist, which answers directly.
-- **C.** One agent with every tool from all three.
-- **D.** No agents; a rule engine for all requests.
+- **A.** An orchestrator that calls all three agents for every request and merges their answers
+- **B.** A router that hands each conversation to one specialist, which answers the customer directly
+- **C.** One agent that holds the instructions and the tools of all three specialists
+- **D.** A pipeline that passes each request through orders, then billing, then returns
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Each request needs one specialist, and each can answer alone, so routing avoids the cost and latency of
-calling all three. A fits tasks that need several specialists' work combined. C may work but grows one prompt and one
-tool list past what a model handles well. D cannot read free-form requests.
+**B.** Each request needs one specialist, and each can answer alone, so routing avoids the cost and latency of calling
+all three. An orchestrator fits tasks that combine several specialists' work. One agent may work at first but grows a
+prompt and a tool list past what a model handles well, and a pipeline makes every customer wait for two agents that
+have nothing to add.
 ```
 
 ## Key takeaways

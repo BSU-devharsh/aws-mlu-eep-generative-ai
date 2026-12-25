@@ -231,28 +231,33 @@ The check after the call is defense in depth. If a later change drops the filter
 
 Try this question before you open the answer. What is the primary function of a vector database?
 
-- **A.** Joining tables from several relational databases
-- **B.** Following relationships between entities in a graph
-- **C.** Storing embeddings and finding the most similar vectors quickly
-- **D.** Running exact keyword queries over log files
+- **A.** Storing entities and following the relationships between them
+- **B.** Storing log files and finding lines that match a keyword exactly
+- **C.** Storing embeddings and finding the most similar ones quickly
+- **D.** Storing related tables and joining their rows on a shared key
 
 ```{admonition} Answer
 :class: dropdown
-**C.** A vector database indexes embeddings and answers similarity queries with approximate nearest neighbor algorithms such as HNSW. Joins (A) belong to a relational database and graph traversal (B) to a graph store. Exact keyword search (D) belongs to a search engine, though hybrid systems may add it alongside vector search.
+**C.** A vector database indexes embeddings and answers similarity queries with approximate nearest neighbor
+algorithms such as HNSW. Following relationships belongs to a graph store, and joins belong to a relational database.
+Exact keyword search belongs to a search engine, though hybrid systems may add it alongside vector search.
 ```
 
 #### Check your understanding: protecting embeddings
 
-Try this question before you open the answer. Why should the embeddings of sensitive documents be protected like the documents themselves?
+Try this question before you open the answer. Why should the embeddings of sensitive documents be protected like the
+documents themselves?
 
-- **A.** Embeddings take more storage than the documents
-- **B.** Hybrid search returns the embeddings to the user
-- **C.** Embeddings cannot be encrypted at rest
-- **D.** Embedding inversion techniques can recover meaningful parts of the original text
+- **A.** They hold a compressed copy of each file that any tool can unzip
+- **B.** They cannot be encrypted at rest without breaking the search
+- **C.** They are returned to the user next to the text of each answer
+- **D.** Meaningful parts of the original text can be recovered from them
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Vec2Text recovered 92 percent of 32-token inputs exactly from their embeddings, so a vector store is in effect a copy of its documents. Size (A) is not the issue, vector stores can be encrypted (C), and hybrid search returns text passages, not embeddings (B).
+**D.** Embedding inversion does this: Vec2Text recovered 92 percent of 32-token inputs exactly from their embeddings,
+so a vector store is in effect a copy of its documents. An embedding is not a compressed file, vector stores can be
+encrypted at rest, and a search returns text passages, not embeddings.
 ```
 
 ## Keeping retrieval healthy: golden queries, retrieval shift, and embedding drift
@@ -387,18 +392,19 @@ The three requests differ in where isolation lives: in a filter value for the po
 
 ### Check your understanding: pool, bridge, or silo
 
-Try this question before you open the answer. A software company serves hospitals whose contracts forbid any shared encryption key or shared index with other customers. Which Bedrock knowledge base pattern fits?
+Try this question before you open the answer. A software company serves hospitals whose contracts forbid any shared
+encryption key or shared index with other customers. Which Bedrock knowledge base pattern fits?
 
-- **A.** Pool, with a tenantId filter on every Retrieve call
-- **B.** Bridge, with a knowledge base per tenant in a shared collection
-- **C.** Silo, with a bucket, knowledge base, collection, KMS key, and IAM role per tenant
-- **D.** Pool, with a stronger embedding model
+- **A.** A bridge, with a separate knowledge base in one shared collection
+- **B.** A pool, with a filter on the hospital's ID in every retrieval call
+- **C.** A silo, with a separate index and a separate key for each hospital
+- **D.** A pool, with a separate embedding model chosen for each hospital
 
 ```{admonition} Answer
 :class: dropdown
 **C.** Only the silo gives each tenant its own index and KMS key, and its IAM boundary makes a routing mistake fail
-instead of leaking. The pool shares one index and relies on a filter (A), the bridge shares one collection and one
-key (B), and the embedding model has nothing to do with isolation (D).
+instead of leaking. The bridge shares one collection and one key, the pool shares one index and relies on a filter,
+and the embedding model has nothing to do with isolation.
 ```
 
 ## Retrieval telemetry: who got which documents, under what filter
@@ -506,22 +512,22 @@ catches the scope violation behind EchoLeak, CVE-2025-32711, in Microsoft 365 Co
 
 ### Check your understanding: who got the document?
 
-Try this question before you open the answer. A Bedrock RAG application calls Retrieve with its own IAM role and a
-metadata filter built from each user's groups. Model invocation logging and CloudTrail data events for the knowledge
-base are both on. A manager asks whether a contractor received a confidential document last Tuesday. Which record can
-answer?
+Try this question before you open the answer. A Bedrock application with a knowledge base calls `Retrieve` with its
+own IAM role and a metadata filter built from each user's groups. Model invocation logging and CloudTrail data events
+for the knowledge base are both on. A manager asks whether a contractor received a confidential document last Tuesday.
+Which record can answer?
 
-- **A.** The CloudTrail data event for Retrieve
-- **B.** The model invocation log
-- **C.** A retrieval event the application wrote with the verified end user, the filter, and the returned document IDs
-- **D.** The knowledge base application logs
+- **A.** The CloudTrail data event for `Retrieve`, with the IAM role that made the call
+- **B.** The model invocation log, with the full prompt text and the model's answer
+- **C.** An event from the application itself, with the user and the document IDs
+- **D.** The knowledge base's application log, with the status of each ingestion job
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Only the application knows which person a request came from and which filter it built, and only its own
-event ties them to the returned document IDs. CloudTrail (A) names the IAM identity that made the request, here the
-application's role, and the model invocation log (B) holds the prompt text without document IDs, labels, or the end
-user. The knowledge base application logs (D) track ingestion jobs, not queries.
+**C.** Only the application knows which person a request came from and which filter it built, and only its own event
+ties them to the returned document IDs. CloudTrail names the IAM identity that made the request, here the
+application's role. The model invocation log holds the prompt text without document IDs, labels, or the end user. The
+knowledge base's application log tracks ingestion jobs, not queries.
 ```
 
 ## One question, many right answers: filters for country, date, and source
@@ -626,17 +632,20 @@ questions to a live data tool, show the time of the figure, name who gives the e
 
 ### Check your understanding: the wrong country's advice
 
-A family in Norway asks a preparedness assistant how long its supplies should last. The assistant says three days and cites an official Norwegian
-page. The advice was raised to a week in 2024. Which change fixes the cause?
+Try this question before you open the answer. A family in Norway asks a preparedness assistant how long its supplies
+should last. The assistant says three days and cites an official Norwegian page. The advice was raised to a week
+in 2024. Which change fixes the cause?
 
-- **A.** A larger model, because it will know the new advice
-- **B.** A higher number of results, so that both pages reach the model
-- **C.** Mark replaced pages at ingestion and filter on pages in force, with an owner for that job
-- **D.** A prompt that tells the model to be careful with numbers
+- **A.** Return more results for each question, so that both pages reach the model
+- **B.** Switch to a larger model, whose training data includes the newer advice
+- **C.** Filter out pages that were replaced, so that only advice in force is found
+- **D.** Tell the model in its prompt to be careful with any number that it gives
 
 ```{admonition} Answer
 :class: dropdown
-**C.** The country and the issuer were right, and the page was old, so the index has to know that it was replaced. A larger model (A) still answers from the passage it receives. More results (B) hand the model a conflict to settle by chance. A prompt (D) cannot tell it which page is in force.
+**C.** The country and the issuer were right, and the page was old, so the index has to know that it was replaced, and
+someone has to own that job. More results hand the model a conflict to settle by chance. A larger model still answers
+from the passage it receives. A prompt cannot tell it which page is in force.
 ```
 
 ## Multimodal embeddings and multimodal RAG

@@ -203,16 +203,16 @@ win. By hand, each new tree fitted to the residuals cuts the error, from 0.281 a
 Try this question before you open the answer. A deep decision tree scores 99 percent on training data and 80 percent
 on validation data. Which ensemble method targets this problem most directly?
 
-- **A.** Boosting, because it lowers bias
-- **B.** Training the same tree again on the same data
-- **C.** Stacking a single model with itself
-- **D.** Bagging or a random forest, because averaging many trees trained on bootstrap samples lowers variance
+- **A.** Gradient boosting, because adding trees in sequence lowers bias
+- **B.** A stack of copies of the tree, because a final model corrects them
+- **C.** A single tree with entropy, because its splits separate the classes better
+- **D.** A random forest, because averaging many trees lowers variance
 
 ```{admonition} Answer
 :class: dropdown
-**D.** The gap between training and validation scores is high variance, which averaging over bootstrap samples
-reduces. Boosting (A) mainly lowers bias, which is not the problem here. Stacking (C) needs different models, and
-retraining the same tree on the same data (B) gives the same tree.
+**D.** The gap between training and validation scores is high variance, which averaging trees trained on bootstrap
+samples reduces. Boosting mainly lowers bias, which is not the problem here. Stacking needs different models, and
+changing the split criterion rarely changes a tree much.
 ```
 
 ### Check your understanding: random forests
@@ -220,16 +220,16 @@ retraining the same tree on the same data (B) gives the same tree.
 Try this question before you open the answer. In scikit-learn, how does a random forest classifier choose the features
 a tree may use?
 
-- **A.** It picks a random subset once for each tree
-- **B.** It considers a random subset of features at every split, of size $\sqrt{n_\text{features}}$ by default
-- **C.** It always uses every feature at every split
-- **D.** It drops the features with the lowest variance
+- **A.** It draws a random subset of the features once for each tree
+- **B.** It draws a random subset of the features at every split
+- **C.** It uses every feature at every split and samples only the rows
+- **D.** It drops the features with the lowest variance before training
 
 ```{admonition} Answer
 :class: dropdown
-**B.** The subset is drawn anew at each split, which decorrelates the trees further than one subset per tree (A).
-Using every feature at every split (C) is the default for regression forests, not classification ones, and the forest
-does no variance-based feature dropping (D).
+**B.** The subset, of size $\sqrt{n_\text{features}}$ by default, is drawn anew at each split, which decorrelates the
+trees further than one subset per tree. Using every feature at every split is the default for regression forests, not
+classification ones, and the forest does no variance-based feature dropping.
 ```
 
 ### Check your understanding: stacking
@@ -237,18 +237,16 @@ does no variance-based feature dropping (D).
 Try this question before you open the answer. Why does `StackingClassifier` train its final estimator on
 cross-validated predictions of the base models?
 
-- **A.** To make training faster
-- **B.** Because the base models' predictions on their own training rows are overconfident, and a final model trained
-  on them would learn to trust the base models too much
-- **C.** Because the final estimator must be a decision tree
-- **D.** To replace the test set
+- **A.** Predictions on rows a base model has seen take longer to compute
+- **B.** Predictions on rows a base model has seen look better than they should
+- **C.** The final estimator needs one row for each fold instead of each example
+- **D.** The final estimator replaces the test set, so its inputs must be unseen
 
 ```{admonition} Answer
 :class: dropdown
-**B.** Predictions made on rows a model was trained on look better than its predictions on new data. Cross-validated
-predictions come from folds each base model did not see, so the final estimator learns how far to trust each one. The
-cross-validation makes training slower (A), the final estimator can be any model (C), and a test set is still needed
-(D).
+**B.** A final model trained on overconfident predictions would learn to trust the base models too much.
+Cross-validated predictions come from folds each base model did not see. Cross-validation makes training slower, not
+faster, the final estimator still gets one row per example, and a test set is still needed.
 ```
 
 ## Key takeaways

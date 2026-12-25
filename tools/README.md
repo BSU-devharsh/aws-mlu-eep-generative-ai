@@ -32,3 +32,21 @@ python tools/build_pdf.py 0 48          # renders each section to /tmp/parts
 The scripts currently use absolute scratch paths (`/tmp/...`); generalize them to
 your environment before running. They are committed for reproducibility of the
 PDF edition, not as a turnkey CLI.
+
+# Question export
+
+`export_mcqs.py` turns the book's multiple-choice questions into plain text for a quiz or certification app. The pages
+in `book/` stay the single source, so edit a question there and run the export again.
+
+```bash
+python3 tools/export_mcqs.py            # writes tools/mcq/bedrock-mcqs.json and tools/mcq/bedrock-mcqs.csv
+python3 tools/export_mcqs.py --check    # checks the pages and that both files are up to date
+```
+
+- `tools/mcq/map.csv` gives each question a stable id, an ISC2 AI Security subdomain, a fit (`exam`, `aws`, or
+  `background`), and the id of the same question in the practice app, if there is one. A new question gets a new line
+  with the next free id.
+- `bedrock-mcqs.json` holds `questions`, with named fields, and `app_rows`, in the row format of the practice app.
+- Rules for a new question: four options of similar length and shape, one right answer, wrong options that a person
+  could believe, a stem that makes sense without the page, and an explanation that names the idea instead of a letter,
+  because an app may shuffle the options. `--check` tests what a script can test.

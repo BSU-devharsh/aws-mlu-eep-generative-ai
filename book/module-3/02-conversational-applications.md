@@ -454,20 +454,20 @@ as a tool from an agent.
 #### Check your understanding: what keeps the backend free
 
 Try this question before you open the answer. A student's backend uses a provisioned DynamoDB table at 5 read and 5
-write units with auto scaling off, behind a NONE auth function URL with CORS on. A bot finds the URL and floods it
-with POST requests. What happens?
+write units with auto scaling off, behind a Lambda function URL that needs no authentication and has CORS on. A bot
+finds the URL and floods it with POST requests. What happens?
 
-- **A.** DynamoDB bills the extra writes at on-demand rates
-- **B.** CORS blocks the bot, so nothing happens
-- **C.** Writes beyond the provisioned rate are throttled rather than billed, but every call still counts as a Lambda request and the public table fills with junk, so the fix is AWS_IAM auth or an authorizer
-- **D.** DynamoDB raises the provisioned capacity to keep up with the bot
+- **A.** Extra writes are billed at on-demand rates, and the Lambda requests are free
+- **B.** Extra writes raise the table's capacity, and the bill grows along with it
+- **C.** Extra writes are throttled, but each call still counts as a Lambda request
+- **D.** Extra writes never arrive, because CORS stops requests from outside the site
 
 ```{admonition} Answer
 :class: dropdown
 **C.** Fixed provisioned capacity caps what DynamoDB will do, so extra writes are throttled, not billed at on-demand
-rates (A), and with auto scaling off it stays at 5 units (D). CORS is enforced by browsers, and a bot ignores it (B).
-Lambda requests past the free million draw down credits or are billed, depending on the account's plan, which is why
-the URL needs authentication and the account needs a billing alarm.
+rates, and with auto scaling off the capacity stays at 5 units. CORS is enforced by browsers, and a bot ignores it.
+Lambda requests past the free million draw down credits or are billed, and the table fills with junk, so the URL needs
+authentication and the account needs a billing alarm.
 ```
 
 ```{admonition} Attribution

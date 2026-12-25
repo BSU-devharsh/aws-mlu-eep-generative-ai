@@ -152,34 +152,34 @@ input unchanged.
 
 ### Check your understanding: pooling
 
-Try this question before you open the answer. Which statement about a 2 by 2 max pooling layer with stride 2 is
-true?
+Try this question before you open the answer. Which statement about a 2 by 2 max pooling layer with stride 2 is true?
 
-- **A.** It learns which values to keep
-- **B.** It doubles the size of the feature map
-- **C.** It merges all channels into one
-- **D.** It has no weights, halves height and width, and keeps the number of channels
+- **A.** It learns which values to keep, and it halves the height and the width
+- **B.** It has no weights, and it merges all the channels into a single one
+- **C.** It learns one weight for each window, and it keeps the map the same size
+- **D.** It has no weights, and it halves the height and the width of each channel
 
 ```{admonition} Answer
 :class: dropdown
-**D.** Pooling is a fixed operation applied to each channel separately. It learns nothing (A), keeps channels apart
-(C), and shrinks rather than grows the map (B).
+**D.** Pooling is a fixed operation applied to each channel separately: it keeps the largest value in each 2 by 2
+window. It learns nothing, it keeps the number of channels, and with stride 2 it shrinks the map.
 ```
 
 ### Check your understanding: where the weights are
 
-Try this question before you open the answer. In the MINC lab's CNN on 224 by 224 images, which layer holds most of
+Try this question before you open the answer. A CNN takes 224 by 224 photos. Two stages of convolution and pooling end
+in 16 maps of 53 by 53, which are flattened into a dense layer of 32 units and then an output layer. Where are most of
 the weights?
 
-- **A.** The first convolution
-- **B.** The second convolution
-- **C.** The first dense layer after flattening, with over 1.4 million weights
-- **D.** The max pooling layers
+- **A.** In the first convolution, which reads the photo
+- **B.** In the second convolution, which has more filters
+- **C.** In the first dense layer after the flattening
+- **D.** In the pooling layers, which see every position
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Flattening 16 by 53 by 53 maps gives 44,944 inputs, each connected to 32 units. The convolutions (A, B) share
-small kernels and hold 7,632 weights together, and pooling (D) has none.
+**C.** Flattening 16 by 53 by 53 maps gives 44,944 inputs, each connected to 32 units, which is over 1.4 million
+weights. The convolutions share small kernels and hold a few thousand weights together, and pooling has none.
 ```
 
 ### Check your understanding: normalization
@@ -187,16 +187,16 @@ small kernels and hold 7,632 weights together, and pooling (D) has none.
 Try this question before you open the answer. A lab applies `transforms.Normalize(mean=(0, 0, 0), std=(1, 1, 1))`
 after `ToTensor`. What does it change?
 
-- **A.** Nothing: subtracting 0 and dividing by 1 returns the same values
-- **B.** It centers each channel on zero
-- **C.** It scales values to 0 to 255
-- **D.** It converts the image to grayscale
+- **A.** Nothing, because the values it returns are the same
+- **B.** The mean, because each channel is centered on zero
+- **C.** The range, because values are scaled to 0 to 255
+- **D.** The channels, because they are averaged into one
 
 ```{admonition} Answer
 :class: dropdown
-**A.** Normalization subtracts the given mean and divides by the given standard deviation, so these values make it
-the identity. Centering (B) needs the real channel means, scaling to 255 (C) undoes `ToTensor`, and Normalize keeps
-all channels (D).
+**A.** Normalization subtracts the given mean and divides by the given standard deviation, so 0 and 1 make it the
+identity. Centering needs the real channel means, scaling to 255 would undo `ToTensor`, and `Normalize` keeps all the
+channels.
 ```
 
 ## Key takeaways

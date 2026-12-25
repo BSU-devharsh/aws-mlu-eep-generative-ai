@@ -137,16 +137,17 @@ open a PPV gap; that is the trade-off the theorem describes.
 Try this question before you open the answer. A bank requires that, among applicants who would repay, the share
 approved is the same in every group. Which criterion is this?
 
-- **A.** Equal opportunity, a form of separation
+- **A.** Equal opportunity
 - **B.** Demographic parity
-- **C.** Sufficiency
+- **C.** Predictive parity
 - **D.** Individual fairness
 
 ```{admonition} Answer
 :class: dropdown
 **A.** Conditioning on the true outcome, would repay, and equalizing the approval rate is an equal true positive rate,
-which is equal opportunity. Demographic parity (B) ignores the true outcome, sufficiency (C) conditions on the
-prediction, and individual fairness (D) compares similar people, not groups.
+which is equal opportunity, a form of separation. Demographic parity ignores the true outcome, predictive parity
+conditions on the prediction and is a form of sufficiency, and individual fairness compares similar people, not
+groups.
 ```
 
 ### Check your understanding: the four-fifths rule
@@ -154,31 +155,33 @@ prediction, and individual fairness (D) compares similar people, not groups.
 Try this question before you open the answer. A model approves 50 percent of group A and 35 percent of group B. Does
 it pass the four-fifths rule?
 
-- **A.** Yes, because both groups are approved at some rate
-- **B.** No, because the rates must be equal
-- **C.** Yes, because the difference is only 15 points
-- **D.** No, because the disparate impact is $0.35 / 0.50 = 0.70$, below 0.80
+- **A.** No, because the two rates are not exactly equal
+- **B.** Yes, because the gap between the rates is under 20 points
+- **C.** Yes, because both of the rates are above 20 percent
+- **D.** No, because the ratio of the two rates is 0.70
 
 ```{admonition} Answer
 :class: dropdown
-**D.** The rule compares the ratio of selection rates with 0.8, and 0.70 falls short. A 15-point difference (C) can
-fail or pass depending on the rates, and the rule does not require equal rates (B).
+**D.** The rule compares the ratio of selection rates with 0.8, and $0.35 / 0.50 = 0.70$ falls short. A 15-point
+difference can fail or pass depending on the rates, the rule does not require equal rates, and it sets no minimum for
+each rate.
 ```
 
 ### Check your understanding: incompatible criteria
 
-Try this question before you open the answer. Two groups have different base rates, and a model is well calibrated
-in both. What does the impossibility result imply?
+Try this question before you open the answer. Two groups have different base rates, and an imperfect model is well
+calibrated in both. What does the impossibility result for fairness criteria imply?
 
-- **A.** Unless prediction is perfect, the model cannot also have balanced error rates in both groups
-- **B.** The model also has equal false positive and false negative rates in both groups
-- **C.** The model satisfies every fairness criterion
-- **D.** The base rates must be equal
+- **A.** Because the base rates differ, its error rates cannot also be equal in both groups
+- **B.** Because the base rates differ, its scores must be wrong for the group with fewer cases
+- **C.** Because it is calibrated, its false positive rates must also be equal in both groups
+- **D.** Because it is calibrated, a single threshold makes its approval rates equal in both
 
 ```{admonition} Answer
 :class: dropdown
 **A.** With unequal base rates and imperfect prediction, calibration and balanced error rates cannot all hold, so the
-model must give up one. B contradicts the theorem, C overstates what calibration gives, and D reverses the premise.
+model must give up one. Scores that are calibrated are not wrong for either group, and calibration guarantees neither
+equal false positive rates nor equal approval rates.
 ```
 
 ## Key takeaways

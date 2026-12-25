@@ -112,14 +112,13 @@ Try this question before you open the answer. In an 8-bit grayscale image, which
 
 ```{admonition} Answer
 :class: dropdown
-**D.** 255 is white and 0 is black, so brightness rises with the value; 198 is a light gray and 64 a dark gray. The
-course's notes reverse this scale in one place, which its own earlier slide contradicts.
+**D.** 255 is white and 0 is black, so brightness rises with the value; 198 is a light gray and 64 a dark gray.
 ```
 
 ### Check your understanding: tensor layout
 
-Try this question before you open the answer. An RGB image loads from a file with shape (480, 640, 3). What shape
-does a PyTorch convolution layer expect for a batch of one such image?
+Try this question before you open the answer. An RGB image loads from a file with shape (480, 640, 3). What shape does
+a PyTorch convolution layer expect for a batch of one such image?
 
 - **A.** (480, 640, 3)
 - **B.** (1, 480, 640, 3)
@@ -128,24 +127,25 @@ does a PyTorch convolution layer expect for a batch of one such image?
 
 ```{admonition} Answer
 :class: dropdown
-**D.** PyTorch expects batch, channels, height, width. Option A is the file layout without a batch, C swaps height
-and width, and B keeps channels last.
+**D.** PyTorch expects batch, channels, height, width. The file layout has channels last and no batch dimension,
+adding only a batch still leaves the channels last, and (3, 640, 480) swaps height and width as well as leaving out
+the batch.
 ```
 
 ### Check your understanding: vision tasks
 
-Try this question before you open the answer. A model must outline every pixel of road in a dashcam frame. Which
-task is it?
+Try this question before you open the answer. A model must outline every pixel of road in a dashcam frame. Which task
+is it?
 
 - **A.** Image classification
 - **B.** Object detection
 - **C.** Semantic segmentation
-- **D.** Image captioning
+- **D.** Keypoint detection
 
 ```{admonition} Answer
 :class: dropdown
-**C.** Segmentation assigns a class to each pixel, which outlines the road. Classification (A) labels the whole
-frame, detection (B) draws boxes, and captioning (D) writes text.
+**C.** Segmentation assigns a class to each pixel, which outlines the road. Classification labels the whole frame,
+object detection draws boxes, and keypoint detection marks single points, such as the corners of a sign.
 ```
 
 ## Key takeaways

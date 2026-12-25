@@ -305,53 +305,52 @@ Regression models are attack targets too. The first version of the Exploit Predi
 
 ### Check your understanding: the learning rate
 
-Try this question before you open the answer. Gradient descent on a training loss makes the loss jump up and down
-and grow over the iterations instead of falling. What is the most likely fix?
+Try this question before you open the answer. Gradient descent on a training loss makes the loss jump up and down and
+grow over the iterations instead of falling. What is the most likely fix?
 
 - **A.** Decrease the learning rate
 - **B.** Increase the learning rate
-- **C.** Remove the bias term
-- **D.** Train on fewer examples
+- **C.** Increase the number of iterations
+- **D.** Remove the bias term
 
 ```{admonition} Answer
 :class: dropdown
-**A.** A loss that oscillates and grows is the sign of steps that overshoot the minimum, as with a rate of 1.7 on
-$0.6w^2$; a smaller rate takes smaller steps. A larger rate (B) makes the overshoot worse, and the bias term (C) and
-the amount of data (D) do not cause divergence.
+**A.** A loss that oscillates and grows is the sign of steps that overshoot the minimum; a smaller rate takes smaller
+steps. A larger rate makes the overshoot worse, more iterations let the loss grow further, and the bias term does not
+cause divergence.
 ```
 
 ### Check your understanding: correlated features
 
-Try this question before you open the answer. Two features are near-duplicates and four are noise. Which model
-zeroes the noise and keeps both duplicates with similar weights?
+Try this question before you open the answer. Two features are near-duplicates and four are noise. Which linear model
+tends to set the noise weights to zero and still give both duplicates similar weights?
 
-- **A.** Least squares
-- **B.** Ridge
-- **C.** Lasso
-- **D.** Elastic net
+- **A.** Least squares, with neither the L1 nor the L2 penalty
+- **B.** Ridge regression, with only the L2 penalty
+- **C.** Lasso regression, with only the L1 penalty
+- **D.** Elastic net, with both the L1 and the L2 penalty
 
 ```{admonition} Answer
 :class: dropdown
-**D.** In the snippet the elastic net zeroes all four noise columns and gives the duplicates 1.66 and 1.68. Least
-squares (A) keeps small weights on the noise and splits the pair unevenly, ridge (B) splits the pair evenly but zeroes
-nothing, and the lasso (C) zeroes the noise but splits the pair unevenly, 1.42 and 2.02, or drops one on other data.
+**D.** The L1 part zeroes the noise, and the L2 part spreads weight evenly over correlated features. Least squares
+keeps small weights on the noise and splits the pair unevenly, ridge splits the pair evenly but zeroes nothing, and
+the lasso zeroes the noise but tends to favor one of the pair.
 ```
 
 ### Check your understanding: logistic regression
 
 Try this question before you open the answer. Why is logistic regression called regression but used as a classifier?
 
-- **A.** It regresses the log-odds of a yes-or-no outcome on the features, so the model is linear, and its output is a probability that you threshold to decide
-- **B.** It fits a straight line to labels of 0 and 1 and rounds the result
-- **C.** It is a non-linear regression whose parameters sit inside a curve
-- **D.** Its name comes from the logistic growth curve, and it has nothing to do with regression
+- **A.** It fits a linear model to the log-odds, and a threshold on the probability gives the class
+- **B.** It fits a straight line to labels of 0 and 1, and rounding the prediction gives the class
+- **C.** It fits a curve whose parameters are not linear, and the curve's peak gives the class
+- **D.** It fits one mean value for each class, and the distance to the nearest mean gives the class
 
 ```{admonition} Answer
 :class: dropdown
-**A.** The model is linear on the log-odds scale, and the logistic function turns that into a probability for a class.
-scikit-learn implements it as a classifier for that reason, and its probabilities never reach exactly 0 or 1. B
-describes least squares on 0 and 1 labels, which can predict values outside that range; C describes non-linear
-regression; and D ignores the linear model inside.
+**A.** The model is linear on the log-odds scale, and the logistic function turns that into a probability between 0
+and 1. A straight line on 0 and 1 labels is least squares, which can predict values outside that range. The logistic
+curve has no peak, and comparing distances to class means describes a nearest-centroid classifier.
 ```
 
 ## Key takeaways
