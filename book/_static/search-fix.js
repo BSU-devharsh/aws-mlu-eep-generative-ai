@@ -160,7 +160,8 @@
       if (!best || score > best.score) best = hit;
     });
     if (!best) return null;
-    return { best: best, hits: hits, find: phraseSeen ? whole : together(words) };
+    var each = together(words);
+    return { best: best, hits: hits, find: phraseSeen ? whole : each, each: each };
   }
 
   function otherSections(found, limit) {
@@ -210,17 +211,18 @@
     return page + "?highlight=" + encodeURIComponent(query) + (section ? "#" + encodeURIComponent(section.id) : "");
   }
 
+  // The text to show, and what to mark in it. Under a heading, prefer text that has the match itself.
   function passage(found) {
     var hit = found.best;
-    if (hit.heading) {                       // show the text under a heading, not the heading again
-      var under = found.hits.filter(function (h) {
-        return !h.heading && hit.section && hit.section.contains(h.el);
-      })[0];
-      var next = headingOf(hit.section) && headingOf(hit.section).nextElementSibling;
-      if (under) return under.el;
-      if (next && next.tagName === "P") return next;
-    }
-    return hit.el;
+    if (!hit.heading) return { el: hit.el, find: found.find };
+    var under = found.hits.filter(function (h) { return !h.heading && hit.section && hit.section.contains(h.el); });
+    var exact = under.filter(function (h) { return found.find(h.el.textContent).length; })[0];
+    if (exact) return { el: exact.el, find: found.find };
+    // Only the heading has the whole phrase, so show the text below it that has the most of its words.
+    under.sort(function (a, b) { return b.score - a.score; });
+    if (under.length) return { el: under[0].el, find: found.each };
+    var next = headingOf(hit.section) && headingOf(hit.section).nextElementSibling;
+    return { el: next && next.tagName === "P" ? next : hit.el, find: found.find };
   }
 
   function shorten(text, find) {
@@ -281,7 +283,8 @@
         }
         var text = document.createElement("p");
         text.className = "context";
-        markInto(text, shorten(passage(found).textContent, found.find), found.find);
+        var show = passage(found);
+        markInto(text, shorten(show.el.textContent, show.find), show.find);
         box.appendChild(text);
         var also = otherSections(found, 4);
         if (also.list.length) {
