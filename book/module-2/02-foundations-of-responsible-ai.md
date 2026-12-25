@@ -272,7 +272,7 @@ September 2026 executive order. For a Bedrock team, three points matter:
 - Table 2.5 now marks the draft's changes: it lists eight characteristics instead of seven, with fair standing
   alone and a new one, accurate, with systematic error managed, that treats bias as systematic error.
 - The draft can still change and does not say when version 1.0 will be retired, so this book cites AI RMF 1.0 and
-  notes the differences; the cybersecurity textbook's Section 19.7 summarizes them
+  notes the differences; the cybersecurity textbook's Section 19.10 summarizes them
   ([SI RMF 2.0 draft](https://book.com.puter.tips/chapters/19_governance_culture/chapter19.html#the-si-rmf-2-0-draft-december-2026)).
 
 ## Keeping the assessment current: impact, triggers, exceptions, and training

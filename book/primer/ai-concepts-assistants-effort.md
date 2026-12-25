@@ -444,7 +444,7 @@ The three work best together, and most modern systems are **hybrids**. **Neuro-s
 
 ```{admonition} Security view
 :class: note
-The same split shapes security tools. Signature rules are symbolic, auditable, and easy to evade with a small change; machine-learning detectors are pattern AI that generalize but can be evaded by adversarial inputs and need careful evaluation on imbalanced data. The companion textbook covers both in its intrusion detection chapter ([Chapter 12](https://book.com.puter.tips/chapters/12_idps/chapter12.html)) and its AI security chapter ([Section 17.13](https://book.com.puter.tips/chapters/17_emerging/chapter17.html)).
+The same split shapes security tools. Signature rules are symbolic, auditable, and easy to evade with a small change; machine-learning detectors are pattern AI that generalize but can be evaded by adversarial inputs and need careful evaluation on imbalanced data. The companion textbook covers both in its intrusion detection chapter ([Chapter 12](https://book.com.puter.tips/chapters/12_idps/chapter12.html)) and its AI security chapter ([Chapter 17](https://book.com.puter.tips/chapters/17_emerging/chapter17.html)).
 ```
 
 ### The terms at a glance

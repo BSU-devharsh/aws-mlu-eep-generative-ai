@@ -108,7 +108,7 @@ The course gives five practices that apply on any platform:
 5. **Monitor tool definitions for drift.** A tool can look safe in its description while its code changes underneath.
 
 The fifth point is the attack known as tool poisoning, covered with the other agent threats in the companion
-textbook ([Section 17.13](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#mcp-tool-poisoning-when-tool-metadata-is-the-attack)).
+textbook ([Section 17.9](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#mcp-tool-poisoning-when-tool-metadata-is-the-attack)).
 
 {ref}`Figure AG1.2 <fig-bk-ag1-responsible>` gathers the chapter's controls in six steps.
 

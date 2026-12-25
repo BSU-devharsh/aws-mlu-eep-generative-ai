@@ -577,7 +577,7 @@ MCP and Converse tool use fit together. MCP is how the host discovers a server's
 
 ```{admonition} Security view
 :class: warning
-A tool's description goes straight into the model's context, so a malicious or compromised MCP server can hide instructions in it, the attack known as tool poisoning. Connect only servers you trust, pin and review their tool definitions, give each server the narrowest credentials it needs, and require a person to approve actions that cannot be undone. The companion textbook covers the attack and the controls in detail ([Section 17.13, MCP Tool Poisoning](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#mcp-tool-poisoning-when-tool-metadata-is-the-attack)).
+A tool's description goes straight into the model's context, so a malicious or compromised MCP server can hide instructions in it, the attack known as tool poisoning. Connect only servers you trust, pin and review their tool definitions, give each server the narrowest credentials it needs, and require a person to approve actions that cannot be undone. The companion textbook covers the attack and the controls in detail ([Section 17.9, MCP Tool Poisoning](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#mcp-tool-poisoning-when-tool-metadata-is-the-attack)).
 ```
 
 ### A reverse-engineering tool server behind a Bedrock agent: REA and the gate
@@ -739,7 +739,7 @@ Policy and Evaluations were announced in preview on December 2, 2025 and reached
 
 ```{admonition} Security view
 :class: warning
-Isolation settings deserve testing, not trust. In March 2026, researchers at BeyondTrust disclosed that the Code Interpreter's Sandbox network mode still let DNS queries out, enough to run commands and move data over DNS. AWS fixed the DNS path in April 2026 and recommends VPC mode when you need full control of traffic. The companion textbook explains this case and the output-side controls that contain an agent ([Section 17.13, The Output Channel as an Exfiltration Path](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#the-output-channel-as-an-exfiltration-path)).
+Isolation settings deserve testing, not trust. In March 2026, researchers at BeyondTrust disclosed that the Code Interpreter's Sandbox network mode still let DNS queries out, enough to run commands and move data over DNS. AWS fixed the DNS path in April 2026 and recommends VPC mode when you need full control of traffic. The companion textbook explains this case and the output-side controls that contain an agent ([Section 17.9, The Output Channel as an Exfiltration Path](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#the-output-channel-as-an-exfiltration-path)).
 ```
 
 ### What an agent's browser says about itself
