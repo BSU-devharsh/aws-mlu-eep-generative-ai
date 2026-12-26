@@ -801,6 +801,8 @@ The Module 3 figures show how applications combine models with chains, agent loo
 * - {doc}`module-3/04-agents`
   - An approval that the payment function can verify with AWS KMS, so that a changed table cannot release money.
 * - {doc}`module-3/04-agents`
+  - Four authorities of an agent application, the action that ends each one, and why the order matters.
+* - {doc}`module-3/04-agents`
   - Review combinations, not items: five approved grants add up to read and
     exfiltrate.
 * - {doc}`module-3/04-agents`

@@ -1605,6 +1605,134 @@ writes. The function needs a proof that the table cannot supply: a MAC or a sign
 amount, made with a key the stolen role cannot use.
 ```
 
+### When a stop does not stop: authorities that outlive the kill switch
+
+On October 29, 2026, about 6.34 billion US dollars left wallets of the cryptocurrency exchange Binance
+([Binance](https://www.binance.com/en/square/post/384336744180903)). The FBI holds North Korea responsible
+([FBI](https://www.fbi.gov/investigate/cyber/alerts/2026/north-korea-responsible-for-6-billion-binance-attack)). Nothing ties the
+case to Amazon Bedrock, and the report does not name prompt injection as the cause
+([StepSecurity](https://www.stepsecurity.io/blog/binance-hack-developer-machine-security)). The companion textbook follows the
+whole chain
+([One signing service, ten blockchains](https://book.com.puter.tips/chapters/11_network_defense/chapter11.html#one-signing-service-ten-blockchains-the-binance-theft-2026)).
+Three links of that chain are design questions for anyone who builds agents.
+
+- **An internal AI tool reached other people's computers.** Binance says that the intruder used one engineer's computer and an internal AI
+  tool to take control of two more, and has not said how. An agent for employees should act with the rights of the person who is signed
+  in, and each target should check that identity again. A shared service role lets every user reach whatever the tool can reach.
+- **A signing service signed.** No leaked key was found
+  ([Binance](https://www.binance.com/en/support/announcement/detail/c5a8729a97ac486d963784d96c5642d7)). The proof in the previous section
+  is the answer to this one: whatever holds the key has to verify an approval over the payee and the amount.
+- **The stop left a permission in place.** Withdrawals were suspended, but one wallet had already delegated its behavior to a contract, and it
+  was emptied again and again until that delegation was cleared at 00:10 UTC. This link is easy to forget in an agent's design.
+
+A **kill switch** in the form of a feature flag stops the agent's own runs. It does not end the authorities that were handed out before.
+Three of them are common on AWS.
+
+- **Sessions already open.** Temporary credentials stay valid until they expire
+  ([IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_disable-perms.html)). **Revoke active
+  sessions** denies the sessions opened before that moment and up to about 30 seconds after it. A session opened later is not affected
+  ([IAM](https://docs.aws.amazon.com/console/iam/immediate-session-revoke)).
+- **The way to open a new session.** A stolen sign-in or access key keeps opening sessions until it is disabled, so close that door first and
+  revoke second.
+- **KMS grants.** A **grant** lets another role use a KMS key without a change to the key policy. It has no end date. It works until someone
+  retires or revokes it, and the change can take a few minutes, usually less than five, to reach all of KMS
+  ([Retiring and revoking grants](https://docs.aws.amazon.com/kms/latest/developerguide/grant-delete.html)).
+
+{ref}`Figure 3.24 <fig-bk-stop-authority>` pairs each authority with the one action that ends it in Step 1, and shows in Steps 2 and 3 why the
+order matters.
+
+```{figure} ../_static/figures/bk_stop_authority.*
+:name: fig-bk-stop-authority
+:alt: Three numbered panels. Step 1, a table of four kinds of authority and four stop actions. A feature flag ends only the agent's own runs, a disabled sign-in ends only new role sessions, revoking sessions ends only the sessions already open, and revoking a KMS grant ends only that grant; in every other combination the authority still works. Step 2, the wrong order, in which sessions are revoked at minute 5 and the sign-in is disabled at minute 15, so a session opened at minute 6 is still valid at minute 30. Step 3, the right order, in which the sign-in is disabled at minute 5 and the sessions are revoked at minute 15, and nothing is left; then revoke the grants and check that calls fail.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.24: Four authorities of an agent application, the action that ends each one, and why the order matters
+```
+
+The snippet models these rules without calling AWS. An intruder opens one session at minute 0 and tries to open another at
+minute 6. Four stop plans run against the same intruder.
+
+```python
+"""Which authorities of an agent application still work after each stop? A model of the AWS rules, no calls."""
+SESSION_MINUTES = 60
+NEVER = 10**6
+
+def working(minute, stops, opened=(0, 6)):
+    """Names of the authorities that still work at `minute`. `stops` maps an action to the minute it is taken."""
+    at = lambda action: stops.get(action, NEVER)
+    alive = []
+    if minute < at("flag off"):
+        alive.append("agent runs")
+    for start in opened:                              # the intruder opens a session at 0 and another at 6
+        if start > minute or start >= at("sign-in disabled"):
+            continue                                  # not opened yet, or the door was closed first
+        denied = start < at("sessions revoked") <= minute  # the deny rule covers sessions issued before it
+        if minute < start + SESSION_MINUTES and not denied:
+            alive.append(f"session from minute {start}")
+    if minute < at("grant revoked"):
+        alive.append("KMS grant")
+    return alive
+
+plans = {"flag only": {"flag off": 5},
+         "revoke, then close": {"flag off": 5, "sessions revoked": 5, "sign-in disabled": 15},
+         "close, then revoke": {"flag off": 5, "sign-in disabled": 5, "sessions revoked": 15},
+         "the same, and the grant": {"flag off": 5, "sign-in disabled": 5, "sessions revoked": 15, "grant revoked": 20}}
+for name, stops in plans.items():
+    print(name)
+    for minute in (4, 10, 30, 90):
+        print(f"  minute {minute:>2}: {', '.join(working(minute, stops)) or 'nothing works'}")
+```
+
+```text
+flag only
+  minute  4: agent runs, session from minute 0, KMS grant
+  minute 10: session from minute 0, session from minute 6, KMS grant
+  minute 30: session from minute 0, session from minute 6, KMS grant
+  minute 90: KMS grant
+revoke, then close
+  minute  4: agent runs, session from minute 0, KMS grant
+  minute 10: session from minute 6, KMS grant
+  minute 30: session from minute 6, KMS grant
+  minute 90: KMS grant
+close, then revoke
+  minute  4: agent runs, session from minute 0, KMS grant
+  minute 10: session from minute 0, KMS grant
+  minute 30: KMS grant
+  minute 90: KMS grant
+the same, and the grant
+  minute  4: agent runs, session from minute 0, KMS grant
+  minute 10: session from minute 0, KMS grant
+  minute 30: nothing works
+  minute 90: nothing works
+```
+
+The flag alone stops the agent and nothing else. The second plan revokes sessions at minute 5 and closes the sign-in at minute 15, so the
+session from minute 6 is newer than the deny rule and lives on until minute 66. The third plan takes the same two actions in the other order and leaves no
+session. Only the last plan also ends the grant, which no clock would have ended.
+
+Turn this into a page in your runbook. List every authority the application hands out, the action that ends it, who may take that action, and
+the call that proves it worked. Then run the drill in a test account, and **count an authority as stopped only when a call with it
+fails**. For the grants, `ListGrants` shows what is still in place on each key.
+
+#### Check your understanding: a stop that is not complete
+
+Try this question before you open the answer. An agent's service role is misused with a stolen access key that can assume it. At 14:00 the
+team chooses **Revoke active sessions** for the role. At 14:20 the logs show new calls with the same role from the same address. What
+explains them?
+
+- **A.** The deny rule needs about an hour before it reaches every AWS Region
+- **B.** The access key still works, so it opened a session after the revocation
+- **C.** The calls are old ones, because the logs show them with a long delay
+- **D.** The role's sessions cannot be revoked while the agent is still running
+
+```{admonition} Answer
+:class: dropdown
+**B.** The deny rule covers sessions by the time they were issued. The stolen key was never disabled, so it assumed the role again and
+received newer credentials. Disable the key first, then revoke the sessions.
+```
+
 ### Read plus send: review an agent's tools as combinations
 
 Separating initiation from approval handles one toxic combination. Data has another: a tool or knowledge base that
@@ -1617,7 +1745,7 @@ agent to read its owner's private repository and publish what it found in a publ
 permissions the owner had granted ([Invariant Labs](https://invariantlabs.ai/blog/mcp-github-vulnerability)). The
 companion textbook works the review in code
 ([Read plus send](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#read-plus-send-reviewing-permission-combinations-not-items)).
-{ref}`Figure 3.24 <fig-bk-permission-combos>` shows how five approved grants add up.
+{ref}`Figure 3.25 <fig-bk-permission-combos>` shows how five approved grants add up.
 
 ```{figure} ../_static/figures/bk_permission_combos.*
 :name: fig-bk-permission-combos
@@ -1626,7 +1754,7 @@ companion textbook works the review in code
 :align: center
 :class: anim-fig
 
-Figure 3.24: Review combinations, not items: five approved grants add up to read and exfiltrate
+Figure 3.25: Review combinations, not items: five approved grants add up to read and exfiltrate
 ```
 
 For a Bedrock agent, the review covers more than the agent's service role. Its sources include every associated
@@ -1713,7 +1841,7 @@ that hijacks a goal (ASI01) can be written to memory (ASI06), drive a tool later
 spread to other agents (ASI08), and end with a person who confirms what the agent told them was approved (ASI09). Map a
 Bedrock agent's controls against all ten, so that each link of such a chain meets something.
 
-{ref}`Figure 3.25 <fig-bk-owasp-asi>` shows one such mapping and its gaps.
+{ref}`Figure 3.26 <fig-bk-owasp-asi>` shows one such mapping and its gaps.
 
 ```{figure} ../_static/figures/bk_owasp_asi.*
 :name: fig-bk-owasp-asi
@@ -1722,7 +1850,7 @@ Bedrock agent's controls against all ten, so that each link of such a chain meet
 :align: center
 :class: anim-fig
 
-Figure 3.25: The OWASP agentic top 10 mapped to a Bedrock agent's controls: six covered, four gaps
+Figure 3.26: The OWASP agentic top 10 mapped to a Bedrock agent's controls: six covered, four gaps
 ```
 
 The snippet records, for one synthetic agent, whether a control is in place for each entry and lists the gaps with the
@@ -1790,7 +1918,7 @@ agent to agent, and the agent did not leave its owner's control.
 
 An agent fails in more ways than a single prompt does, so test it four ways. Regression testing repeats known test cases. Fuzzing hunts for edge-case failures automatically: it generates random or structured input variations to find crashes, parsing errors, and unsafe behavior that normal tests miss. Spike testing applies sudden bursts of traffic. Soak testing runs a steady load for many hours. NIST counts historical test cases and fuzzing among the eleven minimum techniques it recommends for developer verification {cite}`black2021nist8397`. The companion textbook runs all four tests against a small parser in code ([Four Kinds of Testing](https://book.com.puter.tips/chapters/09_exploitation/chapter09.html#four-kinds-of-testing-regression-fuzzing-spike-and-soak)); this section applies them to a Bedrock agent.
 
-{ref}`Figure 3.26 <fig-bk-test-types>` has four panels. Step 1 is regression: golden prompts with known
+{ref}`Figure 3.27 <fig-bk-test-types>` has four panels. Step 1 is regression: golden prompts with known
 outcomes, such as a refund of 42.50 that goes through and a refund of 900 that the agent asks about again, all pass on
 every change to the model, prompt, guardrail, or handler. Step 2 is fuzzing: a fuzzer mutates the event the agent sends
 to an action group Lambda handler and an oracle checks each reply; a naive handler fails 2,647 of 3,000 events,
@@ -1807,7 +1935,7 @@ whole history is resent, against at most 2,550 when only the last 4 turns are ke
 :align: center
 :class: anim-fig
 
-Figure 3.26: Four tests for a Bedrock agent: golden prompts, fuzzed action calls, a spike, and long sessions
+Figure 3.27: Four tests for a Bedrock agent: golden prompts, fuzzed action calls, a spike, and long sessions
 ```
 
 Regression tests for an agent are golden prompts: requests whose right outcome you know, such as a refund that should go through, a refund over the limit that the agent should ask about again, and every failure that a fuzzer or a user has found. They are the golden test set of {doc}`../module-2/01-evaluating-llms`, aimed at actions. Rerun them whenever the model version, the prompt, a guardrail, or a handler changes, and check each outcome with code, such as the amount the refund handler received, rather than by reading the reply.
@@ -1984,7 +2112,7 @@ get longer. Throttling can rise as requests grow, but it follows from the growth
 
 Human oversight of an agent comes in stages. In **shadow mode** the agent decides every case, but its decisions are only recorded beside the ones people actually make, and none takes effect. **Human-in-the-loop** puts a person's approval before each action, and **human-on-the-loop** lets the agent act while a person monitors and can step in. Above all three, the people in command choose the stage for each action, set its limits, and can withdraw the agent; some product writing calls that level human-over-the-loop, but the established term is human-in-command. Bedrock Agents supports each stage. Return of control hands the agent's chosen function and parameters to your application instead of a Lambda function ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-returncontrol.html)), so the application can log the proposal and execute nothing, which is shadow mode. User confirmation, or the approval service described above, is the gate. A Lambda function that executes the action, with logs that people sample, is on the loop, and IAM permissions, AgentCore Policy, and spending limits are the bounds set in command.
 
-{ref}`Figure 3.27 <fig-bk-oversight-ladder>` has four panels. Step 1 shows four stages of autonomy: shadow
+{ref}`Figure 3.28 <fig-bk-oversight-ladder>` has four panels. Step 1 shows four stages of autonomy: shadow
 mode, where the agent proposes and nothing executes; in the loop, where a person approves each action; on the loop,
 where the agent acts and a person watches; and out of the loop, within preset limits, all under a human in command who
 chooses the stage and sets the limits. Step 2 gives the 95 percent upper bound on the error rate after 300, 1,500, and
@@ -2000,7 +2128,7 @@ bounds a week of injected errors.
 :align: center
 :class: anim-fig
 
-Figure 3.27: Human oversight for a Bedrock agent: shadow mode, confirmation, monitoring, and limits
+Figure 3.28: Human oversight for a Bedrock agent: shadow mode, confirmation, monitoring, and limits
 ```
 
 Each promotion needs evidence. A clean record does not prove a zero error rate: after zero disagreements in n shadow decisions, the 95 percent upper bound on the rate is about 3/n ([Hanley and Lippman-Hand](https://doi.org/10.1001/jama.1983.03330370053031)), so 300 clean decisions show a rate below 1 percent, and with disagreements the exact binomial bound of Clopper and Pearson applies. On the loop, a reviewer who samples a share s of executed actions sees, on average, the first wrong one only after about 1/s of them have run. The snippet handles a returnControl payload in shadow mode, records the proposal beside the refund a person made, tells the agent that nothing was executed, and then applies a promotion gate to the log.
@@ -2106,7 +2234,7 @@ A bound of 5 percent confuses the error rate with the 5 percent left over from t
 
 ## Sandboxing tool code: seccomp profiles
 
-An agent that runs code, or a tool server that parses files users upload, is a process that may one day run an attacker's instructions. Whatever that code then tries, it has to ask the kernel through system calls. **Seccomp**, short for secure computing mode, lets a process install a filter that decides which system calls it may make, and a **seccomp profile** is the set of rules a container runtime turns into that filter. A typical model server or tool server needs a few dozen of the hundreds of calls Linux offers, so a profile removes most of the kernel an attacker could reach. {ref}`Figure 3.28 <fig-bk-seccomp-filter>` shows where the filter sits and who sets it on AWS.
+An agent that runs code, or a tool server that parses files users upload, is a process that may one day run an attacker's instructions. Whatever that code then tries, it has to ask the kernel through system calls. **Seccomp**, short for secure computing mode, lets a process install a filter that decides which system calls it may make, and a **seccomp profile** is the set of rules a container runtime turns into that filter. A typical model server or tool server needs a few dozen of the hundreds of calls Linux offers, so a profile removes most of the kernel an attacker could reach. {ref}`Figure 3.29 <fig-bk-seccomp-filter>` shows where the filter sits and who sets it on AWS.
 
 Step 1, a model server or tool sandbox makes normal calls such as read, futex, and sendto, while injected
 attacker code tries unshare and mount. Step 2, the seccomp filter, a small BPF program, checks each call's number and
@@ -2124,7 +2252,7 @@ EKS with EC2 nodes you set the profile, and on ECS with Fargate AWS runs the con
 :align: center
 :class: anim-fig
 
-Figure 3.28: Seccomp for model servers and agent tools on AWS
+Figure 3.29: Seccomp for model servers and agent tools on AWS
 ```
 
 ### What the filter can and cannot do
@@ -2204,7 +2332,7 @@ agent, the code interpreter, its MCP servers, and its data connectors, each link
 themselves, the buckets, and the build servers stay in the inventories that already track them; the link is what lets
 a reviewer see that a harmless-looking agent runs with permissions to change the company website.
 
-{ref}`Figure 3.29 <fig-bk-agent-reach>` follows one session from the register to a planted instruction.
+{ref}`Figure 3.30 <fig-bk-agent-reach>` follows one session from the register to a planted instruction.
 
 ```{figure} ../_static/figures/bk_agent_reach.*
 :name: fig-bk-agent-reach
@@ -2213,7 +2341,7 @@ a reviewer see that a harmless-looking agent runs with permissions to change the
 :align: center
 :class: anim-fig
 
-Figure 3.29: Confining an AgentCore Code Interpreter session: network mode, execution role, planted calls
+Figure 3.30: Confining an AgentCore Code Interpreter session: network mode, execution role, planted calls
 ```
 
 The snippet evaluates four S3 calls that code in a session attempts, two of them planted by instructions inside an
@@ -2280,7 +2408,7 @@ and a log review finds the deletion after it happened.
 
 Seccomp narrows what a container can ask the kernel, but every container on a node still shares that kernel. For code no one has reviewed, such as code an agent writes or a converter that parses files from the internet, the stronger choice is to put a second kernel between the code and the host.
 
-{ref}`Figure 3.30 <fig-bk-sandbox-layers>` compares four places where agent and tool code can run on AWS.
+{ref}`Figure 3.31 <fig-bk-sandbox-layers>` compares four places where agent and tool code can run on AWS.
 Step 1 is an EKS pod on EC2 with runc, where the code reaches the node kernel shared by all pods through a seccomp
 RuntimeDefault filter that you set. Step 2 is an EKS pod with gVisor, where the code talks to the Sentry, a user-space
 kernel, and only a few calls reach the node kernel, but you install runsc yourself. Step 3 is an EKS Nitro Sandbox,
@@ -2295,7 +2423,7 @@ AWS runs and wipes. Step 5 lists the trade-offs: start-up time and overhead, com
 :align: center
 :class: anim-fig
 
-Figure 3.30: Where agent and tool code can run on AWS, and the kernel an attacker must break
+Figure 3.31: Where agent and tool code can run on AWS, and the kernel an attacker must break
 ```
 
 There are two ways to add that kernel. **gVisor** gives the container a kernel written in Go that runs in user space: its Sentry handles the application's system calls itself, and only a small, seccomp-filtered set of calls reaches the host. It ships as the `runsc` runtime, at the cost of some compatibility and extra overhead on every system call ([gVisor](https://gvisor.dev/docs)). A **microVM** gives the workload a real guest kernel inside a lightweight virtual machine, as Kata Containers does per pod. On AWS you rarely need to build either yourself:
@@ -2311,7 +2439,7 @@ Two cautions apply to all of them. Sandboxed pods often cannot use GPUs, so a se
 
 If you install gVisor on EC2 nodes yourself, it helps to know what you are installing, because many diagrams online still show the design from before 2023.
 
-{ref}`Figure 3.31 <fig-bk-gvisor-arch>` looks inside gVisor on an EKS node. Step 1, an EKS pod with a
+{ref}`Figure 3.32 <fig-bk-gvisor-arch>` looks inside gVisor on an EKS node. Step 1, an EKS pod with a
 RuntimeClass for runsc reaches runsc, which you install on EC2 nodes and which starts the sandbox and the Gofer. Step
 2, the systrap platform, or KVM on bare metal, traps the tool's system calls. Step 3, the Sentry, a kernel written in
 Go, handles them and reaches the host kernel only through a strict seccomp filter. Step 4, the Gofer owns the
@@ -2327,7 +2455,7 @@ inside gVisor, while the host still needs the patch.
 :align: center
 :class: anim-fig
 
-Figure 3.31: Inside gVisor on an EKS node: one kernel in Go between a tool and the host
+Figure 3.32: Inside gVisor on an EKS node: one kernel in Go between a tool and the host
 ```
 
 The systrap platform, the default since mid-2023, traps each system call the tool makes and hands it to the Sentry, which answers it in Go with its own network stack and file layer ([gVisor platform guide](https://gvisor.dev/docs/architecture_guide/platforms)). The Gofer, a separate process outside the sandbox, owns the container's files. It used to serve every file operation over a chatty 9P protocol; it now speaks LISAFS, and since June 2023 its directfs mode passes the Sentry file descriptors for each mount so the Sentry can open files itself, relative to those descriptors and without following symbolic links ([gVisor blog](https://www.gvisor.dev/blog/2023/06/27/directfs/)). Two practical points follow for a Bedrock team. Your node's own security sensors cannot see the calls the Sentry handles, so connect a monitor such as Falco to gVisor's trace points ([gVisor documentation](https://gvisor.dev/docs/tutorials/falco)). And a second kernel buys time, not a patch: when the Copy Fail flaw in the Linux kernel's crypto interface (CVE-2026-31431) was disclosed on April 29, 2026, its public exploit failed inside the gVisor sandbox of the Dangerzone document converter, because gVisor does not support the vulnerable protocol ([Dangerzone](https://dangerzone.rocks/news/2026-05-06-april-is-the-cruelest-month/)), yet the EC2 nodes underneath still needed the kernel update ([CERT/CC](https://kb.cert.org/vuls/id/260001)).
@@ -2371,7 +2499,7 @@ not patch anything.
 
 Every piece of code that calls Bedrock runs inside a virtual machine, so the hypervisor that runs those machines is part of your security story even though you never touch it. Robert P. Goldberg's 1973 thesis split hypervisors into two types: a Type 1 hypervisor runs on the bare hardware, and a Type 2 hypervisor runs as an application on a host operating system ([Goldberg, 1973](https://apps.dtic.mil/sti/pdfs/AD0772809.pdf)).
 
-{ref}`Figure 3.32 <fig-bk-hypervisor-types>` sets two stacks side by side. Step 1 is a Type 1 hypervisor,
+{ref}`Figure 3.33 <fig-bk-hypervisor-types>` sets two stacks side by side. Step 1 is a Type 1 hypervisor,
 the Nitro Hypervisor under EC2, which runs on the hardware with instances on top. Step 2 is a Type 2 hypervisor, such
 as VirtualBox or Workstation, which runs as an application on a laptop's operating system. Step 3 lists the Nitro
 Hypervisor, Firecracker, and AgentCore Runtime as the hypervisors under a Bedrock application. Step 4 traces an escape
@@ -2386,7 +2514,7 @@ notes.
 :align: center
 :class: anim-fig
 
-Figure 3.32: The hypervisors under a Bedrock application, and where escapes happen
+Figure 3.33: The hypervisors under a Bedrock application, and where escapes happen
 ```
 
 On AWS the Type 1 hypervisor is the **Nitro Hypervisor**, a custom, minimized hypervisor based on KVM. The device emulation that once ran in a privileged management VM, the Dom0 of the older Xen hosts, moved onto separate Nitro Cards, so an EC2 host needs no general-purpose management VM at all ([AWS Nitro whitepaper](https://docs.aws.amazon.com/whitepapers/latest/security-design-of-aws-nitro-system/the-nitro-system-journey.html)). Serverless compute adds a layer of its own. **Firecracker**, an open-source virtual machine monitor built on KVM, starts the microVMs that run Lambda functions and Fargate tasks ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2018/11/firecracker-lightweight-virtualization-for-serverless-computing)), and every AgentCore Runtime session runs in its own Firecracker microVM ([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/run-agents-securely-and-efficiently-with-the-next-generation-agentcore-runtime/)).
@@ -2432,7 +2560,7 @@ QEMU's control channel, the QEMU Machine Protocol (QMP), is JSON over a socket
 dump its memory, so the socket belongs to the manager alone. Firecracker, by contrast, exposes only VirtIO network,
 block, and vsock devices, a serial console, and a partial keyboard controller, under default seccomp filters
 ([Firecracker design](https://github.com/firecracker-microvm/firecracker/blob/main/docs/design.md)).
-{ref}`Figure 3.33 <fig-bk-qemu-modes>` puts the three uses beside the boundaries.
+{ref}`Figure 3.34 <fig-bk-qemu-modes>` puts the three uses beside the boundaries.
 
 ```{figure} ../_static/figures/bk_qemu_modes.*
 :name: fig-bk-qemu-modes
@@ -2441,7 +2569,7 @@ block, and vsock devices, a serial console, and a partial keyboard controller, u
 :align: center
 :class: anim-fig
 
-Figure 3.33: QEMU beside the microVMs under a Bedrock agent: emulation is not isolation
+Figure 3.34: QEMU beside the microVMs under a Bedrock agent: emulation is not isolation
 ```
 
 The snippet reviews two QEMU command lines a team might use for an agent's tool sandbox.
@@ -2518,7 +2646,7 @@ anyone who can reach it.
 
 Bedrock runs and patches the hosts behind its models, but the tool servers, vector stores, and self-hosted models around an agent often run on EC2 instances that you own, and those start from firmware like any PC. A boot loader that has been tampered with runs before every control in this chapter, so check how your instances boot. The companion textbook explains legacy BIOS, UEFI, and Secure Boot from the ground up ([From BIOS to UEFI](https://book.com.puter.tips/chapters/01_intro/chapter01.html#from-bios-to-uefi-how-a-pc-starts)).
 
-{ref}`Figure 3.34 <fig-bk-ec2-boot>` follows an instance's boot. Step 1, an AMI's boot mode parameter is uefi,
+{ref}`Figure 3.35 <fig-bk-ec2-boot>` follows an instance's boot. Step 1, an AMI's boot mode parameter is uefi,
 legacy-bios, or uefi-preferred, and with no value Graviton instance types boot UEFI while Intel and AMD instance types
 boot legacy BIOS. Step 2, UEFI Secure Boot checks each boot binary against keys in the instance's UEFI variable store.
 Step 3, NitroTPM, a virtual TPM 2.0, records the boot stages in its PCRs. Step 4, the instance can prove its boot state
@@ -2534,7 +2662,7 @@ do not support UEFI Secure Boot.
 :align: center
 :class: anim-fig
 
-Figure 3.34: Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM on EC2
+Figure 3.35: Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM on EC2
 ```
 
 EC2 supports both boot modes, and an AMI says which one it needs with a boot mode parameter of `uefi`, `legacy-bios`, or `uefi-preferred`. When the AMI sets none, Graviton instance types boot UEFI and Intel and AMD instance types boot legacy BIOS ([AWS documentation](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-boot.html)). The difference matters because the two protections below exist only on a UEFI boot.
@@ -2565,7 +2693,7 @@ chain.
 
 ## Identity posture for agents: ISPM on AWS
 
-Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). {ref}`Figure 3.35 <fig-bk-ispm-loop>` shows the loop as it applies to a Bedrock account.
+Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). {ref}`Figure 3.36 <fig-bk-ispm-loop>` shows the loop as it applies to a Bedrock account.
 
 Step 1 discovers IAM users and roles and agent and tool identities. Step 2 correlates trust policies, role
 chains, and effective access into a graph. Step 3 finds weak posture, such as unused roles and keys, unused actions,
@@ -2582,7 +2710,7 @@ management asks whether AI models and data are exposed.
 :align: center
 :class: anim-fig
 
-Figure 3.35: Identity security posture management for a Bedrock account
+Figure 3.36: Identity security posture management for a Bedrock account
 ```
 
 ### What AWS gives you
@@ -2666,7 +2794,7 @@ while detection works on attacks already under way.
 ### Trust nothing by position around a Bedrock agent: attention, assume breach, ABAC tags, and a record per identity
 
 The posture checklist above tells you which agent identities exist. Four more rules decide what those identities may
-do and how long they live. {ref}`Figure 3.36 <fig-bk-trust-position>` summarizes them.
+do and how long they live. {ref}`Figure 3.37 <fig-bk-trust-position>` summarizes them.
 
 ```{figure} ../_static/figures/bk_trust_position.*
 :name: fig-bk-trust-position
@@ -2675,7 +2803,7 @@ do and how long they live. {ref}`Figure 3.36 <fig-bk-trust-position>` summarizes
 :align: center
 :class: anim-fig
 
-Figure 3.36: Trust nothing by position around Bedrock: attention, assume breach, scoped agents, ABAC, NHI record
+Figure 3.37: Trust nothing by position around Bedrock: attention, assume breach, scoped agents, ABAC, NHI record
 ```
 
 **No privilege bit.** Self-attention scores each token against the others by content. Your system prompt, the user's
@@ -2832,7 +2960,7 @@ actions for harnesses and runtimes, and, for activity, read access to the trace 
 Logs queries once Transaction Search is turned on (AgentCore). It names `bedrock:DeleteAgent`,
 `bedrock-agentcore:DeleteHarness`, and `bedrock-agentcore:DeleteAgentRuntime` as the optional delete permissions
 ([Microsoft Learn](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms-amazon-bedrock)).
-{ref}`Figure 3.37 <fig-bk-agent365>` puts the license stack beside the AWS side of the connection.
+{ref}`Figure 3.38 <fig-bk-agent365>` puts the license stack beside the AWS side of the connection.
 
 ```{figure} ../_static/figures/bk_agent365.*
 :name: fig-bk-agent365
@@ -2841,7 +2969,7 @@ Logs queries once Transaction Search is turned on (AgentCore). It names `bedrock
 :align: center
 :class: anim-fig
 
-Figure 3.37: Syncing Bedrock agents into Microsoft Agent 365 with a read-only key
+Figure 3.38: Syncing Bedrock agents into Microsoft Agent 365 with a read-only key
 ```
 
 That access key is exactly the kind of identity the posture checklist above is for: a long-lived credential held by a
@@ -2931,7 +3059,7 @@ not what an over-scoped key allows if it leaks. A root key is never shared.
 ### Keeping secrets out of an agent's reach on AWS
 
 The posture checklist above says to keep tokens in the AgentCore token vault and out of prompts, code, and memory.
-{ref}`Figure 3.38 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
+{ref}`Figure 3.39 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
 checklist about tokens can miss: credentials that outlive the person, and copies under other keys.
 
 ```{figure} ../_static/figures/bk_secrets_reach.*
@@ -2941,7 +3069,7 @@ checklist about tokens can miss: credentials that outlive the person, and copies
 :align: center
 :class: anim-fig
 
-Figure 3.38: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
+Figure 3.39: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
 ```
 
 - **Broker the credential.** When the tool layer attaches the token on the outbound call, the model sees only a tool
@@ -3084,6 +3212,8 @@ The points below summarize what agents add and how to keep them safe and reliabl
   separation of duties.
 - **A status column is not an approval**: have the approval service make a KMS MAC over the id, payee, and amount, let the
   payment function call only `VerifyMac`, and hold large first payments to new payees.
+- **A kill switch stops runs, not authorities**: close the sign-in, then revoke the open sessions, then revoke KMS grants, and count
+  each one as stopped only when a call with it fails.
 - Review an agent's **tools as combinations**: pair every source, such as a
   knowledge base or a lookup function, with every sink, such as email or a
   webhook, and gate, restrict, or split each pair, especially when the agent
