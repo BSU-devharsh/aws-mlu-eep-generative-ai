@@ -12712,10 +12712,123 @@ released, so the alias keeps calling the tool. A reserved concurrency of 0 throt
 Deleting the draft leaves version 3 in place, and disabling an action group does not add an approval step.
 ```
 
+### Scoping a poisoned knowledge base: which AWS record answers which question
+
+A user reports a wrong account number, and the team copies the planted document behind the answer and removes it. The next task is **scoping**: find
+the other planted documents, the people who received them, and what followed. One document is a starting point, because an attacker who
+wants to steer more than one question needs more than one document. NIST tells responders to look for signs of compromise on other potential
+targets as well, and warns that a superficial check lets an incident continue elsewhere
+([SP 800-61r3](https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-61r3.pdf)). The companion textbook runs the search in rounds
+([Scoping a poisoned knowledge base](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#scoping-a-poisoned-knowledge-base-from-one-planted-document-to-everyone-who-received-it)).
+This section answers the AWS part: where does each fact come from, and since when is it recorded?
+
+Customizing or replacing the model does not help. A knowledge base hands its documents to the model in the prompt, so the planted text
+is in the index and not in the weights. Retrain only if the same documents were also training data, which is how the CoSAI framework draws the line
+([AI Incident Response Framework](https://www.coalitionforsecureai.org/wp-content/uploads/2026/03/AI-Incident-Response-1.pdf)).
+
+{ref}`Figure 2.140 <fig-bk-poison-scope>` pairs four questions with four records in Step 1, shows in Step 2 how the start of a record limits the answer, and
+lists in Step 3 when the case may be closed.
+
+```{figure} ../_static/figures/bk_poison_scope.*
+:name: fig-bk-poison-scope
+:alt: Three numbered panels. Step 1, a table of four questions. Who put the document there is answered by AWS CloudTrail data events for the S3 bucket, which are off by default. What is in the index now is answered by listing the knowledge base documents and comparing them with the manifest, which works at any time but shows only the present. Who received it is answered by retrieval events that the application writes itself. What the model said is answered by model invocation logging, which is off by default. Step 2, a time line from day 1 to day 41 with the first planted document on day 20. The S3 write events start on day 1 and cover the whole period, the retrieval events start on day 25, and the invocation log starts on day 31, so the people are unknown for five days and the answers for eleven. Step 3, the case closes when the index matches the manifest, a search round finds nothing new, every recipient is followed up, and the gaps are written in the report.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.140: Four scoping questions, the AWS record that answers each one, and when the case may be closed
+```
+
+- **Who put the document there?** S3 versioning shows when an object changed. The identity behind the write is in the CloudTrail data event for
+  the PutObject call, and trails do not log data events unless you turn them on
+  ([Logging data events](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html)). They also do not appear in the CloudTrail Event
+  history, so you query the trail's logs ([AWS re:Post](https://aws.amazon.com/premiumsupport/knowledge-center/find-cloudtrail-object-level-events/)). With the identity in hand,
+  list everything else that it wrote.
+- **What is in the index now?** `ListKnowledgeBaseDocuments` returns every document of a data source with its identifier, status, and time of the last update, but not
+  its text or its uploader ([CLI reference](https://docs.aws.amazon.com/cli/latest/reference/bedrock-agent/list-knowledge-base-documents.html)). Compare the
+  list with your approved manifest, and compare the content by hash, because a changed document keeps its name.
+- **Who received it?** Only the retrieval events that your application writes join a document to a person. {doc}`Module 3 </module-3/03-retrieval-augmented-generation>` shows how to write them.
+- **What did the model say?** Model invocation logging holds the prompts and the answers, if it was on. Search it for the planted account number or link, which
+  also finds answers whose document you have not identified yet.
+
+Agent memory is a fifth place to look. A false fact that an agent saved is served again in later sessions after the document is gone.
+
+The snippet reads four results and decides whether the case can be closed. The values are made up, and the comments name the calls that would supply them.
+
+```python
+"""Can this case be closed? Compare the index with the manifest, check what each log covers, and list what is open."""
+manifest = {"s3://kb/invoices.md": "9f2c", "s3://kb/refunds.md": "41aa", "s3://kb/travel.md": "77de"}   # approved, with hashes
+# From bedrock_agent list_knowledge_base_documents (URIs), with each object's hash computed from S3
+indexed = {"s3://kb/invoices.md": "9f2c", "s3://kb/refunds.md": "c0de", "s3://kb/travel.md": "77de",
+           "s3://kb/vendor-faq.md": "b1b1", "s3://kb/portal-guide.md": "e4e4"}
+removed = {"s3://kb/bank-change.md": 20, "s3://kb/vendor-faq.md": 20}          # planted documents found, with arrival day
+records = {"who wrote it (S3 data events)": 1, "who received it (retrieval events)": 25,
+           "what was said (invocation log)": 31}                               # first day that each record covers
+events = [("ana", "s3://kb/bank-change.md", "told"), ("cho", "s3://kb/bank-change.md", "open"),
+          ("eli", "s3://kb/vendor-faq.md", "open"), ("gus", "s3://kb/travel.md", "-")]
+reported_gaps = set()                                                         # gaps that the draft report already names
+
+extra = sorted(set(indexed) - set(manifest))
+changed = sorted(u for u in manifest if indexed.get(u) != manifest[u])
+print("not in the manifest:", ", ".join(u[8:] for u in extra) or "none")
+print("content changed:    ", ", ".join(u[8:] for u in changed) or "none")
+still = sorted(set(removed) & set(indexed))
+print("removed but indexed:", ", ".join(u[8:] for u in still) or "none")
+
+first = min(removed.values())
+gaps = {name: (first, start - 1) for name, start in records.items() if start > first}
+for name, start in records.items():
+    print(f"{name:<36}{'complete' if name not in gaps else 'unknown for days %d to %d' % gaps[name]}")
+
+open_people = sorted({user for user, doc, state in events if doc in removed and state == "open"})
+tests = [("index matches the manifest", not extra and not changed), ("removed documents are gone", not still),
+         ("every recipient is followed up", not open_people), ("gaps are written in the report", set(gaps) <= reported_gaps)]
+for name, ok in tests:
+    print(f"[{'x' if ok else ' '}] {name}")
+print("close the case" if all(ok for _, ok in tests) else "keep it open; people still to reach: " + ", ".join(open_people))
+```
+
+```text
+not in the manifest: portal-guide.md, vendor-faq.md
+content changed:     refunds.md
+removed but indexed: vendor-faq.md
+who wrote it (S3 data events)       complete
+who received it (retrieval events)  unknown for days 20 to 24
+what was said (invocation log)      unknown for days 20 to 30
+[ ] index matches the manifest
+[ ] removed documents are gone
+[ ] every recipient is followed up
+[ ] gaps are written in the report
+keep it open; people still to reach: cho, eli
+```
+
+A passed retest would have hidden all of this. `portal-guide.md` is in the index and in no manifest, `refunds.md` is an approved name with
+new content, and `vendor-faq.md` was deleted from the bucket but no sync has removed it from the index. Two people still have to be told. The gaps cannot be closed after the fact, so the report names
+them: for days 20 to 24 nobody knows who received a planted document.
+
+**Turn the records on before you need them.** Data events and invocation logs cost money, so set a retention period that is longer than the time a planted document is likely to go unnoticed, for the
+one bucket and the one application that matter. Copy the planted documents and the logs as evidence at the start. When the scope is known, restore the sources as the next section describes.
+
+#### Check your understanding: who wrote the planted object
+
+Try this question before you open the answer. A planted file is found in the S3 bucket behind a knowledge base. The bucket has versioning turned on, and no object-level logging was ever
+enabled. What can the team learn from the bucket about the upload?
+
+- **A.** Which identity wrote the file, but not the time at which it was written
+- **B.** When each version was written, but not which identity wrote the file
+- **C.** Both facts, because CloudTrail Event history keeps them for 90 days
+- **D.** Neither fact, because an upload overwrites the data about the last one
+
+```{admonition} Answer
+:class: dropdown
+**B.** Versioning keeps every version with its time, and the identity is recorded only in object-level logs such as CloudTrail data events, which are off by default. Event history does not
+show those events. Turn them on now, and look for the uploader in other places, such as the sign-in logs of everyone who may write to the bucket.
+```
+
 ### Recovering a Bedrock application after a pipeline compromise or poisoning
 
 Root cause analysis looks back. Recovery has to get four things right first, and
-{ref}`Figure 2.140 <fig-bk-incident-recovery>` shows each one. The list below adds a fifth step that comes before any
+{ref}`Figure 2.141 <fig-bk-incident-recovery>` shows each one. The list below adds a fifth step that comes before any
 restore: copying the evidence.
 
 ```{figure} ../_static/figures/bk_incident_recovery.*
@@ -12725,7 +12838,7 @@ restore: copying the evidence.
 :align: center
 :class: anim-fig
 
-Figure 2.140: Recovering from an AI incident: freeze the pipeline, build one UTC timeline, and return to known-good
+Figure 2.141: Recovering from an AI incident: freeze the pipeline, build one UTC timeline, and return to known-good
 ```
 
 - **Freeze a pipeline that shows signs of compromise.** An unapproved self-hosted runner, a secret with no change
@@ -12825,7 +12938,7 @@ the bad one.
 
 Detection tells you that something went wrong; the post-incident analysis decides whether it happens again. Two classic tools structure that analysis. The **five whys** asks why about each answer in turn until it reaches a condition worth fixing, a habit that Taiichi Ohno made part of the Toyota Production System ([Lean Enterprise Institute](https://www.lean.org/lexicon/five-whys)). The **fishbone**, or Ishikawa, diagram puts the effect in a fish's head and groups possible causes into category bones, so the team looks at every category instead of following its first hunch ([ASQ](https://asq.org/quality-resources/fishbone)).
 
-{ref}`Figure 2.141 <fig-bk-fishbone-whys>` applies both tools to a composite incident. Step 1 puts the effect in
+{ref}`Figure 2.142 <fig-bk-fishbone-whys>` applies both tools to a composite incident. Step 1 puts the effect in
 the head: the assistant leaked another user's order. Step 2 draws the spine. Step 3 fills six bones with causes, such
 as launch-week pressure and no red team before launch under people, no review of tool permissions under process, and
 an order tool that took any order ID with no ownership check under tools. Step 4 runs five whys down one path: the
@@ -12841,7 +12954,7 @@ team; a metadata filter per user, by the data team; and a guardrail on PII in an
 :align: center
 :class: anim-fig
 
-Figure 2.141: Five whys and a fishbone for a Bedrock incident: depth and breadth
+Figure 2.142: Five whys and a fishbone for a Bedrock incident: depth and breadth
 ```
 
 The figure applies both tools to a composite incident built for teaching, in which a support assistant showed one customer another customer's order. The five whys chain runs from the order tool, which returned whatever order ID the model sent, to an API with no ownership check, which was built as a demo and never hardened. That chain is correct, but it is not complete. The fishbone adds what the chain skipped: a retrieval index that mixed customers with no metadata filter per user, and no guardrail on personal data in answers. AWS's current Well-Architected guidance asks for exactly this breadth: identify the multiple contributing factors behind an incident rather than a single root cause, keep asking past five whys when the chain needs it, and run the review blamelessly through a process such as Amazon's Correction of Error ([AWS Well-Architected, OPS07-BP01](https://docs.aws.amazon.com/wellarchitected/latest/framework/ops07-bp01.html)).
@@ -12893,7 +13006,7 @@ about the wrong bank can look well supported when both names are in the source. 
    that is stronger than the source supports.
 4. **What fails goes to a person**, and what passes goes out with its source and date on the line.
 
-{ref}`Figure 2.142 <fig-bk-incident-claims>` shows the same path. Step 1 is the reviewed record, Step 2 the draft, and Step 3 the gate. A failed
+{ref}`Figure 2.143 <fig-bk-incident-claims>` shows the same path. Step 1 is the reviewed record, Step 2 the draft, and Step 3 the gate. A failed
 claim goes to an analyst in Step 4, and the rest goes out in Step 5.
 
 ```{figure} ../_static/figures/bk_incident_claims.*
@@ -12903,7 +13016,7 @@ claim goes to an analyst in Step 4, and the rest goes out in Step 5.
 :align: center
 :class: anim-fig
 
-Figure 2.142: An incident summary checked claim by claim before anyone reads it
+Figure 2.143: An incident summary checked claim by claim before anyone reads it
 ```
 
 ```python
@@ -13019,7 +13132,7 @@ concentration first among the AI vulnerabilities that could raise systemic risk
 simulates why the danger lies in correlation rather than in poor uptime. This
 section applies the idea to Bedrock.
 
-{ref}`Figure 2.143 <fig-bk-concentration-risk>` contrasts two designs. On the left, a support chatbot, document
+{ref}`Figure 2.144 <fig-bk-concentration-risk>` contrasts two designs. On the left, a support chatbot, document
 summaries, claims triage, and a code assistant all call one model from one provider in one Region, so an outage, a
 change, or a flaw makes all four fail at the same time. On the right, the same four processes call the Converse API,
 where the model ID is a setting; the call routes to a primary model on a cross-Region inference profile and, on
@@ -13032,7 +13145,7 @@ failure, to a tested fallback from another provider, while the team watches life
 :align: center
 :class: anim-fig
 
-Figure 2.143: Concentration risk in a Bedrock application
+Figure 2.144: Concentration risk in a Bedrock application
 ```
 
 A shared model fails all of its processes together in three ways.
@@ -13161,7 +13274,7 @@ without failure-handling instructions answered confidently from corrupted tool d
 A 2026 study of 2,100 faulted runs found that 6 to 26 percent ended in confident fabrication
 ([Kaynar, Yan, and Kingsford](https://arxiv.org/abs/2611.28341)).
 
-{ref}`Figure 2.144 <fig-bk-chaos-ai>` shows one way to test a Bedrock application in six steps. Step 1 is the
+{ref}`Figure 2.145 <fig-bk-chaos-ai>` shows one way to test a Bedrock application in six steps. Step 1 is the
 application: Converse calls the model, Lambda functions serve the tools, and a knowledge base holds the policies, and
 each gets its own experiment. Step 2 lists the FIS actions for Lambda tools. Step 3 is the chaos flag that injects
 model and knowledge base faults inside the application. Step 4 sets the stop condition and the blast radius. Step 5
@@ -13174,7 +13287,7 @@ lists what should pass. Step 6 repeats the experiments after every change.
 :align: center
 :class: anim-fig
 
-Figure 2.144: Chaos testing a Bedrock application: FIS for the tools, a chaos flag for the model and the store
+Figure 2.145: Chaos testing a Bedrock application: FIS for the tools, a chaos flag for the model and the store
 ```
 
 #### Injecting the faults
@@ -13491,7 +13604,7 @@ with Amazon Bedrock, excluding Bedrock Marketplace, in scope ([AWS](https://aws.
 A SOC 2 report is an assertion-based examination under the AICPA attestation standards, so *SOC 2 certified* is the
 wrong phrase; ask for the Type 2 report and its period {cite}`forvis2024soc2`.
 
-{ref}`Figure 2.145 <fig-bk-assurance-kinds>` puts the four documents side by side. Steps 1 to 4 are the cards for
+{ref}`Figure 2.146 <fig-bk-assurance-kinds>` puts the four documents side by side. Steps 1 to 4 are the cards for
 ISO/IEC 42001, ISO/IEC 27701, SOC 2, and ISO/IEC 23894, each with its kind as a colored label and with who issues it,
 what the holder gets, and what it does not show. Step 5 lists what AWS publishes for Amazon Bedrock: the ISO/IEC 42001
 certificate, the ISO/IEC 27001 and 27701 certificates, and the SOC reports in AWS Artifact, and what none of them
@@ -13504,7 +13617,7 @@ covers, which is Bedrock Marketplace and your own application and data.
 :align: center
 :class: anim-fig
 
-Figure 2.145: Certificate, attestation, or guidance: reading the assurance evidence for Amazon Bedrock
+Figure 2.146: Certificate, attestation, or guidance: reading the assurance evidence for Amazon Bedrock
 ```
 
 The snippet maps each part of a Bedrock retrieval-augmented application to the party that answers for it and to the
@@ -13578,7 +13691,7 @@ cannot be certified is ISO/IEC 23894.
 
 #### How the reports are made, and how to read one for Bedrock
 
-Each document in the table is the result of a process, and the process tells you what to read. {ref}`Figure 2.146 <fig-bk-assurance-process>` follows a SOC 2 examination in Steps 1 to 4 and CSA's STAR for AI program in Steps 5 to 8.
+Each document in the table is the result of a process, and the process tells you what to read. {ref}`Figure 2.147 <fig-bk-assurance-process>` follows a SOC 2 examination in Steps 1 to 4 and CSA's STAR for AI program in Steps 5 to 8.
 
 In a SOC 2 examination the service organization's management, not the auditor, scopes the system and the Trust Services Criteria categories, with Security always included, and picks Type 1 or Type 2 (Step 1). Management writes the system description against the AICPA description criteria, DC 200, and signs an assertion that it is fair and that the controls meet the criteria (Step 2). A licensed CPA firm then tests the controls (Step 3). For Type 1 it checks their design on one date. For Type 2 it builds the population of every occurrence of each control across the period, samples it, and inspects or reperforms each sampled item, because inquiry alone never proves that a control operated. The AICPA sets no minimum period, and periods in practice run from three to twelve months ([CSA](https://cloudsecurityalliance.org/articles/what-should-the-scope-period-be-for-my-soc-2-type-2-report)). The report (Step 4) holds the auditor's opinion, management's assertion, the description, and in Section IV each test, its result, every exception, and management's response ([AICPA and CIMA](https://www.aicpa-cima.com/resources/download/illustrative-soc-2-r-report-with-description-and-assertion)). An unmodified opinion can sit above a list of exceptions, so read Section IV.
 
@@ -13593,7 +13706,7 @@ For Bedrock, the SOC side is the AWS SOC 2 Type 2 reports in AWS Artifact covere
 :align: center
 :class: anim-fig
 
-Figure 2.146: How the assurance behind Amazon Bedrock is made: SOC 2 Type 1 and Type 2, and CSA STAR
+Figure 2.147: How the assurance behind Amazon Bedrock is made: SOC 2 Type 1 and Type 2, and CSA STAR
 ```
 
 The snippet reads an invented excerpt of a vendor's Type 2 report the way a Bedrock customer should: the period and how long ago it ended, the scope against the services you use, each Section IV test with its exceptions and management's response, and the complementary user entity controls (CUECs) that the report expects you to run. It calls no API.
@@ -13679,7 +13792,7 @@ technology, so a model card alone cannot explain what a product does
 [model cards and system cards](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#model-cards-and-system-cards-the-model-versus-the-deployed-system)
 traces both formats and how a security reviewer reads them.
 
-{ref}`Figure 2.147 <fig-bk-model-system-cards>` compares the two documents. The left panel is a model card,
+{ref}`Figure 2.148 <fig-bk-model-system-cards>` compares the two documents. The left panel is a model card,
 written by the model's developer, which documents the model itself: its training data, its evaluations broken down by
 group, its intended and out-of-scope uses, and its limitations and risks. The right panel is a system card, written by
 you for your application, which documents the whole Bedrock pipeline from user input through a guardrail input check,
@@ -13694,7 +13807,7 @@ and write the system card for what you deploy.
 :align: center
 :class: anim-fig
 
-Figure 2.147: Model card versus system card for a Bedrock application
+Figure 2.148: Model card versus system card for a Bedrock application
 ```
 
 On Bedrock you will meet four kinds of card, and the name on a card does not
@@ -13770,7 +13883,7 @@ The companion textbook prices one baseline for organizations of four sizes and s
 of the line each one lands on
 ([The security poverty line](https://book.com.puter.tips/chapters/19_governance_culture/chapter19.html#the-security-poverty-line-who-cannot-buy-the-program-above-and-how-they-cope)).
 
-{ref}`Figure 2.148 <fig-bk-poverty-line>` follows the idea in six steps and ends with what a small team running a
+{ref}`Figure 2.149 <fig-bk-poverty-line>` follows the idea in six steps and ends with what a small team running a
 Bedrock application can do.
 
 ```{figure} ../_static/figures/bk_poverty_line.*
@@ -13780,7 +13893,7 @@ Bedrock application can do.
 :align: center
 :class: anim-fig
 
-Figure 2.148: The security poverty line and a small team's Bedrock application
+Figure 2.149: The security poverty line and a small team's Bedrock application
 ```
 
 #### What a managed model service changes, and what it does not
@@ -13861,7 +13974,7 @@ it reads the provider's reports instead.
 
 Fourth-party risk arises further down the supply chain, from your vendors' suppliers. When you build on Bedrock, AWS is your third party. When you sell what you build, your customers see the chain from the other end: you are their third party, and AWS, together with its sub-processors and the models your features call, is their fourth party. They will ask what sits behind you, and the answers come from AWS's documentation and from your own configuration. The companion textbook explains fourth-party risk in general, with the MOVEit breaches of 2023 as the example ([Fourth-Party Risk](https://book.com.puter.tips/chapters/05_risk/chapter05.html#fourth-party-risk-your-vendors-suppliers)).
 
-{ref}`Figure 2.149 <fig-bk-fourth-party>` has four panels. Step 1 is the chain: your customer sees your Bedrock
+{ref}`Figure 2.150 <fig-bk-fourth-party>` has four panels. Step 1 is the chain: your customer sees your Bedrock
 application as its third party, AWS as its fourth party, and AWS sub-processors and model providers one level further,
 with less visibility at each step. Step 2 follows a request's data: Bedrock does not store or log prompts and
 completions or share them with third parties, models run in Bedrock's own deployment accounts that model providers
@@ -13879,7 +13992,7 @@ fallback from another provider in another Region, and track model end-of-life da
 :align: center
 :class: anim-fig
 
-Figure 2.149: Fourth parties around a Bedrock application: your customers see AWS behind you
+Figure 2.150: Fourth parties around a Bedrock application: your customers see AWS behind you
 ```
 
 Four facts answer most questions about what sits behind a Bedrock application.
@@ -14084,7 +14197,7 @@ active cyber attack, and it asks you to turn each vector into loss scenarios wit
 Bedrock application sits in the managed-model vector, and most of its scenarios come from what the application lets the
 model reach.
 
-{ref}`Figure 2.150 <fig-bk-fair-air>` applies the playbook to one scenario and compares two controls.
+{ref}`Figure 2.151 <fig-bk-fair-air>` applies the playbook to one scenario and compares two controls.
 
 ```{figure} ../_static/figures/bk_fair_air.*
 :name: fig-bk-fair-air
@@ -14093,7 +14206,7 @@ model reach.
 :align: center
 :class: anim-fig
 
-Figure 2.150: FAIR-AIR for a Bedrock application: one loss scenario, simulated, and controls compared
+Figure 2.151: FAIR-AIR for a Bedrock application: one loss scenario, simulated, and controls compared
 ```
 
 The snippet simulates 10,000 years of one loss scenario, injected text in retrieved pages that makes a support
@@ -14175,7 +14288,7 @@ magnitude depends on how regulators and customers react once a loss occurs.
 
 Every risk in a Bedrock application gets one of four treatments, or a mix. Acceptance, also called retention, is a recorded decision to bear the risk. Mitigation, or reduction, lowers its likelihood or consequences, as Guardrails, IAM, and logging do. Avoidance, sometimes called termination, drops the activity that creates the risk. Transfer, also called sharing, moves part of the financial consequence to someone else through a contract or insurance. NIST draws a line between the last two: risk transfer shifts the entire responsibility or liability to another organization, risk sharing shifts a portion of it, and transfer reduces neither the likelihood nor the consequences ([NIST SP 800-39](https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-39.pdf), pages 42-43). Almost everything a Bedrock team calls transfer is sharing. A cyber policy keeps a retention, caps ransomware with a sublimit, and, in the Lloyd's market since March 31, 2023, excludes state-backed cyber-attacks ([Market Bulletin Y5381](https://assets.lloyds.com/media/e9a4058c-4c25-48d6-99d3-0c466987e099/Y5381%20Market%20Bulletin%20-%20Cyber-attack%20exclusions.pdf)). AWS offers uncapped intellectual property indemnity for the output of generally available Amazon Nova models ([Amazon Nova user guide](https://docs.aws.amazon.com/nova/latest/userguide/responsible-use.html)), but Section 50.10 of the [AWS Service Terms](https://aws.amazon.com/service-terms/) excludes, among other cases, output from inputs you supplied that infringe, use with available filters disabled or instructions ignored, infringement caused by your fine-tuning, claims after you are told to stop using the output, and trademark claims about your use of it.
 
-{ref}`Figure 2.151 <fig-bk-risk-treatment>` has four panels. Step 1 is a table of the four treatments with their
+{ref}`Figure 2.152 <fig-bk-risk-treatment>` has four panels. Step 1 is a table of the four treatments with their
 names in ISO 31000, NIST SP 800-39, and the UK government's Orange Book. Step 2 compares the simulated mean and 99th
 percentile yearly cost of accepting, mitigating, avoiding, insuring, and mitigating and insuring a ransomware risk;
 insurance alone raises the mean. Step 3 splits a 2 million dollar ransomware loss: after the retention, the
@@ -14190,7 +14303,7 @@ decision.
 :align: center
 :class: anim-fig
 
-Figure 2.151: Treating a risk around a Bedrock application: four options, their costs, and what stays yours
+Figure 2.152: Treating a risk around a Bedrock application: four options, their costs, and what stays yours
 ```
 
 Sharing moves money, not duties. Under the General Data Protection Regulation, the controller still notifies the supervisory authority of a personal data breach without undue delay and, where feasible, within 72 hours ([Article 33](https://www.legislation.gov.uk/eur/2016/679/article/33/adopted)), and the shared responsibility model already leaves your prompts, data, tools, and outputs on your side. The snippet reviews a treatment register the way an approver would. It sends back a share that claims to be a full transfer or lists nothing that stays with the team, an acceptance without an owner or past its review date, and a mitigation that names no controls. It then enforces one avoidance as a service control policy rather than a sentence in a document.
@@ -14325,7 +14438,7 @@ a schedule and on every change. The guardrail deserves special care: it determin
 application has, it is evaluated separately from the model it guards, and a new version that skipped the attack tests
 can weaken protection without anyone noticing.
 
-{ref}`Figure 2.152 <fig-bk-adr>` follows one ADR from acceptance to the point where it must be superseded.
+{ref}`Figure 2.153 <fig-bk-adr>` follows one ADR from acceptance to the point where it must be superseded.
 
 ```{figure} ../_static/figures/bk_adr.*
 :name: fig-bk-adr
@@ -14334,7 +14447,7 @@ can weaken protection without anyone noticing.
 :align: center
 :class: anim-fig
 
-Figure 2.152: An ADR for a Bedrock assistant: the model, the guardrail version, and the triggers to revisit
+Figure 2.153: An ADR for a Bedrock assistant: the model, the guardrail version, and the triggers to revisit
 ```
 
 The snippet stores ADR-014 for a support assistant with its assumptions, then compares them with the facts six months
@@ -14799,6 +14912,8 @@ The points below summarize the attacks and defenses in this chapter, in the orde
   leaves it valid.
 - **A spike in harmful outputs**: let a CloudWatch alarm on guardrail interventions invoke a Lambda function that
   tightens the guardrail or flips the kill switch for the affected scope, and page a person to decide the restore.
+- **One planted document starts the search**: compare the index with the manifest, trace who received each planted document, and report the days
+  that no log covers as unknown. Retraining the model does not remove a document from a knowledge base.
 - After a pipeline compromise or poisoning, **freeze** the pipeline and keep the evidence, build the timeline in
   UTC, keep recovery points older than the likely dwell time, and return to a known-good model and to source
   documents that match the manifest before you sync the knowledge base.
