@@ -1,0 +1,63 @@
+book wording	neutral wording
+will bring a 7-billion-parameter model to Custom Model Import in BF16	will host a 7-billion-parameter model in BF16
+is for 4 bits, which Custom Model Import does not accept, 7 GB	is for 4 bits, 7 GB
+wants to import an open model into Bedrock, but	wants to host an open model, but
+then upload it to S3 for import	then upload it to the model store
+import the renamed file from S3	import the renamed file
+A team imports a model into Bedrock from	A team imports a model from
+when Bedrock loads them	when the model server loads them
+because Bedrock checks that	because the model server checks that
+Nothing in Custom Model Import depends on	Loading a model does not depend on
+A support assistant on Bedrock sometimes	A support assistant sometimes
+among three models on Bedrock for	among three hosted models for
+imports an open-weight model into Bedrock with Custom Model Import	hosts an open-weight model on a managed cloud service
+because Bedrock takes over the license of every imported model	because the cloud service takes over the license of each model it hosts
+AWS tells customers to make sure that their import and use comply with the model's terms, so	A hosting service does not change the model's terms, so
+The AWS account administrator	The cloud account administrator
+The CIS AWS Foundations Benchmark	The CIS cloud foundations benchmark
+encrypt each one with KMS	encrypt each one
+to a Lambda function together	to a tool function together
+use an HMAC with a key in KMS	use an HMAC with a protected key
+which stays in KMS, and	which stays in a key service, and
+A Lambda tool behind	A tool behind
+Sign with a KMS key, where the service chooses the nonce,	Sign with a managed key service, which chooses the nonce,
+switch its KMS ML_KEM_768 key	switch its ML_KEM_768 key
+an application built around Bedrock	an application built around a language model
+A KMS key for stored data	An encryption key for stored data
+a KMS key for requests	an encryption key for requests
+and a second one from AWS for Bedrock	and a second one from its cloud provider
+and the AWS BAA for the startup's accounts	and one between the startup and its cloud provider
+and AWS is its subcontractor	and the cloud provider is its subcontractor
+built on Amazon Bedrock, to hospitals	built on a cloud AI service, to hospitals
+One between AWS and each hospital	One between the cloud provider and each hospital
+none with AWS, which only hosts	none with the cloud provider, which only hosts
+One between AWS and the startup	One between the cloud provider and the startup
+because Bedrock does not use the prompts of its customers to train models	because the cloud service does not train its models on the prompts of customers
+and AWS is the startup's subcontractor	and the cloud provider is the startup's subcontractor
+with a key in AWS KMS	with a key in a key management service
+and the bucket uses a KMS key	and the storage is encrypted
+A change to the KMS key, from one shared key	A change to the encryption, from one shared key
+such as an encrypted S3 bucket with use_lockfile = true	such as encrypted storage with access control and locking
+holds the AWS credentials	holds the cloud credentials
+Amazon Inspector reports	A scanner reports
+access key with bedrock:InvokeModel on all models is	API key that can call every model is
+because AWS patches the flaws	because the cloud provider patches the flaws
+A budget alarm on Bedrock tokens	A budget alarm on model tokens
+does not call Bedrock	does not call the hosted model
+high findings in Inspector so	high findings in its vulnerability scanner so
+certified because AWS is.	certified because your cloud provider is.
+because AWS's certificate covers only AWS's own management of AI	because the provider's certificate covers only its own management of AI
+AWS's certificate says how AWS manages AI risk	The provider's certificate says how it manages AI risk
+and Bedrock Guardrails. Which	and guardrails. Which
+The AWS SOC 2 report	The provider's SOC 2 report
+attests to AWS's controls	attests to the provider's controls
+built on Amazon Bedrock to a bank. From the bank's point of view, what is AWS?	built on a cloud provider's AI service to a bank. From the bank's point of view, what is the cloud provider?
+and AWS, your supplier,	and the cloud provider, your supplier,
+which sub-processors AWS uses	which sub-processors it uses
+a Bedrock-based assistant and points to AWS documentation that says Bedrock does not use prompts and completions to train AWS models.	an AI assistant and points to the model provider's documentation, which says that prompts and completions are not used for training.
+that a Guardrails filter would	that an input filter would
+own index and KMS key, and its IAM boundary	own index and encryption key, and its access boundary
+A support agent on Bedrock reads	A support agent reads
+under gVisor on EC2 nodes	under gVisor on cloud servers
+kernel update on those nodes?	kernel update on those servers?
+What should the action group return to the agent?	What should the tool return to the agent?

@@ -46,7 +46,8 @@ python3 tools/export_mcqs.py --check    # checks the pages and that both files a
 - `tools/mcq/map.csv` gives each question a stable id, an ISC2 AI Security subdomain, a fit (`exam`, `aws`, or
   `background`), and the id of the same question in the practice app, if there is one. A new question gets a new line
   with the next free id.
-- `bedrock-mcqs.json` holds `questions`, with named fields, and `app_rows`, in the row format of the practice app.
+- `bedrock-mcqs.json` holds `questions`, with named fields, and `app_rows`, the exam-fit questions in the row format of
+  the practice app. The exam names no vendor, so `app_rows` use the neutral wording in `tools/mcq/neutral.csv`.
 - Rules for a new question: four options of similar length and shape, one right answer, wrong options that a person
   could believe, a stem that makes sense without the page, and an explanation that names the idea instead of a letter,
   because an app may shuffle the options. `--check` tests what a script can test.

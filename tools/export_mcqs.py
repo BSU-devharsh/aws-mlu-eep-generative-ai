@@ -12,7 +12,8 @@ The pages stay the single source of the questions. tools/mcq/map.csv gives each 
     background  machine learning or programming detail beyond the exam
 A new question gets a new line at the end of map.csv with the next free id. Ids are never reused.
 
-The JSON file holds two lists. "questions" has named fields. "app_rows" has the row format of the practice app:
+The JSON file holds two lists. "questions" has every question with named fields. "app_rows" has the exam-fit questions
+that went into the practice app on December 25, 2026, in vendor-neutral wording (tools/mcq/neutral.csv) and in the app's row format:
 [id, subdomain, stem, options, answer index from 0, explanation, source, set, scenario, course id, full test number].
 """
 import csv, io, json, re, sys
@@ -42,6 +43,26 @@ def formula(m):
     t = re.sub(r"_\{([^}]*)\}", lambda k: k[1] if len(k[1]) < 3 else "_" + k[1], t)
     t = re.sub(r"\b([A-Z])_(\d)", r"\1\2", t)
     return t.replace("{", "(").replace("}", ")").replace("  ", " ") if "{" in t and "_" not in t else t.replace("{", "").replace("}", "")
+
+
+# The exam names no vendor, so app_rows use neutral wording: the exact pairs in neutral.csv first, then these rules.
+NEUTRAL = [(r"\b([Aa]) Bedrock (image model|agent|assistant|application)", lambda m: m[1] + ("n " if m[2] == "image model" else "n AI ") + m[2]),
+           (r"\b([Aa]) Bedrock (knowledge base|fine-tuning job)", r"\1 \2"), (r"\b([Aa]) Bedrock model", r"\1 language model"),
+           (r"\b([Aa]) Bedrock (\w)", r"\1n AI \2"), (r"\bBedrock knowledge base", "knowledge base"),
+           (r"\bBedrock (agent|assistant|application|review|chat|claims|support)", r"AI \1"),
+           (r"\b(RSA|ECC_NIST)_(\w?\d+)", r"\1-\2"), (r"\bML_(KEM|DSA)_(\d+)", r"ML-\1-\2")]
+VENDOR = re.compile(r"\b(AWS|Amazon|Bedrock|Lambda|S3|KMS|CloudTrail|IAM|EC2|GuardDuty|Inspector|SageMaker|Nova|AgentCore|Guardrails|"
+                    r"CloudWatch|WAF|Cognito|Strands|EKS|ApplyGuardrail|Copilot|Converse|Macie|Nitro|Custom Model Import)\b")
+
+
+def neutral(t, pairs, used):
+    for a, b in pairs:
+        if a in t:
+            used.add(a)
+            t = t.replace(a, b)
+    for a, b in NEUTRAL:
+        t = re.sub(a, b, t)
+    return t
 
 
 def plain(t):
@@ -99,7 +120,18 @@ def main():
         out.append(dict(id=r["id"], subdomain=r["subdomain"], fit=r["fit"], same_as_app=r["same_as_app"], **q))
     bad += [f"{p}: {h}: in map.csv but not in the book" for p, h in rows]
     out.sort(key=lambda q: q["id"])
-    app = [[q["id"], q["subdomain"], q["stem"], q["options"], q["answer"], q["explanation"], 3, "Bedrock book", "", "", 0] for q in out]
+    pairs, used = [tuple(r.split("\t")) for r in (OUT / "neutral.csv").read_text().splitlines()[1:] if r], set()
+    app = []
+    for q in out:
+        if q["fit"] != "exam" or q["same_as_app"]:
+            continue
+        n = lambda t: neutral(t, pairs, used)
+        row = [q["id"], q["subdomain"], n(q["stem"]), [n(o) for o in q["options"]], q["answer"], n(q["explanation"]), 4, "Bedrock book", "", "", 0]
+        hit = VENDOR.search(" ".join([row[2], row[5], *row[3]]))
+        if hit:
+            bad.append(f"{q['id']}: names a vendor's product in the app wording ({hit[0]})")
+        app.append(row)
+    bad += [f"neutral.csv: not found in any exam question: {a}" for a, _ in pairs if a not in used]
     line = lambda x: json.dumps(x, ensure_ascii=False)
     js = '{"questions": [\n' + ",\n".join(map(line, out)) + '\n],\n"app_rows": [\n' + ",\n".join(map(line, app)) + "\n]}\n"
     buf = io.StringIO()
@@ -114,7 +146,7 @@ def main():
             bad.append(f"{f.name} is out of date: run python3 tools/export_mcqs.py")
     if longest > 0.35 * len(out):
         bad.append(f"the right answer is the longest option in {longest} of {len(out)} questions, so length gives it away")
-    print(f"{len(out)} questions, right answer longest in {longest}, problems {len(bad)}")
+    print(f"{len(out)} questions, {len(app)} rows for the app, right answer longest in {longest}, problems {len(bad)}")
     print("\n".join("  " + b for b in bad))
     sys.exit(bool(bad))
 
