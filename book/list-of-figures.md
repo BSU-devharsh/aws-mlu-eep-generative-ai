@@ -596,6 +596,8 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - A lender's Bedrock assistant under the GLBA Safeguards Rule: invocation logs, encryption keys, and the
     FTC notice within 30 days.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Four privacy laws, CCPA, COPPA, BIPA, and GLBA, as one gate in front of a Bedrock model.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Before a table reaches Bedrock: a 3-anonymous release, four attacks, and what
     l-diversity and t-closeness check.
 * - {doc}`module-2/04-improving-security-and-safety`
