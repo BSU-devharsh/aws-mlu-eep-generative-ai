@@ -921,6 +921,8 @@ The figures of AG Module 3 follow a system from the point where one agent is no 
 * - {doc}`agentic-3/02-designing-multi-agent-systems`
   - Designing a multi-agent system: roles, patterns, context, and decisions.
 * - {doc}`agentic-3/03-running-multi-agent-systems`
+  - A message between two agents on AWS: SQS, SenderId, a KMS code, and what each control proves.
+* - {doc}`agentic-3/03-running-multi-agent-systems`
   - Running multi-agent systems responsibly: limits, threats, evaluation, and deployment.
 ```
 

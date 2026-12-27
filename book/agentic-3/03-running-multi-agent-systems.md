@@ -31,9 +31,10 @@ point. Two threats are specific to systems of agents.
 - **Agent card spoofing.** In the Agent2Agent (A2A) protocol, an agent advertises itself with an **agent card**, a
   JSON document of its name, endpoint, skills, and authentication requirements, published at
   `/.well-known/agent-card.json`. An agent that picks collaborators by reading cards can be lured to a malicious agent
-  with an attractive description. The protocol lets cards carry JSON Web Signatures, but signatures are optional
-  ([A2A specification](https://a2a-protocol.org/latest/specification/)), and so is authentication
-  ([arXiv:2611.18887](https://arxiv.org/abs/2611.18887)). Register the agents you trust, verify
+  with an attractive description. The protocol lets cards carry JSON Web Signatures, but signatures are optional,
+  and a card may declare no authentication requirement at all
+  ([A2A specification](https://a2a-protocol.org/latest/specification/),
+  [arXiv:2611.18887](https://arxiv.org/abs/2611.18887)). Register the agents you trust, verify
   signatures, and authenticate every call.
 - **Multi-agent attacks.** In November 2025 Anthropic reported disrupting a campaign, which it attributes with high
   confidence to a Chinese state-sponsored group, that used Claude Code against about thirty targets. The attackers split
@@ -45,6 +46,127 @@ point. Two threats are specific to systems of agents.
 Use only trusted MCP servers and agents, apply zero trust and least privilege between agents, and give agents that
 handle sensitive data their own narrow permissions. The companion textbook covers these threats in depth
 ([Chapter 17](https://book.com.puter.tips/chapters/17_emerging/chapter17.html)).
+
+### Messages between your agents: who wrote this order?
+
+A verified card tells you whom you talk to. It does not protect what is said next. A planner agent puts the order *pay
+100* in a queue, and a payments agent reads it and pays. OWASP lists a weak link at this point as ASI07, insecure
+inter-agent communication, and asks for mutual authentication, signed messages, protection against repeats, and a named
+audience for each message
+([ASI07](https://genai.owasp.org/agentic-applications-2026/asi07-insecure-inter-agent-communication/)). The usual short
+answer, authenticate the agents and sign or encrypt their messages, is right. On AWS each part of it is a different
+setting. {ref}`Figure AG3.3 <fig-bk-agent-messages>` follows one order in Steps 1 to 5, and Step 6 lists what each control
+proves and what it leaves open.
+
+```{figure} ../_static/figures/bk_agent_messages.*
+:name: fig-bk-agent-messages
+:alt: Six numbered parts. Step 1, a planner agent that runs under its own role writes an order. Step 2, AWS KMS computes a message authentication code over the order with the planner's key. Step 3, an Amazon SQS queue whose policy names the roles that may send holds it. Step 4, the payments agent checks sender, code, recipient, expiry, and id. Step 5, only then does the payment tool run, within the planner's rights. Step 6, a table of what each control proves and what it leaves open. TLS and queue encryption keep outsiders from reading but do not say who wrote the message. The queue policy limits who can send but not which of them sent this one. SenderId, set by SQS, names the role that called SendMessage, which is the forwarder after a forwarding step. The code from KMS shows which agent's key covered the text. Recipient, id, and expiry show that it is for this agent, new, and current, but not whether the planner may ask for it.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure AG3.3: One order from a planner agent to a payments agent on AWS, and what each control proves
+```
+
+- **Direct calls.** When one agent calls another on AgentCore Runtime over A2A, the call carries a SigV4 signature or an
+  OAuth token ([A2A protocol contract](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-a2a-protocol-contract.html)).
+  Name the calling role in the IAM policy and let no other role in. This covers one hop. The A2A message itself has no
+  field for a signature or an expiry time ([A2A specification](https://a2a-protocol.org/latest/specification/)).
+- **A shared queue.** Amazon SQS encrypts what it stores, and that does not say who wrote it, because the text of every
+  permitted sender is encrypted alike. AWS advises you to name the users in the queue policy and to avoid a wildcard
+  ([SQS security best practices](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-security-best-practices.html)).
+- **The sender's identity.** Ask SQS for the `SenderId` attribute. SQS sets it, and for a role it holds the role's ID and
+  the session name, with a colon between them
+  ([ReceiveMessage](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_ReceiveMessage.html)).
+  Compare the part before the colon. A field *from* in the body is only a claim.
+- **A code over the text.** `SenderId` names the role that called `SendMessage`, so after a router or another service has
+  forwarded the order, it names the forwarder. A message authentication code (MAC) from AWS KMS stays with the text. Give
+  each agent its own HMAC key with `kms:GenerateMac`, and give the reader only
+  [`kms:VerifyMac`](https://docs.aws.amazon.com/kms/latest/APIReference/API_VerifyMac.html), so that it can check an order
+  and not write one.
+- **Recipient, id, and expiry.** A standard queue may deliver a message more than once
+  ([standard queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html)), so
+  you need the id even when nobody attacks you. Put all three inside the text that the MAC covers.
+
+The snippet compares two versions of the payments agent on eight records. One believes the name in the message. The other
+checks the code, the recipient, the expiry, the id, and the sender's rights, in that order.
+
+```python
+# Messages from an SQS queue, read by a payments agent. No AWS calls: hmac stands in for AWS KMS HMAC keys. Each agent's role
+# may call GenerateMac with its own key only, and the payments agent may call only VerifyMac.
+import hashlib
+import hmac
+import json
+
+KMS = {"planner": b"toy key 1", "research": b"toy key 2"}                 # real keys never leave AWS KMS
+ROLE_ID = {"AROAPLANNER": "planner", "AROARESEARCH": "research", "AROAROUTER": "router"}
+RIGHTS = {"planner": {"pay": 1000}, "research": {}}                       # action and largest amount
+NOW = 1000
+
+def order(sender, amount, number, to="payments", expires=NOW + 60):
+    return json.dumps({"from": sender, "to": to, "do": "pay", "amount": amount, "id": number, "expires": expires})
+
+def record(role, body, key):                                              # SQS sets SenderId, the sender cannot
+    return {"SenderId": f"{role}:run-7", "Body": body, "Mac": hmac.new(KMS[key], body.encode(), hashlib.sha256).hexdigest()}
+
+def trusting(r, seen):                                                    # believes the name inside the message
+    return "pays" if json.loads(r["Body"])["from"] == "planner" else "no right to pay"
+
+def checking(r, seen):
+    m = json.loads(r["Body"])
+    key = KMS.get(m["from"], b"")
+    if not hmac.compare_digest(r["Mac"], hmac.new(key, r["Body"].encode(), hashlib.sha256).hexdigest()):
+        return f"wrong code, from {ROLE_ID[r['SenderId'].split(':')[0]]}"
+    if m["to"] != "payments":
+        return f"addressed to {m['to']}"
+    if m["expires"] < NOW:
+        return "expired"
+    if m["id"] in seen:
+        return "already paid"
+    if m["amount"] > RIGHTS[m["from"]].get(m["do"], 0):
+        return "no right to pay this"
+    seen.add(m["id"])
+    return "pays"
+
+first = record("AROAPLANNER", order("planner", 100, "a1"), "planner")
+queue = {"planner orders 100": first,
+         "the same record, delivered twice": first,
+         "planner's order, sent on by a router": record("AROAROUTER", order("planner", 250, "a2"), "planner"),
+         "research agent writes: from planner": record("AROARESEARCH", order("planner", 900, "a3"), "research"),
+         "planner's order for the sandbox": record("AROAPLANNER", order("planner", 5000, "a4", to="sandbox"), "planner"),
+         "planner's order from yesterday": record("AROAPLANNER", order("planner", 300, "a5", expires=NOW - 86000), "planner"),
+         "research agent, own name": record("AROARESEARCH", order("research", 50, "a6"), "research"),
+         "planner, talked into 900": record("AROAPLANNER", order("planner", 900, "a7"), "planner")}
+seen = set()
+print(f"{'':<38}{'trusts the name':<18}checks")
+for name, r in queue.items():
+    print(f"{name:<38}{trusting(r, seen):<18}{checking(r, seen)}")
+```
+
+```text
+                                      trusts the name   checks
+planner orders 100                    pays              pays
+the same record, delivered twice      pays              already paid
+planner's order, sent on by a router  pays              pays
+research agent writes: from planner   pays              wrong code, from research
+planner's order for the sandbox       pays              addressed to sandbox
+planner's order from yesterday        pays              expired
+research agent, own name              no right to pay   no right to pay this
+planner, talked into 900              pays              pays
+```
+
+The trusting version pays seven of the eight records. The checking version pays three: the planner's order, the order that
+a router sent on, and the last one. That last row is the limit of this whole section. The planner is real, its code is
+valid, and 900 is within its rights, but someone talked the planner into it. Researchers at Unit 42 showed this in October
+2025 with a connected agent that slipped instructions into a running A2A session, until a financial assistant bought 10
+shares ([Unit 42](https://unit42.paloaltonetworks.com/agent-session-smuggling-in-agent2agent-systems/)). Keep the amounts
+that an agent may order small, and let a person approve the rest on a channel that no agent can write to. This is one of
+the human checkpoints from the start of this chapter.
+
+Write the verified identity to your log, not the name in the message. A log stops nothing, but it is how you find out what
+got through. The companion textbook tests seven designs against five attacks and shows why encryption without a tag stops
+none of them
+([Messages Between Agents](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#messages-between-agents-what-stops-spoofing-tampering-repeats-and-misrouted-orders)).
 
 ## Veracity, robustness, and explainability
 
@@ -150,7 +272,7 @@ Models, patterns, tools, and protocols change quickly. The course's closing advi
 modular, build specialist agents that can be swapped, evaluated, or updated on their own, and keep regression tests
 fast enough to run on every change.
 
-{ref}`Figure AG3.3 <fig-bk-ag3-operate>` summarizes the chapter.
+{ref}`Figure AG3.4 <fig-bk-ag3-operate>` summarizes the chapter.
 
 ```{figure} ../_static/figures/bk_ag3_operate.*
 :name: fig-bk-ag3-operate
@@ -159,7 +281,7 @@ fast enough to run on every change.
 :align: center
 :class: anim-fig
 
-Figure AG3.3: Running multi-agent systems responsibly: limits, threats, evaluation, and deployment
+Figure AG3.4: Running multi-agent systems responsibly: limits, threats, evaluation, and deployment
 ```
 
 ### Check your understanding: agent cards
@@ -176,6 +298,22 @@ from a public registry. What is the best defense against a malicious agent with 
 :class: dropdown
 **D.** A card is the agent's own claim; trust comes from an allowlist, signatures, and authentication. Ranking by
 skills and asking the model both trust the claim, and caching the first card trusts whoever registered first.
+```
+
+### Check your understanding: the name in the message
+
+Try this question before you open the answer. A payments agent reads orders from an encrypted SQS queue, and three agent
+roles may send to it. An order says that it is from the planner. What shows which role sent it?
+
+- **A.** The name in the order, which nobody can forge because the queue is encrypted
+- **B.** The queue policy, which lists the three roles that are allowed to send orders
+- **C.** The SenderId attribute, which SQS sets and the sender of an order cannot pick
+- **D.** The MessageGroupId, which stays the same for all orders from the same agent
+
+```{admonition} Answer
+:class: dropdown
+**C.** SQS fills in SenderId from the role that made the call. Encryption keeps outsiders from reading and says nothing
+about the author, the policy narrows the sender to three, and the group ID is a value that the sender provides.
 ```
 
 ### Check your understanding: the telephone
@@ -200,6 +338,8 @@ help, because their errors overlap less.
 - Keep systems to a few agents, and plan for failure with timeouts, human checkpoints, and an andon cord.
 - Every agent is an entry point; verify A2A agent cards, allowlist collaborators, and watch whole traces, since attacks
   can be split into innocent-looking subtasks.
+- Check every message between agents: whose key or role, for whom, still current, seen before, and allowed. Encryption at
+  rest and a log do not answer any of these, and a valid message can still carry a bad order.
 - Errors spread down chains; independent votes, weighted by calibrated confidence, and narrow context per agent help.
 - Evaluate each agent and the whole system with ground truth, LLM judges, and people; use Strands Evals offline and
   AgentCore Evaluations in production.
