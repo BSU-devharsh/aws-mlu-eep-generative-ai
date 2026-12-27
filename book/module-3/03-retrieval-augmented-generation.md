@@ -648,6 +648,115 @@ someone has to own that job. More results hand the model a conflict to settle by
 from the passage it receives. A prompt cannot tell it which page is in force.
 ```
 
+## Which banks were attacked? Let the model extract, and let code count
+
+A user asks a news assistant which banks faced cyberattacks this month. One newspaper lists seven Indian banks
+([Inshorts, citing Mint](https://inshorts.com/en/news/r9ohnuwi-1)), another lists seven with a different member
+([Sakshi Post](https://www.sakshipost.com/news/technology/digital-banking-danger-seven-banks-face-cybersecurity-challenges-484399)), and a third lists ten for the whole year
+([The420](https://the420.in/indian-banks-cyber-incidents-2026/)). The banks themselves reported different things: an attempt, a service closed as a
+precaution, a data leak, and unauthorized transactions. The companion textbook sorts them
+([Seven banks in one headline](https://book.com.puter.tips/chapters/14_incident_response/chapter14.html#seven-banks-in-one-headline-what-each-one-reported)). A model
+that reads all of this and writes one sentence can turn an attempt into a breach, add up two lists, or repeat a claim that the bank has denied.
+
+The filter of the previous section picks the right passage. Here every passage is needed, so the work is split differently. **The model reads, and code decides and
+counts.** Five steps do it.
+
+1. **Keep the report** with its date and source.
+2. **Let the model extract one record for each bank and effect**: bank, effect, status, source, and the sentence that supports it, copied word for word. Structured output
+   gives the record a fixed form ({doc}`01-langchain-modules`).
+3. **Check each record in code.** The copied sentence has to stand in the report, and the report has to name the bank. If the sentence says denied, attempted, or suspected, the status may not say
+   confirmed. Map every spelling to one name, so that no bank is counted twice.
+4. **Count in code** for one definition at a time, such as money moved or service stopped.
+5. **Answer with the number, the definition, the date, and the sources.** A count without them cannot be compared with another one.
+
+{ref}`Figure 3.11 <fig-bk-extract-count>` shows the five steps and what the third one does with three records.
+
+```{figure} ../_static/figures/bk_extract_count.*
+:name: fig-bk-extract-count
+:alt: Five numbered steps from left to right and a panel below. Step 1, reports arrive with a date and a source. Step 2, the model extracts one record for each bank and must copy the sentence that supports it. Step 3, code checks that the sentence stands in the report, that the status word fits it, and that the bank is known. Step 4, code counts the accepted records for the question that was asked. Step 5, the answer gives the number, the definition, the date, and the sources. The panel shows three records. For CSB Bank the sentence says detected unauthorised transactions, and the record is accepted. For State Bank of India the record says confirmed, but the report says that the bank denied the claim, so the record goes to a person. For a bank that no report names, the sentence is missing and the record is rejected.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.11: The model extracts records with their supporting sentences, and code checks and counts them
+```
+
+```python
+"""Which banks were attacked? The model extracts records with a copied sentence; code checks them and counts. No AWS calls."""
+REPORTS = {  # source id: (date, text), shortened from public reports of December 2026
+    "r1": ("2026-12-24", "CSB Bank detected unauthorised transactions in certain customer accounts. Paused services are back."),
+    "r2": ("2026-12-14", "Kotak Mahindra Bank said its services were down for 19 hours. It has found no loss so far."),
+    "r3": ("2026-12-10", "State Bank of India denied reports that its website had been defaced."),
+    "r4": ("2026-12-22", "Punjab & Sind Bank detected an attempted cyber security incident and found no financial loss.")}
+FIELDS = ("bank", "effect", "status", "source", "quote")
+EXTRACTED = [dict(zip(FIELDS, row)) for row in (         # stands for the model's structured output
+    ("CSB Bank", "money moved", "confirmed", "r1", "detected unauthorised transactions in certain customer accounts"),
+    ("CSB Bank", "service stopped", "confirmed", "r1", "Paused services are back"),
+    ("Kotak Mahindra Bank", "service stopped", "confirmed", "r2", "services were down for 19 hours"),
+    ("State Bank of India", "website defaced", "confirmed", "r3", "denied reports that its website had been defaced"),
+    ("Punjab & Sind Bank", "none reported", "attempted", "r4", "detected an attempted cyber security incident"),
+    ("Example Bank", "money moved", "confirmed", "r2", "customers lost money during the outage"))]
+CAUTION = {"denied": "denied", "attempted": "attempted", "suspected": "suspected"}   # word in the text: status it allows
+
+def check(rec):
+    text = REPORTS[rec["source"]][1]
+    if rec["quote"] not in text or rec["bank"] not in text:
+        return "rejected", "the sentence is not in the report"
+    for word, allowed in CAUTION.items():
+        if word in rec["quote"] and rec["status"] != allowed:
+            return "to a person", f"the text says {word}, the record says {rec['status']}"
+    return "accepted", ""
+
+accepted = []
+for rec in EXTRACTED:
+    verdict, why = check(rec)
+    accepted += [rec] if verdict == "accepted" else []
+    print(f"{rec['bank']:<21}{rec['effect']:<17}{verdict:<13}{why}")
+
+def count(effect):
+    found = sorted({r["bank"] for r in accepted if r["effect"] == effect and r["status"] == "confirmed"})
+    return f"{len(found)} ({', '.join(found)}), confirmed, in {len(REPORTS)} reports up to {max(d for d, _ in REPORTS.values())}"
+
+print()
+for effect in ("money moved", "service stopped"):
+    print(f"{effect}: {count(effect)}")
+```
+
+```text
+CSB Bank             money moved      accepted     
+CSB Bank             service stopped  accepted     
+Kotak Mahindra Bank  service stopped  accepted     
+State Bank of India  website defaced  to a person  the text says denied, the record says confirmed
+Punjab & Sind Bank   none reported    accepted     
+Example Bank         money moved      rejected     the sentence is not in the report
+
+money moved: 1 (CSB Bank), confirmed, in 4 reports up to 2026-12-24
+service stopped: 2 (CSB Bank, Kotak Mahindra Bank), confirmed, in 4 reports up to 2026-12-24
+```
+
+Two of six records did not pass. The State Bank of India record copied a real sentence and drew the opposite conclusion from it, which the status check caught. The record for Example Bank rests on a sentence
+that no report contains. Punjab & Sind Bank stays in the data as an attempt and does not enter either count.
+
+The check has limits. A copied sentence proves that the words exist and not that the model chose the right effect, and a list of three caution words misses others, such as alleged. Let a person review a
+sample of the accepted records, and add the words that the sample brings up. The reports can also be wrong or out of date, so run the extraction again when a bank files an
+update, and let the newer record replace the older one.
+
+### Check your understanding: a count that nobody can compare
+
+Try this question before you open the answer. An assistant reads forty news reports and answers that nine banks were breached this month. A reviewer finds that three of them had reported
+attempts only, and that one is counted twice under two names. Which change fixes the cause?
+
+- **A.** Ask the model to think step by step before it gives the final number
+- **B.** Give the model all forty reports again and take the most common count
+- **C.** Store checked records with a status and one name per bank, and count in code
+- **D.** Show the user a note that numbers from the assistant may not be accurate
+
+```{admonition} Answer
+:class: dropdown
+**C.** The error is in the data behind the number: a status that was lost and a name that was not unified. Checked records keep both, and code counts them the same way every
+time. More reasoning or a repeated count works on the same unsorted text, and a note tells the user about the problem without fixing it.
+```
+
 ## Multimodal embeddings and multimodal RAG
 
 RAG extends beyond text. Multimodal models face three classic challenges:
@@ -714,5 +823,7 @@ The points below summarize how to build and maintain a RAG system.
   filter, and each document ID with its labels and source on every Retrieve call.
 - When one question has **several right answers**, filter by country, issuer, and date in code before the model sees the
   passages, show the issuer and the date, and say so when nothing official is left.
+- When an answer is **a count over many reports**, let the model extract records with a copied sentence and a status, and let code
+  check and count them. Give the number with its definition, its date, and its sources.
 
 Next, we let models act, not just retrieve, with agents.
