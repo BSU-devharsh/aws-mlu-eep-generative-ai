@@ -293,6 +293,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Knowing the real and synthetic mix: what it does to retraining, to a test score, and to a manifest's
     declared share.
 * - {doc}`module-2/01-evaluating-llms`
+  - A review tool for an agent: a match with a seeded generator, its false alarms, and four answers that ask instead
+    of accuse.
+* - {doc}`module-2/01-evaluating-llms`
   - Regional drift in a Bedrock application: counts per Region, each Region against its own baseline, and
     knowledge base manifests compared across Regions.
 * - {doc}`module-2/01-evaluating-llms`
@@ -807,6 +810,8 @@ The Module 3 figures show how applications combine models with chains, agent loo
 * - {doc}`module-3/04-agents`
   - An approval that the payment function can verify with AWS KMS, so that a changed table cannot release money.
 * - {doc}`module-3/04-agents`
+  - A velocity limit in front of a payment tool: one conditional update, a stop, and 111 payments in 17 minutes.
+* - {doc}`module-3/04-agents`
   - Four authorities of an agent application, the action that ends each one, and why the order matters.
 * - {doc}`module-3/04-agents`
   - Review combinations, not items: five approved grants add up to read and
@@ -925,6 +930,8 @@ The figures of AG Module 3 follow a system from the point where one agent is no 
   - Designing a multi-agent system: roles, patterns, context, and decisions.
 * - {doc}`agentic-3/03-running-multi-agent-systems`
   - A message between two agents on AWS: SQS, SenderId, a KMS code, and what each control proves.
+* - {doc}`agentic-3/03-running-multi-agent-systems`
+  - A rule store that people write and agents can only read, and what to do with a rule that nobody wrote.
 * - {doc}`agentic-3/03-running-multi-agent-systems`
   - Running multi-agent systems responsibly: limits, threats, evaluation, and deployment.
 ```

@@ -703,7 +703,7 @@ round and record where each example came from.
 - **Prompt.** In Prompt management, CreatePromptVersion makes a static snapshot of a prompt for production, and the
   application calls that version rather than the draft
   ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-deploy.html)).
-  {ref}`Figure 2.60 <fig-bk-prompt-baseline>` in Module 2, chapter 4, adds recorded hashes and alerts on change.
+  {ref}`Figure 2.61 <fig-bk-prompt-baseline>` in Module 2, chapter 4, adds recorded hashes and alerts on change.
 - **Retrieval.** A knowledge base changes whenever its data source syncs. Each sync is an ingestion job with its own
   ID, syncs process only added, modified, or deleted documents, and a sync schedule runs them automatically
   ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-sync.html)). Record the ingestion job ID with
@@ -870,6 +870,118 @@ separately. A larger set does not fix a biased mix, an average still hides it, a
 measure how well the student copies its teacher.
 ```
 
+### When an AI review flags a table: evidence first, verdict later
+
+In December 2026, a group called Blacklight scanned more than a million scientific papers and named 500 whose numbers match the output of
+a computer's random number generator ([Deccan Herald](https://www.deccanherald.com/education/nobel-laureate-david-bakers-research-paper-comes-under-scrutiny-after-ai-audit-flags-computer-generated-data-4256461)).
+One paper came from the laboratory of a Nobel laureate, who apologized and had the particles measured again. The founder of the
+group says that a match does not show intent, and one research group explained its numbers as a forgotten placeholder
+([Nacionale](https://www.nacionale.com/en/articles/what-is-blacklight-science-ai-scan-500-papers-random-numbers-david-baker-nature)).
+Within days, posts called the papers fraud, and called two outages a cover-up, a motive that no record supports
+([The Factum](https://thefactum.ai/articles/391426b8-35ca-412e-bd47-8990962e3cd4)).
+
+You will meet the same step in your own work, when a Bedrock agent reviews expense reports, lab results, or evaluation
+data. The model should not decide whether numbers are fake. Give it a **tool** that computes the evidence, and let the tool
+answer with a question. {ref}`Figure 2.7 <fig-bk-flag-review>` shows the path in Steps 1 and 2 and the four possible answers
+in Step 3.
+
+```{figure} ../_static/figures/bk_flag_review.*
+:name: fig-bk-flag-review
+:alt: Three numbered parts. Step 1, a review agent reads a table and asks a tool about a column. Step 2, the tool compares the column with 1,000 seeds of a generator, works out how often so few values match by accident, and reads the origin that the table states. Step 3, the tool returns one of four answers. No match, which says nothing about other problems. Cannot say, for a column of four values, because 93 percent of such columns match some seed. Fine, because the table says that the data are simulated. Ask a person, because seed 42 gives these 25 values and no origin is stated. No answer contains the word fraud.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.7: A review tool for an agent that returns evidence and a question
+```
+
+- **The test.** The same generator with the same seed always returns the same list. Remove the mean and the spread from a
+  column, and its shape can be compared with the lists of many seeds.
+- **The false alarm.** The more seeds you try, the more often a short column fits one of them by accident. The tool measures
+  this for the length of the column and says when it cannot decide.
+- **The label.** This book's own snippets use seeds such as 0 and 7. That is fine, because they say that the data are
+  synthetic. Copy such a column into a report without the label, and it becomes the case that the scan finds. Record the
+  origin of each column, as the section above does for whole examples.
+- **The wording.** Tell the agent in its instructions to repeat the status of the tool and not to add words such as *fake*
+  or *fraud*. A person asks the author, and the answer decides.
+
+```python
+# No AWS calls. A tool for an agent that reviews tables: it looks for numbers that a seeded generator could have made,
+# and it returns evidence and a question, never a verdict. The four columns are made up.
+import numpy as np
+
+BANK = np.array([np.random.RandomState(seed).standard_normal(40) for seed in range(1000)])
+
+def seed_match(values):
+    """The best of 1,000 seeds, after removing mean and spread: (seed, correlation)."""
+    c = BANK[:, :len(values)]
+    c = (c - c.mean(axis=1, keepdims=True)) / c.std(axis=1, keepdims=True)
+    r = c @ ((values - values.mean()) / values.std()) / len(values)
+    return int(r.argmax()), float(r.max())
+
+def chance(n, trials=400):
+    """How often a column of n random values matches one of these seeds by accident."""
+    rng = np.random.default_rng(1)
+    return np.mean([seed_match(rng.standard_normal(n))[1] > 0.995 for _ in range(trials)])
+
+def review(column):
+    values, origin = np.array(column["values"]), column.get("origin", "not stated")
+    seed, r = seed_match(values)
+    if r <= 0.995:
+        return "no match", "this says nothing about other generators or other problems"
+    if (p := chance(len(values))) > 0.01:
+        return "cannot say", f"{len(values)} values match some seed by accident in {p:.0%} of tests"
+    if origin == "simulated":
+        return "fine", f"seed {seed}, and the table says that the data are simulated"
+    return "ask a person", f"seed {seed} gives these {len(values)} values; origin {origin}. How did they get here?"
+
+lab = np.random.default_rng(20261228)
+COLUMNS = {
+    "latency_ms, no origin given": {"values": np.round(310 + 40 * np.random.RandomState(42).standard_normal(25), 0)},
+    "latency_ms, from the load test": {"values": np.round(310 + 40 * lab.standard_normal(25), 0), "origin": "measured"},
+    "demand forecast, Monte Carlo": {"values": np.round(50 + 9 * np.random.RandomState(0).standard_normal(40), 1),
+                                     "origin": "simulated"},
+    "cost, four regions": {"values": np.round(12 + 2 * lab.standard_normal(4), 2), "origin": "measured"}}
+for name, column in COLUMNS.items():
+    status, why = review(column)
+    print(f"{name:<34}{status}\n   {why}")
+```
+
+```text
+latency_ms, no origin given       ask a person
+   seed 42 gives these 25 values; origin not stated. How did they get here?
+latency_ms, from the load test    no match
+   this says nothing about other generators or other problems
+demand forecast, Monte Carlo      fine
+   seed 0, and the table says that the data are simulated
+cost, four regions                cannot say
+   4 values match some seed by accident in 93% of tests
+```
+
+The first column fits seed 42 in all 25 values and states no origin, so a person asks. The third fits a seed as well, and
+the tool calls it fine, since the table says that it is a simulation. The last column is measured and still fits a seed,
+as 93 percent of columns with four values do, and the tool says that it cannot tell. *No match* is not a certificate:
+another generator, a seed outside the list, or a sorted column leaves no trace. The companion textbook checks the claims
+around the outages one by one and measures the false alarms
+([Flagged Is Not Fraud](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#flagged-is-not-fraud-and-offline-is-not-a-cover-up-two-outages-one-list-and-a-rumor)).
+
+### Check your understanding: a flag on four numbers
+
+Try this question before you open the answer. A review agent checks a lab report. Its tool compares a column of four values
+with 1,000 seeds of a random number generator and finds a near-perfect match with one of them. What should the agent write?
+
+- **A.** The four values were generated, because a match with a seed cannot happen by accident
+- **B.** The four values were measured, because a real generator would match several seeds
+- **C.** The report is false, because one generated column makes all of the other columns doubtful
+- **D.** The match proves nothing, because most columns of four values fit one of so many seeds
+
+```{admonition} Answer
+:class: dropdown
+**D.** With 1,000 lists to choose from, some list has nearly the same shape as almost any four numbers. The tool should
+report how often this happens for the length of the column, and with 25 values it practically never does. Even then the
+match raises a question for the author and settles nothing about the report.
+```
+
 ### Drift between Regions: one application, two populations
 
 Many Bedrock applications run in more than one AWS Region, for latency, for capacity, or because data about people in
@@ -902,7 +1014,7 @@ differences are intended, such as a return window that is shorter in one Region 
 which differences are missed syncs. Raw invocation logs hold prompts about people, so keep them in their Region and
 send only counts to a central account.
 
-{ref}`Figure 2.7 <fig-bk-regional-drift>` shows the approach in six steps. Step 1 is one application in two Regions.
+{ref}`Figure 2.8 <fig-bk-regional-drift>` shows the approach in six steps. Step 1 is one application in two Regions.
 Step 2 lists what to count in each Region. Step 3 compares each Region with its own past. Step 4 shows a difference
 that is not drift. Step 5 compares the knowledge bases. Step 6 lists the responses.
 
@@ -913,7 +1025,7 @@ that is not drift. Step 5 compares the knowledge bases. Step 6 lists the respons
 :align: center
 :class: anim-fig
 
-Figure 2.7: Regional drift in a Bedrock application: counts per Region, own baselines, and knowledge bases that drift apart
+Figure 2.8: Regional drift in a Bedrock application: counts per Region, own baselines, and knowledge bases that drift apart
 ```
 
 The code below builds weekly counts in each Region from stub invocation records, compares each Region with its own
@@ -1038,7 +1150,7 @@ problem, raising a threshold hides a change that is still there, and treating th
 The companion textbook shows all three with one alarm and three different causes
 ([Measure, Then Manage](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#measure-then-manage-drift-beyond-tolerance-as-a-reassessment-trigger)).
 
-{ref}`Figure 2.8 <fig-bk-measure-manage>` shows the sequence in six steps. Step 1 lists what Measure watches on
+{ref}`Figure 2.9 <fig-bk-measure-manage>` shows the sequence in six steps. Step 1 lists what Measure watches on
 Bedrock. Step 2 is the record the alarm opens. Step 3 is the analysis checklist. Step 4 maps causes to treatments.
 Step 5 is the decision record. Step 6 lists what not to do.
 
@@ -1049,7 +1161,7 @@ Step 5 is the decision record. Step 6 lists what not to do.
 :align: center
 :class: anim-fig
 
-Figure 2.8: When a Bedrock application drifts past tolerance: find the cause, then choose and record the treatment
+Figure 2.9: When a Bedrock application drifts past tolerance: find the cause, then choose and record the treatment
 ```
 
 The code below encodes the analysis as a triage function that names a cause before it names a treatment, runs it on
@@ -1170,7 +1282,7 @@ Swap answer order between runs, use a judge from a different model family than
 the models under test, and validate its scores against a sample of human ratings
 before you rely on them, as the case study above did.
 
-{ref}`Figure 2.9 <fig-bk-eval-options>` sets the four options side by side. Step 1 is programmatic evaluation,
+{ref}`Figure 2.10 <fig-bk-eval-options>` sets the four options side by side. Step 1 is programmatic evaluation,
 which scores accuracy, robustness, and toxicity on a dataset. Step 2 is human evaluation, by your own team or an
 AWS-managed work team. Step 3 is LLM-as-a-judge, which grades correctness, faithfulness, harmfulness, or a custom
 rubric. Step 4 is RAG evaluation, which scores context relevance and coverage and checks citations. Step 5 is the
@@ -1185,7 +1297,7 @@ against a sample of human ratings.
 :align: center
 :class: anim-fig
 
-Figure 2.9: Four ways to evaluate on Amazon Bedrock
+Figure 2.10: Four ways to evaluate on Amazon Bedrock
 ```
 
 ```{admonition} Worked example: choosing what to measure
@@ -1240,6 +1352,8 @@ The points below summarize how to evaluate a model and how to read the results.
 - **Know the mix**: record each example's origin, human, synthetic, or unknown, and report each split's mix;
   keep fresh real data in every distillation or fine-tuning round, lead with the score on held-out human data,
   and treat unverified vendor data as unknown.
+- **A flag is a question**: let a tool compute the evidence, measure how often it matches by accident, label simulated
+  data, and leave the verdict to a person who has asked the author.
 - **Drift between Regions**: give each Region its own baseline and golden set, alert on the Region rather
   than the service, compare knowledge base manifests across Regions, and send counts, not records, to a
   central account.

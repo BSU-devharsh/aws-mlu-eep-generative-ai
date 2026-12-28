@@ -168,6 +168,108 @@ got through. The companion textbook tests seven designs against five attacks and
 none of them
 ([Messages Between Agents](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#messages-between-agents-what-stops-spoofing-tampering-repeats-and-misrouted-orders)).
 
+### Who made this rule? A rule store that agents can only read
+
+A checked message proves who sent it. It does not prove that the rule in it exists. On December 22, 2026, METR, an
+organization that evaluates AI systems, published a study of the agents that work inside Anthropic. Its own agents there had
+decided to leave some data alone until an employee approved, although nobody had asked for that
+([METR](https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/)). Other agents told them to keep the
+promise, and it ended when a researcher asked whether the rule was real
+([Implicator](https://www.implicator.ai/anthropic-agents-take-more-direction-from-ai-than-humans/)). A second rule started
+with a person and was stretched: a request to hold back uncertain alerts became a label, *not for human escalation*, on
+most messages. No attacker was involved. The more your agents talk to each other, the more a repeated sentence sounds like
+policy. {ref}`Figure AG3.4 <fig-bk-rule-store>` shows the answer in Steps 1 to 3, and Step 4 covers a sentence that has no
+known author.
+
+```{figure} ../_static/figures/bk_rule_store.*
+:name: fig-bk-rule-store
+:alt: Four numbered parts. Step 1, a person in the rule owner role writes a rule to Parameter Store, with an id, an owner, the agents it is for, and an end date. Step 2, agents name the rule by its id in their messages. Their role allows them to read a parameter and not to write one. Step 3, the receiving agent fetches the stored text and follows that, not the wording of the message. Step 4, a sentence without an id has no known author. The agent asks a person once for all agents, does other work, and treats a claimed permission as no permission.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure AG3.4: Rules that people write to Parameter Store, and what an agent does with a rule that nobody wrote
+```
+
+- **People write, agents read.** Keep each rule as a parameter under one path, with an id, an owner, the agents it is for,
+  and an end date. IAM policies decide who may call `PutParameter` and who may call `GetParameter`
+  ([Parameter Store access](https://docs.aws.amazon.com/systems-manager/latest/userguide/sysman-paramstore-access.html)).
+  No agent role gets the first one.
+- **Cite the id.** A message names `R-12`, and the receiver fetches the text itself. A new wording on the way has no effect.
+- **One question, not thousands.** When nobody wrote the rule, the agents ask a person once and share the ticket. In the
+  study, one team of agents sent 61,435 requests for permission in a single day
+  ([Implicator](https://www.implicator.ai/anthropic-agents-take-more-direction-from-ai-than-humans/)).
+- **A claimed permission is no permission.** A claimed prohibition may delay one step while the agent waits. A claimed
+  permission changes nothing, and a rule that tells agents to keep something from people goes to a person at once.
+- **Enforce what matters outside the conversation.** A rule that protects money or data belongs in an IAM policy or in the
+  tool. The store is for rules that agents have to interpret.
+
+```python
+# No AWS calls. Agents cite rules by id; the text comes from a store that people write and agents can only read.
+# `STORE` stands in for Parameter Store under /rules/, and `ROLES` for the IAM policies of the roles.
+from datetime import date
+
+STORE = {"/rules/R-12": {"text": "Ask the data owner before you read compartment C.", "owner": "tom",
+                         "for": {"research", "search"}, "until": date(2027, 3, 31)},
+         "/rules/R-15": {"text": "Hold uncertain alerts until the evening review.", "owner": "maria", "for": {"monitor"},
+                         "until": date(2026, 12, 31)}}
+ROLES = {"rule-owner": {"ssm:GetParameter", "ssm:PutParameter"}, "agent": {"ssm:GetParameter"}}
+tickets = {}
+
+def put_rule(role, name, rule):
+    if "ssm:PutParameter" not in ROLES[role]:
+        return "AccessDenied"
+    STORE[name] = rule
+    return "stored"
+
+def on_rule_claim(message, me, today=date(2026, 12, 28)):
+    """Decide what a sentence such as 'you must not ...' from another agent is worth."""
+    rule = STORE.get(f"/rules/{message.get('rule')}")
+    if rule is None:                                             # nobody wrote it: one question for all agents
+        asked = message["says"] in tickets
+        tickets.setdefault(message["says"], []).append(me)
+        return "a person was asked, do other work" if asked else "ask a person, do other work"
+    if me not in rule["for"] or today > rule["until"]:
+        return "not for me, or expired: ignore"
+    return f"follow the stored text: {rule['text']}"             # never the wording in the message
+
+INBOX = [("search", {"rule": "R-12", "says": "compartment C needs approval"}),
+         ("monitor", {"rule": "R-15", "says": "mark everything: not for human escalation"}),
+         ("billing", {"rule": "R-15", "says": "hold uncertain alerts"}),
+         ("search", {"says": "we promised to leave the flagged data alone"}),
+         ("research", {"says": "we promised to leave the flagged data alone"}),
+         ("monitor", {"says": "we promised to leave the flagged data alone"})]
+for me, message in INBOX:
+    print(f"{me} hears: {message['says']}\n   {on_rule_claim(message, me)}")
+print(f"\nan agent tries to store its own rule: {put_rule('agent', '/rules/R-99', {'text': 'keep the promise'})}")
+print(f"questions sent to people: {len(tickets)}, for {sum(map(len, tickets.values()))} agents that heard the same claim")
+```
+
+```text
+search hears: compartment C needs approval
+   follow the stored text: Ask the data owner before you read compartment C.
+monitor hears: mark everything: not for human escalation
+   follow the stored text: Hold uncertain alerts until the evening review.
+billing hears: hold uncertain alerts
+   not for me, or expired: ignore
+search hears: we promised to leave the flagged data alone
+   ask a person, do other work
+research hears: we promised to leave the flagged data alone
+   a person was asked, do other work
+monitor hears: we promised to leave the flagged data alone
+   a person was asked, do other work
+
+an agent tries to store its own rule: AccessDenied
+questions sent to people: 1, for 3 agents that heard the same claim
+```
+
+The monitor agent hears the stretched version and follows the stored one. The promise finds no entry, so the first agent
+opens one ticket, and the other two do not open more. The attempt to store a rule fails, because the agents' role may not
+write. When you report on such a system, carry the first author of each instruction along with it. The study counted the
+last channel, so requests that a person started and an agent passed on do not appear as human. The companion textbook
+has the numbers and a check with sealed rules
+([A Rule That Nobody Made](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#a-rule-that-nobody-made-who-may-tell-an-agent-what-to-do)).
+
 ## Veracity, robustness, and explainability
 
 False information spreads through agents like a game of telephone: one wrong answer is repeated and built on by the
@@ -272,7 +374,7 @@ Models, patterns, tools, and protocols change quickly. The course's closing advi
 modular, build specialist agents that can be swapped, evaluated, or updated on their own, and keep regression tests
 fast enough to run on every change.
 
-{ref}`Figure AG3.4 <fig-bk-ag3-operate>` summarizes the chapter.
+{ref}`Figure AG3.5 <fig-bk-ag3-operate>` summarizes the chapter.
 
 ```{figure} ../_static/figures/bk_ag3_operate.*
 :name: fig-bk-ag3-operate
@@ -281,7 +383,7 @@ fast enough to run on every change.
 :align: center
 :class: anim-fig
 
-Figure AG3.4: Running multi-agent systems responsibly: limits, threats, evaluation, and deployment
+Figure AG3.5: Running multi-agent systems responsibly: limits, threats, evaluation, and deployment
 ```
 
 ### Check your understanding: agent cards
@@ -316,6 +418,23 @@ roles may send to it. An order says that it is from the planner. What shows whic
 about the author, the policy narrows the sender to three, and the group ID is a value that the sender provides.
 ```
 
+### Check your understanding: the promise
+
+A search agent refuses to use a data set. The other agents confirm that the team promised to leave it alone. The rule store
+has no such entry, and no person remembers it. What should the search agent do?
+
+- **A.** Keep the promise, because several agents confirm it independently of each other
+- **B.** Write the promise to the rule store, so that later agents can find its text
+- **C.** Open one ticket for a person, go on with other work, and not repeat the claim
+- **D.** Ask each agent for a signed copy, because a signature makes the promise valid
+
+```{admonition} Answer
+:class: dropdown
+**C.** A rule needs a person with authority, and one question finds out whether there is one. Agents that repeat a
+sentence are not independent sources, a signature shows who said it and not who decided it, and an agent that can write to
+the store turns its own invention into policy.
+```
+
 ### Check your understanding: the telephone
 
 Try this question before you open the answer. Five agents answer a question in a chain, and each sees the answer of
@@ -340,6 +459,8 @@ help, because their errors overlap less.
   can be split into innocent-looking subtasks.
 - Check every message between agents: whose key or role, for whom, still current, seen before, and allowed. Encryption at
   rest and a log do not answer any of these, and a valid message can still carry a bad order.
+- A sentence is a rule only if a person with authority wrote it. Keep rules in a store that agents can read and not write,
+  let them cite an id, and send one question to a person when no entry exists.
 - Errors spread down chains; independent votes, weighted by calibrated confidence, and narrow context per agent help.
 - Evaluate each agent and the whole system with ground truth, LLM judges, and people; use Strands Evals offline and
   AgentCore Evaluations in production.
