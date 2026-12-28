@@ -358,6 +358,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - SHAP, LIME, and partial dependence with ICE curves: three answers to three
     different questions.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
+  - Partial dependence and accumulated local effects for the time of a Bedrock call: four answers to one
+    question, and the calls that each plot needs.
+* - {doc}`module-2/03-dimensions-of-responsible-ai`
   - Interpretable by design: a small accuracy gap on tabular data, a readable feature that closes a gap, and what
     interpretability does and does not limit.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`

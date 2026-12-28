@@ -1178,9 +1178,123 @@ without a cache, and 10,000 double-counts. Because 32 calls also give exact Shap
 here; LIME saves calls only when the fields are many.
 ```
 
+### Reading a partial dependence plot: impossible prompts, two methods, and the number of calls
+
+The last lesson used partial dependence for a field with two values. For a number, such as the length of a prompt, the plot is a curve
+over a grid: write one value into every row, average the predictions, and repeat for the next value. Suppose a team wants to know how
+much a longer prompt slows down its Bedrock calls. It trains a small model on past calls, with the prompt tokens and the number of
+retrieved chunks as inputs, and draws the curve for the tokens.
+
+The two inputs are not independent, because each retrieved chunk adds tokens. So the plot asks the model about prompts that cannot exist,
+such as 3,800 tokens with one chunk. scikit-learn warns that its method creates absurd data points in this case
+([user guide](https://scikit-learn.org/stable/modules/partial_dependence.html)). **Accumulated local effects (ALE)** avoid most of them:
+each row moves only to the two edges of its own bin, and the average changes of the bins are added up {cite}`apley2020visualizing`.
+{ref}`Figure 2.29 <fig-bk-pdp-reading>` shows the inputs in Step 1, four answers to the same question in Step 2, and the price in Step 3.
+
+```{figure} ../_static/figures/bk_pdp_reading.*
+:name: fig-bk-pdp-reading
+:alt: Three numbered panels. Step 1, a small model predicts how long a Bedrock call takes from the prompt tokens and the number of retrieved chunks, and the two grow together, because each chunk adds about 320 tokens. Step 2, three plots of the same model disagree about 3,200 more tokens. The rule behind the data says 1.60 seconds, accumulated local effects say 3.31, partial dependence by brute force says 3.44, and by recursion 3.62. All three are above the rule, because the model itself credits the tokens with work that the chunks do. Step 3, the price if the model behind the plot is a language model on Bedrock. For 500 rows and 20 values, partial dependence of one field needs 10,000 calls, of two fields 200,000, and accumulated local effects need 1,000.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.29: Partial dependence and accumulated local effects for the time of a Bedrock call
+```
+
+```python
+# No AWS calls. How long will a Bedrock call take? A small model learned it from prompt tokens and retrieved chunks.
+import numpy as np
+from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.inspection import partial_dependence
+
+rng = np.random.default_rng(4)
+chunks = rng.integers(1, 13, 1500)
+tokens = 150 + 320 * chunks + rng.normal(0, 60, 1500)           # every chunk adds about 320 tokens
+seconds = 0.5 + 0.30 * chunks + 0.0005 * tokens + rng.normal(0, 0.1, 1500)
+X = np.column_stack([tokens, chunks])
+model = GradientBoostingRegressor(random_state=0).fit(X, seconds)
+grid = np.array([600.0, 3800.0])
+
+def ale(f, X, j, bins=12):
+    edges = np.quantile(X[:, j], np.linspace(0, 1, bins + 1))
+    k = np.clip(np.searchsorted(edges, X[:, j], side="right") - 1, 0, bins - 1)
+    low, high = X.copy(), X.copy()
+    low[:, j], high[:, j] = edges[k], edges[k + 1]              # each row moves only inside its own bin
+    step = f(high) - f(low)
+    return edges, np.concatenate([[0], np.cumsum([step[k == b].mean() for b in range(bins)])])
+
+print("seconds added when the prompt grows from 600 to 3,800 tokens and the chunks stay as they are")
+print(f"  {'rule behind the data':<34}{0.0005 * 3200:>6.2f}")
+values = {}
+for method in ("brute", "recursion"):
+    values[method] = partial_dependence(model, X, [0], custom_values={0: grid}, method=method)["average"][0]
+    start, end = values[method]
+    print(f"  {'partial dependence, ' + method:<34}{end - start:>6.2f}     curve starts at {start:>5.2f} s")
+local = np.interp(grid, *ale(model.predict, X, 0))
+print(f"  {'accumulated local effects':<34}{np.diff(local)[0]:>6.2f}")
+made_up = np.abs(3800 - (150 + 320 * chunks)) > 400
+print(f"\nrows that the plot invents at 3,800 tokens with too few chunks for them: {made_up.mean():.0%}")
+
+rows, points = 500, 20
+print(f"\ncalls if the model is an LLM on Bedrock, {rows} rows and {points} grid values")
+for name, calls in (("partial dependence, one field", rows * points),
+                    ("partial dependence, two fields", rows * points ** 2), ("accumulated local effects", rows * 2)):
+    print(f"  {name:<34}{calls:>8,}")
+```
+
+```text
+seconds added when the prompt grows from 600 to 3,800 tokens and the chunks stay as they are
+  rule behind the data                1.60
+  partial dependence, brute           3.44     curve starts at  1.71 s
+  partial dependence, recursion       3.62     curve starts at -1.92 s
+  accumulated local effects           3.31
+
+rows that the plot invents at 3,800 tokens with too few chunks for them: 83%
+
+calls if the model is an LLM on Bedrock, 500 rows and 20 grid values
+  partial dependence, one field       10,000
+  partial dependence, two fields     200,000
+  accumulated local effects            1,000
+```
+
+Read three things from the output.
+
+- **The plots describe the model and not AWS.** The rule behind the made-up data charges 1.60 seconds for 3,200 more tokens. Every plot shows
+  more than 3 seconds, because the model gives the tokens credit for work that the chunks do. If you want to know what a longer prompt costs,
+  run a test: send prompts of different length with the same number of chunks.
+- **Two methods, two curves.** scikit-learn uses `method='recursion'` by default for this kind of model. It is fast, since it walks through the
+  trees and not through the rows, but it leaves out the starting value of gradient boosting, so the curve begins at minus 1.92 seconds. For a
+  classifier it shows the output of the decision function and never a probability
+  ([API reference](https://scikit-learn.org/1.10/modules/generated/sklearn.inspection.partial_dependence.html)). Set `method='brute'` when readers
+  expect seconds or probabilities, and write the method next to the plot. The curves for single rows need the brute method in any case.
+- **Calls.** For a small model in memory, 10,000 predictions cost nothing. If the model behind the plot is an LLM on Bedrock, each prediction
+  is a paid call. ALE needs two calls for each row, whatever the number of bins, and a plot of two fields multiplies the grid by itself.
+
+A curve can also be made to lie. A model that changes only for inputs that cannot exist passes every test on real data and still shows a
+flat plot. The companion textbook builds such a model and finds it with ALE
+([Reading a Partial Dependence Plot](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#reading-a-partial-dependence-plot-the-grid-impossible-rows-and-accumulated-local-effects)).
+
+#### Check your understanding: a call that takes less than no time
+
+Try this question before you open the answer. A gradient boosting model predicts the seconds of a Bedrock call. All calls in the data took
+longer than one second. The partial dependence plot from scikit-learn, made with the default settings, starts at minus 1.9 seconds. What is
+the reason?
+
+- **A.** The default method for this model leaves out its starting value
+- **B.** The grid begins far below the smallest prompt that is in the data
+- **C.** The model has learned from labels that contain negative times
+- **D.** The plot averages over too few rows to give a stable first value
+
+```{admonition} Answer
+:class: dropdown
+**A.** For gradient boosting the default is the recursion method, which ignores the constant that the model starts from, so the whole curve
+is shifted. The brute method gives real seconds. The grid lies between the 5th and the 95th percentile of the data, and a small sample would
+make the curve rough without moving all of it below zero.
+```
+
 ### Interpretable by design: measure the gap before choosing a black box
 
-Explanations of a black box are one route to understanding; a model people can read directly is another. Teams often assume that a readable model, such as a logistic regression, a short decision tree, or a generalized additive model, costs accuracy. For tabular data with meaningful features the cost is often small or zero: Rudin calls a necessary trade-off between accuracy and interpretability a myth for such data ([Rudin, 2019](https://doi.org/10.1038/s42256-019-0048-x)), and Microsoft's Explainable Boosting Machine, a readable generalized additive model, was designed to match random forests and boosted trees ([InterpretML](https://arxiv.org/abs/1909.09223)). This matters for the classic models around a Bedrock application, such as a fraud score or a ticket router, more than for the language model itself, where raw text has no readable features. {ref}`Figure 2.29 <fig-bk-interp-gap>` shows a case with no gap, a case where one readable feature closes a gap, and the two security points.
+Explanations of a black box are one route to understanding; a model people can read directly is another. Teams often assume that a readable model, such as a logistic regression, a short decision tree, or a generalized additive model, costs accuracy. For tabular data with meaningful features the cost is often small or zero: Rudin calls a necessary trade-off between accuracy and interpretability a myth for such data ([Rudin, 2019](https://doi.org/10.1038/s42256-019-0048-x)), and Microsoft's Explainable Boosting Machine, a readable generalized additive model, was designed to match random forests and boosted trees ([InterpretML](https://arxiv.org/abs/1909.09223)). This matters for the classic models around a Bedrock application, such as a fraud score or a ticket router, more than for the language model itself, where raw text has no readable features. {ref}`Figure 2.30 <fig-bk-interp-gap>` shows a case with no gap, a case where one readable feature closes a gap, and the two security points.
 
 ```{figure} ../_static/figures/bk_interp_gap.*
 :name: fig-bk-interp-gap
@@ -1189,7 +1303,7 @@ Explanations of a black box are one route to understanding; a model people can r
 :align: center
 :class: anim-fig
 
-Figure 2.29: Interpretable by design beside Bedrock: a small gap on tabular data, and no deployment limit
+Figure 2.30: Interpretable by design beside Bedrock: a small gap on tabular data, and no deployment limit
 ```
 
 Interpretability places no limit on how a model is protected or deployed. A readable model is a file like any other: encrypt it with a KMS key, sign it, version it, and serve it from the same private endpoint as a black box. The one limit that does apply is ease of copying: an interface that returns confidence scores lets an attacker solve for a logistic regression's weights with one query per parameter plus one ([Tramèr and colleagues, 2016](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/tramer)). The snippet runs the comparison on data bundled with scikit-learn, with no downloads and no AWS calls.
@@ -1252,7 +1366,7 @@ systems, resourced according to the organization's risk priorities
 ([NIST AI 100-1](https://doi.org/10.6028/NIST.AI.100-1)); the December 2026 SI RMF 2.0 draft keeps GOVERN 1.6 under
 the title building the SI inventory, as {doc}`02-foundations-of-responsible-ai` notes.
 
-{ref}`Figure 2.30 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
+{ref}`Figure 2.31 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
 service itself. List the custom models, guardrails, agents, and knowledge bases, read each one's tags, and treat a
 resource without an owner tag or a tier tag as a finding, the same way the tags section of Module 2, Chapter 4 uses
 tags to decide what you pay for and protect. The coverage indicators of step 5, such as the share of resources with
@@ -1265,7 +1379,7 @@ an owner, then come straight from that inventory.
 :align: center
 :class: anim-fig
 
-Figure 2.30: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
+Figure 2.31: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
 ```
 
 The snippet below builds that inventory from list results and tags and reports the gaps. It makes no AWS calls; the
@@ -1466,6 +1580,8 @@ The points below collect the dimensions and the main lever for each.
 - The eight dimensions, **privacy and security, veracity and robustness,
   fairness, safety, transparency, explainability, governance, and
   controllability**, are the working vocabulary of responsible AI.
+- **Partial dependence** writes one value into every row, so inputs that grow together create prompts that cannot exist; draw
+  accumulated local effects beside it, name the method, and remember that both describe the model and not the world.
 - **Robustness** has noise, OOD, adversarial, and multi-task forms; **veracity**
   has credibility, factuality, coherence, completeness, and temporal facets.
 - A **proof assistant** such as Lean checks every step with a small kernel, so a proof is trusted whoever wrote it;
