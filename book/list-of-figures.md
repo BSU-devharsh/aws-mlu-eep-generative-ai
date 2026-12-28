@@ -838,6 +838,9 @@ The Module 3 figures show how applications combine models with chains, agent loo
   - QEMU's three uses beside the microVMs under a Bedrock agent: TCG, user mode, and KVM, the device
     model, least privilege and QMP, and why emulation is not isolation.
 * - {doc}`module-3/04-agents`
+  - From a container image on your computer to AWS: virtual machine, LXC, Docker, Kubernetes, and who patches the
+    kernel.
+* - {doc}`module-3/04-agents`
   - How EC2 servers beside Bedrock boot under UEFI with Secure Boot and NitroTPM,
     and what the legacy BIOS default leaves out.
 * - {doc}`module-3/04-agents`

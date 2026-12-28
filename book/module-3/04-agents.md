@@ -2428,7 +2428,7 @@ Figure 3.32: Where agent and tool code can run on AWS, and the kernel an attacke
 
 There are two ways to add that kernel. **gVisor** gives the container a kernel written in Go that runs in user space: its Sentry handles the application's system calls itself, and only a small, seccomp-filtered set of calls reaches the host. It ships as the `runsc` runtime, at the cost of some compatibility and extra overhead on every system call ([gVisor](https://gvisor.dev/docs)). A **microVM** gives the workload a real guest kernel inside a lightweight virtual machine, as Kata Containers does per pod. On AWS you rarely need to build either yourself:
 
-- **AgentCore Runtime and Code Interpreter** already run each session in its own microVM, as the section above describes. AgentCore does not tie sessions to your users, so your backend must give each user a unique session ID ([AWS documentation](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-security-best-practices.html)).
+- **AgentCore Runtime and Code Interpreter** already run each session in its own microVM, as the section above describes. If you choose Runtime instances, a session gets its own EC2 instance, and the agents in that session share it ([AWS documentation](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-instances-how-it-works.html)). AgentCore does not tie sessions to your users, so your backend must give each user a unique session ID ([AWS documentation](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-security-best-practices.html)).
 - **EKS on Fargate** gives each pod its own compute boundary that does not share a kernel with other pods ([AWS documentation](https://docs.aws.amazon.com/eks/latest/userguide/fargate.html)).
 - **Nitro Sandboxes**, announced on November 9, 2026, run any EKS pod that sets `runtimeClassName: isolated-sandbox` in its own hardware-isolated virtual machine on an EC2 node, on Kubernetes 1.36 or later; `confidential-sandbox` additionally treats the node itself as untrusted and releases keys only to attested sandboxes ([AWS documentation](https://docs.aws.amazon.com/eks/latest/userguide/sandboxing.html), [AWS Compute Blog](https://aws.amazon.com/blogs/compute/nitro-sandboxes-hardware-isolation-for-every-eks-pod-ecs-task-and-ec2-workload/)).
 - **gVisor on EKS** is possible on EC2 nodes you configure yourself, selected with a RuntimeClass, but AWS does not install it for you.
@@ -2517,7 +2517,7 @@ notes.
 Figure 3.34: The hypervisors under a Bedrock application, and where escapes happen
 ```
 
-On AWS the Type 1 hypervisor is the **Nitro Hypervisor**, a custom, minimized hypervisor based on KVM. The device emulation that once ran in a privileged management VM, the Dom0 of the older Xen hosts, moved onto separate Nitro Cards, so an EC2 host needs no general-purpose management VM at all ([AWS Nitro whitepaper](https://docs.aws.amazon.com/whitepapers/latest/security-design-of-aws-nitro-system/the-nitro-system-journey.html)). Serverless compute adds a layer of its own. **Firecracker**, an open-source virtual machine monitor built on KVM, starts the microVMs that run Lambda functions and Fargate tasks ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2018/11/firecracker-lightweight-virtualization-for-serverless-computing)), and every AgentCore Runtime session runs in its own Firecracker microVM ([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/run-agents-securely-and-efficiently-with-the-next-generation-agentcore-runtime/)).
+On AWS the Type 1 hypervisor is the **Nitro Hypervisor**, a custom, minimized hypervisor based on KVM. The device emulation that once ran in a privileged management VM, the Dom0 of the older Xen hosts, moved onto separate Nitro Cards, so an EC2 host needs no general-purpose management VM at all ([AWS Nitro whitepaper](https://docs.aws.amazon.com/whitepapers/latest/security-design-of-aws-nitro-system/the-nitro-system-journey.html)). Serverless compute adds a layer of its own. **Firecracker**, an open-source virtual machine monitor built on KVM, starts the microVMs that run Lambda functions and Fargate tasks ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2018/11/firecracker-lightweight-virtualization-for-serverless-computing)), and by default every AgentCore Runtime session runs in its own Firecracker microVM ([AWS Machine Learning Blog](https://aws.amazon.com/blogs/machine-learning/run-agents-securely-and-efficiently-with-the-next-generation-agentcore-runtime/)). The other compute type, Runtime instances, gives each session its own EC2 instance ([AWS documentation](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-instances-how-it-works.html)).
 
 The shared responsibility model decides who patches which layer. AWS operates, manages, and controls the host operating system and the virtualization layer, and you manage the guest operating system ([AWS shared responsibility model](https://aws.amazon.com/compliance/shared-responsibility-model/)). You never patch the Nitro Hypervisor or Firecracker, but you do patch the guest operating system of every EC2 instance you run beside Bedrock.
 
@@ -2642,11 +2642,172 @@ mode passes system calls to the host kernel with the QEMU user's rights, and a T
 anyone who can reach it.
 ```
 
+### From your lab to AWS: virtual machine, container, or cluster?
+
+Is Proxmox better than Docker? Do virtual machines beat Kubernetes? The names sit on two levels. A virtual machine, an LXC
+container, a Docker container, and a Kubernetes pod are boxes for an application. VirtualBox, VMware, Proxmox VE, Docker
+Engine, and Kubernetes are programs that run the boxes. For a Bedrock application the useful question is which box you
+build, where it goes on AWS, and who patches the kernel under it.
+{ref}`Figure 3.36 <fig-bk-workloads>` follows an agent from a laptop to AgentCore Runtime in Steps 1 to 4, and Step 5
+gives the place on AWS for each box.
+
+```{figure} ../_static/figures/bk_workloads.*
+:name: fig-bk-workloads
+:alt: Five numbered parts. Step 1, build a container image with Docker on your computer, for arm64, with a server on port 8080. Step 2, try it in a lab virtual machine on VirtualBox, VMware, or Proxmox VE. Step 3, push the image to Amazon ECR. Step 4, AgentCore Runtime runs it, by default with a microVM for each session. Step 5, a table of the box you know, its place on AWS, and who patches the kernel. A virtual machine becomes an EC2 instance, and you patch the guest. An LXC container has no service of its own, so use a small EC2 instance, and you patch it. A Docker container on one host becomes an ECS task on Fargate or a Lambda function, and AWS patches. Kubernetes becomes Amazon EKS, where you roll out patched nodes, or AWS does in Auto Mode. An agent goes to AgentCore Runtime, where a session gets a microVM, or an EC2 instance of its own when it needs a GPU or x86-64, and AWS manages both.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.36: From a container image on your computer to AWS, and who patches the kernel under each box
+```
+
+- **A virtual machine has its own kernel, and containers share one.** That holds in your lab and on AWS. The containers on
+  an EKS node all use the Linux kernel of that EC2 instance
+  ([Amazon EKS security](https://docs.aws.amazon.com/us_us/eks/latest/userguide/security.html)), while tasks on Fargate do
+  not share a kernel with each other
+  ([shared responsibility in Amazon ECS](https://docs.aws.amazon.com/AmazonECS/latest//developerguide/security-shared-model.html)).
+- **You ship the image and not the virtual machine.** Build the image with Docker, try it in a lab virtual machine, and
+  push it to Amazon ECR. If the lab runs Proxmox VE, keep Docker inside a virtual machine, as Proxmox recommends
+  ([Proxmox VE FAQ](https://pve.proxmox.com/wiki/FAQ)). An LXC container has no service of its own on AWS, so turn what
+  runs in it into an image or a small EC2 instance.
+- **AgentCore Runtime takes a container image and does not run it as a plain container.** By default each session gets a
+  microVM, for `arm64` images only, for at most 8 hours, and without a GPU. The other compute type, **instances**, gives
+  each session an EC2 instance in your account, for `x86_64` or `arm64`, for up to 14 days, with a GPU if you need one. AWS
+  patches both. Agents that share a session on an instance also share its file system
+  ([Runtime instances](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-instances-how-it-works.html)).
+- **The image has a contract.** It listens on port 8080 and answers `/invocations` and `/ping`
+  ([service contract](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-troubleshooting.html)). On a
+  computer with an Intel or AMD processor, build for the other architecture on purpose.
+- **EKS pays off for many services.** With managed node groups, AWS builds the patched machine images and you roll them out
+  ([EKS best practices](https://docs.aws.amazon.com/eks/latest/best-practices/reliability.html)). In Auto Mode, AWS patches
+  the nodes and replaces each one after 21 days at the latest
+  ([EKS Auto Mode](https://docs.aws.amazon.com/whitepapers/latest/security-overview-amazon-eks-auto-mode/aws-shared-security-responsibility-model.html)).
+  For one agent, a cluster is more work than help.
+- **Your lab needs patches too.** On December 17, 2026, Broadcom fixed three critical flaws in VMware products that lead
+  from an administrator inside a guest to the host
+  ([The Hacker News](https://thehackernews.com/2026/12/four-critical-vmware-flaws-could-enable.html)), and the VirtualBox
+  release of December 15 holds only security fixes
+  ([BetaNews](https://betanews.com/article/virtualbox-7-2-24-release-cves/)). A lab machine that holds AWS credentials is
+  part of your attack surface, so give it short-lived ones.
+
+The snippet sorts five workloads and then checks two images against the contract.
+
+```python
+# No AWS calls. Five workloads of a Bedrock application: where each one runs in a lab, where it goes on AWS, which other code
+# calls the same kernel, and who patches that kernel. The limits of AgentCore Runtime come from its developer guide.
+WORKLOADS = [
+    {"name": "claims agent", "agent": True, "arch": "arm64", "hours": 1},
+    {"name": "video agent with a GPU", "agent": True, "arch": "x86_64", "hours": 10, "gpu": True},
+    {"name": "retrieval API, one container", "arch": "arm64"},
+    {"name": "nine services, 40 containers", "arch": "arm64", "services": 9},
+    {"name": "old Windows claims system", "windows": True},
+]
+
+def lab(w):
+    if w.get("windows"):
+        return "VM (VirtualBox, VMware, Proxmox VE)"
+    return "Kubernetes on lab VMs" if w.get("services", 1) > 5 else "Docker in a lab VM"
+
+def aws(w):                                                   # returns place, shares its kernel with, who patches
+    if w.get("windows"):
+        return "EC2 instance", "nothing else", "you"
+    if w.get("agent"):
+        limits = [w["arch"] != "arm64", w["hours"] > 8, w.get("gpu", False)]
+        if any(limits):
+            return "AgentCore Runtime, instances", "agents in the same session", "AWS"
+        return "AgentCore Runtime, microVMs", "nothing else", "AWS"
+    if w.get("services", 1) > 5:
+        return "Amazon EKS, managed node group", "pods on the same node", "you, with images from AWS"
+    return "ECS task on Fargate", "nothing else", "AWS"
+
+for w in WORKLOADS:
+    place, shares, patches = aws(w)
+    print(w["name"])
+    print(f"   lab: {lab(w)}")
+    print(f"   AWS: {place}")
+    print(f"        kernel shared with {shares}, patched by {patches}")
+
+def check_image(image):                                       # what the microVMs of AgentCore Runtime expect
+    problems = []
+    if image["arch"] != "arm64":
+        problems.append(f"built for {image['arch']}, needs arm64")
+    if 8080 not in image["ports"]:
+        problems.append("does not listen on port 8080")
+    problems += [f"no {p}" for p in ("/invocations", "/ping") if p not in image["paths"]]
+    if any(k.startswith("AWS_SECRET") for k in image["env"]):
+        problems.append("holds a long-term AWS key, which everyone who pulls the image can read")
+    return problems or ["ready"]
+
+print()
+for name, image in {"built on an Intel laptop": {"arch": "x86_64", "ports": [8080], "paths": ["/invocations", "/ping"],
+                                                 "env": ["AWS_SECRET_ACCESS_KEY"]},
+                    "built with --platform linux/arm64": {"arch": "arm64", "ports": [8080], "paths": ["/invocations", "/ping"],
+                                                          "env": ["LOG_LEVEL"]}}.items():
+    print(name)
+    for problem in check_image(image):
+        print("   " + problem)
+```
+
+```text
+claims agent
+   lab: Docker in a lab VM
+   AWS: AgentCore Runtime, microVMs
+        kernel shared with nothing else, patched by AWS
+video agent with a GPU
+   lab: Docker in a lab VM
+   AWS: AgentCore Runtime, instances
+        kernel shared with agents in the same session, patched by AWS
+retrieval API, one container
+   lab: Docker in a lab VM
+   AWS: ECS task on Fargate
+        kernel shared with nothing else, patched by AWS
+nine services, 40 containers
+   lab: Kubernetes on lab VMs
+   AWS: Amazon EKS, managed node group
+        kernel shared with pods on the same node, patched by you, with images from AWS
+old Windows claims system
+   lab: VM (VirtualBox, VMware, Proxmox VE)
+   AWS: EC2 instance
+        kernel shared with nothing else, patched by you
+
+built on an Intel laptop
+   built for x86_64, needs arm64
+   holds a long-term AWS key, which everyone who pulls the image can read
+built with --platform linux/arm64
+   ready
+```
+
+The GPU agent cannot use microVMs, and three of its limits say so. The 40 containers go to EKS and are the only workload
+that shares a kernel with its neighbors, so code that nobody reviewed needs a sandbox there, as described earlier in this
+chapter. The first image fails twice. The wrong architecture shows up at once. The key inside the image does not, and it
+works for everyone who can pull the image, so let the execution role supply the credentials. The companion textbook
+compares the boxes and the programs in detail, with the current releases of VirtualBox, VMware, Proxmox VE, Docker, and
+Kubernetes
+([Virtual Machine, LXC Container, Docker, or Kubernetes](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#virtual-machine-lxc-container-docker-or-kubernetes-whose-kernel-and-who-runs-it)).
+
+#### Check your understanding: an image from an Intel laptop
+
+Try this question before you open the answer. A team builds an agent image on a laptop with an Intel processor. It runs
+well with Docker in a Proxmox VE virtual machine, and AgentCore Runtime with microVMs cannot run it. What is the likely
+cause?
+
+- **A.** The image was built for x86-64, and these microVMs run images for arm64
+- **B.** The image was made by Docker, and a microVM runs LXC containers instead
+- **C.** The image holds no kernel, and a microVM takes the kernel from the image
+- **D.** The image was tested on Proxmox VE, and AWS accepts only builds from EC2
+
+```{admonition} Answer
+:class: dropdown
+**A.** A container image fits one processor architecture, and the microVMs of AgentCore Runtime need arm64. Build the image
+for that platform, or choose instances, which also run x86-64. No container image holds a kernel, and AWS does not ask
+where an image was built or tested.
+```
+
 ### Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM
 
 Bedrock runs and patches the hosts behind its models, but the tool servers, vector stores, and self-hosted models around an agent often run on EC2 instances that you own, and those start from firmware like any PC. A boot loader that has been tampered with runs before every control in this chapter, so check how your instances boot. The companion textbook explains legacy BIOS, UEFI, and Secure Boot from the ground up ([From BIOS to UEFI](https://book.com.puter.tips/chapters/01_intro/chapter01.html#from-bios-to-uefi-how-a-pc-starts)).
 
-{ref}`Figure 3.36 <fig-bk-ec2-boot>` follows an instance's boot. Step 1, an AMI's boot mode parameter is uefi,
+{ref}`Figure 3.37 <fig-bk-ec2-boot>` follows an instance's boot. Step 1, an AMI's boot mode parameter is uefi,
 legacy-bios, or uefi-preferred, and with no value Graviton instance types boot UEFI while Intel and AMD instance types
 boot legacy BIOS. Step 2, UEFI Secure Boot checks each boot binary against keys in the instance's UEFI variable store.
 Step 3, NitroTPM, a virtual TPM 2.0, records the boot stages in its PCRs. Step 4, the instance can prove its boot state
@@ -2662,7 +2823,7 @@ do not support UEFI Secure Boot.
 :align: center
 :class: anim-fig
 
-Figure 3.36: Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM on EC2
+Figure 3.37: Booting the servers you run beside Bedrock: UEFI, Secure Boot, and NitroTPM on EC2
 ```
 
 EC2 supports both boot modes, and an AMI says which one it needs with a boot mode parameter of `uefi`, `legacy-bios`, or `uefi-preferred`. When the AMI sets none, Graviton instance types boot UEFI and Intel and AMD instance types boot legacy BIOS ([AWS documentation](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-boot.html)). The difference matters because the two protections below exist only on a UEFI boot.
@@ -2693,7 +2854,7 @@ chain.
 
 ## Identity posture for agents: ISPM on AWS
 
-Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). {ref}`Figure 3.37 <fig-bk-ispm-loop>` shows the loop as it applies to a Bedrock account.
+Every agent you deploy adds identities: an IAM execution role, an AgentCore workload identity, OAuth tokens for the services it calls, and API keys for its tools. Over months, some of them stop being used, lose their owners, or hold more access than the agent needs. **Identity security posture management (ISPM)** is the practice, and the product category, of watching all of these identities continuously. Gartner's Hype Cycle for Digital Identity, 2026 describes it as a discipline that continuously assesses, monitors, and manages IAM policies and configurations ([as quoted by Delinea](https://delinea.com/blog/identity-security-posture-management-in-the-agentic-era)). {ref}`Figure 3.38 <fig-bk-ispm-loop>` shows the loop as it applies to a Bedrock account.
 
 Step 1 discovers IAM users and roles and agent and tool identities. Step 2 correlates trust policies, role
 chains, and effective access into a graph. Step 3 finds weak posture, such as unused roles and keys, unused actions,
@@ -2710,7 +2871,7 @@ management asks whether AI models and data are exposed.
 :align: center
 :class: anim-fig
 
-Figure 3.37: Identity security posture management for a Bedrock account
+Figure 3.38: Identity security posture management for a Bedrock account
 ```
 
 ### What AWS gives you
@@ -2794,7 +2955,7 @@ while detection works on attacks already under way.
 ### Trust nothing by position around a Bedrock agent: attention, assume breach, ABAC tags, and a record per identity
 
 The posture checklist above tells you which agent identities exist. Four more rules decide what those identities may
-do and how long they live. {ref}`Figure 3.38 <fig-bk-trust-position>` summarizes them.
+do and how long they live. {ref}`Figure 3.39 <fig-bk-trust-position>` summarizes them.
 
 ```{figure} ../_static/figures/bk_trust_position.*
 :name: fig-bk-trust-position
@@ -2803,7 +2964,7 @@ do and how long they live. {ref}`Figure 3.38 <fig-bk-trust-position>` summarizes
 :align: center
 :class: anim-fig
 
-Figure 3.38: Trust nothing by position around Bedrock: attention, assume breach, scoped agents, ABAC, NHI record
+Figure 3.39: Trust nothing by position around Bedrock: attention, assume breach, scoped agents, ABAC, NHI record
 ```
 
 **No privilege bit.** Self-attention scores each token against the others by content. Your system prompt, the user's
@@ -2960,7 +3121,7 @@ actions for harnesses and runtimes, and, for activity, read access to the trace 
 Logs queries once Transaction Search is turned on (AgentCore). It names `bedrock:DeleteAgent`,
 `bedrock-agentcore:DeleteHarness`, and `bedrock-agentcore:DeleteAgentRuntime` as the optional delete permissions
 ([Microsoft Learn](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms-amazon-bedrock)).
-{ref}`Figure 3.39 <fig-bk-agent365>` puts the license stack beside the AWS side of the connection.
+{ref}`Figure 3.40 <fig-bk-agent365>` puts the license stack beside the AWS side of the connection.
 
 ```{figure} ../_static/figures/bk_agent365.*
 :name: fig-bk-agent365
@@ -2969,7 +3130,7 @@ Logs queries once Transaction Search is turned on (AgentCore). It names `bedrock
 :align: center
 :class: anim-fig
 
-Figure 3.39: Syncing Bedrock agents into Microsoft Agent 365 with a read-only key
+Figure 3.40: Syncing Bedrock agents into Microsoft Agent 365 with a read-only key
 ```
 
 That access key is exactly the kind of identity the posture checklist above is for: a long-lived credential held by a
@@ -3059,7 +3220,7 @@ not what an over-scoped key allows if it leaks. A root key is never shared.
 ### Keeping secrets out of an agent's reach on AWS
 
 The posture checklist above says to keep tokens in the AgentCore token vault and out of prompts, code, and memory.
-{ref}`Figure 3.40 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
+{ref}`Figure 3.41 <fig-bk-secrets-reach>` shows why, and adds two places secrets and protected data hide that a
 checklist about tokens can miss: credentials that outlive the person, and copies under other keys.
 
 ```{figure} ../_static/figures/bk_secrets_reach.*
@@ -3069,7 +3230,7 @@ checklist about tokens can miss: credentials that outlive the person, and copies
 :align: center
 :class: anim-fig
 
-Figure 3.40: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
+Figure 3.41: Keep secrets out of reach: broker them, inject them at run time, revoke every kind, and erase every copy
 ```
 
 - **Broker the credential.** When the tool layer attaches the token on the outbound call, the model sees only a tool
@@ -3243,6 +3404,9 @@ The points below summarize what agents add and how to keep them safe and reliabl
   KVM-based **Nitro Hypervisor** under EC2 and **Firecracker** microVMs under
   Lambda, Fargate, and AgentCore. You patch the guest operating system, and any
   **Type 2** hypervisor on your own laptop.
+- Ship a container **image**, not a virtual machine: a VM maps to EC2, one container
+  to Fargate or Lambda, a cluster to EKS, and an agent to AgentCore Runtime, whose
+  microVMs need an arm64 image. Pods on one node share a kernel; microVMs do not.
 - **QEMU's security promise** covers KVM or HVF virtualization, not TCG emulation or user-mode emulation; run it
   unprivileged with `--sandbox on`, keep QMP on a private Unix socket, and wrap emulated tools in a real VM boundary.
 - EC2 servers you run beside Bedrock get **UEFI Secure Boot** and **NitroTPM** only
