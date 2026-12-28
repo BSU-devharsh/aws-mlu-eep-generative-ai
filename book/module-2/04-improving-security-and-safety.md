@@ -11725,18 +11725,20 @@ all of them. The mixture brings back all 60 in every trial. With 90 or 120 packe
 saves about half of the records, and the mixture saves almost nothing. A code of this kind is all or nothing, so send
 clearly more packets than the worst loss that you expect requires. At a loss of 60 percent, 60 records need more than 150 packets.
 
-Three details decide whether this works in practice.
+Four details decide whether this works in practice.
 
 - **The key.** An AWS KMS key for message codes never leaves KMS
   ([HMAC keys in AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/hmac.html)), and a device on a one-way link cannot
   call KMS. Such a device needs a key of its own, and the collector keeps the same key in AWS Secrets Manager. Replace the key by its
   hash after each record, on both sides. An intruder who steals today's key then cannot rewrite yesterday's records.
 - **The check comes first.** Without the message code, one changed packet enters the equations and damages many records.
+- **Number the records, and expect a delivery at fixed times.** A code brings back what was sent. It cannot show that the
+  device stopped writing. A gap in the numbers or a missed delivery shows it, and either one should raise an alert.
 - **The other questions remain.** S3 Object Lock keeps a record from being deleted after it has arrived. Encryption keeps it private. If a
   server must compute on it in encrypted form, see the lesson on private scoring with CKKS earlier in this chapter.
 
-This design follows VaultBox (Trivedi and Triandopoulos, 2023), which combines such a code with keys that change and with copies on
-the device ([VaultBox](https://doi.org/10.1007/978-3-031-45933-7_24)). The companion textbook explains it as part of the author's doctoral
+This design follows VaultBox (Trivedi and Triandopoulos, 2023), which combines such a code with keys that change, with copies on
+the device, and with a buffer that always has the same size, so that the traffic does not show how much was logged ([VaultBox](https://doi.org/10.1007/978-3-031-45933-7_24)). The companion textbook explains it as part of the author's doctoral
 thesis ([One Thesis, Three Feasibility Questions](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#one-thesis-three-feasibility-questions-vaultbox-sigml-and-chiku)).
 
 #### Check your understanding: records over a one-way link
