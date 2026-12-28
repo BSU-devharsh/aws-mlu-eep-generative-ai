@@ -10952,7 +10952,7 @@ Three of its traits matter to a Bedrock team.
   ([Sophos](https://www.sophos.com/blog/backstage-at-an-artex-financial-campaign)). One VAPOR PANDA host used about 29
   billion input tokens in nine days ([CrowdStrike](https://www.crowdstrike.com/en-us/blog/new-details-vapor-panda-global-artex-campaign/)).
   A stolen Bedrock key is the same kind of fuel, which is why the behavior analytics and the hijacked-compute signals in
-  {ref}`Figure 2.134 <fig-bk-hijacked-compute>` matter.
+  {ref}`Figure 2.135 <fig-bk-hijacked-compute>` matter.
 - **Controls in a prompt do not hold.** ARTEX ships controls for operator approval, scope, and resource limits
   ([Field Effect](https://fieldeffect.com/blog/artex-and-ai-powered-hacking)), yet the VAPOR PANDA operator wrote
   blanket permissions into task instructions to get past model refusals (CrowdStrike, linked above). Your own Bedrock
@@ -11617,6 +11617,144 @@ changing it to match would break that signature and the chain that the next dige
 log file that the trail delivers.
 ```
 
+### Logs that must arrive: a rateless code for audit records from a device
+
+The digests in the last lesson show that a log file was changed after CloudTrail delivered it. They say nothing about a record
+that never arrived. Inside AWS this rarely matters, because a service that gets no confirmation usually sends again. It
+matters for an agent on a device that is offline for hours, such as a ship or a camera in a field. It matters most for a machine
+behind a one-way link that lets data out and nothing in, because there the collector cannot even ask for a missing record.
+
+First use the simple tool. If the device comes back online, let it store the records and send them later. The stream manager
+of AWS IoT Greengrass does this, and one of its settings is a security decision. A stream has a maximum size, 256 MB by
+default, and you must choose what happens when it is full: `OverwriteOldestData` or `RejectNewData`
+([Greengrass](https://docs.aws.amazon.com/greengrass/v2/developerguide/work-with-streams.html)). With the first choice, an
+intruder who writes enough noise while the device is offline erases the records of the break-in. So give audit records a
+stream of their own, and raise an alert long before it is full.
+
+If nobody can answer, use a **rateless code**. Each packet carries the exclusive-or of a random half of the records, and the
+collector solves the equations once enough packets have arrived. Which ones were lost does not matter.
+{ref}`Figure 2.132 <fig-bk-rateless-logs>` shows three paths in Step 1, two ways to spend 180 packets in Step 2, and in Step 3 what this
+code answers and what it does not.
+
+```{figure} ../_static/figures/bk_rateless_logs.*
+:name: fig-bk-rateless-logs
+:alt: Three numbered panels. Step 1, a device with an agent sends its audit records over three paths to a collector and cannot hear any answer. Path A loses 20 percent, path B loses 40 percent, and path C is blocked. Step 2, two ways to spend 180 packets. One record in each packet on every path brings back 54 of 60 records on average, and nobody knows in advance which ones are missing. One mix of about half of the records in each packet brings back all 60, because any 60 or so good packets are enough. Step 3, what each control answers. The code answers whether records arrive, a message authentication code answers whether they were changed, S3 Object Lock answers whether they can be deleted later, and encryption answers who can read them.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.132: Audit records from a device over three paths, sent one by one or as mixtures
+```
+
+The snippet compares both designs with the same number of packets and averages 200 trials. Every packet has a hash-based
+message authentication code (HMAC), and the collector drops a packet whose code is wrong.
+
+```python
+# No AWS calls. Audit records leave a device over three paths that give no feedback.
+import hashlib
+import hmac
+import random
+
+K, KEY = 60, b"made up, held by the device and the collector"
+RECORDS = [int.from_bytes(f"record {i:03d}".encode(), "big") for i in range(K)]
+LOSS = {"A": 0.20, "B": 0.40, "C": 1.00}                       # path C is blocked
+
+def packet(seed):
+    """XOR of about half of the records. The seed says which ones, so only the seed and the value travel."""
+    mask = random.Random(seed).getrandbits(K) or 1
+    value = 0
+    for i in range(K):
+        if mask >> i & 1:
+            value ^= RECORDS[i]
+    return mask, value
+
+def tag(seed, value):
+    return hmac.new(KEY, f"{seed}|{value}".encode(), hashlib.sha256).digest()
+
+def solve(packets):
+    """Gaussian elimination over bits: how many records can be read from these packets?"""
+    rows = {}                                                  # highest bit of the mask -> (mask, value)
+    for mask, value in packets:
+        while mask:
+            top = mask.bit_length() - 1
+            if top not in rows:
+                rows[top] = (mask, value)
+                break
+            mask, value = mask ^ rows[top][0], value ^ rows[top][1]
+    for low in sorted(rows):                                   # clear every solved bit from the rows above it
+        for top in rows:
+            if top > low and rows[top][0] >> low & 1:
+                rows[top] = (rows[top][0] ^ rows[low][0], rows[top][1] ^ rows[low][1])
+    return sum(mask == 1 << top and value == RECORDS[top] for top, (mask, value) in rows.items())
+
+def run(budget, luck):
+    plain, coded, first = set(), [], luck.randrange(10**6)
+    for n in range(budget):
+        path = "ABC"[n % 3]
+        lost, seed = luck.random() < LOSS[path], first + n
+        mask, value = packet(seed)
+        sent = tag(seed, value)
+        arrived = value ^ 1 if luck.random() < 0.05 else value  # 5 percent are changed on the way
+        if lost or not hmac.compare_digest(sent, tag(seed, arrived)):
+            continue
+        plain.add(n // 3 % K)                                  # plain design: record n // 3 once on each path
+        coded.append((mask, value))
+    return len(plain), solve(coded)
+
+print("              one record in each packet      a mix in each packet")
+print("packets sent   records back   all 60 back   records back   all 60 back")
+for budget in (90, 120, 150, 180, 240):
+    luck = random.Random(5)
+    tests = [run(budget, luck) for _ in range(200)]
+    cells = [f"{sum(t[k] for t in tests) / 200:>11.0f}{sum(t[k] == K for t in tests) / 200:>15.0%}" for k in (0, 1)]
+    print(f"{budget:>12}{cells[0]:>27}{cells[1]:>28}")
+```
+
+```text
+              one record in each packet      a mix in each packet
+packets sent   records back   all 60 back   records back   all 60 back
+          90          27             0%            0             0%
+         120          36             0%            5             2%
+         150          45             0%           55            87%
+         180          54             0%           60           100%
+         240          56             1%           60           100%
+```
+
+Read the table from both ends. With 180 packets the plain design loses six records on average, and it almost never brings back
+all of them. The mixture brings back all 60 in every trial. With 90 or 120 packets the picture turns around: the plain design
+saves about half of the records, and the mixture saves almost nothing. A code of this kind is all or nothing, so send
+clearly more packets than the worst loss that you expect requires. At a loss of 60 percent, 60 records need more than 150 packets.
+
+Three details decide whether this works in practice.
+
+- **The key.** An AWS KMS key for message codes never leaves KMS
+  ([HMAC keys in AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/hmac.html)), and a device on a one-way link cannot
+  call KMS. Such a device needs a key of its own, and the collector keeps the same key in AWS Secrets Manager. Replace the key by its
+  hash after each record, on both sides. An intruder who steals today's key then cannot rewrite yesterday's records.
+- **The check comes first.** Without the message code, one changed packet enters the equations and damages many records.
+- **The other questions remain.** S3 Object Lock keeps a record from being deleted after it has arrived. Encryption keeps it private. If a
+  server must compute on it in encrypted form, see the lesson on private scoring with CKKS earlier in this chapter.
+
+This design follows VaultBox (Trivedi and Triandopoulos, 2023), which combines such a code with keys that change and with copies on
+the device ([VaultBox](https://doi.org/10.1007/978-3-031-45933-7_24)). The companion textbook explains it as part of the author's doctoral
+thesis ([One Thesis, Three Feasibility Questions](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#one-thesis-three-feasibility-questions-vaultbox-sigml-and-chiku)).
+
+#### Check your understanding: records over a one-way link
+
+Try this question before you open the answer. An agent on a ship sends audit records over a one-way link that loses about a third
+of the packets. The collector on AWS must end up with every record. Which change helps most?
+
+- **A.** Store the records that arrive in a bucket with S3 Object Lock in compliance mode
+- **B.** Encrypt each record on the ship with a data key of its own before it is sent
+- **C.** Send mixtures of records until clearly more packets than records have arrived
+- **D.** Turn on log file integrity validation for the CloudTrail trail in the account
+
+```{admonition} Answer
+:class: dropdown
+**C.** With mixtures, any large enough set of packets gives back all records, so it does not matter which third was lost. Object
+Lock and integrity validation protect what has already arrived, and encryption hides a record without replacing a lost one.
+```
+
 ### Finding and watching exposures in a running Bedrock application
 
 A threat model is drawn before you build. Once the application runs, two questions repeat every day: which weaknesses can an attacker actually reach, and is anyone using the application's identities in a way they never have before? The first is the job of an exposure register, the second of behavior analytics.
@@ -11633,7 +11771,7 @@ A **vulnerability register** lists known flaws by CVE and sorts them by CVSS sev
 its blast radius, how far damage could spread from it; the likelihood that it is used, the time to recover, and the
 cost of the fix are separate inputs to the ranking. A medium flaw in an internet-facing front end that is being exploited, for example one listed in CISA's Known Exploited Vulnerabilities catalog or with a high Exploit Prediction Scoring System probability, outranks a critical flaw in a batch job that nothing outside can reach.
 
-{ref}`Figure 2.132 <fig-bk-exposure-register>` ranks the same findings twice. Step 1 is a vulnerability register
+{ref}`Figure 2.133 <fig-bk-exposure-register>` ranks the same findings twice. Step 1 is a vulnerability register
 sorted by CVSS, with a 9.8 in a batch job's library that has no route from the internet first and a 6.1 in the
 internet-facing chat front end third. Step 2 adds context: is the asset reachable from the internet, is the flaw
 exploited in the wild according to KEV or EPSS, and does it reach customer data or the agent? Step 3 adds exposures
@@ -11651,7 +11789,7 @@ library.
 :align: center
 :class: anim-fig
 
-Figure 2.132: Exposure register for a Bedrock application: the same findings, ranked by reachable risk
+Figure 2.133: Exposure register for a Bedrock application: the same findings, ranked by reachable risk
 ```
 
 Several of the worst exposures in a Bedrock application have no CVE: an access key with permission to invoke every model, committed to a public repository; a knowledge base bucket that an over-broad role can read; an agent action group whose Lambda role can write to production data; a guardrail that is not attached to the production call; or model invocation logging switched off. AWS Security Hub builds this kind of record for you. Generally available since December 2025, it correlates findings from Amazon Inspector, Security Hub CSPM, Amazon Macie, and Amazon GuardDuty into **exposure findings**, with traits such as internet reachability, vulnerabilities, sensitive data, misconfiguration, and roles that can be assumed ([AWS documentation](https://docs.aws.amazon.com/securityhub/latest/userguide/exposure-findings.html)). In July 2026 AWS added an impact analysis that shows what an attacker could reach from an exposure ([AWS](https://aws.amazon.com/about-aws/whats-new/2026/07/impact-analysis-aws-security-hub/)) and network scanning that probes resources from the internet to confirm actual reachability ([AWS](https://aws.amazon.com/about-aws/whats-new/2026/07/aws-security-hub-network-scanning/)). The companion textbook works through the ranking in code ([Vulnerability Register versus Exposure Register](https://book.com.puter.tips/chapters/08_scanning/chapter08.html#vulnerability-register-versus-exposure-register)).
@@ -11660,7 +11798,7 @@ Several of the worst exposures in a Bedrock application have no CVE: an access k
 
 The second question needs a baseline. **User and entity behavior analytics (UEBA)** learns what normal looks like for each identity and flags departures from it. For a Bedrock application the identities are mostly roles and access keys, and normal means which models they call, in which Regions, at what hours, and with how many tokens. A stolen key used for **LLMjacking**, running someone else's workload on your bill, shows up as a new model, a new Region, or a token volume far above the baseline.
 
-{ref}`Figure 2.133 <fig-bk-ueba>` runs in five steps. Step 1 collects CloudTrail data events for InvokeModel and the
+{ref}`Figure 2.134 <fig-bk-ueba>` runs in five steps. Step 1 collects CloudTrail data events for InvokeModel and the
 guardrail results. Step 2 builds a baseline for each IAM identity: its models, token volume, Regions, and hours.
 Step 3 scores anomalies, such as a new model or Region, a token spike, or blocked prompt attacks. Step 4 raises
 findings through GuardDuty AI Protection, such as anomalous invocation or cost harvesting. Step 5 hands off to
@@ -11675,7 +11813,7 @@ limit who can read them.
 :align: center
 :class: anim-fig
 
-Figure 2.133: Behavior analytics for Bedrock identities: baselines on model invocations
+Figure 2.134: Behavior analytics for Bedrock identities: baselines on model invocations
 ```
 
 Amazon GuardDuty does this for Bedrock. Its **AI Protection** feature, announced in July 2026, analyzes CloudTrail management and data events from Amazon Bedrock and Amazon SageMaker AI and raises three findings: `Impact:IAMUser/AnomalousModelInvocation` when an identity invokes a model in a way that departs from the baseline for that identity or account, `Impact:IAMUser/CostHarvesting` for anomalous token volumes that suggest someone is burning your capacity, and `Impact:IAMUser/PromptInjection.Direct` when a Bedrock guardrail with a prompt attack filter blocks a direct prompt injection ([AWS documentation](https://docs.aws.amazon.com/guardduty/latest/ug/findings-ai-protection.html), [AWS](https://aws.amazon.com/about-aws/whats-new/2026/07/amazon-guardduty-ai-protection-aws/)). Foundational GuardDuty also flags an attempt to hide activity, such as `DefenseEvasion:IAMUser/BedrockLoggingDisabled` when someone turns off model invocation logging ([AWS documentation](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-iam.html)). The findings flow into Security Hub, where they join the exposure findings above. Behavior analytics has the usual limits: a product launch or a new feature looks like an attack until the baseline catches up, an attacker who ramps up slowly can drift it, and model invocation logs contain prompts, so keep access to them narrow. The companion textbook explains the general method, with peer groups and a decaying risk score ([User and Entity Behavior Analytics](https://book.com.puter.tips/chapters/12_idps/chapter12.html#user-and-entity-behavior-analytics)).
@@ -11725,7 +11863,7 @@ Behavior analytics catch a stolen key once it is spending. Two earlier signals a
 
 The blind spot is compute you run yourself. Teams that train or serve models next to Bedrock often run Ray, for example on Amazon EKS or SageMaker HyperPod. In the ShadowRay 2.0 campaign reported in November 2025, attackers submitted jobs to Ray dashboards that required no token, limited their miners to about 60 percent of the CPU, and hid their GPU use from Ray's monitoring ([Oligo Security](https://www.oligo.security/blog/shadowray-2-0-attackers-turn-ai-against-itself-in-global-campaign-that-hijacks-ai-into-self-propagating-botnet)). Neither a full-utilization alert nor the bill gave them away, because an instance costs the same busy or idle. Ray has offered token authentication since version 2.52 ([Ray documentation](https://docs.ray.io/en/latest/ray-security/token-auth.html)). The SageMaker HyperPod documentation notes that the Ray dashboard port on the head service is reachable inside the cluster network without authentication and recommends Ray's Kubernetes RBAC token mode, which needs Ray 2.55 and KubeRay 1.6 or later ([AWS documentation](https://docs.aws.amazon.com/sagemaker/latest/dg/sagemaker-hyperpod-ray-endpoint-operator-security.html)).
 
-{ref}`Figure 2.134 <fig-bk-hijacked-compute>` has four panels. Step 1 shows the two ways in: an exposed Ray
+{ref}`Figure 2.135 <fig-bk-hijacked-compute>` has four panels. Step 1 shows the two ways in: an exposed Ray
 dashboard on port 8265 that accepts jobs with no token, which ShadowRay used in 2024 and ShadowRay 2.0 in 2025 to run
 miners on GPUs, and a stolen cloud key that calls hosted models billed per token to your account. Steps 2 to 4 are
 signals that disagree: utilization the scheduler cannot explain, which ShadowRay 2.0 capped near 60 percent and hid
@@ -11743,7 +11881,7 @@ egress, use short-lived, scoped credentials, and set budgets, quotas, and baseli
 :align: center
 :class: anim-fig
 
-Figure 2.134: Hijacked AI capacity: exposed clusters, stolen keys, the signals, and the fixes
+Figure 2.135: Hijacked AI capacity: exposed clusters, stolen keys, the signals, and the fixes
 ```
 
 The snippet learns one access key's normal day from simplified CloudTrail records, then reads the next day, when the same key appears from a new address, makes reconnaissance calls and probes in new Regions, and finally streams 900 requests to a model the application never uses.
@@ -11860,7 +11998,7 @@ compiles a small model of that bug, shows the one instruction that differs, and 
 unpatched servers
 ([Inside EternalBlue](https://book.com.puter.tips/chapters/15_malware/chapter15.html#inside-eternalblue-a-32-bit-size-written-as-16-bits-the-check-that-finds-it-and-smbv1-today)).
 
-{ref}`Figure 2.135 <fig-bk-eternalblue>` follows it in six steps: the 2017 timeline, the size bug in bytes, the copy
+{ref}`Figure 2.136 <fig-bk-eternalblue>` follows it in six steps: the 2017 timeline, the size bug in bytes, the copy
 that runs past the buffer, the safe check on file ID 0, the Windows defaults that removed SMBv1, and what to check in
 an AWS account.
 
@@ -11871,7 +12009,7 @@ an AWS account.
 :align: center
 :class: anim-fig
 
-Figure 2.135: Inside EternalBlue, and the same exposure in an AWS account that runs a Bedrock application
+Figure 2.136: Inside EternalBlue, and the same exposure in an AWS account that runs a Bedrock application
 ```
 
 #### Where port 445 shows up around a Bedrock application
@@ -11966,7 +12104,7 @@ EPSS, KEV, and Likely Exploited Vulnerabilities (LEV) say about exploitation, an
 ([Inside the Numbers](https://book.com.puter.tips/chapters/08_scanning/chapter08.html#inside-the-numbers-cve-records-cvss-3-1-epss-kev-lev-and-bod-26-04)).
 This section applies those numbers to Amazon Inspector findings for a Bedrock application.
 
-{ref}`Figure 2.136 <fig-bk-vuln-scores>` has four panels. Steps 1 to 3 show one CVE record, CVE-2024-56326,
+{ref}`Figure 2.137 <fig-bk-vuln-scores>` has four panels. Steps 1 to 3 show one CVE record, CVE-2024-56326,
 assigned by the GitHub CNA in December 2024, with a CNA container that lists CWE-1336 and a CVSS 4.0 score of 5.4
 Medium, and a CISA ADP container with a CVSS 3.1 score of 7.8 High; step 4 notes that since April 2026 the NVD enriches
 KEV entries and federal software first. Step 5 works the CVSS 3.1 formulas on the Jinja vector: ISS 0.915, Impact 5.87,
@@ -11982,7 +12120,7 @@ with SearchVulnerabilities, and treats a function behind a public API route diff
 :align: center
 :class: anim-fig
 
-Figure 2.136: Vulnerability numbers around Bedrock: CVE records, CVSS, EPSS, KEV, and Inspector findings
+Figure 2.137: Vulnerability numbers around Bedrock: CVE records, CVSS, EPSS, KEV, and Inspector findings
 ```
 
 #### What Inspector reports, and what it cannot know
@@ -12083,7 +12221,7 @@ exploitation while KEV records it, and nothing here says that other systems depe
 
 The ranking above sorts findings, but a team still has to decide what to do about each one, and the numbers answer different questions. CVSS rates how bad exploitation would be, EPSS estimates whether attackers will try it in the next 30 days, and KEV records whether anyone already has. A base CVSS score carries no threat data at all: CVSS 4.0 adds an Exploit Maturity metric for that, and when nobody sets it the score assumes the worst case, Attacked ([CVSS v4.0 specification](https://www.first.org/cvss/v4.0/specification-document)). Stakeholder-Specific Vulnerability Categorization (SSVC) turns the evidence into an action instead of a number. CISA's tree ([SSVC](https://cisa.gov/ssvc)) takes Exploitation, Automatable, and Technical Impact, which CISA publishes in the CISA-ADP container of each CVE record it enriches, adds a mission and well-being rating that only your team can supply, and ends in Track, Track*, Attend, or Act. CERT/CC publishes the tree as a table ([SSVC repository](https://github.com/CERTCC/SSVC)).
 
-{ref}`Figure 2.137 <fig-bk-vuln-signals>` has four panels. Step 1 lists eight KEV entries with CVSS, EPSS,
+{ref}`Figure 2.138 <fig-bk-vuln-signals>` has four panels. Step 1 lists eight KEV entries with CVSS, EPSS,
 and CISA SSVC decisions at low, medium, and high mission and well-being, from Apache Log4j2 at 10.0, 1.000, and Attend,
 Act, Act to Broadcom VMware ESX at 2.7, 0.009, and Track, Track, Attend; a CVSS cutoff of 7 flags five of the eight and
 an EPSS cutoff of 0.5 flags three. Step 2 sorts the 1,811 KEV entries of December 3, 2026 by CVSS band, 644 Critical,
@@ -12099,7 +12237,7 @@ Step 3 runs the same entries through CISA's SSVC tree: 1,068 Track and 743 Atten
 :align: center
 :class: anim-fig
 
-Figure 2.137: CVSS, EPSS, KEV, and SSVC together: eight KEV entries, all 1,811, and CISA&#x27;s tree
+Figure 2.138: CVSS, EPSS, KEV, and SSVC together: eight KEV entries, all 1,811, and CISA&#x27;s tree
 ```
 
 The signals disagree even on flaws that are all known to be exploited. On December 3, 2026, the [KEV catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) held 1,811 entries: 226 of them scored below High in CVSS, 432 had an EPSS score below 0.1 that day, and CISA's tree sent the same entries to 1,068 Track and 743 Attend when mission and well-being was rated low, but to 1,661 Act and 150 Attend when it was rated high. The companion textbook joins the whole catalog with its CVE records and EPSS scores and reviews three empirical comparisons of the systems ([Four Signals, Four Questions](https://book.com.puter.tips/chapters/08_scanning/chapter08.html#four-signals-four-questions-combining-cvss-epss-kev-and-ssvc)). The snippet applies CISA's tree to four Inspector findings. It reads CISA's three decision points from the CVE Services API and combines them with the team's rating of each workload, mission prevalence and public well-being impact, through the table in CISA's guide.
@@ -12200,7 +12338,7 @@ Act needs exploitation, automation, or a higher rating.
 
 SSVC decides what to do about each finding; a second question is how quickly the team actually does it. Counts answer a different question. The number of Inspector findings grows with coverage, and the number closed grows fastest when the easy ones close first. Speed is the time from detection to fix for each finding, summarized by severity or SSVC decision and compared with a target from your policy, such as the 3, 14, and 60-day federal deadlines of CISA's BOD 26-04 ([CISA](https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk)). The usual summary, mean time to remediate (MTTR), needs three corrections. Report the median beside the mean, because a few slow fixes pull the mean up. Report the share fixed within target, counting only findings whose deadline has passed. And count the findings still open, because a mean or median over closed findings ignores them; survival analysis, such as the Kaplan-Meier estimator, treats each open finding as lasting at least its current age ([Elastic Security Labs](https://www.elastic.co/security-labs/blog/time-to-patch-metrics)). Field data show the stakes: Verizon's 2026 Data Breach Investigations Report found only 26 percent of KEV vulnerabilities fully remediated, with a median of 43 days to a full patch among those that were ([Verizon](https://www.verizon.com/business/resources/reports/dbir/)).
 
-{ref}`Figure 2.138 <fig-bk-remediation-speed>` has four panels. Step 1 separates counts from speed:
+{ref}`Figure 2.139 <fig-bk-remediation-speed>` has four panels. Step 1 separates counts from speed:
 findings found grow with scanner coverage, tools deployed say what was bought, and tickets closed rise when easy items
 close first, while speed is a duration per finding from detection to fix, summarized by priority and compared with a
 target; MTTR can also mean time to repair or to respond. Steps 2 to 4 are three measures of speed per priority: the
@@ -12218,7 +12356,7 @@ found a median of about 100 days with a quarter still open after a year.
 :align: center
 :class: anim-fig
 
-Figure 2.138: How fast findings get fixed: counts, three measures, a misleading MTTR, field data
+Figure 2.139: How fast findings get fixed: counts, three measures, a misleading MTTR, field data
 ```
 
 Amazon Inspector gives each finding a `firstObservedAt` time, a `status` of `ACTIVE`, `SUPPRESSED`, or `CLOSED`, and an `updatedAt` time, which for a closed finding approximates when the fix was confirmed. The snippet reports, for each severity, the closed-only median, a Kaplan-Meier median that counts active findings, the share fixed within the team's target, and the oldest active finding, and it lists suppressed findings separately.
@@ -12334,7 +12472,7 @@ a Traffic Light Protocol (TLP) marking, checks it, and pages through a TAXII col
 This section covers the second form: turning a prose report into STIX indicators with a model, without letting the
 model decide what gets shared.
 
-{ref}`Figure 2.139 <fig-bk-stix-inside>` has four panels. Steps 1 to 4 draw a STIX 2.1 bundle as a graph of an
+{ref}`Figure 2.140 <fig-bk-stix-inside>` has four panels. Steps 1 to 4 draw a STIX 2.1 bundle as a graph of an
 indicator, a malware family, an attack pattern, a sighting, and observables, all created by one identity and marked TLP
 GREEN. Step 5 lists the properties an indicator must carry and the deterministic ids of observables. Steps 6 and 7 are
 a TAXII 2.1 client paging through a collection, which gets 406 for a request that does not ask for the TAXII media type.
@@ -12349,7 +12487,7 @@ them before code adds ids, the TLP marking, and the author and publishes them to
 :align: center
 :class: anim-fig
 
-Figure 2.139: STIX 2.1 and TAXII 2.1 around Bedrock: a bundle, an indicator, paging, and checked extraction
+Figure 2.140: STIX 2.1 and TAXII 2.1 around Bedrock: a bundle, an indicator, paging, and checked extraction
 ```
 
 #### A schema fixes the shape, not the truth
@@ -12447,7 +12585,7 @@ recycling the application pool is not enough
 ([Microsoft Security](https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/)).
 ASP.NET Core and .NET 5 and later are not affected by NemesIIS.
 
-{ref}`Figure 2.140 <fig-bk-nemesiis>` numbers seven steps. Steps 1 to 4 trace one HTTP request with a crafted path
+{ref}`Figure 2.141 <fig-bk-nemesiis>` numbers seven steps. Steps 1 to 4 trace one HTTP request with a crafted path
 through the two layers that normalize it differently, into the Visual Basic source that runtime compilation writes,
 where a Unicode quotation mark and the line separator U+2028 turn the path into code that runs as the application
 pool account. Step 5 sets the two flaws side by side, Step 6 shows the seven days from report to mass exploitation,
@@ -12460,7 +12598,7 @@ and Step 7 lists what to do for a server in front of Bedrock after it is patched
 :align: center
 :class: anim-fig
 
-Figure 2.140: An emergency patch for the server in front of Bedrock: NemesIIS and the out-of-band IIS update
+Figure 2.141: An emergency patch for the server in front of Bedrock: NemesIIS and the out-of-band IIS update
 ```
 
 Two facts make this more than a Windows patching story. First, AI helped on both sides. Searchlight Cyber's Adam Kues
@@ -12608,7 +12746,7 @@ could be asked to make: a new claim, and a new bank account or email on an exist
 fraud report found that 81 percent of suspected digital fraud worldwide in the first half of 2026 happened during
 interactions with existing customers
 ([TransUnion](https://newsroom.transunion.com/81-of-suspected-digital-fraud-attacks-target-existing-customer-relationships-transunion-finds/)),
-which is why an existing claim is the place to guard. {ref}`Figure 2.141 <fig-bk-md-beacon>` maps the incident to the
+which is why an existing claim is the place to guard. {ref}`Figure 2.142 <fig-bk-md-beacon>` maps the incident to the
 CSF 2.0 functions in Steps 1 to 5, summarizes the author's research in Step 6, and lists what a Bedrock claims
 assistant needs in Step 7.
 
@@ -12619,7 +12757,7 @@ assistant needs in Step 7.
 :align: center
 :class: anim-fig
 
-Figure 2.141: AI-assisted attacks on benefits portals: what a Bedrock claims assistant must not do alone
+Figure 2.142: AI-assisted attacks on benefits portals: what a Bedrock claims assistant must not do alone
 ```
 
 Bedrock Agents can ask the user to confirm before it runs an action group function
@@ -12816,7 +12954,7 @@ the Homeland Security Exercise and Evaluation Program (HSEEP) places tabletop ex
 exercises that come before drills and full-scale exercises
 ([FEMA](https://emilms.fema.gov/is_0360/groups/434.html)).
 
-{ref}`Figure 2.142 <fig-bk-playbook-ttx>` follows both in six steps and ends with what changes for a Bedrock application.
+{ref}`Figure 2.143 <fig-bk-playbook-ttx>` follows both in six steps and ends with what changes for a Bedrock application.
 
 ```{figure} ../_static/figures/bk_playbook_ttx.*
 :name: fig-bk-playbook-ttx
@@ -12825,7 +12963,7 @@ exercises that come before drills and full-scale exercises
 :align: center
 :class: anim-fig
 
-Figure 2.142: Playbooks and tabletop exercises for an incident in a Bedrock application
+Figure 2.143: Playbooks and tabletop exercises for an incident in a Bedrock application
 ```
 
 #### A playbook for an agent that was talked into acting
@@ -12932,7 +13070,7 @@ Customizing or replacing the model does not help. A knowledge base hands its doc
 is in the index and not in the weights. Retrain only if the same documents were also training data, which is how the CoSAI framework draws the line
 ([AI Incident Response Framework](https://www.coalitionforsecureai.org/wp-content/uploads/2026/03/AI-Incident-Response-1.pdf)).
 
-{ref}`Figure 2.143 <fig-bk-poison-scope>` pairs four questions with four records in Step 1, shows in Step 2 how the start of a record limits the answer, and
+{ref}`Figure 2.144 <fig-bk-poison-scope>` pairs four questions with four records in Step 1, shows in Step 2 how the start of a record limits the answer, and
 lists in Step 3 when the case may be closed.
 
 ```{figure} ../_static/figures/bk_poison_scope.*
@@ -12942,7 +13080,7 @@ lists in Step 3 when the case may be closed.
 :align: center
 :class: anim-fig
 
-Figure 2.143: Four scoping questions, the AWS record that answers each one, and when the case may be closed
+Figure 2.144: Four scoping questions, the AWS record that answers each one, and when the case may be closed
 ```
 
 - **Who put the document there?** S3 versioning shows when an object changed. The identity behind the write is in the CloudTrail data event for
@@ -13034,7 +13172,7 @@ show those events. Turn them on now, and look for the uploader in other places, 
 ### Recovering a Bedrock application after a pipeline compromise or poisoning
 
 Root cause analysis looks back. Recovery has to get four things right first, and
-{ref}`Figure 2.144 <fig-bk-incident-recovery>` shows each one. The list below adds a fifth step that comes before any
+{ref}`Figure 2.145 <fig-bk-incident-recovery>` shows each one. The list below adds a fifth step that comes before any
 restore: copying the evidence.
 
 ```{figure} ../_static/figures/bk_incident_recovery.*
@@ -13044,7 +13182,7 @@ restore: copying the evidence.
 :align: center
 :class: anim-fig
 
-Figure 2.144: Recovering from an AI incident: freeze the pipeline, build one UTC timeline, and return to known-good
+Figure 2.145: Recovering from an AI incident: freeze the pipeline, build one UTC timeline, and return to known-good
 ```
 
 - **Freeze a pipeline that shows signs of compromise.** An unapproved self-hosted runner, a secret with no change
@@ -13144,7 +13282,7 @@ the bad one.
 
 Detection tells you that something went wrong; the post-incident analysis decides whether it happens again. Two classic tools structure that analysis. The **five whys** asks why about each answer in turn until it reaches a condition worth fixing, a habit that Taiichi Ohno made part of the Toyota Production System ([Lean Enterprise Institute](https://www.lean.org/lexicon/five-whys)). The **fishbone**, or Ishikawa, diagram puts the effect in a fish's head and groups possible causes into category bones, so the team looks at every category instead of following its first hunch ([ASQ](https://asq.org/quality-resources/fishbone)).
 
-{ref}`Figure 2.145 <fig-bk-fishbone-whys>` applies both tools to a composite incident. Step 1 puts the effect in
+{ref}`Figure 2.146 <fig-bk-fishbone-whys>` applies both tools to a composite incident. Step 1 puts the effect in
 the head: the assistant leaked another user's order. Step 2 draws the spine. Step 3 fills six bones with causes, such
 as launch-week pressure and no red team before launch under people, no review of tool permissions under process, and
 an order tool that took any order ID with no ownership check under tools. Step 4 runs five whys down one path: the
@@ -13160,7 +13298,7 @@ team; a metadata filter per user, by the data team; and a guardrail on PII in an
 :align: center
 :class: anim-fig
 
-Figure 2.145: Five whys and a fishbone for a Bedrock incident: depth and breadth
+Figure 2.146: Five whys and a fishbone for a Bedrock incident: depth and breadth
 ```
 
 The figure applies both tools to a composite incident built for teaching, in which a support assistant showed one customer another customer's order. The five whys chain runs from the order tool, which returned whatever order ID the model sent, to an API with no ownership check, which was built as a demo and never hardened. That chain is correct, but it is not complete. The fishbone adds what the chain skipped: a retrieval index that mixed customers with no metadata filter per user, and no guardrail on personal data in answers. AWS's current Well-Architected guidance asks for exactly this breadth: identify the multiple contributing factors behind an incident rather than a single root cause, keep asking past five whys when the chain needs it, and run the review blamelessly through a process such as Amazon's Correction of Error ([AWS Well-Architected, OPS07-BP01](https://docs.aws.amazon.com/wellarchitected/latest/framework/ops07-bp01.html)).
@@ -13212,7 +13350,7 @@ about the wrong bank can look well supported when both names are in the source. 
    that is stronger than the source supports.
 4. **What fails goes to a person**, and what passes goes out with its source and date on the line.
 
-{ref}`Figure 2.146 <fig-bk-incident-claims>` shows the same path. Step 1 is the reviewed record, Step 2 the draft, and Step 3 the gate. A failed
+{ref}`Figure 2.147 <fig-bk-incident-claims>` shows the same path. Step 1 is the reviewed record, Step 2 the draft, and Step 3 the gate. A failed
 claim goes to an analyst in Step 4, and the rest goes out in Step 5.
 
 ```{figure} ../_static/figures/bk_incident_claims.*
@@ -13222,7 +13360,7 @@ claim goes to an analyst in Step 4, and the rest goes out in Step 5.
 :align: center
 :class: anim-fig
 
-Figure 2.146: An incident summary checked claim by claim before anyone reads it
+Figure 2.147: An incident summary checked claim by claim before anyone reads it
 ```
 
 ```python
@@ -13338,7 +13476,7 @@ concentration first among the AI vulnerabilities that could raise systemic risk
 simulates why the danger lies in correlation rather than in poor uptime. This
 section applies the idea to Bedrock.
 
-{ref}`Figure 2.147 <fig-bk-concentration-risk>` contrasts two designs. On the left, a support chatbot, document
+{ref}`Figure 2.148 <fig-bk-concentration-risk>` contrasts two designs. On the left, a support chatbot, document
 summaries, claims triage, and a code assistant all call one model from one provider in one Region, so an outage, a
 change, or a flaw makes all four fail at the same time. On the right, the same four processes call the Converse API,
 where the model ID is a setting; the call routes to a primary model on a cross-Region inference profile and, on
@@ -13351,7 +13489,7 @@ failure, to a tested fallback from another provider, while the team watches life
 :align: center
 :class: anim-fig
 
-Figure 2.147: Concentration risk in a Bedrock application
+Figure 2.148: Concentration risk in a Bedrock application
 ```
 
 A shared model fails all of its processes together in three ways.
@@ -13480,7 +13618,7 @@ without failure-handling instructions answered confidently from corrupted tool d
 A 2026 study of 2,100 faulted runs found that 6 to 26 percent ended in confident fabrication
 ([Kaynar, Yan, and Kingsford](https://arxiv.org/abs/2611.28341)).
 
-{ref}`Figure 2.148 <fig-bk-chaos-ai>` shows one way to test a Bedrock application in six steps. Step 1 is the
+{ref}`Figure 2.149 <fig-bk-chaos-ai>` shows one way to test a Bedrock application in six steps. Step 1 is the
 application: Converse calls the model, Lambda functions serve the tools, and a knowledge base holds the policies, and
 each gets its own experiment. Step 2 lists the FIS actions for Lambda tools. Step 3 is the chaos flag that injects
 model and knowledge base faults inside the application. Step 4 sets the stop condition and the blast radius. Step 5
@@ -13493,7 +13631,7 @@ lists what should pass. Step 6 repeats the experiments after every change.
 :align: center
 :class: anim-fig
 
-Figure 2.148: Chaos testing a Bedrock application: FIS for the tools, a chaos flag for the model and the store
+Figure 2.149: Chaos testing a Bedrock application: FIS for the tools, a chaos flag for the model and the store
 ```
 
 #### Injecting the faults
@@ -13810,7 +13948,7 @@ with Amazon Bedrock, excluding Bedrock Marketplace, in scope ([AWS](https://aws.
 A SOC 2 report is an assertion-based examination under the AICPA attestation standards, so *SOC 2 certified* is the
 wrong phrase; ask for the Type 2 report and its period {cite}`forvis2024soc2`.
 
-{ref}`Figure 2.149 <fig-bk-assurance-kinds>` puts the four documents side by side. Steps 1 to 4 are the cards for
+{ref}`Figure 2.150 <fig-bk-assurance-kinds>` puts the four documents side by side. Steps 1 to 4 are the cards for
 ISO/IEC 42001, ISO/IEC 27701, SOC 2, and ISO/IEC 23894, each with its kind as a colored label and with who issues it,
 what the holder gets, and what it does not show. Step 5 lists what AWS publishes for Amazon Bedrock: the ISO/IEC 42001
 certificate, the ISO/IEC 27001 and 27701 certificates, and the SOC reports in AWS Artifact, and what none of them
@@ -13823,7 +13961,7 @@ covers, which is Bedrock Marketplace and your own application and data.
 :align: center
 :class: anim-fig
 
-Figure 2.149: Certificate, attestation, or guidance: reading the assurance evidence for Amazon Bedrock
+Figure 2.150: Certificate, attestation, or guidance: reading the assurance evidence for Amazon Bedrock
 ```
 
 The snippet maps each part of a Bedrock retrieval-augmented application to the party that answers for it and to the
@@ -13897,7 +14035,7 @@ cannot be certified is ISO/IEC 23894.
 
 #### How the reports are made, and how to read one for Bedrock
 
-Each document in the table is the result of a process, and the process tells you what to read. {ref}`Figure 2.150 <fig-bk-assurance-process>` follows a SOC 2 examination in Steps 1 to 4 and CSA's STAR for AI program in Steps 5 to 8.
+Each document in the table is the result of a process, and the process tells you what to read. {ref}`Figure 2.151 <fig-bk-assurance-process>` follows a SOC 2 examination in Steps 1 to 4 and CSA's STAR for AI program in Steps 5 to 8.
 
 In a SOC 2 examination the service organization's management, not the auditor, scopes the system and the Trust Services Criteria categories, with Security always included, and picks Type 1 or Type 2 (Step 1). Management writes the system description against the AICPA description criteria, DC 200, and signs an assertion that it is fair and that the controls meet the criteria (Step 2). A licensed CPA firm then tests the controls (Step 3). For Type 1 it checks their design on one date. For Type 2 it builds the population of every occurrence of each control across the period, samples it, and inspects or reperforms each sampled item, because inquiry alone never proves that a control operated. The AICPA sets no minimum period, and periods in practice run from three to twelve months ([CSA](https://cloudsecurityalliance.org/articles/what-should-the-scope-period-be-for-my-soc-2-type-2-report)). The report (Step 4) holds the auditor's opinion, management's assertion, the description, and in Section IV each test, its result, every exception, and management's response ([AICPA and CIMA](https://www.aicpa-cima.com/resources/download/illustrative-soc-2-r-report-with-description-and-assertion)). An unmodified opinion can sit above a list of exceptions, so read Section IV.
 
@@ -13912,7 +14050,7 @@ For Bedrock, the SOC side is the AWS SOC 2 Type 2 reports in AWS Artifact covere
 :align: center
 :class: anim-fig
 
-Figure 2.150: How the assurance behind Amazon Bedrock is made: SOC 2 Type 1 and Type 2, and CSA STAR
+Figure 2.151: How the assurance behind Amazon Bedrock is made: SOC 2 Type 1 and Type 2, and CSA STAR
 ```
 
 The snippet reads an invented excerpt of a vendor's Type 2 report the way a Bedrock customer should: the period and how long ago it ended, the scope against the services you use, each Section IV test with its exceptions and management's response, and the complementary user entity controls (CUECs) that the report expects you to run. It calls no API.
@@ -13998,7 +14136,7 @@ technology, so a model card alone cannot explain what a product does
 [model cards and system cards](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#model-cards-and-system-cards-the-model-versus-the-deployed-system)
 traces both formats and how a security reviewer reads them.
 
-{ref}`Figure 2.151 <fig-bk-model-system-cards>` compares the two documents. The left panel is a model card,
+{ref}`Figure 2.152 <fig-bk-model-system-cards>` compares the two documents. The left panel is a model card,
 written by the model's developer, which documents the model itself: its training data, its evaluations broken down by
 group, its intended and out-of-scope uses, and its limitations and risks. The right panel is a system card, written by
 you for your application, which documents the whole Bedrock pipeline from user input through a guardrail input check,
@@ -14013,7 +14151,7 @@ and write the system card for what you deploy.
 :align: center
 :class: anim-fig
 
-Figure 2.151: Model card versus system card for a Bedrock application
+Figure 2.152: Model card versus system card for a Bedrock application
 ```
 
 On Bedrock you will meet four kinds of card, and the name on a card does not
@@ -14089,7 +14227,7 @@ The companion textbook prices one baseline for organizations of four sizes and s
 of the line each one lands on
 ([The security poverty line](https://book.com.puter.tips/chapters/19_governance_culture/chapter19.html#the-security-poverty-line-who-cannot-buy-the-program-above-and-how-they-cope)).
 
-{ref}`Figure 2.152 <fig-bk-poverty-line>` follows the idea in six steps and ends with what a small team running a
+{ref}`Figure 2.153 <fig-bk-poverty-line>` follows the idea in six steps and ends with what a small team running a
 Bedrock application can do.
 
 ```{figure} ../_static/figures/bk_poverty_line.*
@@ -14099,7 +14237,7 @@ Bedrock application can do.
 :align: center
 :class: anim-fig
 
-Figure 2.152: The security poverty line and a small team's Bedrock application
+Figure 2.153: The security poverty line and a small team's Bedrock application
 ```
 
 #### What a managed model service changes, and what it does not
@@ -14180,7 +14318,7 @@ it reads the provider's reports instead.
 
 Fourth-party risk arises further down the supply chain, from your vendors' suppliers. When you build on Bedrock, AWS is your third party. When you sell what you build, your customers see the chain from the other end: you are their third party, and AWS, together with its sub-processors and the models your features call, is their fourth party. They will ask what sits behind you, and the answers come from AWS's documentation and from your own configuration. The companion textbook explains fourth-party risk in general, with the MOVEit breaches of 2023 as the example ([Fourth-Party Risk](https://book.com.puter.tips/chapters/05_risk/chapter05.html#fourth-party-risk-your-vendors-suppliers)).
 
-{ref}`Figure 2.153 <fig-bk-fourth-party>` has four panels. Step 1 is the chain: your customer sees your Bedrock
+{ref}`Figure 2.154 <fig-bk-fourth-party>` has four panels. Step 1 is the chain: your customer sees your Bedrock
 application as its third party, AWS as its fourth party, and AWS sub-processors and model providers one level further,
 with less visibility at each step. Step 2 follows a request's data: Bedrock does not store or log prompts and
 completions or share them with third parties, models run in Bedrock's own deployment accounts that model providers
@@ -14198,7 +14336,7 @@ fallback from another provider in another Region, and track model end-of-life da
 :align: center
 :class: anim-fig
 
-Figure 2.153: Fourth parties around a Bedrock application: your customers see AWS behind you
+Figure 2.154: Fourth parties around a Bedrock application: your customers see AWS behind you
 ```
 
 Four facts answer most questions about what sits behind a Bedrock application.
@@ -14403,7 +14541,7 @@ active cyber attack, and it asks you to turn each vector into loss scenarios wit
 Bedrock application sits in the managed-model vector, and most of its scenarios come from what the application lets the
 model reach.
 
-{ref}`Figure 2.154 <fig-bk-fair-air>` applies the playbook to one scenario and compares two controls.
+{ref}`Figure 2.155 <fig-bk-fair-air>` applies the playbook to one scenario and compares two controls.
 
 ```{figure} ../_static/figures/bk_fair_air.*
 :name: fig-bk-fair-air
@@ -14412,7 +14550,7 @@ model reach.
 :align: center
 :class: anim-fig
 
-Figure 2.154: FAIR-AIR for a Bedrock application: one loss scenario, simulated, and controls compared
+Figure 2.155: FAIR-AIR for a Bedrock application: one loss scenario, simulated, and controls compared
 ```
 
 The snippet simulates 10,000 years of one loss scenario, injected text in retrieved pages that makes a support
@@ -14494,7 +14632,7 @@ magnitude depends on how regulators and customers react once a loss occurs.
 
 Every risk in a Bedrock application gets one of four treatments, or a mix. Acceptance, also called retention, is a recorded decision to bear the risk. Mitigation, or reduction, lowers its likelihood or consequences, as Guardrails, IAM, and logging do. Avoidance, sometimes called termination, drops the activity that creates the risk. Transfer, also called sharing, moves part of the financial consequence to someone else through a contract or insurance. NIST draws a line between the last two: risk transfer shifts the entire responsibility or liability to another organization, risk sharing shifts a portion of it, and transfer reduces neither the likelihood nor the consequences ([NIST SP 800-39](https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-39.pdf), pages 42-43). Almost everything a Bedrock team calls transfer is sharing. A cyber policy keeps a retention, caps ransomware with a sublimit, and, in the Lloyd's market since March 31, 2023, excludes state-backed cyber-attacks ([Market Bulletin Y5381](https://assets.lloyds.com/media/e9a4058c-4c25-48d6-99d3-0c466987e099/Y5381%20Market%20Bulletin%20-%20Cyber-attack%20exclusions.pdf)). AWS offers uncapped intellectual property indemnity for the output of generally available Amazon Nova models ([Amazon Nova user guide](https://docs.aws.amazon.com/nova/latest/userguide/responsible-use.html)), but Section 50.10 of the [AWS Service Terms](https://aws.amazon.com/service-terms/) excludes, among other cases, output from inputs you supplied that infringe, use with available filters disabled or instructions ignored, infringement caused by your fine-tuning, claims after you are told to stop using the output, and trademark claims about your use of it.
 
-{ref}`Figure 2.155 <fig-bk-risk-treatment>` has four panels. Step 1 is a table of the four treatments with their
+{ref}`Figure 2.156 <fig-bk-risk-treatment>` has four panels. Step 1 is a table of the four treatments with their
 names in ISO 31000, NIST SP 800-39, and the UK government's Orange Book. Step 2 compares the simulated mean and 99th
 percentile yearly cost of accepting, mitigating, avoiding, insuring, and mitigating and insuring a ransomware risk;
 insurance alone raises the mean. Step 3 splits a 2 million dollar ransomware loss: after the retention, the
@@ -14509,7 +14647,7 @@ decision.
 :align: center
 :class: anim-fig
 
-Figure 2.155: Treating a risk around a Bedrock application: four options, their costs, and what stays yours
+Figure 2.156: Treating a risk around a Bedrock application: four options, their costs, and what stays yours
 ```
 
 Sharing moves money, not duties. Under the General Data Protection Regulation, the controller still notifies the supervisory authority of a personal data breach without undue delay and, where feasible, within 72 hours ([Article 33](https://www.legislation.gov.uk/eur/2016/679/article/33/adopted)), and the shared responsibility model already leaves your prompts, data, tools, and outputs on your side. The snippet reviews a treatment register the way an approver would. It sends back a share that claims to be a full transfer or lists nothing that stays with the team, an acceptance without an owner or past its review date, and a mitigation that names no controls. It then enforces one avoidance as a service control policy rather than a sentence in a document.
@@ -14644,7 +14782,7 @@ a schedule and on every change. The guardrail deserves special care: it determin
 application has, it is evaluated separately from the model it guards, and a new version that skipped the attack tests
 can weaken protection without anyone noticing.
 
-{ref}`Figure 2.156 <fig-bk-adr>` follows one ADR from acceptance to the point where it must be superseded.
+{ref}`Figure 2.157 <fig-bk-adr>` follows one ADR from acceptance to the point where it must be superseded.
 
 ```{figure} ../_static/figures/bk_adr.*
 :name: fig-bk-adr
@@ -14653,7 +14791,7 @@ can weaken protection without anyone noticing.
 :align: center
 :class: anim-fig
 
-Figure 2.156: An ADR for a Bedrock assistant: the model, the guardrail version, and the triggers to revisit
+Figure 2.157: An ADR for a Bedrock assistant: the model, the guardrail version, and the triggers to revisit
 ```
 
 The snippet stores ADR-014 for a support assistant with its assumptions, then compares them with the facts six months
@@ -14738,6 +14876,8 @@ The points below summarize the attacks and defenses in this chapter, in the orde
 
 **Prompts, filters, and marks**
 
+- **Logs that must arrive**: a device that cannot hear an answer sends mixtures of its audit records, so that any large
+  enough set of packets gives back every record; each packet needs a message code that is checked first.
 - **Tactics, techniques, and procedures**: a filter for a phrase or a hash stops one procedure; a check of what the agent
   is about to do stops the technique in any wording.
 - **Jailbreaks** are prompt injections that bypass safety features; pretending,

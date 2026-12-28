@@ -660,6 +660,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Tamper-evident logs for a Bedrock application: the CloudTrail digest chain, and
     Certificate Transparency for the application's domain.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Audit records from a device over three paths, sent one by one or as mixtures, and what a rateless
+    code does and does not answer.
+* - {doc}`module-2/04-improving-security-and-safety`
   - A vulnerability register sorted by CVSS versus an exposure register ranked by
     reachable risk, for a Bedrock application.
 * - {doc}`module-2/04-improving-security-and-safety`
