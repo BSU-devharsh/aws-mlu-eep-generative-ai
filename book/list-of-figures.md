@@ -781,6 +781,8 @@ The Module 3 figures show how applications combine models with chains, agent loo
   - One question with several right answers, filtered by country, issuer, and date before the model sees it.
 * - {doc}`module-3/03-retrieval-augmented-generation`
   - A question that needs a count: the model extracts records with their sentences, and code checks and counts them.
+* - {doc}`module-3/03-retrieval-augmented-generation`
+  - A model proposes links between incidents: it has to name the shared clue, and code checks it in both records.
 * - {doc}`module-3/04-agents`
   - The ReAct loop of reasoning, acting, and observing.
 * - {doc}`module-3/04-agents`

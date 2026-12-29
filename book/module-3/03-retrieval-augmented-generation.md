@@ -757,6 +757,113 @@ attempts only, and that one is counted twice under two names. Which change fixes
 time. More reasoning or a repeated count works on the same unsorted text, and a note tells the user about the problem without fixing it.
 ```
 
+## Did the same people do it? Let code check every link
+
+The next question to the news assistant is harder: is one group behind all these attacks? On December 28, 2026, one summary counted ten Indian banks in two weeks and
+said that no common link had been found ([Inshorts](https://inshorts.com/en/news/10-indian-banks-hit-by-cyberattacks-during-christmas-fortnight-1798448875872)). Another counted eleven institutions and
+also found no evidence of one coordinated attack
+([Moneylife](https://www.moneylife.in/article/axis-bank-saraswat-bank-latest-as-cyberattacks-hit-11-indian-financial-institutions-in-14-days/82584.html)). A model that reads ten reports about one topic
+from two weeks can easily write *coordinated campaign*, because the words fit the story. No report contains that fact.
+
+The companion textbook explains why close dates prove so little
+([Fourteen notices in fifteen days](https://book.com.puter.tips/chapters/14_incident_response/chapter14.html#fourteen-notices-in-fifteen-days-one-campaign-or-many)). The rise can come from more
+reporting, and a shared clue counts only if unrelated incidents hardly ever have it. The assistant needs that rule in code. It extends the previous section: there, code checked single facts, and here it checks
+claims about **two records at once**.
+
+1. **Store the clues with each incident record**: addresses, accounts, vendors, and file hashes, each copied from the report.
+2. **Ask the model to name the shared clue** for every link that it proposes. A link without a clue is an opinion. Structured output with one field for each part does this.
+3. **Check two things in code.** The clue has to stand in both records. It also has to be rare, so count how often it appears in logs or reports that have nothing to do with the case.
+4. **Search the draft for words that claim a link**, such as *coordinated* or *campaign*, and hold the draft if the checked links do not cover all the incidents that it speaks about.
+5. **Write the rest as unknown, with a date.** *No link is known as of December 29* stays true if a link turns up later.
+
+A person decides about the links that pass. The check removes claims without evidence, and it cannot prove who the attacker is.
+
+{ref}`Figure 3.12 <fig-bk-link-claims>` shows the steps and four proposed links.
+
+```{figure} ../_static/figures/bk_link_claims.*
+:name: fig-bk-link-claims
+:alt: Four numbered steps from left to right and a panel below. Step 1, incident records arrive, each with the clues that it contains. Step 2, the model writes a draft and must name the shared clue for every link that it claims. Step 3, code checks that the clue stands in both records and how often unrelated logs contain it. Step 4, the answer names possible links with their clue and says for the rest that no link is known as of a date. The panel shows four proposed links. Bank A and Bank B, the same payee account, is a possible link. Bank B and Bank C, the same address, is weak because 31 percent of unrelated logs contain it. Bank A and Bank C, an address that only one record contains, is no link. Bank C and Bank D, the same week, is no link.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.12: The model has to name the clue behind every link, and code checks whether both records contain it and whether it is rare
+```
+
+```python
+"""May the summary say that two incidents are linked? The model proposes links; code checks the shared clue. No AWS calls."""
+from datetime import date
+
+RECORDS = {  # incident id: (who, clues that the record contains); invented names, addresses reserved for documentation
+    "i1": ("Bank A", {"address 203.0.113.7", "payee account 7731"}),
+    "i2": ("Bank B", {"address 198.51.100.20", "payee account 7731"}),
+    "i3": ("Bank C", {"address 198.51.100.20"}),
+    "i4": ("Bank D", set())}
+SEEN_ELSEWHERE = {"address 203.0.113.7": 0.00, "address 198.51.100.20": 0.31, "payee account 7731": 0.00}   # share of unrelated logs
+LINK_WORDS = ("coordinated", "campaign", "same attacker", "linked")
+
+DRAFT = "Four banks were hit in a coordinated campaign this week."                   # stands for the model's text
+PROPOSED = [("i1", "i2", "payee account 7731"), ("i2", "i3", "address 198.51.100.20"),
+            ("i1", "i3", "address 203.0.113.7"), ("i3", "i4", "same week")]          # stands for its structured output
+
+def check(a, b, clue, limit=0.01):
+    if not all(clue in RECORDS[i][1] for i in (a, b)):
+        return "no link", "the clue does not stand in both records"
+    if SEEN_ELSEWHERE.get(clue, 1.0) > limit:
+        return "weak", f"{SEEN_ELSEWHERE.get(clue, 1.0):.0%} of unrelated logs have it too"
+    return "possible link", "rare, and in both records"
+
+kept = []
+for a, b, clue in PROPOSED:
+    verdict, why = check(a, b, clue)
+    kept += [(a, b, clue)] if verdict == "possible link" else []
+    print(f"{RECORDS[a][0]} and {RECORDS[b][0]}  {clue:<23}{verdict:<15}{why}")
+
+named = {i for a, b, _ in kept for i in (a, b)}
+too_strong = [w for w in LINK_WORDS if w in DRAFT.lower()] if len(named) < len(RECORDS) else []
+print(f"\ndraft:  {DRAFT}\n        held, no clue covers all {len(RECORDS)} for: {', '.join(too_strong)}")
+links = "; ".join(f"{RECORDS[a][0]} and {RECORDS[b][0]} share {c}, a possible link" for a, b, c in kept)
+rest = " and ".join(RECORDS[i][0] for i in RECORDS if i not in named)
+print(f"answer: {len(RECORDS)} banks reported incidents. {links}. No link is known for {rest} as of {date(2026, 12, 29)}.")
+```
+
+```text
+Bank A and Bank B  payee account 7731     possible link  rare, and in both records
+Bank B and Bank C  address 198.51.100.20  weak           31% of unrelated logs have it too
+Bank A and Bank C  address 203.0.113.7    no link        the clue does not stand in both records
+Bank C and Bank D  same week              no link        the clue does not stand in both records
+
+draft:  Four banks were hit in a coordinated campaign this week.
+        held, no clue covers all 4 for: coordinated, campaign
+answer: 4 banks reported incidents. Bank A and Bank B share payee account 7731, a possible link. No link is known for Bank C and Bank D as of 2026-12-29.
+```
+
+Four links were proposed and one passed. Bank A and Bank B share a payee account that nobody else's records contain. The address that connects Bank B and Bank C looks like evidence until you see that 31 percent of
+unrelated logs contain it too, as you would expect from a popular proxy service. The third link names an address that stands in only one record, a mistake that is easy to miss when a person reads quickly. *Same week* is not a clue in
+any record, so code rejects it.
+
+The words *coordinated campaign* never reach the user, because one possible link covers two of four banks. In your system, put this check behind the model and in front of the user, next to the contextual grounding check
+of Module 2. That check scores whether the source supports an answer. This one asks a narrower question that a score can miss: which clue, in which two records, and how rare?
+
+The share of unrelated logs is the weak point of the method. The numbers here are invented. In practice, take them from your own logs and from shared threat reports, update them, and treat a clue that you have never counted as
+common. The code does that with the default value 1.0.
+
+### Check your understanding: ten reports and one word
+
+Try this question before you open the answer. A security assistant summarizes ten incident reports from one week and calls them a coordinated campaign. None of the reports says so. Which change fixes the
+cause?
+
+- **A.** Give the assistant more reports from the same week, so that a pattern becomes easier to see
+- **B.** Have the model name the shared clue for each link, and let code look for it in both records
+- **C.** Lower the temperature, so that the assistant writes the same summary for the same ten reports
+- **D.** Add a sentence to the end of each summary that the assistant can make mistakes about attackers
+
+```{admonition} Answer
+:class: dropdown
+**B.** The word claims a link, and no evidence was asked for. A named clue can be checked in both records, and a missing one stops the claim. More reports from the same week add more close dates, a low
+temperature repeats the same unsupported word, and a warning at the end leaves it in the text.
+```
+
 ## Multimodal embeddings and multimodal RAG
 
 RAG extends beyond text. Multimodal models face three classic challenges:
@@ -825,5 +932,7 @@ The points below summarize how to build and maintain a RAG system.
   passages, show the issuer and the date, and say so when nothing official is left.
 - When an answer is **a count over many reports**, let the model extract records with a copied sentence and a status, and let code
   check and count them. Give the number with its definition, its date, and its sources.
+- Before an assistant writes that **two incidents are linked**, make it name the shared clue, and let code check that the clue
+  stands in both records and is rare elsewhere. Without one, write that no link is known as of the date.
 
 Next, we let models act, not just retrieve, with agents.
