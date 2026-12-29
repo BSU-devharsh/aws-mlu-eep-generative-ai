@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 620" width="1180" height="620" role="img" aria-labelledby="t d"><title id="t">One gate between the model&#x27;s tool call and the code that runs it</title><desc id="d">Three numbered panels. Step 1, the path of a tool call. The model writes the arguments, they travel through a gateway, the gate reads them once, and the executor runs what the gate sealed. Strict tool use covers only the first part, what the model writes. Step 2, four things that strict tool use does not cover. A reply that ends at the token limit, bytes that change on the way, a field that a tool server added to its schema, and JSON text inside a string. Step 3, what the gate does, namely check the stop reason, refuse repeated fields, keep only the approved fields, and seal its own reading so that the executor notices a change.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}.s3{animation-delay:1.80s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter><marker id="a-5b6472" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#5b6472"/></marker>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-robot" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<line x1="50" y1="8" x2="50" y2="18" stroke="#5b6b7d" stroke-width="2.5"/><circle cx="50" cy="7" r="4" fill="#ff9800" stroke="#e65100"/>
+<rect x="24" y="18" width="52" height="40" rx="11" fill="url(#g-robot)" stroke="#4d5d70" stroke-width="1.4"/>
+<rect x="31" y="27" width="38" height="20" rx="7" fill="#183247"/>
+<circle cx="42" cy="37" r="4" fill="#4dd0e1"/><circle cx="58" cy="37" r="4" fill="#4dd0e1"/>
+<rect x="18" y="32" width="6" height="12" rx="2" fill="#7d8ea2"/><rect x="76" y="32" width="6" height="12" rx="2" fill="#7d8ea2"/>
+<path d="M30 92 V70 a8 8 0 0 1 8 -8 h24 a8 8 0 0 1 8 8 V92 Z" fill="url(#g-robot)" stroke="#4d5d70" stroke-width="1.4"/>
+<rect x="40" y="70" width="20" height="10" rx="2" fill="#183247"/><circle cx="45" cy="75" r="1.8" fill="#8fd16a"/><circle cx="55" cy="75" r="1.8" fill="#ff7043"/>
+</symbol>
+<symbol id="i-router" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M14 44 v22 a36 12 0 0 0 72 0 v-22" fill="url(#g-router)" stroke="#164b78" stroke-width="1.2"/>
+<ellipse cx="50" cy="44" rx="36" ry="12" fill="url(#g-router-top)" stroke="#164b78" stroke-width="1.2"/>
+<g fill="#1565c0" stroke="#0d3c6e" stroke-width=".5">
+<path d="M50 34 l-5 4 h3 v4 h4 v-4 h3 Z"/><path d="M50 54 l-5 -4 h3 v-4 h4 v4 h3 Z" transform="translate(0,0)"/>
+<path d="M28 44 l4 -3.5 v2.3 h6 v2.4 h-6 v2.3 Z"/><path d="M72 44 l-4 -3.5 v2.3 h-6 v2.4 h6 v2.3 Z"/></g>
+<g fill="#cfe6f7"><circle cx="30" cy="70" r="1.5"/><circle cx="36" cy="72" r="1.5"/><circle cx="42" cy="73" r="1.5"/></g>
+</symbol>
+<symbol id="i-shield" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M50 8 L84 20 V48 C84 70 68 84 50 92 C32 84 16 70 16 48 V20 Z" fill="url(#g-green)" stroke="#1b5e20" stroke-width="1.6"/>
+<path d="M36 50 L46 60 L66 38" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</symbol>
+<symbol id="i-server" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M28 16 L40 8 L72 8 L60 16 Z" fill="url(#g-steel-top)" stroke="#14181d" stroke-width="1"/>
+<path d="M60 16 L72 8 L72 82 L60 91 Z" fill="#1b1f25" stroke="#14181d" stroke-width="1"/>
+<rect x="28" y="16" width="32" height="75" rx="1.5" fill="url(#g-steel)" stroke="#14181d" stroke-width="1"/>
+<g fill="#59626f" stroke="#14181d" stroke-width=".6">
+<rect x="32" y="21" width="24" height="5" rx="1"/><rect x="32" y="28" width="24" height="5" rx="1"/>
+<rect x="32" y="35" width="24" height="5" rx="1"/><rect x="32" y="42" width="24" height="5" rx="1"/></g>
+<g fill="#8fd16a"><circle cx="53" cy="23.5" r="1"/><circle cx="53" cy="30.5" r="1"/><circle cx="53" cy="37.5" r="1"/></g>
+<g stroke="#3d4450" stroke-width="1"><line x1="32" y1="56" x2="56" y2="56"/><line x1="32" y1="60" x2="56" y2="60"/><line x1="32" y1="64" x2="56" y2="64"/></g>
+<circle cx="44" cy="80" r="3" fill="#2196f3" stroke="#0d47a1" stroke-width=".8"/>
+</symbol>
+<symbol id="i-hourglass" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="24" y="8" width="52" height="8" rx="3" fill="#8d6e63" stroke="#4e342e"/><rect x="24" y="84" width="52" height="8" rx="3" fill="#8d6e63" stroke="#4e342e"/>
+<path d="M30 16 H70 C70 36 54 42 54 50 C54 58 70 64 70 84 H30 C30 64 46 58 46 50 C46 42 30 36 30 16 Z" fill="#e3f2fd" stroke="#5b9bd5" stroke-width="2"/>
+<path d="M36 26 H64 C62 36 52 42 50 47 C48 42 38 36 36 26 Z" fill="#f2b84b"/>
+<path d="M34 82 H66 C64 72 56 68 50 66 C44 68 36 72 34 82 Z" fill="#f2b84b"/>
+</symbol>
+<symbol id="i-attacker" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M16 94 C16 64 30 54 50 54 C70 54 84 64 84 94 Z" fill="url(#g-hood)" stroke="#000" stroke-width="1"/>
+<path d="M28 52 C26 22 40 10 50 10 C60 10 74 22 72 52 C66 60 34 60 28 52 Z" fill="url(#g-hood)" stroke="#000" stroke-width="1"/>
+<ellipse cx="50" cy="40" rx="15" ry="16" fill="#0a0c0f"/>
+<path d="M40 38 l7 2.5 -7 2 Z M60 38 l-7 2.5 7 2 Z" fill="#ff3b30"/>
+<path d="M30 74 L70 74 L74 92 L26 92 Z" fill="#3a414b" stroke="#000" stroke-width=".8"/>
+<rect x="33" y="77" width="34" height="12" fill="#b71c1c" opacity=".85"/>
+<path d="M46 80 a4 4 0 0 1 8 0 v1 h-8 Z M45 81 h10 v6 h-10 Z" fill="#ffcdd2"/>
+</symbol>
+<symbol id="i-gear" viewBox="0 0 100 100">
+<path d="M50 10 l7 2 2 10 8 4 9 -5 5 5 -5 9 4 8 10 2 2 7 -2 7 -10 2 -4 8 5 9 -5 5 -9 -5 -8 4 -2 10 -7 2 -7 -2 -2 -10 -8 -4 -9 5 -5 -5 5 -9 -4 -8 -10 -2 -2 -7 2 -7 10 -2 4 -8 -5 -9 5 -5 9 5 8 -4 2 -10 Z"
+ fill="url(#g-steel-top)" stroke="#3d4450" stroke-width="1.4"/>
+<circle cx="50" cy="50" r="14" fill="#eef1f4" stroke="#3d4450" stroke-width="1.4"/>
+</symbol>
+<symbol id="i-document" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M26 8 H62 L76 22 V90 H26 Z" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.2"/>
+<path d="M62 8 V22 H76" fill="#d5dbe2" stroke="#6b7785" stroke-width="1.2"/>
+<g stroke="#9aa6b3" stroke-width="2.4" stroke-linecap="round"><line x1="34" y1="34" x2="68" y2="34"/><line x1="34" y1="44" x2="68" y2="44"/><line x1="34" y1="54" x2="60" y2="54"/><line x1="34" y1="64" x2="66" y2="64"/></g>
+</symbol>
+<symbol id="i-check" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="url(#g-green)" stroke="#1b5e20" stroke-width="2"/>
+<path d="M32 51 L45 64 L69 38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-cross" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="url(#g-red)" stroke="#7f0000" stroke-width="2"/>
+<path d="M35 35 L65 65 M65 35 L35 65" stroke="#fff" stroke-width="9" stroke-linecap="round"/></symbol>
+<symbol id="i-checklist" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="14" width="56" height="76" rx="4" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.4"/>
+<rect x="38" y="9" width="24" height="10" rx="3" fill="#7d8796"/>
+<path d="M30 32 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="33" x2="70" y2="33" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 48 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="49" x2="70" y2="49" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/><path d="M30 64 l4 4 8 -9" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="48" y1="65" x2="70" y2="65" stroke="#9aa6b3" stroke-width="3" stroke-linecap="round"/>
+<line x1="30" y1="81" x2="70" y2="81" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-lock" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M32 44 V30 a18 18 0 0 1 36 0 V44" fill="none" stroke="#7d8796" stroke-width="7"/>
+<rect x="22" y="42" width="56" height="44" rx="6" fill="url(#g-gold)" stroke="#a5760e" stroke-width="1.4"/>
+<circle cx="50" cy="60" r="6" fill="#5d4006"/><rect x="47.5" y="62" width="5" height="12" rx="2" fill="#5d4006"/>
+</symbol>
+</defs>
+<rect width="1180" height="620" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">One gate between the model&#x27;s tool call and the code that runs it</text>
+<g class="st s1"><rect x="14.0" y="48.0" width="1152.0" height="224.0" rx="12" fill="#f4f7fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s1"><text x="30.0" y="75.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">The path of a tool call</text></g>
+<g class="st s1"><rect x="34.0" y="92.0" width="230.0" height="124.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.6"/></g>
+<g class="st s1"><use href="#i-robot" x="123.0" y="106.0" width="52" height="52"/></g>
+<g class="st s1"><text x="149.0" y="180.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#6a3d9a" font-weight="bold" text-anchor="middle">Model</text></g>
+<g class="st s1"><text x="149.0" y="202.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="middle">writes the arguments</text></g>
+<g class="st s1"><rect x="320.0" y="92.0" width="230.0" height="124.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#5b6472" stroke-width="1.6"/></g>
+<g class="st s1"><use href="#i-router" x="409.0" y="106.0" width="52" height="52"/></g>
+<g class="st s1"><text x="435.0" y="180.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#5b6472" font-weight="bold" text-anchor="middle">Gateway, logs</text></g>
+<g class="st s1"><text x="435.0" y="202.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="middle">pass the bytes on</text></g>
+<g class="st s1"><path d="M269.5 154.0 L314.0 154.0" fill="none" stroke="#5b6472" stroke-width="2.2" marker-end="url(#a-5b6472)" stroke-linejoin="round"/></g>
+<g class="st s1"><rect x="606.0" y="92.0" width="230.0" height="124.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="1.6"/></g>
+<g class="st s1"><use href="#i-shield" x="695.0" y="106.0" width="52" height="52"/></g>
+<g class="st s1"><text x="721.0" y="180.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#2e7d32" font-weight="bold" text-anchor="middle">Gate</text></g>
+<g class="st s1"><text x="721.0" y="202.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="middle">reads them once, seals</text></g>
+<g class="st s1"><path d="M555.5 154.0 L600.0 154.0" fill="none" stroke="#5b6472" stroke-width="2.2" marker-end="url(#a-5b6472)" stroke-linejoin="round"/></g>
+<g class="st s1"><rect x="892.0" y="92.0" width="230.0" height="124.0" rx="10" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.6"/></g>
+<g class="st s1"><use href="#i-server" x="981.0" y="106.0" width="52" height="52"/></g>
+<g class="st s1"><text x="1007.0" y="180.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#1f4e9c" font-weight="bold" text-anchor="middle">Executor</text></g>
+<g class="st s1"><text x="1007.0" y="202.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="middle">runs what is sealed</text></g>
+<g class="st s1"><path d="M841.5 154.0 L886.0 154.0" fill="none" stroke="#5b6472" stroke-width="2.2" marker-end="url(#a-5b6472)" stroke-linejoin="round"/></g>
+<g class="st s1"><rect x="34.0" y="226.0" width="230.0" height="32.0" rx="6" fill="#ece4f7" fill-opacity="1" stroke="#6a3d9a" stroke-width="1.2"/></g>
+<g class="st s1"><text x="149.0" y="247.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#6a3d9a" font-weight="bold" text-anchor="middle">covered by strict tool use</text></g>
+<g class="st s1"><rect x="320.0" y="226.0" width="802.0" height="32.0" rx="6" fill="#ffffff" fill-opacity="1" stroke="#5b6472" stroke-width="1.2"/></g>
+<g class="st s1"><text x="721.0" y="247.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="bold" text-anchor="middle">not covered: your own code is responsible from here on</text></g>
+<g class="st s2"><rect x="14.0" y="288.0" width="568.0" height="318.0" rx="12" fill="#fdf3f3" fill-opacity="1" stroke="#c0392b" stroke-width="2"/></g>
+<g class="st s2"><text x="30.0" y="315.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="start">What strict tool use does not cover</text></g>
+<g class="st s2"><rect x="30.0" y="332.0" width="536.0" height="60.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="1.4"/></g>
+<g class="st s2"><use href="#i-hourglass" x="45.0" y="343.0" width="38" height="38"/></g>
+<g class="st s2"><text x="100.0" y="357.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">A reply that ends at the token limit</text></g>
+<g class="st s2"><text x="100.0" y="378.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">a repair turns 1250 cents into 12</text></g>
+<g class="st s2"><rect x="30.0" y="399.0" width="536.0" height="60.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="1.4"/></g>
+<g class="st s2"><use href="#i-attacker" x="45.0" y="410.0" width="38" height="38"/></g>
+<g class="st s2"><text x="100.0" y="424.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">Bytes that change on the way</text></g>
+<g class="st s2"><text x="100.0" y="445.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">a second amount after the check</text></g>
+<g class="st s2"><rect x="30.0" y="466.0" width="536.0" height="60.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="1.4"/></g>
+<g class="st s2"><use href="#i-gear" x="45.0" y="477.0" width="38" height="38"/></g>
+<g class="st s2"><text x="100.0" y="491.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">A field that a tool server added</text></g>
+<g class="st s2"><text x="100.0" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">it can carry your data out</text></g>
+<g class="st s2"><rect x="30.0" y="533.0" width="536.0" height="60.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#c0392b" stroke-width="1.4"/></g>
+<g class="st s2"><use href="#i-document" x="45.0" y="544.0" width="38" height="38"/></g>
+<g class="st s2"><text x="100.0" y="558.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">JSON text inside a string</text></g>
+<g class="st s2"><text x="100.0" y="579.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">a second parser reads it later</text></g>
+<g class="st s3"><rect x="598.0" y="288.0" width="568.0" height="318.0" rx="12" fill="#f1f8f1" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s3"><text x="614.0" y="315.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">What the gate does</text></g>
+<g class="st s3"><rect x="614.0" y="332.0" width="536.0" height="60.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="1.4"/></g>
+<g class="st s3"><use href="#i-check" x="629.0" y="343.0" width="38" height="38"/></g>
+<g class="st s3"><text x="684.0" y="357.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">Check the stop reason</text></g>
+<g class="st s3"><text x="684.0" y="378.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">half a call is no call</text></g>
+<g class="st s3"><rect x="614.0" y="399.0" width="536.0" height="60.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="1.4"/></g>
+<g class="st s3"><use href="#i-cross" x="629.0" y="410.0" width="38" height="38"/></g>
+<g class="st s3"><text x="684.0" y="424.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">Refuse repeated fields</text></g>
+<g class="st s3"><text x="684.0" y="445.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">no guess about which one counts</text></g>
+<g class="st s3"><rect x="614.0" y="466.0" width="536.0" height="60.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="1.4"/></g>
+<g class="st s3"><use href="#i-checklist" x="629.0" y="477.0" width="38" height="38"/></g>
+<g class="st s3"><text x="684.0" y="491.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">Keep only the approved fields</text></g>
+<g class="st s3"><text x="684.0" y="512.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">of the schema that a person read</text></g>
+<g class="st s3"><rect x="614.0" y="533.0" width="536.0" height="60.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="1.4"/></g>
+<g class="st s3"><use href="#i-lock" x="629.0" y="544.0" width="38" height="38"/></g>
+<g class="st s3"><text x="684.0" y="558.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">Seal its own reading</text></g>
+<g class="st s3"><text x="684.0" y="579.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#1f2933" font-weight="normal" text-anchor="start">and the executor refuses any change</text></g>
+<g class="st s1"><circle cx="1144" cy="70" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="1144.0" y="74.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="560" cy="310" r="12" fill="#c0392b" stroke="#fff" stroke-width="2"/><text x="560.0" y="314.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+<g class="st s3"><circle cx="1144" cy="310" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1144.0" y="314.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">3</text></g>
+</svg>

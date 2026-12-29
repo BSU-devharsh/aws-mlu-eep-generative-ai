@@ -800,6 +800,8 @@ The Module 3 figures show how applications combine models with chains, agent loo
   - Date limits on the calendar, from Y2K to two-digit certificate years in 2050, and the data formats that set
     them.
 * - {doc}`module-3/04-agents`
+  - The path of a tool call: what strict tool use covers, four gaps behind it, and one gate that parses once and seals.
+* - {doc}`module-3/04-agents`
   - A reverse-engineering tool server such as REA behind a Bedrock agent: untrusted results, a gate in code, the
     data terms, and isolation.
 * - {doc}`module-3/04-agents`
