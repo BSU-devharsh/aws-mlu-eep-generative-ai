@@ -13058,6 +13058,106 @@ released, so the alias keeps calling the tool. A reserved concurrency of 0 throt
 Deleting the draft leaves version 3 in place, and disabling an action group does not add an approval step.
 ```
 
+### Five security roles around a Bedrock application, and a playbook that knows when to ask
+
+Security teams speak of an **intrusion prevention system (IPS)**, **endpoint detection and response (EDR)**, **user and entity behavior analytics (UEBA)**, **security information and event management (SIEM)**, and **security orchestration, automation, and response (SOAR)**. The companion
+textbook follows one attack through all five and shows what is lost when one is off
+([One attack, five tools](https://book.com.puter.tips/chapters/12_idps/chapter12.html#one-attack-five-tools-ips-edr-ueba-siem-and-soar)). Around a Bedrock application the same five jobs exist, and services with other names do them.
+
+{ref}`Figure 2.145 <fig-bk-five-tools>` gives the jobs to AWS services in Step 1.
+
+```{figure} ../_static/figures/bk_five_tools.*
+:name: fig-bk-five-tools
+:alt: Three numbered panels. Step 1, five roles around a Bedrock application. IPS, AWS WAF and AWS Network Firewall look at requests and packets, and a guardrail looks at the meaning of text. EDR, GuardDuty Runtime Monitoring watches the containers and instances that you run, and there is no agent on the model. UEBA, GuardDuty AI Protection learns how each identity uses models. SIEM, GuardDuty joins signals into one attack sequence, and your own SIEM adds logs from outside AWS. SOAR, an EventBridge rule starts a Lambda function with the playbook. Step 2, the playbook picks the action by the kind of credential. A temporary session, deny every session issued before now. A long-term access key, set the key to inactive. A blocked prompt injection, open a ticket. Step 3, it runs alone or asks. High severity outside production runs alone, production asks a person first, and every action is logged and can be undone.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.145: The five roles on AWS, the right action for each kind of credential, and the line between running alone and asking
+```
+
+- **IPS.** AWS WAF checks web requests, and AWS Network Firewall checks packets. Neither reads the meaning of a prompt. That is the job of a guardrail, which is why a guardrail does not replace them, and they do not replace it.
+- **EDR.** GuardDuty Runtime Monitoring watches the operating system of the workloads that you run on Amazon EKS, Amazon ECS, and Amazon EC2 ([AWS](https://aws.amazon.com/guardduty/features)). The model itself has no such agent for you to install, because AWS runs it.
+- **UEBA.** GuardDuty AI Protection learns how each identity uses models, as described in the section on behavior analytics in this chapter.
+- **SIEM.** GuardDuty Extended Threat Detection joins several weak signals into one **attack sequence** finding, and every such finding is critical
+  ([AWS documentation](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-extended-threat-detection.html)). It sees only AWS. Your own SIEM still has to join it with the laptops, the identity provider, and the ticket system.
+- **SOAR.** GuardDuty sends its findings to Amazon EventBridge, and a rule there can start an AWS Lambda function ([AWS documentation](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_eventbridge.html)). What that function does is your playbook.
+
+**The right action depends on the credential.** Step 2 is where playbooks fail most quietly. Temporary credentials of a role stay valid until they expire. *Revoke active sessions* attaches the policy `AWSRevokeOlderSessions`, which denies every request whose session was issued before that moment
+([IAM](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html)). The policy compares the key `aws:TokenIssueTime`. A long-term access key has no issue time, so the policy never touches it. That key has to be set to inactive. The policy also hits every session of the role, including the healthy ones of your
+application, which then need new credentials.
+
+**Decide in advance what runs alone.** Step 3 draws the line. Outside production, a finding of high severity can cut off a role at once. In production the same action can stop the application for every user, so the playbook prepares the action, attaches the evidence, and asks a person. Every action goes to the log together with the way to undo it.
+
+The snippet has both decisions and tests what the policy does to three requests. The findings and their severities are invented; the names of the finding types are those of GuardDuty.
+
+```python
+"""A response playbook for findings about Bedrock credentials: pick the right action, and know when to ask. No AWS calls."""
+from datetime import datetime, timedelta, timezone
+
+NOW = datetime(2026, 12, 29, 14, 0, tzinfo=timezone.utc)
+
+def playbook(finding):
+    """Return (action, runs alone?) for one finding that EventBridge delivered."""
+    if finding["type"].endswith("PromptInjection.Direct"):
+        return "no change to access: the guardrail blocked it; open a ticket", True
+    action = ("attach AWSRevokeOlderSessions to the role" if finding["credential"] == "temporary"
+              else "set the access key to inactive")
+    return action, finding["severity"] >= 7 and not finding["production"]
+
+def denied(request, revoked_before):
+    """The condition of AWSRevokeOlderSessions: deny if aws:TokenIssueTime is older. A long-term key has no such value."""
+    issued = request.get("aws:TokenIssueTime")
+    return issued is not None and issued < revoked_before
+
+FINDINGS = [
+    {"type": "Impact:IAMUser/CostHarvesting", "severity": 8, "credential": "temporary", "production": False, "who": "role notebook-dev"},
+    {"type": "Impact:IAMUser/CostHarvesting", "severity": 8, "credential": "temporary", "production": True, "who": "role chat-prod"},
+    {"type": "Impact:IAMUser/AnomalousModelInvocation", "severity": 8, "credential": "long-term", "production": False, "who": "key of user ci-bot"},
+    {"type": "Impact:IAMUser/PromptInjection.Direct", "severity": 5, "credential": "temporary", "production": True, "who": "role chat-prod"}]
+for f in FINDINGS:
+    action, alone = playbook(f)
+    print(f"{f['who']:<20}{f['type'].split('/')[1]:<26}{'runs alone' if alone else 'asks first':<12}{action}")
+
+print("\nAfter the sessions of notebook-dev are revoked at 14:00:")
+REQUESTS = {"stolen session from 13:10": {"aws:TokenIssueTime": NOW - timedelta(minutes=50)},
+            "new session from 14:05": {"aws:TokenIssueTime": NOW + timedelta(minutes=5)},
+            "a stolen long-term key": {}}
+for name, request in REQUESTS.items():
+    print(f"  {name:<28}{'denied' if denied(request, NOW) else 'still works'}")
+```
+
+```text
+role notebook-dev   CostHarvesting            runs alone  attach AWSRevokeOlderSessions to the role
+role chat-prod      CostHarvesting            asks first  attach AWSRevokeOlderSessions to the role
+key of user ci-bot  AnomalousModelInvocation  runs alone  set the access key to inactive
+role chat-prod      PromptInjection.Direct    runs alone  no change to access: the guardrail blocked it; open a ticket
+
+After the sessions of notebook-dev are revoked at 14:00:
+  stolen session from 13:10   denied
+  new session from 14:05      still works
+  a stolen long-term key      still works
+```
+
+The same finding leads to two answers. For the notebook role the playbook acts alone, and for the production chat role it asks first. The blocked prompt injection changes no access, because the guardrail already did its job, and cutting off the role would punish the application for a message that a user typed.
+
+The last three lines are the test that a playbook needs before its first real night. The stolen session is denied, and the application works again as soon as it has a new session. The attacker gets a new session too if the way in is still open, so revoking is the first step and closing the way in is the second. The third line is the
+quiet failure: a stolen long-term key still works after the sessions were revoked.
+
+#### Check your understanding: the key that kept working
+
+Try this question before you open the answer. GuardDuty reports that somebody burns Bedrock tokens with a long-term access key of an IAM user. The playbook attaches a policy to the user that denies all requests with an `aws:TokenIssueTime` before now. The bill keeps rising. Why?
+
+- **A.** The policy needs a day before it reaches every Region that has Bedrock models
+- **B.** A long-term key has no issue time, so the condition never matches its requests
+- **C.** Bedrock ignores policies of IAM users and reads only the policies of its models
+- **D.** The finding came from GuardDuty, and only Security Hub can start such a policy
+
+```{admonition} Answer
+:class: dropdown
+**B.** The value exists only in requests that are signed with temporary credentials. For a long-term key the playbook has to set the key to inactive. Policy changes can take minutes and not a day, Bedrock calls are checked against IAM policies like all others, and an EventBridge rule can react to GuardDuty directly.
+```
+
 ### Scoping a poisoned knowledge base: which AWS record answers which question
 
 A user reports a wrong account number, and the team copies the planted document behind the answer and removes it. The next task is **scoping**: find
@@ -13072,7 +13172,7 @@ Customizing or replacing the model does not help. A knowledge base hands its doc
 is in the index and not in the weights. Retrain only if the same documents were also training data, which is how the CoSAI framework draws the line
 ([AI Incident Response Framework](https://www.coalitionforsecureai.org/wp-content/uploads/2026/03/AI-Incident-Response-1.pdf)).
 
-{ref}`Figure 2.145 <fig-bk-poison-scope>` pairs four questions with four records in Step 1, shows in Step 2 how the start of a record limits the answer, and
+{ref}`Figure 2.146 <fig-bk-poison-scope>` pairs four questions with four records in Step 1, shows in Step 2 how the start of a record limits the answer, and
 lists in Step 3 when the case may be closed.
 
 ```{figure} ../_static/figures/bk_poison_scope.*
@@ -13082,7 +13182,7 @@ lists in Step 3 when the case may be closed.
 :align: center
 :class: anim-fig
 
-Figure 2.145: Four scoping questions, the AWS record that answers each one, and when the case may be closed
+Figure 2.146: Four scoping questions, the AWS record that answers each one, and when the case may be closed
 ```
 
 - **Who put the document there?** S3 versioning shows when an object changed. The identity behind the write is in the CloudTrail data event for
@@ -13174,7 +13274,7 @@ show those events. Turn them on now, and look for the uploader in other places, 
 ### Recovering a Bedrock application after a pipeline compromise or poisoning
 
 Root cause analysis looks back. Recovery has to get four things right first, and
-{ref}`Figure 2.146 <fig-bk-incident-recovery>` shows each one. The list below adds a fifth step that comes before any
+{ref}`Figure 2.147 <fig-bk-incident-recovery>` shows each one. The list below adds a fifth step that comes before any
 restore: copying the evidence.
 
 ```{figure} ../_static/figures/bk_incident_recovery.*
@@ -13184,7 +13284,7 @@ restore: copying the evidence.
 :align: center
 :class: anim-fig
 
-Figure 2.146: Recovering from an AI incident: freeze the pipeline, build one UTC timeline, and return to known-good
+Figure 2.147: Recovering from an AI incident: freeze the pipeline, build one UTC timeline, and return to known-good
 ```
 
 - **Freeze a pipeline that shows signs of compromise.** An unapproved self-hosted runner, a secret with no change
@@ -13284,7 +13384,7 @@ the bad one.
 
 Detection tells you that something went wrong; the post-incident analysis decides whether it happens again. Two classic tools structure that analysis. The **five whys** asks why about each answer in turn until it reaches a condition worth fixing, a habit that Taiichi Ohno made part of the Toyota Production System ([Lean Enterprise Institute](https://www.lean.org/lexicon/five-whys)). The **fishbone**, or Ishikawa, diagram puts the effect in a fish's head and groups possible causes into category bones, so the team looks at every category instead of following its first hunch ([ASQ](https://asq.org/quality-resources/fishbone)).
 
-{ref}`Figure 2.147 <fig-bk-fishbone-whys>` applies both tools to a composite incident. Step 1 puts the effect in
+{ref}`Figure 2.148 <fig-bk-fishbone-whys>` applies both tools to a composite incident. Step 1 puts the effect in
 the head: the assistant leaked another user's order. Step 2 draws the spine. Step 3 fills six bones with causes, such
 as launch-week pressure and no red team before launch under people, no review of tool permissions under process, and
 an order tool that took any order ID with no ownership check under tools. Step 4 runs five whys down one path: the
@@ -13300,7 +13400,7 @@ team; a metadata filter per user, by the data team; and a guardrail on PII in an
 :align: center
 :class: anim-fig
 
-Figure 2.147: Five whys and a fishbone for a Bedrock incident: depth and breadth
+Figure 2.148: Five whys and a fishbone for a Bedrock incident: depth and breadth
 ```
 
 The figure applies both tools to a composite incident built for teaching, in which a support assistant showed one customer another customer's order. The five whys chain runs from the order tool, which returned whatever order ID the model sent, to an API with no ownership check, which was built as a demo and never hardened. That chain is correct, but it is not complete. The fishbone adds what the chain skipped: a retrieval index that mixed customers with no metadata filter per user, and no guardrail on personal data in answers. AWS's current Well-Architected guidance asks for exactly this breadth: identify the multiple contributing factors behind an incident rather than a single root cause, keep asking past five whys when the chain needs it, and run the review blamelessly through a process such as Amazon's Correction of Error ([AWS Well-Architected, OPS07-BP01](https://docs.aws.amazon.com/wellarchitected/latest/framework/ops07-bp01.html)).
@@ -13352,7 +13452,7 @@ about the wrong bank can look well supported when both names are in the source. 
    that is stronger than the source supports.
 4. **What fails goes to a person**, and what passes goes out with its source and date on the line.
 
-{ref}`Figure 2.148 <fig-bk-incident-claims>` shows the same path. Step 1 is the reviewed record, Step 2 the draft, and Step 3 the gate. A failed
+{ref}`Figure 2.149 <fig-bk-incident-claims>` shows the same path. Step 1 is the reviewed record, Step 2 the draft, and Step 3 the gate. A failed
 claim goes to an analyst in Step 4, and the rest goes out in Step 5.
 
 ```{figure} ../_static/figures/bk_incident_claims.*
@@ -13362,7 +13462,7 @@ claim goes to an analyst in Step 4, and the rest goes out in Step 5.
 :align: center
 :class: anim-fig
 
-Figure 2.148: An incident summary checked claim by claim before anyone reads it
+Figure 2.149: An incident summary checked claim by claim before anyone reads it
 ```
 
 ```python
@@ -13478,7 +13578,7 @@ concentration first among the AI vulnerabilities that could raise systemic risk
 simulates why the danger lies in correlation rather than in poor uptime. This
 section applies the idea to Bedrock.
 
-{ref}`Figure 2.149 <fig-bk-concentration-risk>` contrasts two designs. On the left, a support chatbot, document
+{ref}`Figure 2.150 <fig-bk-concentration-risk>` contrasts two designs. On the left, a support chatbot, document
 summaries, claims triage, and a code assistant all call one model from one provider in one Region, so an outage, a
 change, or a flaw makes all four fail at the same time. On the right, the same four processes call the Converse API,
 where the model ID is a setting; the call routes to a primary model on a cross-Region inference profile and, on
@@ -13491,7 +13591,7 @@ failure, to a tested fallback from another provider, while the team watches life
 :align: center
 :class: anim-fig
 
-Figure 2.149: Concentration risk in a Bedrock application
+Figure 2.150: Concentration risk in a Bedrock application
 ```
 
 A shared model fails all of its processes together in three ways.
@@ -13620,7 +13720,7 @@ without failure-handling instructions answered confidently from corrupted tool d
 A 2026 study of 2,100 faulted runs found that 6 to 26 percent ended in confident fabrication
 ([Kaynar, Yan, and Kingsford](https://arxiv.org/abs/2611.28341)).
 
-{ref}`Figure 2.150 <fig-bk-chaos-ai>` shows one way to test a Bedrock application in six steps. Step 1 is the
+{ref}`Figure 2.151 <fig-bk-chaos-ai>` shows one way to test a Bedrock application in six steps. Step 1 is the
 application: Converse calls the model, Lambda functions serve the tools, and a knowledge base holds the policies, and
 each gets its own experiment. Step 2 lists the FIS actions for Lambda tools. Step 3 is the chaos flag that injects
 model and knowledge base faults inside the application. Step 4 sets the stop condition and the blast radius. Step 5
@@ -13633,7 +13733,7 @@ lists what should pass. Step 6 repeats the experiments after every change.
 :align: center
 :class: anim-fig
 
-Figure 2.150: Chaos testing a Bedrock application: FIS for the tools, a chaos flag for the model and the store
+Figure 2.151: Chaos testing a Bedrock application: FIS for the tools, a chaos flag for the model and the store
 ```
 
 #### Injecting the faults
@@ -13950,7 +14050,7 @@ with Amazon Bedrock, excluding Bedrock Marketplace, in scope ([AWS](https://aws.
 A SOC 2 report is an assertion-based examination under the AICPA attestation standards, so *SOC 2 certified* is the
 wrong phrase; ask for the Type 2 report and its period {cite}`forvis2024soc2`.
 
-{ref}`Figure 2.151 <fig-bk-assurance-kinds>` puts the four documents side by side. Steps 1 to 4 are the cards for
+{ref}`Figure 2.152 <fig-bk-assurance-kinds>` puts the four documents side by side. Steps 1 to 4 are the cards for
 ISO/IEC 42001, ISO/IEC 27701, SOC 2, and ISO/IEC 23894, each with its kind as a colored label and with who issues it,
 what the holder gets, and what it does not show. Step 5 lists what AWS publishes for Amazon Bedrock: the ISO/IEC 42001
 certificate, the ISO/IEC 27001 and 27701 certificates, and the SOC reports in AWS Artifact, and what none of them
@@ -13963,7 +14063,7 @@ covers, which is Bedrock Marketplace and your own application and data.
 :align: center
 :class: anim-fig
 
-Figure 2.151: Certificate, attestation, or guidance: reading the assurance evidence for Amazon Bedrock
+Figure 2.152: Certificate, attestation, or guidance: reading the assurance evidence for Amazon Bedrock
 ```
 
 The snippet maps each part of a Bedrock retrieval-augmented application to the party that answers for it and to the
@@ -14037,7 +14137,7 @@ cannot be certified is ISO/IEC 23894.
 
 #### How the reports are made, and how to read one for Bedrock
 
-Each document in the table is the result of a process, and the process tells you what to read. {ref}`Figure 2.152 <fig-bk-assurance-process>` follows a SOC 2 examination in Steps 1 to 4 and CSA's STAR for AI program in Steps 5 to 8.
+Each document in the table is the result of a process, and the process tells you what to read. {ref}`Figure 2.153 <fig-bk-assurance-process>` follows a SOC 2 examination in Steps 1 to 4 and CSA's STAR for AI program in Steps 5 to 8.
 
 In a SOC 2 examination the service organization's management, not the auditor, scopes the system and the Trust Services Criteria categories, with Security always included, and picks Type 1 or Type 2 (Step 1). Management writes the system description against the AICPA description criteria, DC 200, and signs an assertion that it is fair and that the controls meet the criteria (Step 2). A licensed CPA firm then tests the controls (Step 3). For Type 1 it checks their design on one date. For Type 2 it builds the population of every occurrence of each control across the period, samples it, and inspects or reperforms each sampled item, because inquiry alone never proves that a control operated. The AICPA sets no minimum period, and periods in practice run from three to twelve months ([CSA](https://cloudsecurityalliance.org/articles/what-should-the-scope-period-be-for-my-soc-2-type-2-report)). The report (Step 4) holds the auditor's opinion, management's assertion, the description, and in Section IV each test, its result, every exception, and management's response ([AICPA and CIMA](https://www.aicpa-cima.com/resources/download/illustrative-soc-2-r-report-with-description-and-assertion)). An unmodified opinion can sit above a list of exceptions, so read Section IV.
 
@@ -14052,7 +14152,7 @@ For Bedrock, the SOC side is the AWS SOC 2 Type 2 reports in AWS Artifact covere
 :align: center
 :class: anim-fig
 
-Figure 2.152: How the assurance behind Amazon Bedrock is made: SOC 2 Type 1 and Type 2, and CSA STAR
+Figure 2.153: How the assurance behind Amazon Bedrock is made: SOC 2 Type 1 and Type 2, and CSA STAR
 ```
 
 The snippet reads an invented excerpt of a vendor's Type 2 report the way a Bedrock customer should: the period and how long ago it ended, the scope against the services you use, each Section IV test with its exceptions and management's response, and the complementary user entity controls (CUECs) that the report expects you to run. It calls no API.
@@ -14138,7 +14238,7 @@ technology, so a model card alone cannot explain what a product does
 [model cards and system cards](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#model-cards-and-system-cards-the-model-versus-the-deployed-system)
 traces both formats and how a security reviewer reads them.
 
-{ref}`Figure 2.153 <fig-bk-model-system-cards>` compares the two documents. The left panel is a model card,
+{ref}`Figure 2.154 <fig-bk-model-system-cards>` compares the two documents. The left panel is a model card,
 written by the model's developer, which documents the model itself: its training data, its evaluations broken down by
 group, its intended and out-of-scope uses, and its limitations and risks. The right panel is a system card, written by
 you for your application, which documents the whole Bedrock pipeline from user input through a guardrail input check,
@@ -14153,7 +14253,7 @@ and write the system card for what you deploy.
 :align: center
 :class: anim-fig
 
-Figure 2.153: Model card versus system card for a Bedrock application
+Figure 2.154: Model card versus system card for a Bedrock application
 ```
 
 On Bedrock you will meet four kinds of card, and the name on a card does not
@@ -14229,7 +14329,7 @@ The companion textbook prices one baseline for organizations of four sizes and s
 of the line each one lands on
 ([The security poverty line](https://book.com.puter.tips/chapters/19_governance_culture/chapter19.html#the-security-poverty-line-who-cannot-buy-the-program-above-and-how-they-cope)).
 
-{ref}`Figure 2.154 <fig-bk-poverty-line>` follows the idea in six steps and ends with what a small team running a
+{ref}`Figure 2.155 <fig-bk-poverty-line>` follows the idea in six steps and ends with what a small team running a
 Bedrock application can do.
 
 ```{figure} ../_static/figures/bk_poverty_line.*
@@ -14239,7 +14339,7 @@ Bedrock application can do.
 :align: center
 :class: anim-fig
 
-Figure 2.154: The security poverty line and a small team's Bedrock application
+Figure 2.155: The security poverty line and a small team's Bedrock application
 ```
 
 #### What a managed model service changes, and what it does not
@@ -14320,7 +14420,7 @@ it reads the provider's reports instead.
 
 Fourth-party risk arises further down the supply chain, from your vendors' suppliers. When you build on Bedrock, AWS is your third party. When you sell what you build, your customers see the chain from the other end: you are their third party, and AWS, together with its sub-processors and the models your features call, is their fourth party. They will ask what sits behind you, and the answers come from AWS's documentation and from your own configuration. The companion textbook explains fourth-party risk in general, with the MOVEit breaches of 2023 as the example ([Fourth-Party Risk](https://book.com.puter.tips/chapters/05_risk/chapter05.html#fourth-party-risk-your-vendors-suppliers)).
 
-{ref}`Figure 2.155 <fig-bk-fourth-party>` has four panels. Step 1 is the chain: your customer sees your Bedrock
+{ref}`Figure 2.156 <fig-bk-fourth-party>` has four panels. Step 1 is the chain: your customer sees your Bedrock
 application as its third party, AWS as its fourth party, and AWS sub-processors and model providers one level further,
 with less visibility at each step. Step 2 follows a request's data: Bedrock does not store or log prompts and
 completions or share them with third parties, models run in Bedrock's own deployment accounts that model providers
@@ -14338,7 +14438,7 @@ fallback from another provider in another Region, and track model end-of-life da
 :align: center
 :class: anim-fig
 
-Figure 2.155: Fourth parties around a Bedrock application: your customers see AWS behind you
+Figure 2.156: Fourth parties around a Bedrock application: your customers see AWS behind you
 ```
 
 Four facts answer most questions about what sits behind a Bedrock application.
@@ -14543,7 +14643,7 @@ active cyber attack, and it asks you to turn each vector into loss scenarios wit
 Bedrock application sits in the managed-model vector, and most of its scenarios come from what the application lets the
 model reach.
 
-{ref}`Figure 2.156 <fig-bk-fair-air>` applies the playbook to one scenario and compares two controls.
+{ref}`Figure 2.157 <fig-bk-fair-air>` applies the playbook to one scenario and compares two controls.
 
 ```{figure} ../_static/figures/bk_fair_air.*
 :name: fig-bk-fair-air
@@ -14552,7 +14652,7 @@ model reach.
 :align: center
 :class: anim-fig
 
-Figure 2.156: FAIR-AIR for a Bedrock application: one loss scenario, simulated, and controls compared
+Figure 2.157: FAIR-AIR for a Bedrock application: one loss scenario, simulated, and controls compared
 ```
 
 The snippet simulates 10,000 years of one loss scenario, injected text in retrieved pages that makes a support
@@ -14634,7 +14734,7 @@ magnitude depends on how regulators and customers react once a loss occurs.
 
 Every risk in a Bedrock application gets one of four treatments, or a mix. Acceptance, also called retention, is a recorded decision to bear the risk. Mitigation, or reduction, lowers its likelihood or consequences, as Guardrails, IAM, and logging do. Avoidance, sometimes called termination, drops the activity that creates the risk. Transfer, also called sharing, moves part of the financial consequence to someone else through a contract or insurance. NIST draws a line between the last two: risk transfer shifts the entire responsibility or liability to another organization, risk sharing shifts a portion of it, and transfer reduces neither the likelihood nor the consequences ([NIST SP 800-39](https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-39.pdf), pages 42-43). Almost everything a Bedrock team calls transfer is sharing. A cyber policy keeps a retention, caps ransomware with a sublimit, and, in the Lloyd's market since March 31, 2023, excludes state-backed cyber-attacks ([Market Bulletin Y5381](https://assets.lloyds.com/media/e9a4058c-4c25-48d6-99d3-0c466987e099/Y5381%20Market%20Bulletin%20-%20Cyber-attack%20exclusions.pdf)). AWS offers uncapped intellectual property indemnity for the output of generally available Amazon Nova models ([Amazon Nova user guide](https://docs.aws.amazon.com/nova/latest/userguide/responsible-use.html)), but Section 50.10 of the [AWS Service Terms](https://aws.amazon.com/service-terms/) excludes, among other cases, output from inputs you supplied that infringe, use with available filters disabled or instructions ignored, infringement caused by your fine-tuning, claims after you are told to stop using the output, and trademark claims about your use of it.
 
-{ref}`Figure 2.157 <fig-bk-risk-treatment>` has four panels. Step 1 is a table of the four treatments with their
+{ref}`Figure 2.158 <fig-bk-risk-treatment>` has four panels. Step 1 is a table of the four treatments with their
 names in ISO 31000, NIST SP 800-39, and the UK government's Orange Book. Step 2 compares the simulated mean and 99th
 percentile yearly cost of accepting, mitigating, avoiding, insuring, and mitigating and insuring a ransomware risk;
 insurance alone raises the mean. Step 3 splits a 2 million dollar ransomware loss: after the retention, the
@@ -14649,7 +14749,7 @@ decision.
 :align: center
 :class: anim-fig
 
-Figure 2.157: Treating a risk around a Bedrock application: four options, their costs, and what stays yours
+Figure 2.158: Treating a risk around a Bedrock application: four options, their costs, and what stays yours
 ```
 
 Sharing moves money, not duties. Under the General Data Protection Regulation, the controller still notifies the supervisory authority of a personal data breach without undue delay and, where feasible, within 72 hours ([Article 33](https://www.legislation.gov.uk/eur/2016/679/article/33/adopted)), and the shared responsibility model already leaves your prompts, data, tools, and outputs on your side. The snippet reviews a treatment register the way an approver would. It sends back a share that claims to be a full transfer or lists nothing that stays with the team, an acceptance without an owner or past its review date, and a mitigation that names no controls. It then enforces one avoidance as a service control policy rather than a sentence in a document.
@@ -14784,7 +14884,7 @@ a schedule and on every change. The guardrail deserves special care: it determin
 application has, it is evaluated separately from the model it guards, and a new version that skipped the attack tests
 can weaken protection without anyone noticing.
 
-{ref}`Figure 2.158 <fig-bk-adr>` follows one ADR from acceptance to the point where it must be superseded.
+{ref}`Figure 2.159 <fig-bk-adr>` follows one ADR from acceptance to the point where it must be superseded.
 
 ```{figure} ../_static/figures/bk_adr.*
 :name: fig-bk-adr
@@ -14793,7 +14893,7 @@ can weaken protection without anyone noticing.
 :align: center
 :class: anim-fig
 
-Figure 2.158: An ADR for a Bedrock assistant: the model, the guardrail version, and the triggers to revisit
+Figure 2.159: An ADR for a Bedrock assistant: the model, the guardrail version, and the triggers to revisit
 ```
 
 The snippet stores ADR-014 for a support assistant with its assumptions, then compares them with the facts six months
@@ -15257,6 +15357,8 @@ The points below summarize the attacks and defenses in this chapter, in the orde
 
 - An agent that can change where money or mail goes needs **verification outside the chat** and checks in its
   handler; user confirmation asks whoever holds the session, which after a takeover is the attacker.
+- Give the five security roles, **IPS, EDR, UEBA, SIEM, and SOAR**, a named service around your Bedrock application. Let the playbook choose by the credential, since revoking sessions never stops a long-term key,
+  and let it ask a person before it cuts off production.
 - Write **playbooks** for AI incidents as data you can validate, put a person on every step that changes production,
   stop a misbehaving agent tool with Lambda reserved concurrency 0 rather than a draft edit, and score tabletop
   decisions against targets.

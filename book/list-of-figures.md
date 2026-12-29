@@ -699,6 +699,9 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Playbooks and tabletop exercises for an incident in a Bedrock application: a CACAO 2.0 workflow, validation,
     the HSEEP ladder, injects, scoring, and AI-specific steps.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - The five security roles, IPS, EDR, UEBA, SIEM, and SOAR, on AWS, and a playbook that picks the action by the
+    credential and asks before it cuts off production.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Four scoping questions after a poisoned knowledge base, the AWS record that answers each one, and when to close.
 * - {doc}`module-2/04-improving-security-and-safety`
   - Recovering from an AI incident: freezing a compromised pipeline, one timeline in UTC, retention older than
