@@ -760,7 +760,8 @@ time. More reasoning or a repeated count works on the same unsorted text, and a 
 ## Did the same people do it? Let code check every link
 
 The next question to the news assistant is harder: is one group behind all these attacks? On December 28, 2026, one summary counted ten Indian banks in two weeks and
-said that no common link had been found ([Inshorts](https://inshorts.com/en/news/10-indian-banks-hit-by-cyberattacks-during-christmas-fortnight-1798448875872)). Another counted eleven institutions and
+said that no common link had been found ([Inshorts](https://inshorts.com/en/news/10-indian-banks-hit-by-cyberattacks-during-christmas-fortnight-1798448875872)). A second counted at least eight
+([Moneycontrol](https://www.moneycontrol.com/news/business/banks/8-banks-in-14-days-what-s-behind-the-string-of-cyber-incidents-at-axis-bank-kotak-and-others-14112310.html)). A third counted eleven institutions and
 also found no evidence of one coordinated attack
 ([Moneylife](https://www.moneylife.in/article/axis-bank-saraswat-bank-latest-as-cyberattacks-hit-11-indian-financial-institutions-in-14-days/82584.html)). A model that reads ten reports about one topic
 from two weeks can easily write *coordinated campaign*, because the words fit the story. No report contains that fact.
@@ -848,6 +849,12 @@ of Module 2. That check scores whether the source supports an answer. This one a
 The share of unrelated logs is the weak point of the method. The numbers here are invented. In practice, take them from your own logs and from shared threat reports, update them, and treat a clue that you have never counted as
 common. The code does that with the default value 1.0.
 
+**Read silence as silence.** Clues are not the only thing that a model fills in. Ten of the December notices are letters to the stock exchanges. The letter of Bank of Maharashtra reports an incident and does not mention money, while
+the police put the theft at that bank at 92.5 crore rupees
+([what ten letters state](https://book.com.puter.tips/chapters/14_incident_response/chapter14.html#what-ten-letters-state-and-what-they-leave-out)). A model that writes *money moved: no* because the letter does not mention money has turned silence into a fact.
+Give every field three values, *yes*, *no*, and *not stated*. Require a sentence copied from the source for *yes* and for *no*, and let code set *not stated* when the sentence is missing or does not stand in the source. In that set of letters, six of ten say nothing
+about money. With only *yes* and *no*, the record would hold six entries without evidence, and at least one of them would be wrong.
+
 ### Check your understanding: ten reports and one word
 
 Try this question before you open the answer. A security assistant summarizes ten incident reports from one week and calls them a coordinated campaign. None of the reports says so. Which change fixes the
@@ -934,5 +941,6 @@ The points below summarize how to build and maintain a RAG system.
   check and count them. Give the number with its definition, its date, and its sources.
 - Before an assistant writes that **two incidents are linked**, make it name the shared clue, and let code check that the clue
   stands in both records and is rare elsewhere. Without one, write that no link is known as of the date.
+- Store what a source leaves out as **not stated**, never as *no*. Ask for a copied sentence behind every *yes* and every *no*.
 
 Next, we let models act, not just retrieve, with agents.
