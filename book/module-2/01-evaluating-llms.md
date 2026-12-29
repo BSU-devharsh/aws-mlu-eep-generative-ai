@@ -1260,7 +1260,10 @@ The workflow: choose one or two models, choose the task type, use recommended
 metrics or define your own, upload a dataset, add people to the work team, run
 inference, collect human evaluations, and view results. The evaluation report
 tracks your team's ratings, visualizes score distributions, and explains metrics
-simply.
+simply. Let several people rate a sample of the same items and compare them for
+each person. Low agreement among all of them points to an unclear instruction. One
+person who differs from everybody else points to that person's ratings, which an
+average over the team would hide.
 
 **LLM-as-a-judge evaluation** uses a judge model that you pick from those on
 Bedrock to score another model's answers against your prompt dataset. Built-in

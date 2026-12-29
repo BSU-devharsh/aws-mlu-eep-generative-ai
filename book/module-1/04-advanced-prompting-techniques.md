@@ -149,6 +149,9 @@ Its limitations mirror its strengths:
   number of paths (say 5-10); performance usually saturates quickly.
 - If **most** reasoning paths are wrong, the majority vote is wrong too, so it
   cannot rescue a model that fundamentally misunderstands the task.
+- The share of paths that agree is also a rough sign of uncertainty: five different
+  answers from five paths are a reason to ask a person. Agreement does not prove
+  that the answer is right, because a model can repeat the same mistake.
 - A practical refinement: use self-consistency to generate higher-quality
   training data, fine-tune on it, then get improved accuracy from a single
   inference run.

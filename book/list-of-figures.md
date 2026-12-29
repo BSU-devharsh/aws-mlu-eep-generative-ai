@@ -724,6 +724,8 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - How the reports are made: a SOC 2 Type 1 or Type 2 examination, CSA STAR for AI Level 1 and Level 2, and the
     AWS evidence behind Amazon Bedrock.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - Four claims about a Bedrock application, the record that proves each one, and three traps.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Model card versus system card for a Bedrock application.
 * - {doc}`module-2/04-improving-security-and-safety`
   - The security poverty line and a small team's Bedrock application: four forces, fixed costs, coping moves, and

@@ -850,6 +850,16 @@ falls back to the generic group and is refused everywhere, as is `GPTBot`. A cra
 groups that match your own crawler before you sync a data source. The companion textbook covers the copyright policy,
 the template, and parser pitfalls in more depth ([Article 53](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#article-53-the-training-content-summary-and-the-copyright-policy)).
 
+The policy covers what goes into a model. A model can also repeat protected text in its output. Within a family of
+models, larger ones repeat more of their training data, and so do models that saw a passage many times
+([Carlini and colleagues](https://arxiv.org/abs/2202.07646)). In November 2025 a Munich court held the provider, and not
+the user, responsible for repeated song texts. The judgment is on appeal
+([Norton Rose Fulbright](https://www.insidetechlaw.com/blog/2025/11/germany-delivers-landmark-copyright-ruling-against-openai-what-it-means-for-ai-and-ip)).
+So do not rely on a notice to your users. When you fine-tune, use cleared texts and remove duplicates. When you publish
+outputs, compare them in your own code with the works that you must protect, and block long runs of equal words. The
+companion textbook tests such a filter and shows what slips through
+([Memorized text](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#memorized-text-when-a-model-repeats-a-protected-work)).
+
 #### Check your understanding: Article 53
 
 Try this question before you open the answer. Your team fine-tunes a Nova model on Amazon Bedrock with a few thousand

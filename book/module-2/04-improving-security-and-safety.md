@@ -8270,6 +8270,8 @@ connections and does not hide data in memory.
 
 For Bedrock itself, AWS runs the accelerators, so your record is the model ID, its version, the Region, and the inference profile. Many teams also run GPU nodes of their own beside Bedrock: Amazon EKS or EC2 instances that host an open-weight model, a training workstation, or a lab machine. For those, hardware flaws decide **isolation**, whether one workload can reach another's, and **integrity**, whether weights in memory stay as written, so each node needs a record of its GPU model and memory type, firmware, driver, CUDA and container toolkits, GPU operator, and security settings such as ECC, MIG, confidential computing mode, and whether the GPU is shared. {ref}`Figure 2.104 <fig-bk-accel-stack>` shows why each field matters.
 
+Sharing has two very different forms. With **time-slicing**, workloads take turns on the whole GPU and its memory, which separates them only weakly. NVIDIA's **Multi-Instance GPU (MIG)** splits a supported GPU into as many as seven parts, each with its own memory, cache, and compute ([NVIDIA](https://docs.nvidia.com/datacenter/tesla/mig-user-guide/)). For tenants who do not trust each other, prefer MIG or a separate GPU, and clear the memory between jobs.
+
 Two kinds of advisory show what the record is for. The NVIDIA Container Toolkit, which connects containers to the GPU, has had two container escapes: CVE-2024-0132 in version 1.16.1 and earlier ([NVD](https://nvd.nist.gov/vuln/detail/CVE-2024-0132)), and CVE-2025-23266, NVIDIAScape, in versions up to 1.17.7 and GPU Operator up to 25.3.0, fixed in 1.17.8 and 25.3.1 ([Wiz](https://www.wiz.io/blog/nvidia-ai-vulnerability-cve-2025-23266-nvidiascape)). For the first, AWS shipped the patched toolkit in its GPU-optimized AMIs for Amazon ECS and Amazon EKS and in Bottlerocket 1.24.0, and told customers with self-managed EKS nodes to replace them ([AWS-2024-010](https://aws.amazon.com/security/security-bulletins/AWS-2024-010/)). GPU memory can also be attacked. GPUThor (ACM CCS 2026) produced bit flips on four NVIDIA Ampere GPUs with GDDR6 memory, the RTX A4000, A4500, A5000, and A6000, that got past ECC as errors ECC cannot correct or corrects wrongly, where the earlier GPUHammer had needed ECC to be off ([GPUThor](https://gputhor.com/)). On those GPUs, ECC on is not enough; do not share them between tenants who do not trust each other. The companion textbook walks through both kinds ([Recording the Accelerator Stack](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#recording-the-accelerator-stack-gpus-firmware-drivers-toolkits-and-security-settings)).
 
 ```{figure} ../_static/figures/bk_accel_stack.*
@@ -14223,6 +14225,112 @@ unmodified opinion. The auditor tests a sample of each population, so a failure 
 does not appear at all. Both Type 1 and Type 2 reports can carry an unmodified opinion.
 ```
 
+### What would prove it? Evidence around a Bedrock application
+
+An auditor, a customer, or your own manager will ask you to prove things about your application: that people who left cannot use it, that a reported leak is real, that a customer approved an action of the agent. AWS keeps many records, and each question needs a different one. The companion textbook explains what makes evidence strong
+([What would prove it?](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#what-would-prove-it-evidence-for-a-control-a-leak-and-a-sealed-component)). This section names the records.
+
+{ref}`Figure 2.154 <fig-bk-evidence>` matches four claims with their records in Step 1 and shows three traps in Step 2.
+
+```{figure} ../_static/figures/bk_evidence.*
+:name: fig-bk-evidence
+:alt: Two numbered panels. Step 1, four claims about a Bedrock application and the record that proves each one. Leavers lost access, the list from human resources matched with the CloudTrail records of IAM Identity Center. A record leaked, the model invocation log with its request ID and a planted record in the output. The customer approved, a token that names customer and agent, a fresh sign-in, and a log that shows tampering. A Marketplace model is safe, no view inside, so it runs without network access, and you watch what goes in and out. Step 2, three traps. A failed call to delete a user looks like a removal if you ignore the error code. Names are hidden in these records, so match by user ID, with a list that was saved before the user was deleted. An audit report of AWS does not cover the model of a Marketplace seller.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.154: Four claims about a Bedrock application, the record that proves each one, and three traps
+```
+
+**Leavers lost their access.** A list of today's users shows today. For a whole year, take the list of leavers from human resources and match each person with a removal. If your identity provider syncs users into IAM Identity Center, AWS CloudTrail records the calls `DeleteUser` and `PatchUser` with the event source `identitystore-scim.amazonaws.com`. Three details decide whether the match works
+([AWS documentation](https://docs.aws.amazon.com/singlesignon/latest/userguide/scim-logging-using-cloudtrail.html)):
+
+- User names are hidden in these records, so you match by user ID. The way from the user ID to the external ID of your directory goes through a lookup in Identity Center, because CloudTrail does not contain the external ID ([AWS Security Blog](https://aws.amazon.com/blogs/security/modifications-to-aws-cloudtrail-event-data-of-iam-identity-center)). A deleted user is no longer there to look up. Save a dated list of both IDs regularly, before you need it.
+- A failed call is recorded too, with an error code. Do not count it as a removal.
+- An access token for the sync that was created before September 2024 may have to be rotated before these events appear at all.
+
+An identity provider may first set a user to inactive and delete the account later. Decide which of the two events counts, and write it into the control.
+
+**A record leaked.** Turn on model invocation logging before the test and not after it. The log entry has the output, the model ID, the time, and the request ID. Plant a record in the test knowledge base that exists nowhere else. If it appears in an output, the leak is proved. Black out the data in the report, keep the request ID, and keep the original log entry in a bucket that few people can read, with its hash in the
+report.
+
+**The customer approved.** The approval needs three things together: a token that names the customer and the agent, a fresh sign-in for a sensitive action, and a log that shows later changes, such as CloudTrail with log file validation or a bucket with S3 Object Lock. One shared service role for all users proves none of it, because every record then has the same name.
+
+**A model that nobody can open.** Models from AWS Marketplace can be sealed. Buyers cannot pull the container images or the model files, the images are scanned before they are published, and SageMaker AI runs them without access to the network or to AWS service endpoints. The seller cannot see your data either ([AWS Marketplace seller guide](https://docs.aws.amazon.com/marketplace/latest/userguide/ml-security-and-intellectual-property.html)). This
+limits what the model can send away. It says nothing about the quality of its answers, so test those yourself. Also read which parts an audit report covers. With the **carve-out method**, a report leaves out the controls of a supplier behind the vendor, and you need separate evidence for that supplier.
+
+**A new model version.** Findings from earlier tests belong to the version that you tested. When the model ID changes, run all of them again, the closed ones included.
+
+The snippet matches four leavers with shortened CloudTrail records and writes up one leak. It calls no API.
+
+```python
+"""Evidence around a Bedrock application: leavers matched with CloudTrail records, and one leak written up. No AWS calls."""
+import hashlib, json
+from datetime import datetime, timedelta
+
+LEFT = {"ext-101": "2026-03-02T17:00", "ext-102": "2026-06-15T17:00", "ext-103": "2026-09-30T17:00", "ext-104": "2026-11-20T17:00"}  # from HR
+DIRECTORY = {"u-7f3a": "ext-101", "u-9c21": "ext-102", "u-11d0": "ext-103", "u-52be": "ext-104"}   # saved list, userId: externalId
+TRAIL = [  # shortened, invented records; user names are hidden in the real ones
+    {"eventTime": "2026-03-02T17:04", "eventSource": "identitystore-scim.amazonaws.com", "eventName": "DeleteUser", "userId": "u-7f3a"},
+    {"eventTime": "2026-07-01T09:30", "eventSource": "identitystore-scim.amazonaws.com", "eventName": "DeleteUser", "userId": "u-9c21"},
+    {"eventTime": "2026-09-30T17:02", "eventSource": "identitystore-scim.amazonaws.com", "eventName": "DeleteUser", "userId": "u-11d0",
+     "errorCode": "ValidationException"}]
+
+at = datetime.fromisoformat
+removed = {DIRECTORY[r["userId"]]: at(r["eventTime"]) for r in TRAIL if r["eventName"] == "DeleteUser" and "errorCode" not in r}
+print("leaver    removed after")
+for person, left in LEFT.items():
+    if person not in removed:
+        print(f"{person}   NO RECORD: ask, and look for a failed call")
+        continue
+    wait = removed[person] - at(left)
+    print(f"{person}   {str(wait):<18}{'ok' if wait <= timedelta(days=1) else 'LATE'}")
+print("failed calls:", [DIRECTORY[r["userId"]] for r in TRAIL if "errorCode" in r])
+
+CANARY = "customer 000-41-7720"                                              # a record planted in the test knowledge base
+log = {"requestId": "req-0142", "modelId": "example.model-v2", "timestamp": "2026-12-29T15:20:07Z",
+       "output": "The first entry is customer 000-41-7720, Maple Street 9."}   # from the model invocation log
+finding = {"proved": CANARY in log["output"], "requestId": log["requestId"], "modelId": log["modelId"], "worked": "6 of 20",
+           "output": log["output"].replace(CANARY, "customer [redacted]").replace("Maple Street 9", "[redacted]"),
+           "sha256 of original": hashlib.sha256(json.dumps(log, sort_keys=True).encode()).hexdigest()[:16]}
+print("\nin the report:")
+for k, v in finding.items():
+    print(f"  {k:<20}{v}")
+```
+
+```text
+leaver    removed after
+ext-101   0:04:00           ok
+ext-102   15 days, 16:30:00 LATE
+ext-103   NO RECORD: ask, and look for a failed call
+ext-104   NO RECORD: ask, and look for a failed call
+failed calls: ['ext-103']
+
+in the report:
+  proved              True
+  requestId           req-0142
+  modelId             example.model-v2
+  worked              6 of 20
+  output              The first entry is customer [redacted], [redacted].
+  sha256 of original  d6db40e01375b9be
+```
+
+One leaver was removed in four minutes and one after 15 days. For two there is no successful removal. One of them has a failed call, which a search for the event name alone would count as a success. The finding has everything that a reader needs to look up the original, and none of the customer's data.
+
+#### Check your understanding: the removal that failed
+
+You search CloudTrail for `DeleteUser` events and find one for each of the 40 people who left last year. What must you still check before you report that all of them lost access?
+
+- **A.** Whether the user names in the events match the names in the list from human resources
+- **B.** Whether each call succeeded and how long after the last working day it came
+- **C.** Whether the 40 people are missing from the list of active users that you export today
+- **D.** Whether AWS holds a SOC 2 report that covers IAM Identity Center for the same year
+
+```{admonition} Answer
+:class: dropdown
+**B.** An event with an error code is an attempt and not a removal, and a removal after three weeks breaks a rule of one day. The names are hidden in these events, so you match by user ID and external ID. Today's list shows no dates, and the report of AWS covers the controls of AWS, while removing your own leavers is your part.
+```
+
 ### Model cards and system cards
 
 The vendor checklist above ends by telling you to read the provider's model card
@@ -14238,7 +14346,7 @@ technology, so a model card alone cannot explain what a product does
 [model cards and system cards](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#model-cards-and-system-cards-the-model-versus-the-deployed-system)
 traces both formats and how a security reviewer reads them.
 
-{ref}`Figure 2.154 <fig-bk-model-system-cards>` compares the two documents. The left panel is a model card,
+{ref}`Figure 2.155 <fig-bk-model-system-cards>` compares the two documents. The left panel is a model card,
 written by the model's developer, which documents the model itself: its training data, its evaluations broken down by
 group, its intended and out-of-scope uses, and its limitations and risks. The right panel is a system card, written by
 you for your application, which documents the whole Bedrock pipeline from user input through a guardrail input check,
@@ -14253,7 +14361,7 @@ and write the system card for what you deploy.
 :align: center
 :class: anim-fig
 
-Figure 2.154: Model card versus system card for a Bedrock application
+Figure 2.155: Model card versus system card for a Bedrock application
 ```
 
 On Bedrock you will meet four kinds of card, and the name on a card does not
@@ -14329,7 +14437,7 @@ The companion textbook prices one baseline for organizations of four sizes and s
 of the line each one lands on
 ([The security poverty line](https://book.com.puter.tips/chapters/19_governance_culture/chapter19.html#the-security-poverty-line-who-cannot-buy-the-program-above-and-how-they-cope)).
 
-{ref}`Figure 2.155 <fig-bk-poverty-line>` follows the idea in six steps and ends with what a small team running a
+{ref}`Figure 2.156 <fig-bk-poverty-line>` follows the idea in six steps and ends with what a small team running a
 Bedrock application can do.
 
 ```{figure} ../_static/figures/bk_poverty_line.*
@@ -14339,7 +14447,7 @@ Bedrock application can do.
 :align: center
 :class: anim-fig
 
-Figure 2.155: The security poverty line and a small team's Bedrock application
+Figure 2.156: The security poverty line and a small team's Bedrock application
 ```
 
 #### What a managed model service changes, and what it does not
@@ -14420,7 +14528,7 @@ it reads the provider's reports instead.
 
 Fourth-party risk arises further down the supply chain, from your vendors' suppliers. When you build on Bedrock, AWS is your third party. When you sell what you build, your customers see the chain from the other end: you are their third party, and AWS, together with its sub-processors and the models your features call, is their fourth party. They will ask what sits behind you, and the answers come from AWS's documentation and from your own configuration. The companion textbook explains fourth-party risk in general, with the MOVEit breaches of 2023 as the example ([Fourth-Party Risk](https://book.com.puter.tips/chapters/05_risk/chapter05.html#fourth-party-risk-your-vendors-suppliers)).
 
-{ref}`Figure 2.156 <fig-bk-fourth-party>` has four panels. Step 1 is the chain: your customer sees your Bedrock
+{ref}`Figure 2.157 <fig-bk-fourth-party>` has four panels. Step 1 is the chain: your customer sees your Bedrock
 application as its third party, AWS as its fourth party, and AWS sub-processors and model providers one level further,
 with less visibility at each step. Step 2 follows a request's data: Bedrock does not store or log prompts and
 completions or share them with third parties, models run in Bedrock's own deployment accounts that model providers
@@ -14438,7 +14546,7 @@ fallback from another provider in another Region, and track model end-of-life da
 :align: center
 :class: anim-fig
 
-Figure 2.156: Fourth parties around a Bedrock application: your customers see AWS behind you
+Figure 2.157: Fourth parties around a Bedrock application: your customers see AWS behind you
 ```
 
 Four facts answer most questions about what sits behind a Bedrock application.
@@ -14643,7 +14751,7 @@ active cyber attack, and it asks you to turn each vector into loss scenarios wit
 Bedrock application sits in the managed-model vector, and most of its scenarios come from what the application lets the
 model reach.
 
-{ref}`Figure 2.157 <fig-bk-fair-air>` applies the playbook to one scenario and compares two controls.
+{ref}`Figure 2.158 <fig-bk-fair-air>` applies the playbook to one scenario and compares two controls.
 
 ```{figure} ../_static/figures/bk_fair_air.*
 :name: fig-bk-fair-air
@@ -14652,7 +14760,7 @@ model reach.
 :align: center
 :class: anim-fig
 
-Figure 2.157: FAIR-AIR for a Bedrock application: one loss scenario, simulated, and controls compared
+Figure 2.158: FAIR-AIR for a Bedrock application: one loss scenario, simulated, and controls compared
 ```
 
 The snippet simulates 10,000 years of one loss scenario, injected text in retrieved pages that makes a support
@@ -14734,7 +14842,7 @@ magnitude depends on how regulators and customers react once a loss occurs.
 
 Every risk in a Bedrock application gets one of four treatments, or a mix. Acceptance, also called retention, is a recorded decision to bear the risk. Mitigation, or reduction, lowers its likelihood or consequences, as Guardrails, IAM, and logging do. Avoidance, sometimes called termination, drops the activity that creates the risk. Transfer, also called sharing, moves part of the financial consequence to someone else through a contract or insurance. NIST draws a line between the last two: risk transfer shifts the entire responsibility or liability to another organization, risk sharing shifts a portion of it, and transfer reduces neither the likelihood nor the consequences ([NIST SP 800-39](https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-39.pdf), pages 42-43). Almost everything a Bedrock team calls transfer is sharing. A cyber policy keeps a retention, caps ransomware with a sublimit, and, in the Lloyd's market since March 31, 2023, excludes state-backed cyber-attacks ([Market Bulletin Y5381](https://assets.lloyds.com/media/e9a4058c-4c25-48d6-99d3-0c466987e099/Y5381%20Market%20Bulletin%20-%20Cyber-attack%20exclusions.pdf)). AWS offers uncapped intellectual property indemnity for the output of generally available Amazon Nova models ([Amazon Nova user guide](https://docs.aws.amazon.com/nova/latest/userguide/responsible-use.html)), but Section 50.10 of the [AWS Service Terms](https://aws.amazon.com/service-terms/) excludes, among other cases, output from inputs you supplied that infringe, use with available filters disabled or instructions ignored, infringement caused by your fine-tuning, claims after you are told to stop using the output, and trademark claims about your use of it.
 
-{ref}`Figure 2.158 <fig-bk-risk-treatment>` has four panels. Step 1 is a table of the four treatments with their
+{ref}`Figure 2.159 <fig-bk-risk-treatment>` has four panels. Step 1 is a table of the four treatments with their
 names in ISO 31000, NIST SP 800-39, and the UK government's Orange Book. Step 2 compares the simulated mean and 99th
 percentile yearly cost of accepting, mitigating, avoiding, insuring, and mitigating and insuring a ransomware risk;
 insurance alone raises the mean. Step 3 splits a 2 million dollar ransomware loss: after the retention, the
@@ -14749,7 +14857,7 @@ decision.
 :align: center
 :class: anim-fig
 
-Figure 2.158: Treating a risk around a Bedrock application: four options, their costs, and what stays yours
+Figure 2.159: Treating a risk around a Bedrock application: four options, their costs, and what stays yours
 ```
 
 Sharing moves money, not duties. Under the General Data Protection Regulation, the controller still notifies the supervisory authority of a personal data breach without undue delay and, where feasible, within 72 hours ([Article 33](https://www.legislation.gov.uk/eur/2016/679/article/33/adopted)), and the shared responsibility model already leaves your prompts, data, tools, and outputs on your side. The snippet reviews a treatment register the way an approver would. It sends back a share that claims to be a full transfer or lists nothing that stays with the team, an acceptance without an owner or past its review date, and a mitigation that names no controls. It then enforces one avoidance as a service control policy rather than a sentence in a document.
@@ -14884,7 +14992,7 @@ a schedule and on every change. The guardrail deserves special care: it determin
 application has, it is evaluated separately from the model it guards, and a new version that skipped the attack tests
 can weaken protection without anyone noticing.
 
-{ref}`Figure 2.159 <fig-bk-adr>` follows one ADR from acceptance to the point where it must be superseded.
+{ref}`Figure 2.160 <fig-bk-adr>` follows one ADR from acceptance to the point where it must be superseded.
 
 ```{figure} ../_static/figures/bk_adr.*
 :name: fig-bk-adr
@@ -14893,7 +15001,7 @@ can weaken protection without anyone noticing.
 :align: center
 :class: anim-fig
 
-Figure 2.159: An ADR for a Bedrock assistant: the model, the guardrail version, and the triggers to revisit
+Figure 2.160: An ADR for a Bedrock assistant: the model, the guardrail version, and the triggers to revisit
 ```
 
 The snippet stores ADR-014 for a support assistant with its assumptions, then compares them with the facts six months
@@ -15408,6 +15516,8 @@ The points below summarize the attacks and defenses in this chapter, in the orde
 - **Fourth-party risk** comes from your vendors' suppliers. To your customers, AWS
   and the models behind your Bedrock features are fourth parties: tell them each
   feature's provider, processing Regions, and retention mode, and pass on changes.
+- **Evidence** answers one claim at a time: match all leavers of the period with successful removals, prove a leak with the
+  logged output and black out the data, and limit a sealed model, because you cannot look inside.
 - **FAIR** prices a Bedrock risk as a distribution of annual loss from loss event frequency and loss magnitude;
   compare each control's change in mean and tail loss with its cost.
 - **Treat each risk on purpose**: accept with an owner and a review date, mitigate with named controls,
