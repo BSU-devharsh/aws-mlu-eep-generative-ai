@@ -567,6 +567,78 @@ training, not a fault in one summary.
 
 (bk-rare-class-metrics)=
 
+### Which property failed? A faithful answer can be wrong
+
+A user reports a wrong answer. Before you change the prompt, the model, or the guardrail, ask which property failed. Security, privacy, accuracy, fairness, accountability, and faithfulness are six different questions, and a fix for one does not repair the others. The companion textbook compares thirteen such words and shows where two official lists put them
+([Properties of trustworthy AI](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#properties-of-trustworthy-ai-what-each-word-means-and-where-they-pull-apart)).
+
+Faithfulness and accuracy are easy to confuse. {ref}`Figure 2.5 <fig-bk-which-property>` shows a store whose refund rule changed from 30 to 14 days, while the document in the knowledge base still says 30. Step 1 sorts four answers. Step 2 lists what to measure for five properties.
+
+```{figure} ../_static/figures/bk_which_property.*
+:name: fig-bk-which-property
+:alt: Two numbered panels. Step 1, a two by two table about a refund rule that changed from 30 to 14 days while the document in the knowledge base still says 30. Refund within 30 days passes the grounding check and is wrong, so repair the document and sync again. Refund within 14 days is true and unsupported, so the check blocks it, and you find out where the model got it. Refund to the same card is supported and true, and it passes. Refund within 60 days is invented and blocked. Step 2, five measurements and the property that each one covers. Contextual grounding check covers faithfulness. Golden answers with dates cover accuracy. Results per group cover fairness. Attack prompts, repeated, cover security. A named owner and a log cover accountability.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.5: Four answers sorted by support and by truth, and five measurements with the property that each one covers
+```
+
+The contextual grounding check compares an answer with the source that you pass in. It cannot know that the source is old. So the outdated rule passes, and the correct one is blocked. Both results are right for this check, because it measures faithfulness.
+
+Accuracy needs a second test. Keep a small set of golden answers, each with an owner and the date of the last review, and compare the application with it after every sync. When an answer is faithful and wrong, correct the document and sync the knowledge base. When an answer is true but unsupported, find out where the model got it. It may come from the training data, and the next answer from there may be wrong.
+
+The explanation that a model writes about itself is a third case. It can sound convincing and still not name the real cause, as {doc}`03-dimensions-of-responsible-ai` shows. Show the user the retrieved passages, and do not offer the model's own reasoning as proof.
+
+The snippet sorts four answers and names the first repair. The grounding scores are invented, and it calls no API.
+
+```python
+"""Which property failed? Four answers of a policy assistant, sorted before anyone picks a fix. No AWS calls."""
+SOURCE = {"refund_days": 30, "refund_to": "same card"}         # the document that retrieval returned, dated 2024
+TODAY = {"refund_days": 14, "refund_to": "same card"}          # what the policy owner says now
+
+ANSWERS = [  # text, claims in the text, and the grounding score that a contextual grounding check might give
+    ("You can return it within 30 days.", {"refund_days": 30}, 0.97),
+    ("You can return it within 14 days.", {"refund_days": 14}, 0.12),
+    ("You can return it within 60 days.", {"refund_days": 60}, 0.08),
+    ("The money goes to the same card.", {"refund_to": "same card"}, 0.95)]
+THRESHOLD = 0.75
+
+def supported(claims, facts):
+    return all(facts.get(k) == v for k, v in claims.items())
+
+for text, claims, score in ANSWERS:
+    faithful, true = supported(claims, SOURCE), supported(claims, TODAY)
+    gate = "pass" if score >= THRESHOLD else "block"
+    fix = ("repair the document and sync again" if faithful and not true else
+           "find out where the model got this" if not faithful and true else
+           "tighten the prompt, keep the gate" if not faithful else "none")
+    print(f"{text:<36}{gate:<7}faithful {str(faithful):<6} true {str(true):<6} fix: {fix}")
+```
+
+```text
+You can return it within 30 days.   pass   faithful True   true False  fix: repair the document and sync again
+You can return it within 14 days.   block  faithful False  true True   fix: find out where the model got this
+You can return it within 60 days.   block  faithful False  true False  fix: tighten the prompt, keep the gate
+The money goes to the same card.    pass   faithful True   true True   fix: none
+```
+
+The gate lets one wrong answer through and stops one that is true. A higher threshold would change neither, because the scores are correct for what they measure.
+
+### Check your understanding: the rule that changed last month
+
+A Bedrock assistant with a contextual grounding check tells customers that refunds are possible for 30 days. The rule has been 14 days for a month. The grounding score of the answer is 0.97. What do you do first?
+
+- **A.** Raise the grounding threshold from 0.75 to 0.98, so that this answer is blocked from now on
+- **B.** Switch to a larger model, because a larger model is more likely to know the current rule
+- **C.** Correct the document, sync the knowledge base, and add the rule to the golden answers
+- **D.** Lower the temperature to 0, so that the assistant gives the same answer to each customer
+
+```{admonition} Answer
+:class: dropdown
+**C.** The answer is faithful to its source, and the source is wrong. A higher threshold would block good answers too and leave the document as it is. A larger model does not know your refund rule, and temperature 0 repeats the same wrong answer more reliably. The golden answer catches the next change.
+```
+
 ## Case studies: testing AI tools before people rely on them
 
 Two peer-reviewed studies published in 2026 by the author of this book, both in
@@ -674,7 +746,7 @@ its model, its prompts, its retrieval, or its tools. Its controls are **version 
 only through a deliberate deployment, and **regression testing**, so that each change is measured before it ships.
 The companion textbook separates behavioral drift from concept drift, label drift, and model collapse, with a demo
 of the matching fix for each ([Four ways models go off track](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#four-ways-models-go-off-track-concept-drift-label-drift-behavioral-drift-and-model-collapse)).
-{ref}`Figure 2.5 <fig-bk-drift-types>` sets the four side by side.
+{ref}`Figure 2.6 <fig-bk-drift-types>` sets the four side by side.
 
 ```{figure} ../_static/figures/bk_drift_types.*
 :name: fig-bk-drift-types
@@ -683,7 +755,7 @@ of the matching fix for each ([Four ways models go off track](https://book.com.p
 :align: center
 :class: anim-fig
 
-Figure 2.5: Four ways a model goes off track, what changes in each, and the fix that matches it
+Figure 2.6: Four ways a model goes off track, what changes in each, and the fix that matches it
 ```
 
 Steps 1 and 2 are the concept and label drift defined above: the right answer changes, which needs fresh labels, or
@@ -703,7 +775,7 @@ round and record where each example came from.
 - **Prompt.** In Prompt management, CreatePromptVersion makes a static snapshot of a prompt for production, and the
   application calls that version rather than the draft
   ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-deploy.html)).
-  {ref}`Figure 2.63 <fig-bk-prompt-baseline>` in Module 2, chapter 4, adds recorded hashes and alerts on change.
+  {ref}`Figure 2.64 <fig-bk-prompt-baseline>` in Module 2, chapter 4, adds recorded hashes and alerts on change.
 - **Retrieval.** A knowledge base changes whenever its data source syncs. Each sync is an ingestion job with its own
   ID, syncs process only added, modified, or deleted documents, and a sync schedule runs them automatically
   ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-sync.html)). Record the ingestion job ID with
@@ -783,14 +855,14 @@ set's mix of cases does not change between runs.
 
 ### Knowing the mix: real and synthetic data in distillation and evaluation
 
-Model collapse, step 4 of {ref}`Figure 2.5 <fig-bk-drift-types>`, has a cause you can count: the share of synthetic data in what a model
+Model collapse, step 4 of {ref}`Figure 2.6 <fig-bk-drift-types>`, has a cause you can count: the share of synthetic data in what a model
 trains and is tested on. Knowing that mix guides training, because models retrained on their own output lose quality
 or diversity unless each round contains enough fresh real data {cite}`alemohammad2024mad`, while a large enough real
 share keeps retraining stable {cite}`bertrand2024stability`. It also sets how far to trust a score, and it has to be
 measured, because data labeled human may not be: one study estimated that 33 to 46 percent of crowd workers used an
 LLM on a summarization task {cite}`veselovsky2023artificial`. The companion textbook runs all three effects in code
 ([Knowing the mix](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#knowing-the-mix-the-real-and-synthetic-share-of-training-and-test-data)).
-{ref}`Figure 2.6 <fig-bk-data-mix>` shows them.
+{ref}`Figure 2.7 <fig-bk-data-mix>` shows them.
 
 ```{figure} ../_static/figures/bk_data_mix.*
 :name: fig-bk-data-mix
@@ -799,7 +871,7 @@ LLM on a summarization task {cite}`veselovsky2023artificial`. The companion text
 :align: center
 :class: anim-fig
 
-Figure 2.6: Know the mix: the real share of the data guides training, sets trust, and must be measured
+Figure 2.7: Know the mix: the real share of the data guides training, sets trust, and must be measured
 ```
 
 In step 1, half real data per round keeps 95 percent of the rare cases that all-real training keeps, and no real data
@@ -882,7 +954,7 @@ Within days, posts called the papers fraud, and called two outages a cover-up, a
 
 You will meet the same step in your own work, when a Bedrock agent reviews expense reports, lab results, or evaluation
 data. The model should not decide whether numbers are fake. Give it a **tool** that computes the evidence, and let the tool
-answer with a question. {ref}`Figure 2.7 <fig-bk-flag-review>` shows the path in Steps 1 and 2 and the four possible answers
+answer with a question. {ref}`Figure 2.8 <fig-bk-flag-review>` shows the path in Steps 1 and 2 and the four possible answers
 in Step 3.
 
 ```{figure} ../_static/figures/bk_flag_review.*
@@ -892,7 +964,7 @@ in Step 3.
 :align: center
 :class: anim-fig
 
-Figure 2.7: A review tool for an agent that returns evidence and a question
+Figure 2.8: A review tool for an agent that returns evidence and a question
 ```
 
 - **The test.** The same generator with the same seed always returns the same list. Remove the mean and the spread from a
@@ -1014,7 +1086,7 @@ differences are intended, such as a return window that is shorter in one Region 
 which differences are missed syncs. Raw invocation logs hold prompts about people, so keep them in their Region and
 send only counts to a central account.
 
-{ref}`Figure 2.8 <fig-bk-regional-drift>` shows the approach in six steps. Step 1 is one application in two Regions.
+{ref}`Figure 2.9 <fig-bk-regional-drift>` shows the approach in six steps. Step 1 is one application in two Regions.
 Step 2 lists what to count in each Region. Step 3 compares each Region with its own past. Step 4 shows a difference
 that is not drift. Step 5 compares the knowledge bases. Step 6 lists the responses.
 
@@ -1025,7 +1097,7 @@ that is not drift. Step 5 compares the knowledge bases. Step 6 lists the respons
 :align: center
 :class: anim-fig
 
-Figure 2.8: Regional drift in a Bedrock application: counts per Region, own baselines, and knowledge bases that drift apart
+Figure 2.9: Regional drift in a Bedrock application: counts per Region, own baselines, and knowledge bases that drift apart
 ```
 
 The code below builds weekly counts in each Region from stub invocation records, compares each Region with its own
@@ -1150,7 +1222,7 @@ problem, raising a threshold hides a change that is still there, and treating th
 The companion textbook shows all three with one alarm and three different causes
 ([Measure, Then Manage](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#measure-then-manage-drift-beyond-tolerance-as-a-reassessment-trigger)).
 
-{ref}`Figure 2.9 <fig-bk-measure-manage>` shows the sequence in six steps. Step 1 lists what Measure watches on
+{ref}`Figure 2.10 <fig-bk-measure-manage>` shows the sequence in six steps. Step 1 lists what Measure watches on
 Bedrock. Step 2 is the record the alarm opens. Step 3 is the analysis checklist. Step 4 maps causes to treatments.
 Step 5 is the decision record. Step 6 lists what not to do.
 
@@ -1161,7 +1233,7 @@ Step 5 is the decision record. Step 6 lists what not to do.
 :align: center
 :class: anim-fig
 
-Figure 2.9: When a Bedrock application drifts past tolerance: find the cause, then choose and record the treatment
+Figure 2.10: When a Bedrock application drifts past tolerance: find the cause, then choose and record the treatment
 ```
 
 The code below encodes the analysis as a triage function that names a cause before it names a treatment, runs it on
@@ -1285,7 +1357,7 @@ Swap answer order between runs, use a judge from a different model family than
 the models under test, and validate its scores against a sample of human ratings
 before you rely on them, as the case study above did.
 
-{ref}`Figure 2.10 <fig-bk-eval-options>` sets the four options side by side. Step 1 is programmatic evaluation,
+{ref}`Figure 2.11 <fig-bk-eval-options>` sets the four options side by side. Step 1 is programmatic evaluation,
 which scores accuracy, robustness, and toxicity on a dataset. Step 2 is human evaluation, by your own team or an
 AWS-managed work team. Step 3 is LLM-as-a-judge, which grades correctness, faithfulness, harmfulness, or a custom
 rubric. Step 4 is RAG evaluation, which scores context relevance and coverage and checks citations. Step 5 is the
@@ -1300,7 +1372,7 @@ against a sample of human ratings.
 :align: center
 :class: anim-fig
 
-Figure 2.10: Four ways to evaluate on Amazon Bedrock
+Figure 2.11: Four ways to evaluate on Amazon Bedrock
 ```
 
 ```{admonition} Worked example: choosing what to measure
@@ -1346,6 +1418,8 @@ The points below summarize how to evaluate a model and how to read the results.
   every failure in the golden set, and use an adversarial search, not random edits, for a robustness claim.
 - Separate **intrinsic** from **extrinsic** hallucinations, measure **faithfulness**,
   and let the system **abstain** when it lacks reliable information.
+- **Faithful is not true**: a grounding check passes an answer from an outdated document, so keep dated golden answers
+  as well, and ask which property failed before you choose a fix.
 - Two 2026 case studies show evaluation in practice: test whether a model just
   agrees with the user (**sycophancy**), validate any LLM judge against human
   labels, and check that a score measures what you think before relying on it.

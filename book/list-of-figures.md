@@ -287,6 +287,8 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Checking that an answer is grounded in its source, and abstaining when it
     is not.
 * - {doc}`module-2/01-evaluating-llms`
+  - Which property failed: four answers sorted by support and by truth, and what measures what.
+* - {doc}`module-2/01-evaluating-llms`
   - Four ways a model goes off track: concept drift, label drift, behavioral
     drift, and model collapse, each with what changes and the matching fix.
 * - {doc}`module-2/01-evaluating-llms`
