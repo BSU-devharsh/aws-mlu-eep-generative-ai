@@ -99,6 +99,10 @@ Risk assessment is a structured, three-step process:
    risk.
 3. **Summarize** risk levels across all dimensions and conclude findings.
 
+The effort has to match the risk. If every idea needs the full assessment, teams stop asking. Sort requests into lanes: a
+short form for low risk, one specialist for medium risk, and the full process for systems that decide about people or money.
+A second team checks samples of the low lane.
+
 ### Quantifying risk: likelihood and severity
 
 Following the NIST AI Risk Management Framework, risk is quantified along two
@@ -852,9 +856,10 @@ the template, and parser pitfalls in more depth ([Article 53](https://book.com.p
 
 The policy covers what goes into a model. A model can also repeat protected text in its output. Within a family of
 models, larger ones repeat more of their training data, and so do models that saw a passage many times
-([Carlini and colleagues](https://arxiv.org/abs/2202.07646)). In November 2025 a Munich court held the provider, and not
-the user, responsible for repeated song texts. The judgment is on appeal
-([Norton Rose Fulbright](https://www.insidetechlaw.com/blog/2025/11/germany-delivers-landmark-copyright-ruling-against-openai-what-it-means-for-ai-and-ip)).
+([Carlini and colleagues](https://arxiv.org/abs/2202.07646)). In November 2025 a Munich court held the
+operators responsible for song texts that came out after simple prompts. It did not decide whether users can be liable too,
+and the case is on appeal
+([judgment, in German](https://www.gesetze-bayern.de/Content/Document/Y-300-Z-GRURRS-B-2025-N-30204)).
 So do not rely on a notice to your users. When you fine-tune, use cleared texts and remove duplicates. When you publish
 outputs, compare them in your own code with the works that you must protect, and block long runs of equal words. The
 companion textbook tests such a filter and shows what slips through

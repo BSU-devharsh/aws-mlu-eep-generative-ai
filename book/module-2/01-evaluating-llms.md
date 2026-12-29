@@ -775,7 +775,7 @@ round and record where each example came from.
 - **Prompt.** In Prompt management, CreatePromptVersion makes a static snapshot of a prompt for production, and the
   application calls that version rather than the draft
   ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-deploy.html)).
-  {ref}`Figure 2.64 <fig-bk-prompt-baseline>` in Module 2, chapter 4, adds recorded hashes and alerts on change.
+  {ref}`Figure 2.65 <fig-bk-prompt-baseline>` in Module 2, chapter 4, adds recorded hashes and alerts on change.
 - **Retrieval.** A knowledge base changes whenever its data source syncs. Each sync is an ingestion job with its own
   ID, syncs process only added, modified, or deleted documents, and a sync schedule runs them automatically
   ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-managed-sync.html)). Record the ingestion job ID with
@@ -1333,7 +1333,9 @@ metrics or define your own, upload a dataset, add people to the work team, run
 inference, collect human evaluations, and view results. The evaluation report
 tracks your team's ratings, visualizes score distributions, and explains metrics
 simply. Let several people rate a sample of the same items and compare them for
-each person. Low agreement among all of them points to an unclear instruction. One
+each person. When a rating becomes a training label, let at least three people
+label the item and take the majority, so that no single person can set it. Low
+agreement among all of them points to an unclear instruction. One
 person who differs from everybody else points to that person's ratings, which an
 average over the team would hide.
 
