@@ -423,9 +423,87 @@ design, not a plan or a test. The review needs evidence about the assistant itse
 fast it must recover, and proof that the fallback works.
 ```
 
+## Three lines, three sets of permissions: who may change what
+
+The three lines model sorts the people around a system. The first line builds and runs it and owns the risk. The second line sets the framework, advises, and challenges. The third line is internal audit, which checks both and reports to the board. Regulators and external auditors stand outside ([Institute of Internal Auditors](https://www.theiia.org/globalassets/site/resources/statements-of-position/tlm_assurance_advice_support_effective_gov_en.pdf)). On AWS you can test whether this is more than a chart, because each line needs different permissions.
+
+{ref}`Figure 2.14 <fig-bk-ai-lines>` gives the first line its permissions in Step 1, the second line in Step 2, and internal audit in Step 3.
+
+```{figure} ../_static/figures/bk_ai_lines.*
+:name: fig-bk-ai-lines
+:alt: Three numbered panels of AWS permissions. Step 1, the first line, the application team, may change the application, the prompts, and the knowledge base, and it may not change the guardrail policy or the logs. Step 2, the second line, risk and security, owns the guardrail policy, the list of approved models, and the release gate, and it may not deploy the application. Step 3, the third line, internal audit, reads settings, logs, and evaluation results in a separate log account, and it may change nothing.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.14: What each of the three lines may do around a Bedrock application, and what it may not change
+```
+
+- **The application team** changes the application, the prompts, and the documents. If it can also change the guardrail policy, it sets its own limits.
+- **Risk and security** own the guardrail policy and the list of approved models, and they can stop a release. If they also deploy the application, nobody challenges them.
+- **Internal audit** reads. It needs access to settings, logs, and evaluation results without asking the application team for each of them. It changes nothing, and above all not the logs.
+
+The snippet looks for permissions that cross a line. The roles are invented, and no AWS call is made. For real policies, IAM Access Analyzer and the IAM policy simulator do this work.
+
+```python
+# Do the IAM roles keep the three lines apart? No AWS calls: policies are written as lists of allowed actions.
+from fnmatch import fnmatchcase
+
+ROLES = {
+    "app-team (first line)": ["bedrock:InvokeModel", "bedrock:UpdateAgent", "bedrock:StartIngestionJob", "bedrock:*Guardrail*"],
+    "ai-risk (second line)": ["bedrock:Get*", "bedrock:List*", "bedrock:UpdateGuardrail", "bedrock:CreateGuardrailVersion"],
+    "audit (third line)": ["bedrock:Get*", "bedrock:List*", "cloudtrail:LookupEvents", "logs:*"],
+}
+CHANGES = {                                               # what each action changes, and which line may do it
+    "bedrock:UpdateAgent": ("the application", "first"), "bedrock:StartIngestionJob": ("the documents", "first"),
+    "bedrock:UpdateGuardrail": ("the guardrail policy", "second"), "bedrock:DeleteGuardrail": ("the guardrail policy", "second"),
+    "bedrock:PutModelInvocationLoggingConfiguration": ("the logging settings", "second"),
+    "logs:DeleteLogGroup": ("the evidence", "nobody"), "cloudtrail:StopLogging": ("the evidence", "nobody"),
+}
+for role, allowed in ROLES.items():
+    line = role.split("(")[1].split()[0]
+    print(role)
+    problems = 0
+    for action, (thing, owner) in CHANGES.items():
+        if any(fnmatchcase(action, pattern) for pattern in allowed) and owner != line:
+            problems += 1
+            print(f"   {action:26} changes {thing}, which belongs to {'nobody' if owner == 'nobody' else 'the ' + owner + ' line'}")
+    if not problems:
+        print("   keeps to its own line")
+```
+
+```text
+app-team (first line)
+   bedrock:UpdateGuardrail    changes the guardrail policy, which belongs to the second line
+   bedrock:DeleteGuardrail    changes the guardrail policy, which belongs to the second line
+ai-risk (second line)
+   keeps to its own line
+audit (third line)
+   logs:DeleteLogGroup        changes the evidence, which belongs to nobody
+```
+
+Two patterns with a star do the damage. `bedrock:*Guardrail*` was meant to let the team use a guardrail, and it also lets the team weaken or delete it. The team needs `bedrock:ApplyGuardrail` for that and nothing more. `logs:*` was meant for reading, and it lets the auditor delete the evidence.
+
+A small team cannot fill three lines. Then let one person who did not build the application own the guardrail and the release gate, and keep the logs in an account that nobody on the team can change. The companion textbook has the model with its difficult cases, such as the expert center that builds, writes the rules, and approves
+([the three lines for an AI system](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#who-builds-who-challenges-who-checks-the-three-lines-for-an-ai-system)).
+
+### Check your understanding: the helpful risk team
+
+The risk team wrote the guardrail policy. Because the application team is busy, the risk team now also deploys the application and fixes its prompts. What is lost?
+
+- **A.** Nothing is lost, because the risk team knows the policy better than all others
+- **B.** The independent challenge is lost, because the risk team now judges its own work
+- **C.** The third line is lost, because internal audit may no longer read the settings
+- **D.** The regulator is lost as a line, because only the first line may talk to it
+
+```{admonition} Answer
+:class: dropdown
+**B.** The team fills the first and the second line at once, so nobody outside the work asks hard questions about it. Help with advice is part of the second line, and deploying is not. Internal audit can still read, and a regulator was never one of the three lines.
+```
+
 ## Social scoring: the Article 5 line for Bedrock apps
 
-The EU AI Act {cite}`eu2024aiact` sorts AI uses by risk, and the banned uses came into force first, on February 2, 2025. Article 5 lists these practices, which may not be built at all, and social scoring is the one a generative AI team is most likely to drift into by accident. A foundation model can read support chats, reviews, or social media posts and return a rating, so a score built from data that was collected for a different purpose takes only a prompt. This section explains where the EU AI Act draws the line and how to stay on the right side of it. {ref}`Figure 2.14 <fig-bk-social-scoring>` walks through the test.
+The EU AI Act {cite}`eu2024aiact` sorts AI uses by risk, and the banned uses came into force first, on February 2, 2025. Article 5 lists these practices, which may not be built at all, and social scoring is the one a generative AI team is most likely to drift into by accident. A foundation model can read support chats, reviews, or social media posts and return a rating, so a score built from data that was collected for a different purpose takes only a prompt. This section explains where the EU AI Act draws the line and how to stay on the right side of it. {ref}`Figure 2.15 <fig-bk-social-scoring>` walks through the test.
 
 Step 1 asks whether the system scores people over time on their social behavior or personal traits. Step 2
 asks whether the score leads to worse treatment of the person or the group. Step 3 applies two tests, either of which
@@ -444,7 +522,7 @@ creditworthiness from financial data is high-risk but not prohibited.
 :align: center
 :class: anim-fig
 
-Figure 2.14: Is this AI score prohibited social scoring? A Bedrock view
+Figure 2.15: Is this AI score prohibited social scoring? A Bedrock view
 ```
 
 ### The test in Article 5(1)(c\)
@@ -498,7 +576,7 @@ prohibited practice lawful.
 
 ## The EU AI Act: Article 50 versus Article 15
 
-For the systems that may be built, two more articles of the EU AI Act {cite}`eu2024aiact` touch almost every generative AI application, and they are easy to confuse. Article 50 is about transparency: telling people that they are dealing with AI and marking what AI generates. Article 15 is about engineering quality: how accurate, robust, and secure a high-risk system must be. Article 50 applies to many systems at any risk level, while Article 15 applies only to high-risk systems but reaches into how they are built and tested. {ref}`Figure 2.15 <fig-bk-art50-vs-art15>` sets the two side by side.
+For the systems that may be built, two more articles of the EU AI Act {cite}`eu2024aiact` touch almost every generative AI application, and they are easy to confuse. Article 50 is about transparency: telling people that they are dealing with AI and marking what AI generates. Article 15 is about engineering quality: how accurate, robust, and secure a high-risk system must be. Article 50 applies to many systems at any risk level, while Article 15 applies only to high-risk systems but reaches into how they are built and tested. {ref}`Figure 2.16 <fig-bk-art50-vs-art15>` sets the two side by side.
 
 The top lane shows the four duties of Article 50, which apply at any risk level from August 2, 2026. Step 1,
 a provider's Bedrock agent tells the person that it is an AI system, under Article 50(1). Step 2, a provider's
@@ -517,7 +595,7 @@ conformity assessment before the system goes on the market, under Articles 16 an
 :align: center
 :class: anim-fig
 
-Figure 2.15: Article 50 versus Article 15: transparency versus accuracy, robustness, and cybersecurity
+Figure 2.16: Article 50 versus Article 15: transparency versus accuracy, robustness, and cybersecurity
 ```
 
 ### Article 50: tell people and mark the output
@@ -577,7 +655,7 @@ The Act's heaviest duties fall on the provider of a high-risk system, and a team
 
 Article 25(1) treats any distributor, importer, deployer, or other third party as the provider of a high-risk AI system, with every provider obligation of Article 16, if it puts its own name or trademark on a high-risk system already on the market, makes a substantial modification to a high-risk system so that it remains high-risk, or changes the intended purpose of a system that was not high-risk, including a general-purpose system, so that it becomes high-risk ([AI Act Service Desk](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-25)). The first two triggers start from a system that is already high-risk. The third is the one that surprises teams: a general support chatbot becomes a high-risk system the moment someone uses it to rank job applicants or to score credit, uses listed in Annex III.
 
-{ref}`Figure 2.16 <fig-bk-ai-act-art25>` has four panels. Step 1 gives the default roles: the provider develops
+{ref}`Figure 2.17 <fig-bk-ai-act-art25>` has four panels. Step 1 gives the default roles: the provider develops
 the system and places it on the market under its own name, with the obligations of Articles 9 to 17 and 43, and the
 deployer uses it under its own authority, with the duties of Articles 26 and 27. Steps 2 to 4 are the three triggers
 of Article 25(1) that make any distributor, importer, deployer, or other third party the provider of a high-risk
@@ -596,7 +674,7 @@ high-risk obligations apply after the 2026 Digital Omnibus.
 :align: center
 :class: anim-fig
 
-Figure 2.16: EU AI Act Article 25: when the team that changes a high-risk system becomes its provider
+Figure 2.17: EU AI Act Article 25: when the team that changes a high-risk system becomes its provider
 ```
 
 ### What the initial provider still owes
@@ -740,7 +818,7 @@ section was written, a tracker at Trinity College Dublin's AI Accountability Lab
 models whose summaries appeared to be missing, and graded most summaries between C and C+ for transparency and
 usefulness; it graded the summary for Amazon Nova 2 Lite C+ on both {cite}`blankvoort2026summaries`.
 
-{ref}`Figure 2.17 <fig-bk-gpai-training-summary>` follows a provider through these duties. Step 1 lists the six kinds of
+{ref}`Figure 2.18 <fig-bk-gpai-training-summary>` follows a provider through these duties. Step 1 lists the six kinds of
 source that Section 2 of the template asks about. Step 2 is the copyright policy: a crawler reads robots.txt, finds a
 group that disallows it, and skips the site. Step 3 is the summary in its three template sections, published with the
 model and updated after further training. Step 4 lists what stays private. Step 5 is the Bedrock view: calling a model
@@ -755,7 +833,7 @@ dates on a timeline.
 :align: center
 :class: anim-fig
 
-Figure 2.17: What the provider of a Bedrock model must publish about its training data
+Figure 2.18: What the provider of a Bedrock model must publish about its training data
 ```
 
 ### What it means for your team
@@ -891,7 +969,7 @@ Article 53 sets what a model provider must publish in the EU. Three US and commu
 the other side: what a model's terms let you verify, whether training on someone's work is lawful, and what keeps
 your own weights, prompts, and data protected. The companion textbook covers all three with case law
 ([Open, fair, and secret](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#open-fair-and-secret-open-source-ai-fair-use-and-trade-secrets)).
-{ref}`Figure 2.18 <fig-bk-ip-openness>` summarizes them.
+{ref}`Figure 2.19 <fig-bk-ip-openness>` summarizes them.
 
 ```{figure} ../_static/figures/bk_ip_openness.*
 :name: fig-bk-ip-openness
@@ -900,7 +978,7 @@ your own weights, prompts, and data protected. The companion textbook covers all
 :align: center
 :class: anim-fig
 
-Figure 2.18: Open, fair, and secret: what open source AI requires, how fair use is weighed, and what keeps a trade secret
+Figure 2.19: Open, fair, and secret: what open source AI requires, how fair use is weighed, and what keeps a trade secret
 ```
 
 **Open source AI is more than open weights.** Version 1.0 of the Open Source Initiative's definition, from October 28,
@@ -986,7 +1064,7 @@ full story, with the judgments, the clone sites, and the legal ways to read
 ([Anna's Archive case study](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html)).
 
 The previous section asked whether training on a work is fair use. Courts ask a second question: how did you get the copy?
-{ref}`Figure 2.19 <fig-bk-data-provenance>` puts both questions in front of your data.
+{ref}`Figure 2.20 <fig-bk-data-provenance>` puts both questions in front of your data.
 
 ```{figure} ../_static/figures/bk_data_provenance.*
 :name: fig-bk-data-provenance
@@ -995,7 +1073,7 @@ The previous section asked whether training on a work is fair use. Courts ask a 
 :align: center
 :class: anim-fig
 
-Figure 2.19: Check the copy before you use it, and know everything it touched
+Figure 2.20: Check the copy before you use it, and know everything it touched
 ```
 
 ### A good use does not repair a bad copy
@@ -1113,7 +1191,7 @@ you must keep, and a vector index stores the text of each chunk next to its vect
 
 People say that a certain model was trained on pirated books. Before you repeat it in a vendor review, separate three
 things: what a court has recorded, what one side still only claims, and what a court has decided. This section does that
-for three companies, then shows the lawful routes. {ref}`Figure 2.20 <fig-bk-book-routes>` puts the routes side by side in
+for three companies, then shows the lawful routes. {ref}`Figure 2.21 <fig-bk-book-routes>` puts the routes side by side in
 steps 1 to 4. Step 5 is the record that tells them apart.
 
 ```{figure} ../_static/figures/bk_book_routes.*
@@ -1123,7 +1201,7 @@ steps 1 to 4. Step 5 is the record that tells them apart.
 :align: center
 :class: anim-fig
 
-Figure 2.20: Four routes from a book to a model, and the record that tells them apart
+Figure 2.21: Four routes from a book to a model, and the record that tells them apart
 ```
 
 ### Recorded, claimed, and decided
@@ -1225,7 +1303,7 @@ about whether the model fits your purpose.
 ## What may change next: copyright rules for AI data on a dated register
 
 The last two sections used the law as it stands on December 24, 2026. Parts of it are likely to move during the life of an
-application that you build today. {ref}`Figure 2.21 <fig-bk-copyright-watch>` shows today's rule and the open proposal in
+application that you build today. {ref}`Figure 2.22 <fig-bk-copyright-watch>` shows today's rule and the open proposal in
 four places, in steps 1 to 4. Step 5 is the record that serves all of them. The companion textbook tells how copyright got
 here, from the first law in 1710 to the changes of this month
 ([copyright from 1710 to 2027](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html)).
@@ -1237,7 +1315,7 @@ here, from the first law in 1710 to the changes of this month
 :align: center
 :class: anim-fig
 
-Figure 2.21: Copyright rules for AI data in four places, and the one record that answers them
+Figure 2.22: Copyright rules for AI data in four places, and the one record that answers them
 ```
 
 ### In force and proposed are different columns
@@ -1353,6 +1431,8 @@ The companion textbook covers the legal side in more depth: the EU AI Act's risk
 
 The points below summarize the foundations that the next two chapters build on.
 
+- **Three lines, three sets of permissions**: the team that builds may not change the guardrail policy, the team that sets the
+  policy may not deploy, and internal audit only reads.
 - **Responsible AI** maximizes benefit and minimizes harm, defined through
   evolving **dimensions** and practiced organization-wide.
 - It spans the **design-build-operate** lifecycle; everyone is responsible.

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 420" width="1180" height="420" role="img" aria-labelledby="t d"><title id="t">Which log shows an embedding call on Amazon Bedrock?</title><desc id="d">Two numbered panels. Step 1, two ways to call an embedding model and what is recorded. On the endpoint bedrock-runtime, CloudTrail records the call as a management event by default, and model invocation logging can store the text once you turn it on. On the endpoint bedrock-mantle, the call is a data event that you must turn on and pay for, and model invocation logging does not cover it. Step 2, three questions for every caller. Is it a registered job, does a search belong to each call, and how many different documents came back.</desc>
+<style>@media (prefers-reduced-motion: no-preference){.st{animation:fig-in .7s ease-out both}.s1{animation-delay:0.00s}.s2{animation-delay:0.90s}}@keyframes fig-in{from{opacity:0}to{opacity:1}}</style>
+<defs><linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f8fe"/><stop offset="1" stop-color="#c9ddf4"/></linearGradient><filter id="f-drop" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".18"/></filter>
+
+<linearGradient id="g-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a5361"/><stop offset=".5" stop-color="#2b313a"/><stop offset="1" stop-color="#1c2027"/></linearGradient>
+<linearGradient id="g-steel-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8796"/><stop offset="1" stop-color="#4a5361"/></linearGradient>
+<linearGradient id="g-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
+<linearGradient id="g-silver-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8dde3"/><stop offset="1" stop-color="#9aa3ae"/></linearGradient>
+<linearGradient id="g-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fc3ff"/><stop offset=".55" stop-color="#1e88e5"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient>
+<linearGradient id="g-router" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb6e8"/><stop offset="1" stop-color="#1f5f99"/></linearGradient>
+<linearGradient id="g-router-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f4fc"/><stop offset="1" stop-color="#a9cdea"/></linearGradient>
+<linearGradient id="g-db" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e99a6"/><stop offset=".45" stop-color="#e3e7eb"/><stop offset="1" stop-color="#7b8693"/></linearGradient>
+<linearGradient id="g-brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2774f"/><stop offset="1" stop-color="#b2472a"/></linearGradient>
+<linearGradient id="g-cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b8dcf5"/></linearGradient>
+<linearGradient id="g-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d7bf"/><stop offset="1" stop-color="#e2b394"/></linearGradient>
+<linearGradient id="g-suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset="1" stop-color="#1f2733"/></linearGradient>
+<linearGradient id="g-suit2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5ea7"/><stop offset="1" stop-color="#46336b"/></linearGradient>
+<linearGradient id="g-hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="g-robot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef5"/><stop offset="1" stop-color="#9fb0c3"/></linearGradient>
+<linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d49a1f"/></linearGradient>
+<linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ef"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd38b"/><stop offset="1" stop-color="#2e8b45"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/></linearGradient>
+<radialGradient id="g-shadow"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-suit3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e86c1"/><stop offset="1" stop-color="#1b4f72"/></linearGradient>
+<symbol id="i-logbook" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<rect x="22" y="12" width="58" height="78" rx="3" fill="#8d6e63" stroke="#4e342e" stroke-width="1.4"/>
+<rect x="28" y="16" width="50" height="70" rx="2" fill="url(#g-paper)"/>
+<line x1="34" y1="26" x2="72" y2="26" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="35" x2="72" y2="35" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="44" x2="72" y2="44" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="53" x2="72" y2="53" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="62" x2="72" y2="62" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="71" x2="72" y2="71" stroke="#9aa6b3" stroke-width="2.2"/><line x1="34" y1="80" x2="72" y2="80" stroke="#9aa6b3" stroke-width="2.2"/>
+<g fill="#6b7785" font-family="Courier, monospace" font-size="6"><text x="34" y="24">09:14</text><text x="34" y="33">09:15</text></g>
+</symbol>
+<symbol id="i-document" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<path d="M26 8 H62 L76 22 V90 H26 Z" fill="url(#g-paper)" stroke="#6b7785" stroke-width="1.2"/>
+<path d="M62 8 V22 H76" fill="#d5dbe2" stroke="#6b7785" stroke-width="1.2"/>
+<g stroke="#9aa6b3" stroke-width="2.4" stroke-linecap="round"><line x1="34" y1="34" x2="68" y2="34"/><line x1="34" y1="44" x2="68" y2="44"/><line x1="34" y1="54" x2="60" y2="54"/><line x1="34" y1="64" x2="66" y2="64"/></g>
+</symbol>
+<symbol id="i-eye" viewBox="0 0 100 100">
+<path d="M8 50 C26 22 74 22 92 50 C74 78 26 78 8 50 Z" fill="url(#g-paper)" stroke="#2f6fae" stroke-width="3"/>
+<circle cx="50" cy="50" r="17" fill="url(#g-screen)" stroke="#0b4f9c" stroke-width="2"/>
+<circle cx="50" cy="50" r="7" fill="#0d1b2a"/><circle cx="44" cy="44" r="3.5" fill="#fff"/>
+</symbol>
+<symbol id="i-clock" viewBox="0 0 100 100"><ellipse cx="50" cy="95" rx="38" ry="4.5" fill="url(#g-shadow)"/>
+<circle cx="50" cy="50" r="38" fill="url(#g-paper)" stroke="#2f6fae" stroke-width="5"/>
+<line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(0 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(30 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(60 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(90 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(120 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(150 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(180 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(210 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(240 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(270 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(300 50 50)"/><line x1="50" y1="17" x2="50" y2="23" stroke="#52606d" stroke-width="3" transform="rotate(330 50 50)"/>
+<line x1="50" y1="50" x2="50" y2="27" stroke="#1f2933" stroke-width="4" stroke-linecap="round"/>
+<line x1="50" y1="50" x2="68" y2="58" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+<circle cx="50" cy="50" r="3.5" fill="#1f2933"/>
+</symbol>
+<symbol id="i-search" viewBox="0 0 100 100">
+<circle cx="42" cy="42" r="24" fill="#e3f2fd" stroke="#2f6fae" stroke-width="7"/>
+<line x1="60" y1="60" x2="86" y2="86" stroke="#5b6570" stroke-width="11" stroke-linecap="round"/>
+<path d="M30 34 a14 14 0 0 1 12 -8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</symbol>
+</defs>
+<rect width="1180" height="420" fill="#ffffff"/>
+<text x="590.0" y="30.0" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1f2933" font-weight="bold" text-anchor="middle">Which log shows an embedding call on Amazon Bedrock?</text>
+<g class="st s1"><rect x="14.0" y="48.0" width="700.0" height="356.0" rx="12" fill="#f4f7fc" fill-opacity="1" stroke="#1f4e9c" stroke-width="2"/></g>
+<g class="st s1"><text x="30.0" y="75.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f4e9c" font-weight="bold" text-anchor="start">Two endpoints, two defaults</text></g>
+<g class="st s1"><text x="250.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#1f4e9c" font-weight="bold" text-anchor="start">bedrock-runtime</text></g>
+<g class="st s1"><text x="478.0" y="112.0" font-family="Helvetica, Arial, sans-serif" font-size="15.5" fill="#c0392b" font-weight="bold" text-anchor="start">bedrock-mantle</text></g>
+<g class="st s1"><rect x="28.0" y="128.0" width="672.0" height="78.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.3"/></g>
+<g class="st s1"><use href="#i-logbook" x="42.0" y="145.0" width="44" height="44"/></g>
+<g class="st s1"><text x="98.0" y="173.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">CloudTrail</text></g>
+<g class="st s1"><text x="250.0" y="173.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">on by default</text></g>
+<g class="st s1"><text x="478.0" y="163.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="start">off by default,</text></g>
+<g class="st s1"><text x="478.0" y="186.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#c0392b" font-weight="normal" text-anchor="start">a data event with a price</text></g>
+<g class="st s1"><rect x="28.0" y="216.0" width="672.0" height="78.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.3"/></g>
+<g class="st s1"><use href="#i-document" x="42.0" y="233.0" width="44" height="44"/></g>
+<g class="st s1"><text x="98.0" y="261.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Invocation logs</text></g>
+<g class="st s1"><text x="250.0" y="261.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#d9822b" font-weight="bold" text-anchor="start">you turn them on</text></g>
+<g class="st s1"><text x="478.0" y="261.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="start">not available</text></g>
+<g class="st s1"><rect x="28.0" y="304.0" width="672.0" height="78.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#1f4e9c" stroke-width="1.3"/></g>
+<g class="st s1"><use href="#i-eye" x="42.0" y="321.0" width="44" height="44"/></g>
+<g class="st s1"><text x="98.0" y="349.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1f2933" font-weight="bold" text-anchor="start">Shown at first</text></g>
+<g class="st s1"><text x="250.0" y="349.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">role and model</text></g>
+<g class="st s1"><text x="478.0" y="349.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#c0392b" font-weight="bold" text-anchor="start">nothing</text></g>
+<g class="st s2"><rect x="730.0" y="48.0" width="436.0" height="356.0" rx="12" fill="#f1f8f1" fill-opacity="1" stroke="#2e7d32" stroke-width="2"/></g>
+<g class="st s2"><text x="746.0" y="75.0" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#2e7d32" font-weight="bold" text-anchor="start">Three questions for every caller</text></g>
+<g class="st s2"><rect x="746.0" y="96.0" width="404.0" height="88.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="1.4"/></g>
+<g class="st s2"><use href="#i-clock" x="757.0" y="117.0" width="46" height="46"/></g>
+<g class="st s2"><text x="814.0" y="135.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">Is it a registered job?</text></g>
+<g class="st s2"><text x="814.0" y="157.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#5b6472" font-weight="normal" text-anchor="start">compare with the changed documents</text></g>
+<g class="st s2"><rect x="746.0" y="196.0" width="404.0" height="88.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="1.4"/></g>
+<g class="st s2"><use href="#i-search" x="757.0" y="217.0" width="46" height="46"/></g>
+<g class="st s2"><text x="814.0" y="235.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">Does a search belong to each call?</text></g>
+<g class="st s2"><text x="814.0" y="257.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#5b6472" font-weight="normal" text-anchor="start">calls without a search need a reason</text></g>
+<g class="st s2"><rect x="746.0" y="296.0" width="404.0" height="88.0" rx="8" fill="#ffffff" fill-opacity="1" stroke="#2e7d32" stroke-width="1.4"/></g>
+<g class="st s2"><use href="#i-document" x="757.0" y="317.0" width="46" height="46"/></g>
+<g class="st s2"><text x="814.0" y="335.0" font-family="Helvetica, Arial, sans-serif" font-size="14.5" fill="#1f2933" font-weight="bold" text-anchor="start">How many different documents?</text></g>
+<g class="st s2"><text x="814.0" y="357.0" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#5b6472" font-weight="normal" text-anchor="start">a slow thief shows up only here</text></g>
+<g class="st s1"><circle cx="692" cy="70" r="12" fill="#1f4e9c" stroke="#fff" stroke-width="2"/><text x="692.0" y="74.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">1</text></g>
+<g class="st s2"><circle cx="1144" cy="70" r="12" fill="#2e7d32" stroke="#fff" stroke-width="2"/><text x="1144.0" y="74.6" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" font-weight="bold" text-anchor="middle">2</text></g>
+</svg>

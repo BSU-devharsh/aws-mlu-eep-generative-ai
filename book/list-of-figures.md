@@ -313,6 +313,8 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Keeping an assessment current: impact versus risk, what each framework is, vendor and Bedrock events that
     reopen the assessment, a time-limited exception, and Kirkpatrick's four levels.
 * - {doc}`module-2/02-foundations-of-responsible-ai`
+  - The three lines around a Bedrock application as permissions: who may change what.
+* - {doc}`module-2/02-foundations-of-responsible-ai`
   - The EU AI Act Article 5(1)(c\) test for prohibited social scoring, and what
     stays legal but regulated.
 * - {doc}`module-2/02-foundations-of-responsible-ai`
@@ -716,6 +718,8 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/04-improving-security-and-safety`
   - An incident summary checked claim by claim: names, events, and wording about AI may not be stronger than the reviewed source.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - A percentage with a right number and a wrong conclusion, the five facts code asks for, and the answer that goes out.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Concentration risk: four processes on one model, and the same processes behind
     the Converse API with a tested fallback.
 * - {doc}`module-2/04-improving-security-and-safety`
@@ -786,6 +790,8 @@ The Module 3 figures show how applications combine models with chains, agent loo
 * - {doc}`module-3/03-retrieval-augmented-generation`
   - One RAG request and the four records it leaves: only the retrieval event shows
     who got which documents, and under what filter.
+* - {doc}`module-3/03-retrieval-augmented-generation`
+  - Embedding calls on two Bedrock endpoints: which log shows them, and three questions for every caller.
 * - {doc}`module-3/03-retrieval-augmented-generation`
   - One question with several right answers, filtered by country, issuer, and date before the model sees it.
 * - {doc}`module-3/03-retrieval-augmented-generation`

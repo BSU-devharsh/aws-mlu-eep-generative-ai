@@ -530,6 +530,96 @@ application's role. The model invocation log holds the prompt text without docum
 knowledge base's application log tracks ingestion jobs, not queries.
 ```
 
+## Who sends the embedding requests, and which log shows them?
+
+Retrieval telemetry records what a search returned. One step earlier, an embedding model turns every question and every document into a vector. OWASP lists unusual volume at this step as a warning sign in its 2026 entry on [vector and embedding weaknesses](https://genai.owasp.org/llm2026/llm092026-vector-and-embedding-weaknesses/). Somebody may be harvesting your knowledge base, collecting pairs of text and vector, or probing for one document. It may also be your own index job.
+
+{ref}`Figure 3.10 <fig-bk-embed-logs>` shows in Step 1 which log records the call and in Step 2 what to ask about each caller.
+
+```{figure} ../_static/figures/bk_embed_logs.*
+:name: fig-bk-embed-logs
+:alt: Two numbered panels. Step 1, two ways to call an embedding model and what is recorded. On the endpoint bedrock-runtime, CloudTrail records the call as a management event by default, and model invocation logging can store the text once you turn it on. On the endpoint bedrock-mantle, the call is a data event that you must turn on and pay for, and model invocation logging does not cover it. Step 2, three questions for every caller. Is it a registered job, does a search belong to each call, and how many different documents came back.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.10: Embedding calls on two Bedrock endpoints, and three questions for every caller
+```
+
+**The endpoint decides what you see.** Bedrock has two endpoints for inference, and their records differ.
+
+- On `bedrock-runtime`, an embedding call is an `InvokeModel` call. AWS CloudTrail records it as a management event, which is on by default and free. The event names the role and the model ([CloudTrail for Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html)).
+- On `bedrock-mantle`, the call goes to `/v1/embeddings`. CloudTrail records it as the data event `CreateInference`. Data events are off by default and cost money, and the event source has another name, so an old filter does not find them ([CloudTrail for bedrock-mantle](https://docs.aws.amazon.com/bedrock/latest/userguide/logging-cloudtrail-mantle.html)).
+- Model invocation logging can store the text itself. It is off by default and covers only `bedrock-runtime` ([model invocation logging](https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html)).
+
+If your team uses only one endpoint, deny the other one with IAM. If it uses both, turn the data events on.
+
+**Compare calls with searches.** Your application knows how many searches it made. An embedding call without a search needs a registered job as its reason. The snippet compares the two for three roles. The records are invented, and no AWS call is made.
+
+```python
+# Who sends embedding requests, and which log would show it? No AWS calls: the records are made up, with real field names.
+from collections import defaultdict
+
+ROLE = "arn:aws:sts::111122223333:assumed-role/"
+def runtime(role, n):                                     # bedrock-runtime: a management event, on by default
+    return [{"eventSource": "bedrock.amazonaws.com", "eventName": "InvokeModel", "arn": ROLE + role,
+             "requestParameters": {"modelId": "amazon.titan-embed-text-v2:0"}}] * n
+def mantle(role, n):                                      # bedrock-mantle: a data event, off by default
+    return [{"eventSource": "bedrock-mantle.amazonaws.com", "eventName": "CreateInference", "arn": ROLE + role,
+             "requestParameters": {"model": "an-embedding-model"}}] * n
+
+calls = (runtime("rag-app", 2_100) + runtime("nightly-index", 9_000) + runtime("intern-laptop", 3_800)
+         + mantle("intern-laptop", 6_500))
+searches = {"rag-app": 2_100}                             # from the application's own retrieval events
+jobs = {"nightly-index": 9_200}                           # registered jobs, and the chunks changed that night
+
+def report(data_events_on):
+    seen = defaultdict(int)
+    for e in calls:
+        if e["eventSource"] == "bedrock.amazonaws.com" or data_events_on:
+            seen[e["arn"].rsplit("/", 1)[1]] += 1
+    for role, n in sorted(seen.items()):
+        lone = n - searches.get(role, 0)                  # embedding calls that no search explains
+        if role in jobs:
+            note = "expected" if n <= 1.1 * jobs[role] else "job ran wild"
+        else:
+            note = "ALARM, no search and no job explains them" if lone > 500 else "expected"
+        print(f"   {role:14}{n:>7,} calls{lone:>8,} without a search   {note}")
+
+print("CloudTrail as it comes, management events only"); report(False)
+print("with data events for bedrock-mantle turned on"); report(True)
+```
+
+```text
+CloudTrail as it comes, management events only
+   intern-laptop   3,800 calls   3,800 without a search   ALARM, no search and no job explains them
+   nightly-index   9,000 calls   9,000 without a search   expected
+   rag-app         2,100 calls       0 without a search   expected
+with data events for bedrock-mantle turned on
+   intern-laptop  10,300 calls  10,300 without a search   ALARM, no search and no job explains them
+   nightly-index   9,000 calls   9,000 without a search   expected
+   rag-app         2,100 calls       0 without a search   expected
+```
+
+The nightly job makes the most calls and is fine, because about as many chunks had changed. The laptop role is the problem. With the default settings you see 3,800 of its calls. With data events turned on you see 10,300, so the larger part was hidden. Nothing in the first report says that something is missing.
+
+**What these logs do not prove.** They hold no model weights. They do not explain a slow answer, because the search and the text generation take time as well. They also say nothing about encryption. For that, look at the KMS key of the vector store and at the TLS settings of the client. If you store the prompts, encrypt the log too. The companion textbook runs a week with seven callers and shows how a patient thief stays below every limit on volume
+([unusual embedding requests](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#unusual-embedding-requests-harvesting-probing-or-a-night-job)).
+
+### Check your understanding: the quiet laptop
+
+A company moves its RAG application from `bedrock-runtime` to `bedrock-mantle`. The next day the dashboard for embedding calls, which reads CloudTrail management events, drops to zero. Users notice no change. What explains this?
+
+- **A.** The calls are now data events, which CloudTrail records only after they are turned on
+- **B.** The new endpoint answers from a cache, so the application makes no embedding calls
+- **C.** CloudTrail needs a few days before it can show the calls of a new Bedrock endpoint
+- **D.** The embedding model was switched off, and the application now sends plain text only
+
+```{admonition} Answer
+:class: dropdown
+**A.** Inference on `bedrock-mantle` is a data event, off by default, and its event source has a different name. The application still searches, so the embedding calls still happen, and only the record is missing. Turn on data events and update the filter before the move, and set an alarm for a dashboard that drops to zero.
+```
+
 ## One question, many right answers: filters for country, date, and source
 
 Ask a search index how many days of emergency supplies a household should keep, and it returns three days, a week, ten days, and a
@@ -553,7 +643,7 @@ in nearly the same words. Four rules fix it.
 3. **Answer with the issuer and the date**, so that a reader can check the answer next year.
 4. **Say so when nothing passes.** An empty result is an answer too: no official source for this country, please ask the national agency.
 
-{ref}`Figure 3.10 <fig-bk-country-filter>` follows one question. Step 1 asks it, Step 2 settles the country in code, and Step 3 filters the search. In
+{ref}`Figure 3.11 <fig-bk-country-filter>` follows one question. Step 1 asks it, Step 2 settles the country in code, and Step 3 filters the search. In
 Step 4 the model answers from what is left. Step 5 is the step that is easy to forget: advice about an outage has to survive the outage, so
 the application offers a printed card with a date.
 
@@ -564,7 +654,7 @@ the application offers a printed card with a date.
 :align: center
 :class: anim-fig
 
-Figure 3.10: One question with several right answers, filtered by country, issuer, and date before the model sees it
+Figure 3.11: One question with several right answers, filtered by country, issuer, and date before the model sees it
 ```
 
 ```python
@@ -669,7 +759,7 @@ counts.** Five steps do it.
 4. **Count in code** for one definition at a time, such as money moved or service stopped.
 5. **Answer with the number, the definition, the date, and the sources.** A count without them cannot be compared with another one.
 
-{ref}`Figure 3.11 <fig-bk-extract-count>` shows the five steps and what the third one does with three records.
+{ref}`Figure 3.12 <fig-bk-extract-count>` shows the five steps and what the third one does with three records.
 
 ```{figure} ../_static/figures/bk_extract_count.*
 :name: fig-bk-extract-count
@@ -678,7 +768,7 @@ counts.** Five steps do it.
 :align: center
 :class: anim-fig
 
-Figure 3.11: The model extracts records with their supporting sentences, and code checks and counts them
+Figure 3.12: The model extracts records with their supporting sentences, and code checks and counts them
 ```
 
 ```python
@@ -779,7 +869,7 @@ claims about **two records at once**.
 
 A person decides about the links that pass. The check removes claims without evidence, and it cannot prove who the attacker is.
 
-{ref}`Figure 3.12 <fig-bk-link-claims>` shows the steps and four proposed links.
+{ref}`Figure 3.13 <fig-bk-link-claims>` shows the steps and four proposed links.
 
 ```{figure} ../_static/figures/bk_link_claims.*
 :name: fig-bk-link-claims
@@ -788,7 +878,7 @@ A person decides about the links that pass. The check removes claims without evi
 :align: center
 :class: anim-fig
 
-Figure 3.12: The model has to name the clue behind every link, and code checks whether both records contain it and whether it is rare
+Figure 3.13: The model has to name the clue behind every link, and code checks whether both records contain it and whether it is rare
 ```
 
 ```python
@@ -914,6 +1004,8 @@ Implement RAG and multimodal RAG on Amazon Bedrock in
 
 The points below summarize how to build and maintain a RAG system.
 
+- **Embedding calls are a signal**: compare them with searches and registered jobs, and check that the endpoint you use is
+  logged at all, because `bedrock-mantle` inference reaches CloudTrail only as data events.
 - **Grounding** aligns outputs with fact and context; **RAG** does it by retrieving
   external data into the prompt, with no training.
 - RAG is **retrieve, augment, generate**, built on **chunking**, a **vector
