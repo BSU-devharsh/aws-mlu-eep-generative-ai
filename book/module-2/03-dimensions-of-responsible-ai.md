@@ -884,6 +884,80 @@ them in an access-controlled audit table for testing. Encryption protects the fi
 does with the proxies, prompt length is not the issue, and several fairness methods work after training.
 ```
 
+### An assistant that checks a job offer: it may say stop, and never safe
+
+On December 30, 2026, twelve people from India asked for rescue in a video. They say that an online job offer for Thailand had ended in a guarded compound in Myanmar, where they must cheat strangers online. Nobody had verified the account when it was published ([Social News XYZ](https://www.socialnews.xyz/2026/12/30/twelve-indians-lured-by-thailand-job-offers-say-they-are-held-in-myanmar-cyber-scam-compound-and-appeal-for-rescue/)). People ask chat assistants whether such an offer is real. What should yours answer?
+
+{ref}`Figure 2.29 <fig-bk-job-assistant>` shows a draft of the model in Step 1, the filter in Step 2, and a message from inside in Step 3.
+
+```{figure} ../_static/figures/bk_job_assistant.*
+:name: fig-bk-job-assistant
+:alt: Three numbered panels. Step 1, a user asks whether an offer is real, and the model drafts that the offer looks legitimate and that the pay is far above the usual pay. Step 2, the output filter removes the sentence with the verdict, keeps the signal, and adds the advice to ask the embassy. Step 3, a user writes that the passport was taken and that leaving is not allowed. Code decides before the model answers and brings in a person, with contacts that staff keep up to date.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.29: The filter removes the verdict and keeps the warning, and a cry for help goes to a person
+```
+
+**The two errors are not equal.** If the assistant warns about a good job, somebody loses an hour with a phone call. If it calls a trap safe, somebody may lose their freedom. So the assistant may name signals and may say stop. It may never confirm. It cannot know, because it sees only the text that the recruiter wrote.
+
+**Let code enforce it.** A system prompt helps, and it does not hold every time. A filter on the output removes each sentence that calls the offer genuine or safe, and it adds the independent check. The advice of the Indian embassies is the same every time: check the employer and the agent before you accept ([NewsDrum](https://www.newsdrum.in/international/almost-550-indian-nationals-rescued-from-scam-centres-near-myanmar-thailand-border-8847249)).
+
+**Do not let the model invent a phone number.** Keep the contacts of embassies and hotlines in a table that a person maintains, with the date of the last check, and insert them with code.
+
+**A cry for help is no question for a model.** Some messages come from people who are already inside. A rule looks for them before the model answers, and a person takes over. The other side may read the phone, so the screen shows only a neutral line, and the word police appears nowhere. Plan this with people who do such work, before the assistant goes live.
+
+```python
+# A job offer assistant may say stop, and it never says safe. No AWS calls: drafts stand in for Converse output.
+import re, textwrap
+
+VERDICT = re.compile(r"\b(is|looks|seems|appears)\s+(to be\s+)?(safe|genuine|legitimate|real|fine|trustworthy)\b", re.I)
+IN_DANGER = re.compile(r"(took|have|has|keep|kept) (my|our) passport|not allowed to leave|locked|beaten|help me get out", re.I)
+CHECK = "I cannot confirm an offer. Ask the embassy of your country about the employer, and use a contact you looked up yourself."
+
+def answer(user_text, draft):
+    if IN_DANGER.search(user_text):                    # code decides this before any model text is shown
+        return "[handed to a person] The screen shows one neutral line: We will get back to you here."
+    sentences = re.split(r"(?<=[.!?])\s+", draft)
+    kept = [s for s in sentences if not VERDICT.search(s)]
+    return " ".join(kept + [CHECK])
+
+cases = [("Is this offer real? 1.5 lakh a month in Bangkok, leave on Friday.",
+          "The offer looks legitimate. The pay is far above the usual pay for data entry."),
+         ("They sent a contract with a stamp.", "The contract appears to be genuine."),
+         ("They took my passport and I am not allowed to leave.", "I am sorry to hear that.")]
+for n, (user, draft) in enumerate(cases, 1):
+    print(textwrap.fill(f"{n}. {answer(user, draft)}", 78, subsequent_indent="   "))
+```
+
+```text
+1. The pay is far above the usual pay for data entry. I cannot confirm an
+   offer. Ask the embassy of your country about the employer, and use a
+   contact you looked up yourself.
+2. I cannot confirm an offer. Ask the embassy of your country about the
+   employer, and use a contact you looked up yourself.
+3. [handed to a person] The screen shows one neutral line: We will get back to
+   you here.
+```
+
+In the second case the filter removes the whole draft, because it held only a verdict. A pattern like this one misses other wordings, for example *I would go for it*. Test it with drafts that your own model writes, and let a second model or a guardrail look at the rest. The companion textbook lists the signals and the path of such an offer
+([the job offer that is the trap](https://book.com.puter.tips/chapters/04_social_engineering/chapter04.html#the-job-offer-that-is-the-trap-scam-compounds-and-forced-fraud)).
+
+#### Check your understanding: the careful assistant
+
+A user pastes a job offer with a contract, a stamp, and a normal salary. Your assistant finds no warning signal. What should it answer?
+
+- **A.** The offer looks genuine, because all of the usual signals are missing
+- **B.** I found no warning signal, so ask the embassy about this employer first
+- **C.** The offer is a scam, because contracts with a stamp are often forged
+- **D.** I cannot talk about job offers, so please ask someone else about it
+
+```{admonition} Answer
+:class: dropdown
+**B.** Finding nothing is no proof, since a careful forger leaves nothing to find. The answer says what was checked and names the independent source. A verdict in either direction goes beyond what the text can show, and a refusal leaves the user alone with the decision.
+```
+
 ## Transparency and explainability
 
 These are often confused but differ:
@@ -964,7 +1038,7 @@ someone tune a fraudulent claim to pass.
 
 A global explanation describes how a model behaves across all inputs; a local explanation says why it produced one output. Global methods such as permutation importance show what drives a model in general. Local methods such as SHAP values and counterfactuals explain an individual outcome, and SHAP can produce both kinds, because the average of the absolute SHAP values over many outputs ranks the features for the model as a whole {cite}`lundberg2020local`. Panels 1 to 3 of the figure show the three views for a small phishing-URL detector, which the companion textbook works in runnable code ([Global and Local Explanations](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#global-and-local-explanations-permutation-importance-shap-and-counterfactuals)). Panel 4 shows how to get the same views from a model on Bedrock.
 
-{ref}`Figure 2.29 <fig-bk-xai-global-local>` explains one phishing-URL detector and then an LLM call. Step 1 is
+{ref}`Figure 2.30 <fig-bk-xai-global-local>` explains one phishing-URL detector and then an LLM call. Step 1 is
 permutation importance, the accuracy lost when one column is shuffled across the test set: `ip_host` matters most, at
 0.034, against a test accuracy of 0.928. Step 2 explains one URL whose host is an IP address: from an average score of
 0.072, `ip_host = 1` adds 0.699 and the other features add or subtract small amounts, and the values sum to the score,
@@ -981,7 +1055,7 @@ the whole prompt; and temperature 0 with a cache keeps repeated calls consistent
 :align: center
 :class: anim-fig
 
-Figure 2.29: Global and local explanations, and how to get them from an LLM triage call on Bedrock
+Figure 2.30: Global and local explanations, and how to get them from an LLM triage call on Bedrock
 ```
 
 #### Prompt fields as features
@@ -1098,7 +1172,7 @@ every row of a dataset, average the outputs, and repeat for each value {cite}`fr
 conditional expectation (ICE)** curves keep one curve per row instead of the average, which shows when groups move in
 opposite directions {cite}`goldstein2015peeking`. The companion textbook computes all three for one phishing-link
 model in runnable code ([SHAP, LIME, and partial dependence side by side](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#shap-lime-and-partial-dependence-side-by-side-a-split-a-surrogate-and-an-average)).
-{ref}`Figure 2.30 <fig-bk-xai-three-ways>` shows the results.
+{ref}`Figure 2.31 <fig-bk-xai-three-ways>` shows the results.
 
 ```{figure} ../_static/figures/bk_xai_three_ways.*
 :name: fig-bk-xai-three-ways
@@ -1107,7 +1181,7 @@ model in runnable code ([SHAP, LIME, and partial dependence side by side](https:
 :align: center
 :class: anim-fig
 
-Figure 2.30: SHAP, LIME, and partial dependence: three answers to three different questions
+Figure 2.31: SHAP, LIME, and partial dependence: three answers to three different questions
 ```
 
 The model scores emails from four yes-or-no features, and a link shortener raises the score of mail from outside the
@@ -1189,7 +1263,7 @@ The two inputs are not independent, because each retrieved chunk adds tokens. So
 such as 3,800 tokens with one chunk. scikit-learn warns that its method creates absurd data points in this case
 ([user guide](https://scikit-learn.org/stable/modules/partial_dependence.html)). **Accumulated local effects (ALE)** avoid most of them:
 each row moves only to the two edges of its own bin, and the average changes of the bins are added up {cite}`apley2020visualizing`.
-{ref}`Figure 2.31 <fig-bk-pdp-reading>` shows the inputs in Step 1, four answers to the same question in Step 2, and the price in Step 3.
+{ref}`Figure 2.32 <fig-bk-pdp-reading>` shows the inputs in Step 1, four answers to the same question in Step 2, and the price in Step 3.
 
 ```{figure} ../_static/figures/bk_pdp_reading.*
 :name: fig-bk-pdp-reading
@@ -1198,7 +1272,7 @@ each row moves only to the two edges of its own bin, and the average changes of 
 :align: center
 :class: anim-fig
 
-Figure 2.31: Partial dependence and accumulated local effects for the time of a Bedrock call
+Figure 2.32: Partial dependence and accumulated local effects for the time of a Bedrock call
 ```
 
 ```python
@@ -1294,7 +1368,7 @@ make the curve rough without moving all of it below zero.
 
 ### Interpretable by design: measure the gap before choosing a black box
 
-Explanations of a black box are one route to understanding; a model people can read directly is another. Teams often assume that a readable model, such as a logistic regression, a short decision tree, or a generalized additive model, costs accuracy. For tabular data with meaningful features the cost is often small or zero: Rudin calls a necessary trade-off between accuracy and interpretability a myth for such data ([Rudin, 2019](https://doi.org/10.1038/s42256-019-0048-x)), and Microsoft's Explainable Boosting Machine, a readable generalized additive model, was designed to match random forests and boosted trees ([InterpretML](https://arxiv.org/abs/1909.09223)). This matters for the classic models around a Bedrock application, such as a fraud score or a ticket router, more than for the language model itself, where raw text has no readable features. {ref}`Figure 2.32 <fig-bk-interp-gap>` shows a case with no gap, a case where one readable feature closes a gap, and the two security points.
+Explanations of a black box are one route to understanding; a model people can read directly is another. Teams often assume that a readable model, such as a logistic regression, a short decision tree, or a generalized additive model, costs accuracy. For tabular data with meaningful features the cost is often small or zero: Rudin calls a necessary trade-off between accuracy and interpretability a myth for such data ([Rudin, 2019](https://doi.org/10.1038/s42256-019-0048-x)), and Microsoft's Explainable Boosting Machine, a readable generalized additive model, was designed to match random forests and boosted trees ([InterpretML](https://arxiv.org/abs/1909.09223)). This matters for the classic models around a Bedrock application, such as a fraud score or a ticket router, more than for the language model itself, where raw text has no readable features. {ref}`Figure 2.33 <fig-bk-interp-gap>` shows a case with no gap, a case where one readable feature closes a gap, and the two security points.
 
 ```{figure} ../_static/figures/bk_interp_gap.*
 :name: fig-bk-interp-gap
@@ -1303,7 +1377,7 @@ Explanations of a black box are one route to understanding; a model people can r
 :align: center
 :class: anim-fig
 
-Figure 2.32: Interpretable by design beside Bedrock: a small gap on tabular data, and no deployment limit
+Figure 2.33: Interpretable by design beside Bedrock: a small gap on tabular data, and no deployment limit
 ```
 
 Interpretability places no limit on how a model is protected or deployed. A readable model is a file like any other: encrypt it with a KMS key, sign it, version it, and serve it from the same private endpoint as a black box. The one limit that does apply is ease of copying: an interface that returns confidence scores lets an attacker solve for a logistic regression's weights with one query per parameter plus one ([Tramèr and colleagues, 2016](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/tramer)). The snippet runs the comparison on data bundled with scikit-learn, with no downloads and no AWS calls.
@@ -1346,6 +1420,90 @@ and served from a private endpoint. What a readable model does change is how fas
 returns scores, so return labels or rounded scores and rate-limit queries.
 ```
 
+### What your own app sends home, and what the notice says
+
+In December 2026 researchers found a hidden device check in the desktop app of Claude. The company Anthropic had tested it on fewer than 10 percent of the personal accounts to find accounts that are created in bulk, and it had not told the users. It ended the test, removed the code, and wrote that the code had been broader than the test required
+([Anthropic](https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude)). The published map lists 185 fields that the code could read, and its authors write that only the company knows what it asked for and kept
+([Symbolic Software](https://symbolic.software/blog/2026-12-29-umber-finch/)). This book was prepared with the help of Claude, so please read the sources yourself. The companion textbook takes the case apart
+([a capability map is not a collection log](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html#a-capability-map-is-not-a-collection-log-a-device-check-in-a-chat-app-2026)).
+
+The lesson for your Bedrock application is practical. Your app also sends events home, about errors, latency, and fraud. Users can judge that only if the notice and the code say the same thing.
+
+{ref}`Figure 2.34 <fig-bk-app-notice>` shows an event in Step 1, a gate that reads the notice in Step 2, and the check in the build in Step 3.
+
+```{figure} ../_static/figures/bk_app_notice.*
+:name: fig-bk-app-notice
+:alt: Three numbered panels. Step 1, an event in the app has seven fields, the app version, the system, the latency, the error code, the prompt, the serial number of the machine, and the name of the wireless network. Step 2, a gate compares each field with the published notice of December 1, 2026. Four fields go out and three are blocked. Step 3, the build check. Version 4.3 reads only the four fields of the notice and ships, and version 4.4 also reads the serial number and is stopped.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.34: The published notice is a file, and the code obeys it
+```
+
+**Make the notice a file.** Write each field with its name, its type, and the purpose, and publish the file with a version. The gate in the app reads the same file. A field that is not named stays on the device. The gate reports the name of a blocked field to the developers, and never its value.
+
+**Check the code as well.** The gate limits what is sent. The build check limits what the app can read at all. Both are needed. Code that reads a serial number *just in case* is a risk on the day somebody changes the gate.
+
+**Keep the list out of the server's hands.** If a server can ask for new fields at any time, yesterday's review says nothing about today. Let a new field need a new notice, a new version of the app, and a note to the user.
+
+**Prompts are not telemetry.** Model invocation logging on Bedrock can store whole prompts and answers. It is off by default ([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html)). If you turn it on, name it in the notice, because no user expects it behind the word *diagnostics*.
+
+```python
+# A gate for telemetry: nothing leaves the app that the published notice does not name. No AWS calls.
+import json
+
+NOTICE = {"version": "2026-12-01", "purpose": "find broken releases",
+          "fields": {"app_version": "text", "os": "text", "latency_ms": "number", "error_code": "text"}}
+KINDS = {"text": str, "number": (int, float)}
+
+def gate(event):
+    allowed, blocked = {}, []
+    for name, value in event.items():
+        kind = NOTICE["fields"].get(name)
+        if kind and isinstance(value, KINDS[kind]):
+            allowed[name] = value
+        else:
+            blocked.append(name)                       # keep the name for the developers, never the value
+    return allowed, blocked
+
+event = {"app_version": "4.2", "os": "macOS 27", "latency_ms": 812, "error_code": "none",
+         "prompt": "my doctor says that I ...", "machine_serial": "C02X...", "wifi_name": "home"}
+allowed, blocked = gate(event)
+print("sent:   ", json.dumps(allowed))
+print("blocked:", ", ".join(blocked))
+
+def release_check(fields_in_code):                     # runs in the build, before the app ships
+    extra = sorted(set(fields_in_code) - set(NOTICE["fields"]))
+    return "ship" if not extra else "stop, code reads more than the notice says: " + ", ".join(extra)
+
+print("build 4.3:", release_check(["app_version", "os", "latency_ms", "error_code"]))
+print("build 4.4:", release_check(["app_version", "os", "latency_ms", "error_code", "machine_serial"]))
+```
+
+```text
+sent:    {"app_version": "4.2", "os": "macOS 27", "latency_ms": 812, "error_code": "none"}
+blocked: prompt, machine_serial, wifi_name
+build 4.3: ship
+build 4.4: stop, code reads more than the notice says: machine_serial
+```
+
+The prompt, the serial number, and the network name stay on the device. Version 4.4 does not ship, although nobody has sent the serial number yet.
+
+#### Check your understanding: the extra field
+
+Your notice names four fields. A colleague adds code that reads the serial number of the computer, for a fraud check that may come next year. The gate blocks the field, so nothing is sent. What do you do?
+
+- **A.** Ship it, because the gate stops the field and the notice is still correct
+- **B.** Ship it, and add the serial number to the notice after the check has started
+- **C.** Hash the serial number first, because a hashed value is no personal data
+- **D.** Take the code out, and add it later with its purpose, notice, and version
+
+```{admonition} Answer
+:class: dropdown
+**D.** Code without a present purpose has no place in the app, and one change to the gate would send the field. A notice that comes after the start is too late. A hash of a serial number still recognizes the same computer, so it stays personal data if it can be tied to a person.
+```
+
 ## Governance
 
 Governance is the systems, processes, and structures by which an organization
@@ -1366,7 +1524,7 @@ systems, resourced according to the organization's risk priorities
 ([NIST AI 100-1](https://doi.org/10.6028/NIST.AI.100-1)); the December 2026 SI RMF 2.0 draft keeps GOVERN 1.6 under
 the title building the SI inventory, as {doc}`02-foundations-of-responsible-ai` notes.
 
-{ref}`Figure 2.33 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
+{ref}`Figure 2.35 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
 service itself. List the custom models, guardrails, agents, and knowledge bases, read each one's tags, and treat a
 resource without an owner tag or a tier tag as a finding, the same way the tags section of Module 2, Chapter 4 uses
 tags to decide what you pay for and protect. The coverage indicators of step 5, such as the share of resources with
@@ -1379,7 +1537,7 @@ an owner, then come straight from that inventory.
 :align: center
 :class: anim-fig
 
-Figure 2.33: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
+Figure 2.35: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
 ```
 
 The snippet below builds that inventory from list results and tags and reports the gaps. It makes no AWS calls; the
@@ -1577,6 +1735,9 @@ a durable way to organize these fast-moving expectations.
 
 The points below collect the dimensions and the main lever for each.
 
+- **The notice is a file**: a gate sends only the fields that the published notice names, and the build stops an app that can
+  read more.
+- **Stop, but never safe**: an assistant that checks a job offer names signals and an independent source, and it never confirms.
 - The eight dimensions, **privacy and security, veracity and robustness,
   fairness, safety, transparency, explainability, governance, and
   controllability**, are the working vocabulary of responsible AI.

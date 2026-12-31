@@ -725,7 +725,7 @@ of this chapter, its reach becomes your agent's reach, and four rules follow.
   section on separating initiation from approval later in this chapter: the model proposes, and code decides.
 - **The data leaves the tool.** REA analyzes targets locally, but the agent receives the tool results, and the model
   provider has its own data policy (README). On Bedrock, decompiled code from a client's binary is still the client's
-  program, so check the data retention mode described with {ref}`Figure 2.162 <fig-bk-fourth-party>` before you send it.
+  program, so check the data retention mode described with {ref}`Figure 2.164 <fig-bk-fourth-party>` before you send it.
 - **The server needs isolation.** REA is not a sandbox: its tools run with the permissions of the user who starts them,
   so run the server in a virtual machine or container with no AWS credentials. Install it only from morluto/rea,
   [rea.tools](https://rea.tools/), or the `rea-agents` npm package. In October 2026 a lookalike copy under a rea-tools
@@ -1703,6 +1703,16 @@ The first function pays five of the six rows, including the one an intruder wrot
 approval, and it pays the good one twice. The second pays once. In production, make the check for an id that was already paid a conditional write, so that two
 copies of the function running at the same moment cannot both pass it.
 
+**The fraud check has to read the same row.** On December 30, 2026, the press described a theft of 5.22 crore rupees, about 52.2 million, from 67
+customers of Bank of India. According to the reports, the second factor recorded payments of 1 rupee while much larger sums went out, and
+the payments passed the fraud check because the numbers did not match
+([Vartha Bharati](https://english.varthabharati.in/india/bank-of-india-reports-522-crore-cyber-fraud-across-67-customer-accounts-2302776)).
+These are statements from a police complaint, and the technical details are not public. The rule for your design holds anyway. The dialog, the
+approval, the fraud check, and the payment must all read one set of terms, and the last step compares them. If a limit, a guardrail, or a
+velocity check reads the approval record, it judges a payment that nobody is about to make. The companion textbook compares four places for this check
+([the one-rupee approval](https://book.com.puter.tips/chapters/11_network_defense/chapter11.html#the-one-rupee-approval-compare-what-was-approved-with-what-is-paid-bank-of-india-2026)).
+
+
 #### Check your understanding: a status column
 
 Try this question before you open the answer. A payment function pays every row of a database table whose status is
@@ -1720,6 +1730,22 @@ steals a role that can write to the table. What stops a fraudulent payment?
 the agent, so those two controls guard doors that are not used, and the database encrypts whatever an authorized role
 writes. The function needs a proof that the table cannot supply: a MAC or a signature over the id, the payee, and the
 amount, made with a key the stolen role cannot use.
+```
+
+#### Check your understanding: the refund that grew
+
+A user approves a refund of 40 dollars in your dialog. The agent hits a timeout, plans again, and calls the refund function with
+400 dollars. The function sees that the user approved a refund in this session, and it pays. What is the best repair?
+
+- **A.** The dialog shows the amount in larger letters and asks the user two times
+- **B.** The function accepts only the call number, account, and amount approved
+- **C.** The system prompt tells the model never to change an amount afterward
+- **D.** The session ends after every timeout, and the user signs in once again
+
+```{admonition} Answer
+:class: dropdown
+**B.** The function has to compare the call with the approval, because it is the last step before the money moves. The dialog was already
+right. A prompt is a request and not a control. A new sign-in proves who the user is, and not which refund was approved.
 ```
 
 ### A velocity limit: 111 payments in 17 minutes
@@ -3556,6 +3582,8 @@ Build an agent on Amazon Bedrock in {doc}`labs/Lab-4/lab4_agents`.
 
 The points below summarize what agents add and how to keep them safe and reliable.
 
+- **One set of terms**: the dialog, the approval, the fraud check, and the payment read the same amount and payee, and the
+  function compares them right before it pays.
 - An **agent** uses an LLM as a reasoning engine plus **tools** to act, going
   beyond single prompts and fixed chains.
 - **ReAct** interleaves **reasoning** (planning) and **acting** (tool use), with

@@ -356,6 +356,8 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Leaving the group out hides bias: proxies, measuring skew in data, labels, and outcomes with the group
     kept in an audit table, then resampling and a record.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
+  - A job offer assistant that keeps the warning, removes the verdict, and hands a cry for help to a person.
+* - {doc}`module-2/03-dimensions-of-responsible-ai`
   - Global and local explanations, and how to get them from an LLM triage call on
     Bedrock.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
@@ -367,6 +369,8 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
   - Interpretable by design: a small accuracy gap on tabular data, a readable feature that closes a gap, and what
     interpretability does and does not limit.
+* - {doc}`module-2/03-dimensions-of-responsible-ai`
+  - Telemetry of your own app: a gate that reads the published notice, and a check in the build.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
   - The AI security program around a Bedrock account: charter, board and center of excellence,
     roles, an inventory tiered by impact, and key risk indicators.
