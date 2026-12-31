@@ -1323,7 +1323,9 @@ Figure 2.22: Copyright rules for AI data in four places, and the one record that
 - **United States.** Courts decide through fair use. The TRAIN Act would let an owner use a subpoena to ask whether a work
   was used, and the CLEAR Act would require a notice to the Copyright Office
   ([status, November 30, 2026](https://removeyourmedia.com/2026/11/30/train-act-update-ai-training-subpoenas-still-pending/)).
-  Bills that have not passed expire when this Congress ends on January 3, 2027.
+  Bills that have not passed expire when this Congress ends on January 3, 2027, and neither act was among the last bills
+  passed on December 21 ([GovTrack](https://thefulcrum.us/governance-legislation/bills-passed-by-congress)). Keep your list of
+  sources anyway. The next bill will ask for it, and so will a court.
 - **European Union.** Mining works that you can lawfully access is allowed unless the owner opts out. A Council paper of November 30, 2026 reviews other
   options ([document 16162/26](https://data.consilium.europa.eu/doc/document/ST-16162-2026-INIT/en/pdf)).
 - **United Kingdom.** Copying protected works for commercial training needs a license, and the government dropped its plan

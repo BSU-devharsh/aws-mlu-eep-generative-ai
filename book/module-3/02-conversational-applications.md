@@ -87,6 +87,91 @@ Cache deterministic queries (temperature zero); creative responses may be hurt b
 caching. Set an expiration so cached answers do not go stale, and size your store
 appropriately.
 
+### After a rollback, clear the answers it left behind
+
+A new prompt version tells customers that a refund needs no receipt. You go back to the last version within the hour. The next customer still reads that no receipt is needed. The answer came from your response cache, and the cache was filled by the version you withdrew.
+
+{ref}`Figure 3.3 <fig-bk-cache-key>` shows in Step 1 what belongs in the key, in Step 2 three designs after a rollback, and in Step 3 which cache needs clearing.
+
+```{figure} ../_static/figures/bk_cache_key.*
+:name: fig-bk-cache-key
+:alt: Three numbered panels. Step 1, the parts of a release, which are the model ID, the prompt version, the guardrail version, the version of the knowledge base, and the inference settings. All of them go into one hash together with the question. Step 2, three designs of the key after prompt 8 is rolled back to prompt 7. With the question only, the customer still gets the wrong answer from the cache. With the question and the model ID, the customer still gets it, because the model did not change. With the question and the whole release, the customer gets the right answer from the model. Step 3, two different caches. A response cache stores whole answers and has to follow the release. Bedrock prompt caching stores the processed beginning of a prompt, and the model still writes a new answer, so there is nothing to clear.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 3.3: The key of a response cache holds the whole release, not only the question
+```
+
+**Put the release into the key.** The answer depends on the question, the model ID, the prompt version, the guardrail version, the state of the knowledge base, and the inference settings. Put all of them into the key. A rollback then changes the key, and the old entries are never found again. Do not expect a guide to say this for you. The best practices of Amazon ElastiCache for a semantic cache cover lifetimes, 24 hours for facts that rarely change, and clearing entries by topic when the data changes
+([semantic caching](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/semantic-caching-best-practices.html)). They do not mention a change of the model or the prompt. In a semantic cache, give each release its own namespace.
+
+**A cached answer skips the new guardrail.** The guardrail checks an answer when the model writes it. If you tighten the guardrail today, an answer that was stored yesterday goes out unchecked. The guardrail version in the key solves this as well. You can also send stored answers through `ApplyGuardrail` before they go out.
+
+**Prompt caching is different.** Bedrock keeps the processed beginning of a prompt there, and the model still writes a new answer. The next section covers it, and a rollback does not have to clear it.
+
+**Copy, clear, test.** Copy the cache first, because it shows which wrong answers went out. Then clear it. Then ask a question that many people asked while the bad version was live. The snippet shows why the last step matters.
+
+```python
+# After a rollback, which cached answers still come from the withdrawn release? No AWS calls: a stub stands in for Converse.
+import hashlib, json
+
+GOOD = {"modelId": "model-a", "prompt": "7", "guardrail": "4", "index": "2026-12-01", "temperature": 0}
+BAD = {**GOOD, "prompt": "8", "guardrail": "5"}             # prompt 8 told users that refunds need no receipt
+def converse(question, release):
+    return "a receipt is needed" if release["prompt"] == "7" else "no receipt is needed"
+
+def key(parts):
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
+
+designs = {"question only": lambda q, r: key([q]),
+           "question and model ID": lambda q, r: key([q, r["modelId"]]),
+           "question and whole release": lambda q, r: key([q, r])}
+
+def ask(cache, make, question, release):
+    k = make(question, release)
+    hit = k in cache
+    if not hit:
+        cache[k] = converse(question, release)
+    return cache[k], "from the cache" if hit else "from the model"
+
+for name, make in designs.items():
+    cache = {}
+    ask(cache, make, "Do I need a receipt for a refund?", BAD)              # while prompt 8 was live
+    popular = ask(cache, make, "Do I need a receipt for a refund?", GOOD)   # after the rollback to prompt 7
+    fresh = ask(cache, make, "Test 4711: is a receipt needed?", GOOD)       # what the tester types
+    print(f"{name}\n   customer: {popular[0]}, {popular[1]}\n   tester:   {fresh[0]}, {fresh[1]}")
+```
+
+```text
+question only
+   customer: no receipt is needed, from the cache
+   tester:   a receipt is needed, from the model
+question and model ID
+   customer: no receipt is needed, from the cache
+   tester:   a receipt is needed, from the model
+question and whole release
+   customer: a receipt is needed, from the model
+   tester:   a receipt is needed, from the model
+```
+
+The tester gets the right answer in all three designs and reports success. The customer gets it only in the last one. The model ID in the key does not help here, because the prompt changed and the model did not. The companion textbook follows such a cache for two days. Without an expiry, 93 percent of the answers still come from the withdrawn version
+([roll back the model, and do not forget the cache](https://book.com.puter.tips/chapters/17_emerging/chapter17.html#roll-back-the-model-and-do-not-forget-the-cache)).
+
+#### Check your understanding: the stricter guardrail
+
+You publish guardrail version 5, which blocks advice about medicines. The key of the response cache holds the question, the model ID, and the prompt version. A user asks a question about medicines that somebody else asked yesterday. What happens?
+
+- **A.** The guardrail blocks the answer, because it checks every request to the application
+- **B.** Bedrock deletes the stored answers when a new version of the guardrail is published
+- **C.** The model writes a new answer, because a changed guardrail always changes the key
+- **D.** Yesterday's answer goes out, because the key is the same and no model call is made
+
+```{admonition} Answer
+:class: dropdown
+**D.** The question, the model, and the prompt are unchanged, so the application finds the stored answer and never calls Bedrock. The cache belongs to your application, so Bedrock does not clear it. Add the guardrail version to the key, or check stored answers with `ApplyGuardrail`.
+```
+
 ### Prompt caching
 
 Response caching reuses a whole answer. **Prompt caching** reuses part of the work of reading a prompt. Many applications send the same long prefix on every call: a system prompt, tool definitions, a policy manual, or the earlier turns of a conversation. With prompt caching, Amazon Bedrock stores the model's processed state for that prefix at a **cache checkpoint**, and later requests that start with the same prefix read it from the cache instead of processing it again ([AWS documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html)). AWS reports that this can cut input token costs by up to 90 percent for repeated context ([AWS blog](https://aws.amazon.com/blogs/machine-learning/optimizing-cost-and-latency-with-amazon-bedrock-prompt-caching/)). The model still reads the whole prompt, so the answer does not depend on whether the prefix came from the cache.
@@ -136,7 +221,7 @@ memory = ConversationBufferWindowMemory(k=1)   # keep last 1 exchange
 memory = ConversationSummaryMemory(llm=llm)    # summarize the history
 ```
 
-{ref}`Figure 3.3 <fig-bk-chat-turn>` puts response caching, prompt caching, and memory together in one turn of a chatbot.
+{ref}`Figure 3.4 <fig-bk-chat-turn>` puts response caching, prompt caching, and memory together in one turn of a chatbot.
 
 Step 1, the user sends a new message. Step 2, the response cache checks whether the same question was asked
 before, and on a hit it returns the cached answer at once, which suits deterministic questions. Step 3, on a miss, the
@@ -153,7 +238,7 @@ time.
 :align: center
 :class: anim-fig
 
-Figure 3.3: One chatbot turn with a response cache, conversation memory, and prompt caching
+Figure 3.4: One chatbot turn with a response cache, conversation memory, and prompt caching
 ```
 
 ### Context is more than chat history
@@ -195,7 +280,7 @@ them on the [AWS Free Tier page](https://aws.amazon.com/free/) and each service'
 billing alarm.
 ```
 
-{ref}`Figure 3.4 <fig-bk-serverless-backend>` shows the backend you will build, numbered by the steps that follow.
+{ref}`Figure 3.5 <fig-bk-serverless-backend>` shows the backend you will build, numbered by the steps that follow.
 
 Step 1 is a DynamoDB table named TodoTable, with partition key id and provisioned capacity of 5 read and 5
 write units. Step 2 is an IAM role named LambdaTodoRole, which gives the function access to the table and to CloudWatch
@@ -211,7 +296,7 @@ list the tasks.
 :align: center
 :class: anim-fig
 
-Figure 3.4: A free serverless backend, a Lambda Function URL in front of a DynamoDB table
+Figure 3.5: A free serverless backend, a Lambda Function URL in front of a DynamoDB table
 ```
 
 ### The always-free allowances
@@ -489,6 +574,8 @@ and retrieval remain essential for cost control even as raw context windows grow
 
 The points below summarize how to build and tune a conversational application.
 
+- **A rollback includes the response cache**: put the model, prompt, guardrail, and index versions into the key, clear the old
+  answers, and test with a popular question.
 - **Chat models** consume a sequence of system, human, and AI messages; LangChain's
   **chat prompt templates** structure them.
 - A chatbot is an **LLM + prompt template + memory**, looping retrieve, respond,

@@ -91,7 +91,8 @@ status codes.
 :class: warning
 N plus M also means every application trusts every server it connects to. A server's tool descriptions go straight
 into the model's context, so connect only servers you trust, pin and review their definitions, and give each the
-narrowest credentials it needs.
+narrowest credentials it needs. A description can also change how the model uses the tools of another server, which is
+called tool shadowing, so do not load a server you barely know next to one that can send mail or move money.
 ```
 
 {ref}`Figure AG1.3 <fig-bk-ag1-orchestration>` shows the patterns, the integration counts, and the landscape that

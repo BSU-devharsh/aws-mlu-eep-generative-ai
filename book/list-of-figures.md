@@ -618,6 +618,8 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
   - Pseudonymizing emails with a KMS HMAC key before Bedrock, and differential
     privacy for counts shared with a partner.
 * - {doc}`module-2/04-improving-security-and-safety`
+  - The label of a training file in Amazon S3: the data owner sets it, and the training role reads only Internal.
+* - {doc}`module-2/04-improving-security-and-safety`
   - Data around a Bedrock application: clean first, inferred traits, personalized prices, health data
     outside HIPAA, and finding sensitive data with Macie.
 * - {doc}`module-2/04-improving-security-and-safety`
@@ -771,6 +773,8 @@ The Module 3 figures show how applications combine models with chains, agent loo
     between calls.
 * - {doc}`module-3/01-langchain-modules`
   - Strands Agents: a model, tools, and an agent loop.
+* - {doc}`module-3/02-conversational-applications`
+  - What belongs in the key of a response cache, and why a rollback has to clear the old answers.
 * - {doc}`module-3/02-conversational-applications`
   - One chatbot turn with a response cache, conversation memory, and prompt
     caching.
