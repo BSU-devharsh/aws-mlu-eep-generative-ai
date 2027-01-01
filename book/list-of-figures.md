@@ -372,6 +372,8 @@ The Module 2 figures cover evaluation, governance, and the controls that make a 
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
   - Telemetry of your own app: a gate that reads the published notice, and a check in the build.
 * - {doc}`module-2/03-dimensions-of-responsible-ai`
+  - A usage log without prompts: what it says about one person, and two reports with a purpose.
+* - {doc}`module-2/03-dimensions-of-responsible-ai`
   - The AI security program around a Bedrock account: charter, board and center of excellence,
     roles, an inventory tiered by impact, and key risk indicators.
 * - {doc}`module-2/04-improving-security-and-safety`

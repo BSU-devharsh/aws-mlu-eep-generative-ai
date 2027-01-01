@@ -1504,6 +1504,84 @@ Your notice names four fields. A colleague adds code that reads the serial numbe
 **D.** Code without a present purpose has no place in the app, and one change to the gate would send the field. A notice that comes after the start is too late. A hash of a serial number still recognizes the same computer, so it stays personal data if it can be tied to a person.
 ```
 
+### A log without prompts still tells a story
+
+On December 31, 2026, a headline said that WhatsApp can track who you like and hate. Researchers had found code for a record with 198 fields about one chat in the app for the Mac. The encryption was not broken, the record waits behind a switch that is off by default, and the team did not show that it leaves the computer
+([Symbolic Software](https://symbolic.software/blog/2026-12-30-whatsapp/), [Sulat](https://news.sulat.com/2026/12/31/whatsapp-metadata-logging/)). The companion textbook separates what is known from what is guessed
+([the message is sealed, the relationship is not](https://book.com.puter.tips/chapters/18_privacy_law/chapter18.html#the-message-is-sealed-the-relationship-is-not-what-a-chat-app-can-log-whatsapp-2026)).
+
+Look at your own assistant in the same way. Many teams decide not to store prompts and think that the privacy question is closed. Other records remain. AWS CloudTrail notes which role called which model and when
+([AWS](https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html)). Your application often adds its own table with the user, the knowledge base, the number of tokens, and the time.
+
+{ref}`Figure 2.35 <fig-bk-log-without-text>` shows one person in such a table in Step 1, two reports in Step 2, and four settings in Step 3.
+
+```{figure} ../_static/figures/bk_log_without_text.*
+:name: fig-bk-log-without-text
+:alt: Three numbered panels. Step 1, the raw usage log of one person, with no prompt text. Four calls to the knowledge base on resignation rules and one on medical leave, all late in the evening. Step 2, two reports with a purpose. The product team sees 15 calls to the travel knowledge base, and three knowledge bases with fewer than 10 people are hidden. The security team sees one user with a guardrail stop, without the knowledge base and the hours. Step 3, four settings, which are a purpose for each field, a short storage time, an ID that changes, and access for few people.
+:width: 95%
+:align: center
+:class: anim-fig
+
+Figure 2.35: No prompt is stored, and the knowledge base and the hour say enough
+```
+
+**The name of a knowledge base is content.** Somebody who asks the base on resignation rules four times in one evening has told you something, although no word of the question is stored. The guess can also be wrong. The person may be a manager who prepares a talk, or a lawyer who checks the text.
+
+**Give each field a purpose.** Billing needs tokens per team. The product team needs calls per knowledge base. The security team needs the users whose requests the guardrail stopped. Nobody needs the full table with names, topics, and hours. Build one report for each purpose, and let only code read the raw rows.
+
+**Hide small groups.** A sum over three people is almost a name. Set a smallest number of people for each line, such as 10, and hide the rest. Write that number into the code, so that nobody lowers it for one curious question.
+
+**Change the ID, and set an end.** Replace the user ID with a keyed hash, and change the key each month. Two months then no longer join. CloudWatch Logs keeps entries until you set a retention period, so set one.
+
+```python
+# Logs without any prompt text still tell a story. No AWS calls: invented rows in the shape of usage records.
+from collections import Counter, defaultdict
+
+rows = ([("u-17", "hr-policies", h, "ok") for h in (9, 10, 14)]
+        + [("u-42", "resignation-rules", h, "ok") for h in (21, 22, 23, 22)] + [("u-42", "medical-leave", 23, "ok")]
+        + [("u-88", "travel", h, "ok") for h in (11, 15)] + [("u-88", "travel", 16, "guardrail")]
+        + [(f"u-{n}", "travel", 10 + n % 7, "ok") for n in range(100, 112)])
+
+print("one person in the raw log:")
+mine = [r for r in rows if r[0] == "u-42"]
+print("  ", Counter(r[1] for r in mine).most_common(), "- late evening:", sum(r[2] >= 21 for r in mine), "of", len(mine))
+
+def report(rows, smallest=10):                         # what the product team really needs: use per knowledge base
+    people, calls = defaultdict(set), Counter()
+    for user, base, hour, outcome in rows:
+        people[base].add(user); calls[base] += 1
+    return {b: calls[b] for b in calls if len(people[b]) >= smallest}, sum(len(p) < smallest for p in people.values())
+
+shown, hidden = report(rows)
+print("report for the product team:", shown, f"- {hidden} hidden, under 10 people")
+
+abuse = Counter(u for u, _, _, outcome in rows if outcome == "guardrail")
+print("list for the security team: ", dict(abuse), "- no knowledge base, no hours")
+```
+
+```text
+one person in the raw log:
+   [('resignation-rules', 4), ('medical-leave', 1)] - late evening: 5 of 5
+report for the product team: {'travel': 15} - 3 hidden, under 10 people
+list for the security team:  {'u-88': 1} - no knowledge base, no hours
+```
+
+The raw log shows one person and five calls, all of them late in the evening. The two reports answer the questions of both teams, and neither of them shows user 42.
+
+#### Check your understanding: no prompts stored
+
+Your company runs an assistant for employees. Prompts are not stored. A table keeps the user ID, the knowledge base, and the time of each call for one year. A manager asks for the rows of her team to see *how well the tool is used*. What do you answer?
+
+- **A.** Send the rows, because no prompt is stored and the table holds no content
+- **B.** Send the rows without the names, because nobody can be recognized then
+- **C.** Send the counts per knowledge base, and leave out the lines with few people
+- **D.** Send nothing, because a count of calls is personal data in every possible case
+
+```{admonition} Answer
+:class: dropdown
+**C.** The question is about use, and sums answer it. The rows show who asked about which topic and when, which is sensitive without any prompt. In a small team, the topic and the hour point to a person even if the name is gone. A sum over enough people does not identify anybody.
+```
+
 ## Governance
 
 Governance is the systems, processes, and structures by which an organization
@@ -1524,7 +1602,7 @@ systems, resourced according to the organization's risk priorities
 ([NIST AI 100-1](https://doi.org/10.6028/NIST.AI.100-1)); the December 2026 SI RMF 2.0 draft keeps GOVERN 1.6 under
 the title building the SI inventory, as {doc}`02-foundations-of-responsible-ai` notes.
 
-{ref}`Figure 2.35 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
+{ref}`Figure 2.36 <fig-bk-ai-program>` shows the six parts. For a Bedrock account, step 4 can start from the
 service itself. List the custom models, guardrails, agents, and knowledge bases, read each one's tags, and treat a
 resource without an owner tag or a tier tag as a finding, the same way the tags section of Module 2, Chapter 4 uses
 tags to decide what you pay for and protect. The coverage indicators of step 5, such as the share of resources with
@@ -1537,7 +1615,7 @@ an owner, then come straight from that inventory.
 :align: center
 :class: anim-fig
 
-Figure 2.35: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
+Figure 2.36: The AI security program around a Bedrock account: charter, roles, inventory, and indicators
 ```
 
 The snippet below builds that inventory from list results and tags and reports the gaps. It makes no AWS calls; the
@@ -1735,6 +1813,8 @@ a durable way to organize these fast-moving expectations.
 
 The points below collect the dimensions and the main lever for each.
 
+- **A log without prompts is still personal**: the user, the knowledge base, and the hour tell a story, so report sums for one
+  purpose, hide small groups, and change the ID each month.
 - **The notice is a file**: a gate sends only the fields that the published notice names, and the build stops an app that can
   read more.
 - **Stop, but never safe**: an assistant that checks a job offer names signals and an independent source, and it never confirms.
